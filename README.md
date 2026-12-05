@@ -4,7 +4,16 @@ Die Integration simuliert eine Anlage mit gemeinsamer Pumpe und langsam öffnend
 
 ## Installieren und betreiben
 
-Die [M7-Anleitung](docs/entwicklung/m7.md) beschreibt die Installation aus dem ZIP, den getrennten Rechendienst als Container oder Home-Assistant-OS-App und den Betrieb mit Backup, Restore und Diagnose. Die CI-Matrix umfasst Home Assistant Core 2026.11.3 und 2026.12.0.
+ThermoTwin ist eine Community-Integration. Die Mindestversion ist Home Assistant Core 2026.11.3. Die CI prüft die Integration mit 2026.11.3 und 2026.12.0.
+
+1. Vor dem Hinzufügen auf GitHub prüfen, ob `v0.8.0` oder ein späteres stabiles Release veröffentlicht ist. Den gewünschten Release-Tag für den Installationsdialog bereithalten. [Veröffentlichte Releases](https://github.com/danielr0815/ha-thermotwin/releases)
+2. In Home Assistant **Einstellungen → Marketplace → Über Link hinzufügen** öffnen. Bei Bedarf GitHub verbinden. Als **GitHub-Link** `https://github.com/danielr0815/ha-thermotwin` eintragen und hinzufügen. Falls Home Assistant nach dem Typ fragt, **Integration** wählen.
+3. **ThermoTwin** öffnen und im Installationsdialog prüfen, ob genau der auf GitHub gewählte Release-Tag angezeigt wird. Bei `main`, einem Commit-Hash oder einer anderen Version die Installation abbrechen. Bei übereinstimmender Version installieren und einen angeforderten Neustart ausführen.
+4. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** **ThermoTwin** auswählen. Das Panel erscheint nach der Einrichtung in der Seitenleiste.
+
+In einer HACS-Oberfläche lässt sich dieselbe URL unter **HACS → ⋮ → Benutzerdefinierte Repositorys** mit der Kategorie **Integration** hinzufügen. Dort gelten dieselben Prüfungen für den Release-Tag und derselbe Core-Mindeststand. [Hinweise zum Marketplace](https://www.home-assistant.io/integrations/marketplace/)
+
+Der Rechendienst für Modellanpassung und Planung lässt sich bei Bedarf separat verbinden. Die Betriebsanleitung erklärt die manuelle ZIP-Installation, den Dienst für Home Assistant Container und HA OS sowie Backup, Wiederherstellung und Diagnose. [Betriebsanleitung](docs/entwicklung/m7.md)
 
 ## Demo öffnen
 

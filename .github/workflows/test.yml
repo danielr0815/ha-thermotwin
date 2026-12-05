@@ -21,6 +21,49 @@ jobs:
           python-version: "3.14.7"
       - name: Testumgebung installieren
         run: python -m pip install -r requirements/ha-${{ matrix.core }}.txt
+      - name: Installations- und Release-Metadaten prüfen
+        env:
+          HA_CORE: ${{ matrix.core }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from importlib.metadata import version
+          from pathlib import Path
+          import re
+
+          from PIL import Image
+          import yaml
+
+          repository = "https://github.com/danielr0815/ha-thermotwin"
+          component = Path("custom_components/thermotwin")
+          manifest = json.loads((component / "manifest.json").read_text())
+          hacs = json.loads(Path("hacs.json").read_text())
+          workflow = yaml.safe_load(Path(".github/workflows/test.yml").read_text())
+          cores = workflow["jobs"]["simulation"]["strategy"]["matrix"]["core"]
+
+          assert sorted(path for path in component.parent.iterdir() if path.is_dir()) == [component]
+          assert (component / "__init__.py").is_file()
+          assert manifest["domain"] == component.name
+          assert manifest["name"] == hacs["name"] == "ThermoTwin"
+          assert manifest["config_flow"] is True
+          assert manifest["documentation"] == repository + "#installieren-und-betreiben"
+          assert manifest["issue_tracker"] == repository + "/issues"
+          assert manifest["codeowners"] == ["@danielr0815"]
+          assert hacs["content_in_root"] is False
+          assert hacs["hide_default_branch"] is True
+          assert hacs["zip_release"] is False and "filename" not in hacs
+          assert hacs["homeassistant"] == min(cores, key=lambda core: tuple(map(int, core.split("."))))
+          assert version("homeassistant") == os.environ["HA_CORE"]
+          assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", manifest["version"])
+          if os.environ["GITHUB_REF_TYPE"] == "tag":
+              assert os.environ["GITHUB_REF_NAME"].removeprefix("v") == manifest["version"]
+          for name in ("LICENSE", "LICENSE_SCOPE.md"):
+              assert (component / name).read_bytes() == Path(name).read_bytes()
+          with Image.open(component / "brand/icon.png", formats=["PNG"]) as icon:
+              assert icon.size == (256, 256)
+              icon.verify()
+          PY
       - name: Heizzyklus und Import prüfen
         run: python -m pytest -q tests
       - name: Heizzyklus in Home Assistant ausführen
@@ -51,6 +94,13 @@ jobs:
         run: |
           python -m scripts.pilot_report --output "$RUNNER_TEMP/pilot.json"
           python -m scripts.release_bundle "$RUNNER_TEMP/release" --requirements requirements/ha-${{ matrix.core }}.txt
+      - name: Manuelles Installationspaket für die Freigabe ablegen
+        if: github.event_name == 'push' && github.ref_type == 'branch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: thermotwin-manual-${{ matrix.core }}
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
   compute:
     runs-on: ubuntu-latest
     steps:

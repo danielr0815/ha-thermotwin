@@ -522,13 +522,14 @@ test("real HA frontend gates virtual model learning and persists generation sett
     const rejected = await panel.evaluate(async el => {
       try {
         await el._hass.callWS({type: "thermotwin/model", action: "learning_promote",
-          revision: el.modelRevision, payload: {candidate_id: "unqualified"}});
+          revision: el.modelRevision, payload: {candidate_id: "unknown-candidate"}});
         return null;
       } catch (error) {
         return error.message;
       }
     });
-    assert.match(rejected, /seven independent prospective observation days/);
+    assert.equal(rejected, "Unknown thermal model candidate");
+    assert.equal(await value(panel, "active-id"), initialActive);
 
     await settings(panel).click();
     await offsets(panel).fill("0.4");

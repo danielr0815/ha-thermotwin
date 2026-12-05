@@ -19,18 +19,15 @@ def bundle(target):
         temporary = Path(handle.name)
     try:
         with ZipFile(temporary, 'w') as archive:
-            for name in ('LICENSE', 'LICENSE_SCOPE.md'):
-                member = ZipInfo(f'custom_components/{DOMAIN}/{name}')
-                member.create_system = 3
-                member.external_attr = 0o100644 << 16
-                archive.writestr(member, (ROOT / name).read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
             for path in sorted(COMPONENT.rglob('*')):
                 relative = path.relative_to(COMPONENT)
                 if path.is_symlink():
                     raise ValueError(f'Symbolischer Link im Integrationspaket: {relative}')
                 if not path.is_file() or any(p.startswith('.') or p == '__pycache__' for p in relative.parts):
                     continue
-                if not (path.suffix == '.py' or str(relative) in {'manifest.json','strings.json','services.yaml'}
+                if not (path.suffix == '.py'
+                        or relative.as_posix() in {'LICENSE', 'LICENSE_SCOPE.md', 'brand/icon.png',
+                                                   'manifest.json', 'strings.json', 'services.yaml'}
                         or relative.parts[0] == 'frontend' and path.suffix == '.js'
                         or relative.parts[0] == 'translations' and path.suffix == '.json'):
                     continue

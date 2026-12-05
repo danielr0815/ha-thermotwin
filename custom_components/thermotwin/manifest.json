@@ -2,9 +2,11 @@
   "domain": "thermotwin",
   "name": "ThermoTwin",
   "after_dependencies": ["frontend"],
-  "codeowners": [],
+  "codeowners": ["@danielr0815"],
   "config_flow": true,
+  "documentation": "https://github.com/danielr0815/ha-thermotwin#installieren-und-betreiben",
   "integration_type": "device",
   "iot_class": "calculated",
+  "issue_tracker": "https://github.com/danielr0815/ha-thermotwin/issues",
   "version": "0.8.0"
 }
