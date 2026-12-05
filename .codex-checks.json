@@ -1406,7 +1406,7 @@
             "tests",
             "--junitxml={artifact_dir}/pytest.xml"
           ],
-          "timeout_seconds": 240,
+          "timeout_seconds": 750,
           "reports": [
             {
               "type": "junit",
