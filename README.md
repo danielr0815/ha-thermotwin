@@ -1,6 +1,6 @@
 # ThermoTwin für Home Assistant
 
-Die Integration simuliert eine Anlage mit gemeinsamer Pumpe und langsam öffnenden Ventilen. Im Home-Assistant-Panel **ThermoTwin** lassen sich Räume und Heizkreise anlegen, Wochenprogramme bearbeiten und die wirksamen Solltemperaturen am laufenden Modell prüfen. Der Bereich **OBSERVE** zeigt, welche Eingangsdaten für eine Auswertung ausreichen. Dort lassen sich auch Wärmezählerstände erfassen.
+**OBSERVE** erfasst ausgewählte Temperaturwerte, Zustände, Wetterprognosen und Wärmezählerstände in Home Assistant. Die Ansicht zeigt die letzten Werte und Datenlücken. Der Betrieb erfordert keine Komfortvorgaben. Für die virtuelle Demo gibt es die Betriebsart **Simulation** mit Räumen, Heizkreisen und Wochenprogrammen.
 
 ## Installieren und betreiben
 
@@ -9,11 +9,15 @@ ThermoTwin ist eine Community-Integration. Die Mindestversion ist Home Assistant
 1. Vor dem Hinzufügen auf GitHub prüfen, ob `v0.8.0` oder ein späteres stabiles Release veröffentlicht ist. Den gewünschten Release-Tag für den Installationsdialog bereithalten. [Veröffentlichte Releases](https://github.com/danielr0815/ha-thermotwin/releases)
 2. In Home Assistant **Einstellungen → Marketplace → Über Link hinzufügen** öffnen. Bei Bedarf GitHub verbinden. Als **GitHub-Link** `https://github.com/danielr0815/ha-thermotwin` eintragen und hinzufügen. Falls Home Assistant nach dem Typ fragt, **Integration** wählen.
 3. **ThermoTwin** öffnen und im Installationsdialog prüfen, ob genau der auf GitHub gewählte Release-Tag angezeigt wird. Bei `main`, einem Commit-Hash oder einer anderen Version die Installation abbrechen. Bei übereinstimmender Version installieren und einen angeforderten Neustart ausführen.
-4. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** **ThermoTwin** auswählen. Das Panel erscheint nach der Einrichtung in der Seitenleiste.
+4. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** **ThermoTwin** auswählen und **OBSERVE** bestätigen. Im Panel **ThermoTwin** lassen sich die zu beobachtenden Entitäten zuordnen.
 
 In einer HACS-Oberfläche lässt sich dieselbe URL unter **HACS → ⋮ → Benutzerdefinierte Repositorys** mit der Kategorie **Integration** hinzufügen. Dort gelten dieselben Prüfungen für den Release-Tag und derselbe Core-Mindeststand. [Hinweise zum Marketplace](https://www.home-assistant.io/integrations/marketplace/)
 
 Der Rechendienst für Modellanpassung und Planung lässt sich bei Bedarf separat verbinden. Die Betriebsanleitung erklärt die manuelle ZIP-Installation, den Dienst für Home Assistant Container und HA OS sowie Backup, Wiederherstellung und Diagnose. [Betriebsanleitung](docs/entwicklung/m7.md)
+
+### Bestehende Simulation auf OBSERVE umstellen
+
+Ab v0.9.0 unter **Einstellungen → Geräte & Dienste → ThermoTwin → ⋮ → Neu konfigurieren** den Wechsel zu **OBSERVE** bestätigen. ThermoTwin behält das Messjournal und die Zuordnungen zu echten Entitäten und entfernt seine virtuellen Entitäten. Die Betriebsart lässt sich über diesen Dialog einmalig umstellen.
 
 ## Demo öffnen
 

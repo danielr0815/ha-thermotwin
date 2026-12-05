@@ -403,6 +403,7 @@ const words = {
   controllerManualUntil: ["Handbetrieb endet (s)", "Manual mode ends (s)"],
   controllerManualGroups: ["Ventilgruppen für Handversuch", "Valve groups for manual test"],
   controllerManualInvalid: ["Gib eine zulässige Dauer und einen Tastgrad von 0 bis 100 % an. Bei Heizbedarf wähle mindestens eine Ventilgruppe.", "Enter a permitted duration and a duty of 0 to 100%. Select at least one valve group to request heat."],
+  observeAccess: ["Die Messdatenansicht ist für Administratoren verfügbar.", "The observation view is available to administrators."],
   observe: ["OBSERVE", "OBSERVE"], observeQuality: ["Datenqualität", "Data quality"],
   observePassive: ["Passive Datenerfassung. Physische Steuerung ist deaktiviert.", "Passive data capture. Physical control is disabled."],
   observeWindow: ["Auswertungszeitraum", "Report window"],
@@ -654,10 +655,22 @@ class ThermoTwinPanel extends HTMLElement {
 
   refresh() {
     if (!this._hass || this.busy || this.refreshing || (!this.live && this.error)) return;
-    const request = this.live ? {revision: this.live.revision, runtime_id: this.live.snapshot.publication?.runtime_id} : {};
+    const request = this.live ? {revision: this.live.revision, runtime_id: this.live.snapshot?.publication?.runtime_id} : {};
     this.refreshing = this._hass.callWS({type: "thermotwin/get", ...request}).then(result => {
       this.connectionError = "";
-      this.accept(result.config ? result : {...result, config: this.live.config});
+      if (result.mode === "observe") {
+        const changed = this.live?.mode !== result.mode || this.live?.can_admin !== result.can_admin;
+        this.live = result;
+        this.tab = "observe";
+        if (changed) {
+          this.observationResult = null;
+          this.observationBinding = this.emptyObservationBinding();
+          this.render();
+          this.requestObservation();
+        }
+      } else {
+        this.accept(result.config ? result : {...result, config: this.live.config});
+      }
       this.updateStatus();
     }).catch(error => {
       if (!this.live) this.showError(error);
@@ -1060,7 +1073,11 @@ class ThermoTwinPanel extends HTMLElement {
     const main = node("main");
     this.notice = node("div", {class: "notice", role: "status", "aria-live": "polite"});
     this.status = node("p", {role: "status", "aria-live": "polite"});
-    if (this.live) {
+    if (this.live?.mode === "observe") {
+      main.append(this.notice, this.live.can_admin
+        ? node("div", {}, node("h2", {}, this.t("observe")), this.observe())
+        : this.hint("observeAccess"));
+    } else if (this.live) {
       const menu = node("nav", {"aria-label": this.t("title")});
       const tabs = ["overview", "week", "programs", "topology", "overrides"];
       if (this.live.can_admin) tabs.push("observe", "controller", "model", "planning", "operations");
@@ -1285,7 +1302,7 @@ class ThermoTwinPanel extends HTMLElement {
       const age = Number.isFinite(freshness?.age_seconds)
         ? `${this.t("observeLatestAge")} ${this.formatNumber(freshness.age_seconds, " s")}` : "";
       const source = binding.source === "simulation" || binding.origin === "synthetic" ? "observeSynthetic" : "observeLocal";
-      const room = byId(this.live.config.rooms, binding.room_id)?.name ?? binding.room_id;
+      const room = byId(this.live.config?.rooms ?? [], binding.room_id)?.name ?? binding.room_id;
       const kind = observationKinds.find(([value]) => value === binding.kind)?.[1];
       const state = latest?.value_type === "binary" ? this.state(Boolean(latest.value))
         : this.formatNumber(latest?.value, latest?.unit ? ` ${latest.unit}` : "");
@@ -1337,7 +1354,10 @@ class ThermoTwinPanel extends HTMLElement {
   renderObservationBinding() {
     const binding = this.observationBinding;
     const kinds = observationKinds.map(([id, label]) => [id, this.t(label)]);
-    const rooms = [["", this.t("none")], ...this.live.config.rooms.map(({id, name}) => [id, name])];
+    const rooms = [["", this.t("none")], ...(this.live.config?.rooms ?? []).map(({id, name}) => [id, name])];
+    const roomField = this.live.mode === "observe"
+      ? this.input(this.t("room"), binding.room_id ?? "", value => { binding.room_id = trim(value); }, {maxlength: 100})
+      : this.select(this.t("room"), binding.room_id ?? "", rooms, value => { binding.room_id = value; });
     this.observationBindButton = this.action("observeBind", () => this.saveObservationBinding(), {class: "primary"});
     const reset = this.action("observeNewBinding", () => {
       this.observationBinding = this.emptyObservationBinding();
@@ -1348,7 +1368,7 @@ class ThermoTwinPanel extends HTMLElement {
     this.observationBindingForm.replaceChildren(node("div", {class: "fields"},
       this.input(this.t("observeEntity"), binding.entity_id, value => { binding.entity_id = value; }),
       this.select(this.t("observeKind"), binding.kind, kinds, value => { binding.kind = value; }),
-      this.select(this.t("room"), binding.room_id ?? "", rooms, value => { binding.room_id = value; }),
+      roomField,
       this.number("observeMaxAge", binding, "max_age_seconds", true, {optional: true, minimum: 0})),
     node("div", {class: "actions stack"},
       this.checkbox(this.t("observeEnabled"), binding.enabled, enabled => { binding.enabled = enabled; }),

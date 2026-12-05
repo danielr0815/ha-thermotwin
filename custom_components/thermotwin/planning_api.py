@@ -9,6 +9,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import HomeAssistantError
 
 from .const import DOMAIN
+from .observe_live import LiveObserver
 from .planning_state import fingerprint, identifier, utc_timestamp
 from .runtime import RevisionConflict
 
@@ -159,6 +160,8 @@ class PlanningView(HomeAssistantView):
                 raise ProtocolError("installation_unavailable", 404)
             affected.append(installation)
             runtime = entry.runtime_data
+            if isinstance(runtime, LiveObserver):
+                raise ProtocolError("installation_unavailable", 404)
             if type(revision) is not int or revision != runtime.revision:
                 raise RevisionConflict("configuration_revision_conflict")
             result = await operate(runtime, self.operation, data, identifier(id) if id else None, request_id=request_id)

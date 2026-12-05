@@ -15,6 +15,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_when_setup
 
 from .const import DOMAIN, PRODUCT_NAME
+from .observe_live import LiveObserver
 from .runtime import RevisionConflict
 
 PANEL_PATH = "thermotwin"
@@ -124,12 +125,19 @@ async def handle_message(hass, connection, msg: dict) -> None:
         )
     )
     if entry is None or entry.state is not ConfigEntryState.LOADED and not repair:
-        connection.send_error(msg["id"], "not_loaded", "Heating simulation is unavailable")
+        connection.send_error(msg["id"], "not_loaded", "ThermoTwin is unavailable")
         return
     entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
     user = connection.user
     runtime = entry.runtime_data
     try:
+        if isinstance(runtime, LiveObserver):
+            if action == "get":
+                connection.send_result(msg["id"], {"mode": "observe", "can_admin": user.is_admin})
+                return
+            if action not in {"observe", "observe_bind", "observe_meter"}:
+                connection.send_error(msg["id"], "observe_only", "Only observation is available")
+                return
         if not _allowed(user, POLICY_READ, entities):
             raise Unauthorized
         can_control = _allowed(user, POLICY_CONTROL, entities)
@@ -185,7 +193,7 @@ async def handle_message(hass, connection, msg: dict) -> None:
         if action in {"observe", "observe_bind", "observe_meter"}:
             if not user.is_admin:
                 raise Unauthorized
-            observer = runtime.observer
+            observer = runtime if isinstance(runtime, LiveObserver) else runtime.observer
             if action == "observe_bind":
                 await observer.async_bind(msg["binding"])
             elif action == "observe_meter":

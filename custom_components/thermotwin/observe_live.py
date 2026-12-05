@@ -49,8 +49,9 @@ DEMO = (
 
 
 class LiveObserver:
-    def __init__(self, hass: HomeAssistant, entry_id: str, *, project=None) -> None:
+    def __init__(self, hass: HomeAssistant, entry_id: str, *, project=None, observe_only=False) -> None:
         self.hass = hass
+        self.observe_only = observe_only
         self.entry_id = entry_id
         self.directory = (
             project.observations if project else Path(hass.config.path(".storage", f"{DOMAIN}_observe_{entry_id}"))
@@ -83,10 +84,12 @@ class LiveObserver:
         if self._stored_mappings is None:
             await self.async_prepare_storage()
         stored, self._stored_mappings = self._stored_mappings, None
+        if self.observe_only:
+            stored = [binding for binding in stored if binding["source"] == "ha-local"]
         registry = er.async_get(self.hass)
         defaults = []
         existing = {(m["source"], m["signal_id"]): m for m in stored}
-        for domain, key, kind, room_id in DEMO:
+        for domain, key, kind, room_id in (() if self.observe_only else DEMO):
             entity = registry.async_get_entity_id(domain, DOMAIN, f"{self.entry_id}_{key}")
             if entity:
                 binding = self._mapping(entity, kind, room_id)
@@ -141,6 +144,8 @@ class LiveObserver:
             raise ValueError("Invalid entity or signal kind")
         registry_entry = er.async_get(self.hass).async_get(entity_id)
         synthetic = registry_entry is not None and registry_entry.config_entry_id == self.entry_id
+        if synthetic and self.observe_only:
+            raise ValueError("Select an external Home Assistant entity")
         domain = entity_id.split(".", 1)[0]
         if (kind == "weather_forecast") != (domain == "weather"):
             raise ValueError("Forecast bindings require a weather entity")

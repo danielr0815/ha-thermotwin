@@ -607,3 +607,48 @@ test("real HA frontend gates virtual model learning and persists generation sett
     await fixture.stop();
   }
 });
+
+test("real HA frontend opens OBSERVE after HA reconfigures the existing simulation", async () => {
+  const fixture = await startFixture();
+  let browser;
+  try {
+    browser = await chromium.launch({executablePath: process.env.HEATING_CHROMIUM_BINARY});
+    const page = await browser.newPage({locale: "en-US"});
+    page.setDefaultTimeout(15000);
+    await page.route("**/*", route => new URL(route.request().url()).origin === fixture.origin ? route.continue() : route.abort());
+    await page.goto(fixture.origin + "/thermotwin");
+    await page.getByLabel(/^(username|benutzername)$/i).fill("heating_browser_test");
+    await page.getByLabel(/^(password|passwort)$/i).fill(fixture.password);
+    await page.getByRole("button", {name: /^(log in|anmelden)$/i}).click();
+    const panel = page.locator("thermotwin-panel");
+    await panel.getByRole("button", {name: /^(Weekly programs|Wochenprogramme)$/}).waitFor();
+    const result = await panel.evaluate(async el => {
+      const hass = el._hass;
+      const entries = await hass.callApi("GET", "config/config_entries/entry");
+      const entry = entries.find(it => it.domain === "thermotwin");
+      const flow = await hass.callApi("POST", "config/config_entries/flow", {
+        handler: "thermotwin", entry_id: entry.entry_id,
+      });
+      const confirmed = await hass.callApi("POST", "config/config_entries/flow/" + flow.flow_id, {});
+      return {step: flow.step_id, reason: confirmed.reason};
+    });
+    assert.deepEqual(result, {step: "reconfigure", reason: "reconfigure_successful"});
+    await panel.getByRole("heading", {name: "OBSERVE", exact: true}).waitFor();
+    await panel.getByText(/Report window|Auswertungszeitraum/).waitFor();
+    assert.equal(await panel.getByRole("button", {name: /^(Weekly programs|Wochenprogramme)$/}).count(), 0);
+    assert.equal(await panel.getByRole("heading", {name: "Simulation", exact: true}).count(), 0);
+    assert.equal(await panel.getByLabel(/^(Room|Raum)$/).evaluate(input => input.type), "text");
+    const unexpectedControl = await panel.evaluate(async el => {
+      try {
+        await el._hass.callWS({type: "thermotwin/advance", seconds: 60});
+        return "accepted";
+      } catch (error) {
+        return error.code;
+      }
+    });
+    assert.equal(unexpectedControl, "observe_only");
+  } finally {
+    await browser?.close();
+    await fixture.stop();
+  }
+});

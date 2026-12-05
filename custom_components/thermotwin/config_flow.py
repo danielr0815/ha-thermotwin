@@ -4,7 +4,7 @@ from typing import Any
 from uuid import uuid4
 
 import probatio as vol
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.config_entries import ConfigEntryState, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.selector import (
@@ -13,7 +13,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
 )
 
-from .const import DEMO_ID, DOMAIN, PRODUCT_NAME
+from .const import DEMO_ID, DOMAIN, MODE, MODE_OBSERVE, MODE_SIMULATION, PRODUCT_NAME
 from .runtime import RevisionConflict
 
 
@@ -27,19 +27,54 @@ class SimulationConfigFlow(ConfigFlow, domain=DOMAIN):
     def async_get_options_flow(config_entry):
         return HeatingOptionsFlow()
 
+    async def async_step_reconfigure(self, user_input=None) -> ConfigFlowResult:
+        """Switch the existing entry to passive observation with its journals intact."""
+        entry = self._get_reconfigure_entry()
+        if entry.data.get(MODE) == MODE_OBSERVE and entry.state is ConfigEntryState.LOADED:
+            return self.async_abort(reason="already_observing")
+        if user_input is None:
+            return self.async_show_form(step_id="reconfigure")
+        if entry.disabled_by or not entry.state.recoverable:
+            return self.async_abort(reason="observe_unavailable")
+        manager = self.hass.config_entries
+        if entry.data.get(MODE) != MODE_OBSERVE:
+            if not await manager.async_unload(entry.entry_id):
+                return self.async_abort(reason="observe_unavailable")
+            manager.async_update_entry(entry, data={**entry.data, MODE: MODE_OBSERVE})
+        if not await manager.async_reload(entry.entry_id):
+            return self.async_abort(reason="observe_unavailable")
+        return self.async_abort(reason="reconfigure_successful", translation_domain="homeassistant")
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Ask the user to confirm installation of the simulation."""
+        """Select passive observation or explicitly enable the demonstration."""
         await self.async_set_unique_id(DEMO_ID)
         self._abort_if_unique_id_configured()
         if user_input is None:
-            return self.async_show_form(step_id="user")
-        return self.async_create_entry(title=PRODUCT_NAME, data={})
+            schema = vol.Schema({
+                vol.Required(MODE, default=MODE_OBSERVE): SelectSelector(
+                    SelectSelectorConfig(
+                        options=[MODE_OBSERVE, MODE_SIMULATION],
+                        translation_key="operating_mode",
+                        mode=SelectSelectorMode.LIST,
+                    )
+                ),
+            })
+            return self.async_show_form(step_id="user", data_schema=schema)
+        return self.async_create_entry(title=PRODUCT_NAME, data={MODE: user_input[MODE]})
 
 
 class HeatingOptionsFlow(OptionsFlow):
     """Add rooms and circuits to the same draft store used by the panel."""
 
+    def _simulation_loaded(self):
+        return (
+            self.config_entry.state is ConfigEntryState.LOADED
+            and self.config_entry.data.get(MODE) != MODE_OBSERVE
+        )
+
     async def async_step_init(self, user_input=None):
+        if not self._simulation_loaded():
+            return self.async_abort(reason="observe_in_panel")
         return self.async_show_menu(step_id="init", menu_options=["room", "circuit"])
 
     def _choices(self, items):
@@ -51,6 +86,8 @@ class HeatingOptionsFlow(OptionsFlow):
         )
 
     async def async_step_room(self, user_input=None):
+        if not self._simulation_loaded():
+            return self.async_abort(reason="observe_in_panel")
         runtime = self.config_entry.runtime_data
         draft = runtime.configuration()
         error = {}
@@ -92,6 +129,8 @@ class HeatingOptionsFlow(OptionsFlow):
         )
 
     async def async_step_circuit(self, user_input=None):
+        if not self._simulation_loaded():
+            return self.async_abort(reason="observe_in_panel")
         runtime = self.config_entry.runtime_data
         draft = runtime.configuration()
         if not draft["rooms"]:

@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from homeassistant import loader
 from homeassistant.bootstrap import async_load_base_functionality
-from homeassistant.config_entries import SOURCE_USER, ConfigEntries, ConfigEntryState
+from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER, ConfigEntries, ConfigEntryState
 from homeassistant.const import ATTR_ENTITY_ID, EVENT_CALL_SERVICE
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResultType
@@ -59,7 +59,7 @@ class HeatingSimulationHATest(unittest.IsolatedAsyncioTestCase):
         result = await flow.async_init(DOMAIN, context={"source": SOURCE_USER})
         self.assertEqual(result["type"], FlowResultType.FORM)
         self.assertEqual(result["step_id"], "user")
-        result = await flow.async_configure(result["flow_id"], {})
+        result = await flow.async_configure(result["flow_id"], {"mode": "simulation"})
         self.assertEqual(result["type"], FlowResultType.CREATE_ENTRY)
         await self.hass.async_block_till_done()
         self.assertEqual(result["result"].state, ConfigEntryState.LOADED)
@@ -89,6 +89,133 @@ class HeatingSimulationHATest(unittest.IsolatedAsyncioTestCase):
             {ATTR_ENTITY_ID: self._entity_id(domain, key), **data},
             blocking=True,
         )
+
+    async def test_fresh_observe_entry_has_no_virtual_endpoints(self) -> None:
+        await self.hass.config_entries.async_remove(self.entry_id)
+        flow = self.hass.config_entries.flow
+        step = await flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+        result = await flow.async_configure(step["flow_id"], {"mode": "observe"})
+        await self.hass.async_block_till_done()
+        entry = result["result"]
+        self.assertIs(entry.state, ConfigEntryState.LOADED)
+        self.assertEqual((await entry.runtime_data.async_report())["bindings"], [])
+        self.assertEqual(entity_registry.async_entries_for_config_entry(
+            entity_registry.async_get(self.hass), entry.entry_id), [])
+        self.assertEqual(device_registry.async_entries_for_config_entry(
+            device_registry.async_get(self.hass), entry.entry_id), [])
+
+    async def test_failed_unload_keeps_legacy_mode(self) -> None:
+        entry = self.hass.config_entries.async_get_entry(self.entry_id)
+        self.hass.config_entries.async_update_entry(entry, data={})
+        runtime = entry.runtime_data
+        flow = self.hass.config_entries.flow
+        step = await flow.async_init(DOMAIN, context={
+            "source": SOURCE_RECONFIGURE, "entry_id": self.entry_id,
+        })
+        with patch.object(runtime, "async_quiesce", return_value=False):
+            result = await flow.async_configure(step["flow_id"], {})
+        self.assertEqual(result["reason"], "observe_unavailable")
+        self.assertIs(entry.state, ConfigEntryState.FAILED_UNLOAD)
+        self.assertEqual(dict(entry.data), {})
+        await self._stop_core()
+        self.hass = await self._start_core()
+        entry = self.hass.config_entries.async_get_entry(self.entry_id)
+        flow = self.hass.config_entries.flow
+        step = await flow.async_init(DOMAIN, context={
+            "source": SOURCE_RECONFIGURE, "entry_id": self.entry_id,
+        })
+        result = await flow.async_configure(step["flow_id"], {})
+        self.assertEqual(result["reason"], "reconfigure_successful")
+        self.assertEqual(dict(entry.data), {"mode": "observe"})
+
+    async def test_observe_keeps_device_with_another_identifier(self) -> None:
+        registry = device_registry.async_get(self.hass)
+        device, = device_registry.async_entries_for_config_entry(registry, self.entry_id)
+        shared = ("other_integration", "existing-device")
+        registry.async_update_device(device.id, new_identifiers=device.identifiers | {shared})
+        flow = self.hass.config_entries.flow
+        step = await flow.async_init(DOMAIN, context={
+            "source": SOURCE_RECONFIGURE, "entry_id": self.entry_id,
+        })
+        result = await flow.async_configure(step["flow_id"], {})
+        self.assertEqual(result["reason"], "reconfigure_successful")
+        self.assertEqual(registry.async_get(device.id).identifiers, {shared})
+        self.assertEqual(entity_registry.async_entries_for_config_entry(
+            entity_registry.async_get(self.hass), self.entry_id), [])
+
+    async def test_switch_legacy_entry_to_passive_observation(self) -> None:
+        entry = self.hass.config_entries.async_get_entry(self.entry_id)
+        self.hass.config_entries.async_update_entry(entry, data={})
+        original = entry.runtime_data.observer
+        entity = "sensor.test_external_temperature"
+        self.hass.states.async_set(entity, "20", {"unit_of_measurement": "°C"})
+        await original.async_bind({
+            "entity_id": entity, "kind": "room_temperature", "room_id": "Test room",
+            "max_age_seconds": 600,
+        })
+        await original.async_record_meter({
+            "meter_id": "test-meter", "measurement_boundary": "dwelling_import",
+            "timestamp": datetime.now().astimezone().isoformat(),
+            "cumulative_energy_kwh": 10, "display_resolution": 0.001,
+        })
+        before = await original.async_report()
+        self.assertTrue(any(b["source"] == "simulation" for b in before["bindings"]))
+        external = next(b for b in before["bindings"] if b["entity_id"] == entity)
+        self.assertTrue(before["meters"]["readings"])
+
+        await self._stop_core()
+        self.hass = await self._start_core()
+        entry = self.hass.config_entries.async_get_entry(self.entry_id)
+        self.assertEqual(dict(entry.data), {})
+        self.hass.states.async_set(entity, "21", {"unit_of_measurement": "°C"})
+        registry = entity_registry.async_get(self.hass)
+        retained = registry.async_get_or_create("sensor", DOMAIN, f"{self.entry_id}_unrelated",
+                                                config_entry=entry)
+        options = self.hass.config_entries.options
+        menu = await options.async_init(self.entry_id)
+        room_form = await options.async_configure(menu["flow_id"], {"next_step_id": "room"})
+        self.assertEqual(room_form["step_id"], "room")
+        flow = self.hass.config_entries.flow
+        step = await flow.async_init(DOMAIN, context={
+            "source": SOURCE_RECONFIGURE, "entry_id": self.entry_id,
+        })
+        self.assertEqual(step["step_id"], "reconfigure")
+        result = await flow.async_configure(step["flow_id"], {})
+        self.assertEqual(result["reason"], "reconfigure_successful")
+        await self.hass.async_block_till_done()
+        self.assertIs(entry.state, ConfigEntryState.LOADED)
+        self.assertEqual(dict(entry.data), {"mode": "observe"})
+        self.assertEqual(device_registry.async_entries_for_config_entry(
+            device_registry.async_get(self.hass), self.entry_id), [])
+        self.assertEqual(entity_registry.async_entries_for_config_entry(registry, self.entry_id), [retained])
+        stale = await options.async_configure(room_form["flow_id"], {
+            "name": "Stale room", "program_id": "comfort",
+        })
+        self.assertEqual(stale["reason"], "observe_in_panel")
+        self.assertEqual(self.hass.states.get(entity).state, "21")
+        observer = entry.runtime_data
+        self.assertEqual(observer.directory, original.directory)
+        report = await observer.async_report()
+        self.assertEqual(len(report["bindings"]), 1)
+        binding = report["bindings"][0]
+        for field in ("signal_id", "entity_id", "room_id", "max_age_seconds", "enabled"):
+            self.assertEqual(binding[field], external[field])
+        self.assertEqual(report["meters"], before["meters"])
+        self.assertTrue(observer.store.mappings(source="simulation"))
+        report_value = report["quality"][external["signal_id"]]["latest"]
+        self.assertEqual(report_value["value"], 21)
+        with self.assertRaisesRegex(HomeAssistantError, "Only observation"):
+            await self.hass.services.async_call(DOMAIN, "set_manual_supply", {
+                "installation_id": self.entry_id, "revision": 0, "setpoint_c": 30,
+            }, blocking=True)
+
+        await self._stop_core()
+        self.hass = await self._start_core()
+        entry = self.hass.config_entries.async_get_entry(self.entry_id)
+        self.assertIs(entry.state, ConfigEntryState.LOADED)
+        self.assertEqual((await entry.runtime_data.async_report())["bindings"], [binding])
+        self.assertEqual([item.entity_id for item in entity_registry.async_entries_for_config_entry(
+            entity_registry.async_get(self.hass), self.entry_id)], [retained.entity_id])
 
     async def test_config_flow_and_manual_cycle_use_only_virtual_entities(self) -> None:
         entries = entity_registry.async_entries_for_config_entry(

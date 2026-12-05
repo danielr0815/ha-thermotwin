@@ -1,4 +1,4 @@
-"""Home Assistant bridge for a synthetic heating cycle."""
+"""Home Assistant integration for passive observation and simulation."""
 
 from __future__ import annotations
 
@@ -6,15 +6,16 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from .const import DOMAIN
+from .const import DOMAIN, MODE, MODE_OBSERVE
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
 
+    from .observe_live import LiveObserver
     from .runtime import SimulationRuntime
 
-    SimulationConfigEntry = ConfigEntry[SimulationRuntime]
+    SimulationConfigEntry = ConfigEntry[SimulationRuntime | LiveObserver]
 
 PLATFORMS = ("sensor", "binary_sensor", "switch", "select", "button")
 
@@ -27,7 +28,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SimulationConfigEntry) -> bool:
-    """Restore the simulation and load its virtual entities."""
+    """Open the entry in its configured operating mode."""
     from homeassistant.const import EVENT_HOMEASSISTANT_CLOSE, EVENT_HOMEASSISTANT_STOP
     from homeassistant.core import callback
     from homeassistant.helpers.start import async_at_started
@@ -36,11 +37,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SimulationConfigEntry) -
     from .project_data import ProjectData
     from .runtime import SimulationCheckpoint, SimulationRuntime
 
-    # All demo entities share one virtual pump. Claim its writer before the first await.
+    # Claim the single installation before opening its project journals.
     panel = hass.data[DOMAIN]
     if panel.entry_id is not None:
         from homeassistant.exceptions import ConfigEntryError
-        raise ConfigEntryError("The simulated pump already has a controller")
+        raise ConfigEntryError("ThermoTwin already has a loaded installation")
     panel.entry_id = entry.entry_id
     entry.async_on_unload(lambda: panel.detach(hass))
     project = ProjectData(Path(hass.config.path(".storage")), entry.entry_id)
@@ -53,7 +54,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: SimulationConfigEntry) -
         lease.close()
 
     entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_CLOSE, close_project))
-    observer = LiveObserver(hass, entry.entry_id, project=project)
+    observe_only = entry.data.get(MODE) == MODE_OBSERVE
+    observer = LiveObserver(hass, entry.entry_id, project=project, observe_only=observe_only)
+    if observe_only:
+        entry.runtime_data = observer
+        await panel.async_register(hass)
+        await observer.async_start()
+        entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, observer.async_stop))
+        _remove_simulation_entities(hass, entry.entry_id)
+        return True
     runtime = entry.runtime_data = await SimulationRuntime.async_restore(
         hass, SimulationCheckpoint(hass, entry.entry_id, project=project),
         prepare_storage=observer.async_prepare_storage,
@@ -73,9 +82,39 @@ async def async_setup_entry(hass: HomeAssistant, entry: SimulationConfigEntry) -
     return True
 
 
+def _remove_simulation_entities(hass: HomeAssistant, entry_id: str) -> None:
+    """Remove only registry records owned by this entry's virtual device."""
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+    registry = er.async_get(hass)
+    devices = dr.async_get(hass)
+    simulation_identifier = (DOMAIN, entry_id)
+    for device in dr.async_entries_for_config_entry(devices, entry_id):
+        if simulation_identifier not in device.identifiers:
+            continue
+        entities = er.async_entries_for_device(registry, device.id, include_disabled_entities=True)
+        for entity in entities:
+            if (
+                entity.config_entry_id == entry_id
+                and entity.platform == DOMAIN
+                and entity.unique_id.startswith(f"{entry_id}_")
+            ):
+                registry.async_remove(entity.entity_id)
+        remaining_identifiers = device.identifiers - {simulation_identifier}
+        if remaining_identifiers or device.connections:
+            devices.async_update_device(device.id, new_identifiers=remaining_identifiers)
+        elif not er.async_entries_for_device(registry, device.id, include_disabled_entities=True):
+            devices.async_remove_device(device.id)
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: SimulationConfigEntry) -> bool:
     """Cancel ticking and save the exact current state before reload."""
+    from .observe_live import LiveObserver
+
     runtime = entry.runtime_data
+    if isinstance(runtime, LiveObserver):
+        await runtime.async_stop()
+        return True
     runtime.async_stop_timer()
     if not await runtime.async_quiesce(retire=True):
         runtime.async_start_timer()

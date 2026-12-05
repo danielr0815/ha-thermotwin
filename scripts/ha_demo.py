@@ -158,7 +158,7 @@ async def setup_simulation(hass: HomeAssistant) -> str:
     flow = hass.config_entries.flow
     result = await flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     require(result["type"] is FlowResultType.FORM, "Die Einrichtung zeigt kein Formular.")
-    result = await flow.async_configure(result["flow_id"], {})
+    result = await flow.async_configure(result["flow_id"], {"mode": "simulation"})
     require(result["type"] is FlowResultType.CREATE_ENTRY, "Die Einrichtung ist fehlgeschlagen.")
     entry = result["result"]
     await hass.async_block_till_done()

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from .observe_live import LiveObserver
+
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
@@ -11,4 +13,7 @@ if TYPE_CHECKING:
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: SimulationConfigEntry) -> dict:
-    return await entry.runtime_data.async_project_data("diagnostics", {})
+    runtime = entry.runtime_data
+    if isinstance(runtime, LiveObserver):
+        return {"mode": "observe", "bindings": len(runtime.bindings)}
+    return await runtime.async_project_data("diagnostics", {})

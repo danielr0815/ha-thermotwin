@@ -3,11 +3,20 @@
     "step": {
       "user": {
         "title": "Set up ThermoTwin",
-        "description": "Add two synthetic rooms with a virtual pump, valves, and window. The simulation starts paused. Use the buttons to advance it manually, or turn on Automatic simulation to run one simulated minute per real second. Open the [heating editor](/thermotwin) for weekly programs, assignments and effective targets."
+        "description": "OBSERVE passively records selected Home Assistant signals. Simulation is a separate mode for the virtual demo.",
+        "data": {
+          "mode": "Operating mode"
+        }
+      },
+      "reconfigure": {
+        "title": "Switch to OBSERVE",
+        "description": "Measurement journals and live signal bindings are retained. The virtual entities are removed from Home Assistant. Open ThermoTwin to view observations."
       }
     },
     "abort": {
-      "already_configured": "ThermoTwin is already configured."
+      "already_configured": "ThermoTwin is already configured.",
+      "already_observing": "OBSERVE is already active.",
+      "observe_unavailable": "The switch could not be completed. Check the integration status and try again after restarting Home Assistant."
     }
   },
   "entity": {
@@ -142,8 +151,12 @@
       }
     },
     "select": {
-      "room_program": {"name": "{room} heating program"},
-      "pump_mode": {"name": "Pump control mode"},
+      "room_program": {
+        "name": "{room} heating program"
+      },
+      "pump_mode": {
+        "name": "Pump control mode"
+      },
       "program": {
         "name": "Heating program",
         "state": {
@@ -204,7 +217,16 @@
       "save_failed": "Saving failed."
     },
     "abort": {
-      "no_rooms": "Add a room first."
+      "no_rooms": "Add a room first.",
+      "observe_in_panel": "Manage signal bindings in the ThermoTwin panel."
+    }
+  },
+  "selector": {
+    "operating_mode": {
+      "options": {
+        "observe": "OBSERVE (monitor readings)",
+        "simulation": "Simulation (virtual demo)"
+      }
     }
   }
 }

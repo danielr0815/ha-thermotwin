@@ -3,11 +3,20 @@
     "step": {
       "user": {
         "title": "ThermoTwin einrichten",
-        "description": "Fügt zwei synthetische Räume mit virtueller Pumpe, virtuellen Ventilen und einem virtuellen Fenster hinzu. Die Simulation startet pausiert. Mit den Tasten läuft sie schrittweise. In der automatischen Simulation entspricht eine Echtzeitsekunde einer simulierten Minute. Wochenprogramme, Zuordnungen und wirksame Sollwerte im [Heizungseditor](/thermotwin) öffnen."
+        "description": "OBSERVE erfasst ausgewählte Home-Assistant-Signale passiv. Die Simulation ist eine getrennte Betriebsart für die virtuelle Demo.",
+        "data": {
+          "mode": "Betriebsart"
+        }
+      },
+      "reconfigure": {
+        "title": "Zu OBSERVE wechseln",
+        "description": "Messjournale und echte Signalbindungen bleiben erhalten. Die virtuellen Entitäten werden aus Home Assistant entfernt. Die Messdatenansicht öffnet sich unter ThermoTwin."
       }
     },
     "abort": {
-      "already_configured": "ThermoTwin ist bereits eingerichtet."
+      "already_configured": "ThermoTwin ist bereits eingerichtet.",
+      "already_observing": "OBSERVE ist bereits aktiv.",
+      "observe_unavailable": "Der Wechsel konnte nicht abgeschlossen werden. Prüfe den Status der Integration und versuche es nach einem Neustart von Home Assistant erneut."
     }
   },
   "entity": {
@@ -142,8 +151,12 @@
       }
     },
     "select": {
-      "room_program": {"name": "Heizprogramm {room}"},
-      "pump_mode": {"name": "Pumpenansteuerung"},
+      "room_program": {
+        "name": "Heizprogramm {room}"
+      },
+      "pump_mode": {
+        "name": "Pumpenansteuerung"
+      },
       "program": {
         "name": "Heizprogramm",
         "state": {
@@ -204,7 +217,16 @@
       "save_failed": "Speichern fehlgeschlagen."
     },
     "abort": {
-      "no_rooms": "Zuerst einen Raum anlegen."
+      "no_rooms": "Zuerst einen Raum anlegen.",
+      "observe_in_panel": "Signalbindungen werden im ThermoTwin-Panel bearbeitet."
+    }
+  },
+  "selector": {
+    "operating_mode": {
+      "options": {
+        "observe": "OBSERVE (Messwerte beobachten)",
+        "simulation": "Simulation (virtuelle Demo)"
+      }
     }
   }
 }

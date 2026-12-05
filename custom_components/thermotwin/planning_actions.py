@@ -10,6 +10,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.service import async_register_admin_service
 
 from .const import DOMAIN
+from .observe_live import LiveObserver
 from .planning_api import training_job
 
 
@@ -21,6 +22,8 @@ def register(hass):
         if hass.data[DOMAIN].entry_id != entry_id or not entry or entry.state is not ConfigEntryState.LOADED:
             raise HomeAssistantError("Unknown heating installation")
         runtime = entry.runtime_data
+        if isinstance(runtime, LiveObserver):
+            raise HomeAssistantError("Only observation is available")
         user_id = call.context.user_id
         if user_id:
             user = await hass.auth.async_get_user(user_id)
