@@ -1,0 +1,18 @@
+homeassistant==2026.11.3
+pytest==9.0.2
+SQLAlchemy==2.0.54
+fnv-hash-fast==2.0.3
+home-assistant-frontend==20261028.8
+psutil-home-assistant==0.0.1
+Pillow==13.0.0
+# Eager imports for HA analytics onboarding and service descriptions.
+aiohasupervisor==0.8.1
+gazetteer-matcher==1.1.0
+ha-ffmpeg==3.2.2
+hassil==3.12.1
+home-assistant-intents==2026.10.27
+mutagen==1.48.1
+numpy==2.3.2
+pymicro-vad==1.0.1
+pyspeex-noise==1.0.2
+PyTurboJPEG==1.8.3

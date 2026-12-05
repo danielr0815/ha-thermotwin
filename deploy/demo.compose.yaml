@@ -1,0 +1,61 @@
+x-ha-image: &ha-image ghcr.io/home-assistant/home-assistant:2026.12.0@sha256:6bdeff76dcd53d628418b33bc58864c21cf908bedafdec045de0e9802fd431d1
+services:
+  homeassistant:
+    image: *ha-image
+    platform: linux/amd64
+    network_mode: none
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Berlin
+    volumes:
+      - type: bind
+        source: ${HEATING_DEMO_CONFIG:?Absoluten Pfad der migrierten Demo angeben}
+        target: /config
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../scripts/migrate_demo.py
+        target: /opt/heating/check_demo.py
+        read_only: true
+    entrypoint: ["/bin/sh", "-ec", "python3 /opt/heating/check_demo.py --check /config && exec /init"]
+  ha-socket:
+    image: *ha-image
+    platform: linux/amd64
+    network_mode: service:homeassistant
+    restart: unless-stopped
+    user: "${HEATING_DEMO_UID:-1000}:${HEATING_DEMO_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - type: bind
+        source: ${HEATING_DEMO_SOCKET_DIR:?Privates leeres Socketverzeichnis angeben}
+        target: /relay
+        bind:
+          create_host_path: false
+    entrypoint: ["/usr/bin/socat", "UNIX-LISTEN:/relay/ha.sock,fork,unlink-early,mode=0600", "TCP4:127.0.0.1:18123"]
+  loopback:
+    image: *ha-image
+    platform: linux/amd64
+    restart: unless-stopped
+    depends_on: [ha-socket]
+    networks: [demo]
+    ports: ["127.0.0.1:18123:18124"]
+    user: "${HEATING_DEMO_UID:-1000}:${HEATING_DEMO_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - type: bind
+        source: ${HEATING_DEMO_SOCKET_DIR:?Privates leeres Socketverzeichnis angeben}
+        target: /relay
+        read_only: true
+        bind:
+          create_host_path: false
+    entrypoint: ["/usr/bin/socat", "TCP4-LISTEN:18124,reuseaddr,fork,range=172.31.246.1/32", "UNIX-CONNECT:/relay/ha.sock"]
+networks:
+  demo:
+    ipam:
+      config:
+        - subnet: 172.31.246.0/28
+          gateway: 172.31.246.1

@@ -1,0 +1,23 @@
+.codex-artifacts/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+.env
+# Private Bestandsunterlagen und standortbezogene Planung.
+docs/references/local/
+docs/planung/
+
+# Private Konfiguration und Zugangsdaten einer lokalen Installation.
+.env.local
+thermotwin_compute.json
+compute-options.json
+*.token
+
+.playwright-mcp/
+node_modules/
+/private/
+secrets.yaml
+.storage/
+home-assistant_v2.db*

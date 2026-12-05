@@ -1,0 +1,10 @@
+{
+  "domain": "thermotwin",
+  "name": "ThermoTwin",
+  "after_dependencies": ["frontend"],
+  "codeowners": [],
+  "config_flow": true,
+  "integration_type": "device",
+  "iot_class": "calculated",
+  "version": "0.8.0"
+}

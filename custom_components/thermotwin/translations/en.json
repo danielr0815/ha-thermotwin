@@ -1,0 +1,210 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up ThermoTwin",
+        "description": "Add two synthetic rooms with a virtual pump, valves, and window. The simulation starts paused. Use the buttons to advance it manually, or turn on Automatic simulation to run one simulated minute per real second. Open the [heating editor](/thermotwin) for weekly programs, assignments and effective targets."
+      }
+    },
+    "abort": {
+      "already_configured": "ThermoTwin is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "room_temperature": {
+        "name": "Room temperature"
+      },
+      "floor_temperature": {
+        "name": "Floor temperature"
+      },
+      "neighbor_temperature": {
+        "name": "Neighboring room temperature"
+      },
+      "target_min": {
+        "name": "Minimum target temperature"
+      },
+      "target_nominal": {
+        "name": "Nominal target temperature"
+      },
+      "target_max": {
+        "name": "Maximum target temperature"
+      },
+      "target_deadline": {
+        "name": "Nominal target deadline"
+      },
+      "valve_opening": {
+        "name": "Valve opening"
+      },
+      "effective_flow": {
+        "name": "Effective flow (relative)"
+      },
+      "neighbor_valve_opening": {
+        "name": "Neighboring room valve opening"
+      },
+      "time": {
+        "name": "Simulation time"
+      },
+      "reason": {
+        "name": "Heating decision",
+        "state": {
+          "window_setback": "Setback during prolonged ventilation",
+          "window_reference": "Heating demand from ventilation reference",
+          "warming_up_valve": "Valve is opening",
+          "heating": "Heating pulse active",
+          "afterheat": "Floor releases residual heat",
+          "waiting_for_period": "Waiting for a heating period",
+          "target_reached": "Target temperature reached",
+          "upper_limit": "Upper temperature limit reached",
+          "temperature_unavailable": "Room temperature unavailable"
+        }
+      },
+      "neighbor_reason": {
+        "name": "Neighboring room heating decision",
+        "state": {
+          "window_setback": "Setback during prolonged ventilation",
+          "window_reference": "Heating demand from ventilation reference",
+          "warming_up_valve": "Valve is opening",
+          "heating": "Heating pulse active",
+          "afterheat": "Floor releases residual heat",
+          "waiting_for_period": "Waiting for a heating period",
+          "target_reached": "Target temperature reached",
+          "upper_limit": "Upper temperature limit reached",
+          "temperature_unavailable": "Room temperature unavailable"
+        }
+      },
+      "window_mode": {
+        "name": "Ventilation phase",
+        "state": {
+          "closed": "Closed",
+          "opening": "Verifying opening",
+          "short": "Short ventilation",
+          "long": "Prolonged ventilation",
+          "recovery": "Recovery after ventilation"
+        }
+      },
+      "afterheat": {
+        "name": "Residual floor heating"
+      },
+      "pulse_id": {
+        "name": "Heating pulse number"
+      },
+      "pulse_requested_seconds": {
+        "name": "Requested pulse duration"
+      },
+      "pulse_elapsed_seconds": {
+        "name": "Elapsed pump time"
+      },
+      "pulse_started_at": {
+        "name": "Pulse start time"
+      },
+      "pulse_finished_at": {
+        "name": "Pulse end time"
+      },
+      "neighbor_floor_temperature": {
+        "name": "Neighboring room floor temperature"
+      },
+      "neighbor_target_nominal": {
+        "name": "Neighboring room nominal target"
+      },
+      "neighbor_effective_flow": {
+        "name": "Neighboring room effective flow (relative)"
+      },
+      "window_opened_at": {
+        "name": "Window opening time"
+      },
+      "pulse_end_reason": {
+        "name": "Pulse end reason",
+        "state": {
+          "completed": "Scheduled duration completed",
+          "target_limit": "Temperature limit reached",
+          "restart": "Simulation restored"
+        }
+      }
+    },
+    "binary_sensor": {
+      "pump_on": {
+        "name": "Pump running"
+      },
+      "valve_command": {
+        "name": "Valve command"
+      },
+      "neighbor_valve_command": {
+        "name": "Neighboring room valve command"
+      }
+    },
+    "switch": {
+      "window_open": {
+        "name": "Virtual window"
+      },
+      "automatic": {
+        "name": "Automatic simulation"
+      }
+    },
+    "select": {
+      "room_program": {"name": "{room} heating program"},
+      "pump_mode": {"name": "Pump control mode"},
+      "program": {
+        "name": "Heating program",
+        "state": {
+          "comfort": "Weekly schedule",
+          "reduced": "Continuous setback"
+        }
+      },
+      "neighbor_program": {
+        "name": "Neighboring room heating program",
+        "state": {
+          "comfort": "Weekly schedule",
+          "reduced": "Continuous setback"
+        }
+      }
+    },
+    "button": {
+      "advance_second": {
+        "name": "Advance simulation 1 second"
+      },
+      "advance_minute": {
+        "name": "Advance simulation 1 minute"
+      },
+      "reset": {
+        "name": "Reset simulation"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure ThermoTwin",
+        "description": "Open the [heating editor](/thermotwin) for weekly programs, assignments and effective targets.",
+        "menu_options": {
+          "room": "Add room",
+          "circuit": "Add heating circuit"
+        }
+      },
+      "room": {
+        "title": "Add room",
+        "data": {
+          "name": "Room name",
+          "program_id": "Heating program",
+          "circuit_name": "First circuit name (optional)"
+        }
+      },
+      "circuit": {
+        "title": "Add heating circuit",
+        "data": {
+          "name": "Circuit name",
+          "room_id": "Room",
+          "valve_group": "Share valve with an existing circuit (optional)"
+        }
+      }
+    },
+    "error": {
+      "conflict": "Another edit was saved. Check your selection and confirm again.",
+      "invalid_input": "Check the name and assignment.",
+      "save_failed": "Saving failed."
+    },
+    "abort": {
+      "no_rooms": "Add a room first."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+services:
+  compute:
+    image: thermotwin-compute:0.8.0
+    build:
+      context: ..
+    network_mode: service:homeassistant
+    cpus: 2
+    mem_limit: 4g
+    pids_limit: 64
+    restart: unless-stopped
+    environment:
+      THERMOTWIN_COMPUTE_BIND: 127.0.0.1
+    volumes:
+      - type: bind
+        source: ${HEATING_COMPUTE_OPTIONS:?Privaten Pfad der Dienstoptionen angeben}
+        target: /data/options.json
+        read_only: true
+        bind:
+          create_host_path: false

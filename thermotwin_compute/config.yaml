@@ -1,0 +1,18 @@
+name: ThermoTwin Compute
+version: '0.8.0'
+slug: thermotwin_compute
+description: Lokaler Rechendienst für thermische Planung und Modellanpassung
+arch:
+  - amd64
+  - aarch64
+startup: services
+boot: auto
+init: true
+host_network: false
+homeassistant_api: false
+hassio_api: false
+watchdog: tcp://[HOST]:8766
+options:
+  token: null
+schema:
+  token: password

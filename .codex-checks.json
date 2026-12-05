@@ -1,0 +1,1397 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "m0": {
+      "commands": [
+        {
+          "name": "tests-2026-11-3",
+          "kind": "tests",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/tests-2026-11-3.xml"
+          ],
+          "timeout_seconds": 120,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-11-3.xml"
+            }
+          ]
+        },
+        {
+          "name": "zyklus-2026-11-3",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90
+        },
+        {
+          "name": "tests-2026-12-0",
+          "kind": "tests",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/tests-2026-12-0.xml"
+          ],
+          "timeout_seconds": 120,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-12-0.xml"
+            }
+          ]
+        },
+        {
+          "name": "zyklus-2026-12-0",
+          "argv": [
+            ".venv/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90
+        }
+      ],
+      "version_probes": [
+        [
+          ".venv/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ]
+      ]
+    },
+    "m1": {
+      "commands": [
+        {
+          "name": "tests-2026-11-3",
+          "kind": "tests",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/tests-2026-11-3.xml"
+          ],
+          "timeout_seconds": 180,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-11-3.xml"
+            }
+          ]
+        },
+        {
+          "name": "zyklus-2026-11-3",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90
+        },
+        {
+          "name": "tests-2026-12-0",
+          "kind": "tests",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/tests-2026-12-0.xml"
+          ],
+          "timeout_seconds": 180,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-12-0.xml"
+            }
+          ]
+        },
+        {
+          "name": "zyklus-2026-12-0",
+          "argv": [
+            ".venv/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90
+        },
+        {
+          "name": "editor-chromium",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-chromium.xml",
+            "tests/test_heating_panel.mjs"
+          ],
+          "timeout_seconds": 120,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-chromium.xml"
+            }
+          ]
+        },
+        {
+          "name": "editor-home-assistant-chromium",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-home-assistant-chromium.xml",
+            "tests/e2e_heating_ha.mjs"
+          ],
+          "env": {
+            "HEATING_HA_PYTHON": ".venv/bin/python"
+          },
+          "timeout_seconds": 180,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-home-assistant-chromium.xml"
+            }
+          ]
+        },
+        {
+          "name": "editor-home-assistant-2026-11-3",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-home-assistant-2026-11-3.xml",
+            "tests/e2e_heating_ha.mjs"
+          ],
+          "env": {
+            "HEATING_HA_PYTHON": ".codex-artifacts/m0/venv-2026.11.3/bin/python"
+          },
+          "timeout_seconds": 180,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-home-assistant-2026-11-3.xml"
+            }
+          ]
+        }
+      ],
+      "version_probes": [
+        [
+          ".venv/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          "node",
+          "--version"
+        ],
+        [
+          "node",
+          "-p",
+          "require(\"playwright/package.json\").version"
+        ]
+      ]
+    },
+    "m2": {
+      "commands": [
+        {
+          "name": "tests-2026-11-3",
+          "kind": "tests",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/tests-2026-11-3.xml"
+          ],
+          "timeout_seconds": 180,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-11-3.xml"
+            }
+          ]
+        },
+        {
+          "name": "zyklus-2026-11-3",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90
+        },
+        {
+          "name": "tests-2026-12-0",
+          "kind": "tests",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/tests-2026-12-0.xml"
+          ],
+          "timeout_seconds": 180,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-12-0.xml"
+            }
+          ]
+        },
+        {
+          "name": "zyklus-2026-12-0",
+          "argv": [
+            ".venv/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90
+        },
+        {
+          "name": "editor-chromium",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-chromium.xml",
+            "tests/test_heating_panel.mjs"
+          ],
+          "timeout_seconds": 120,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-chromium.xml"
+            }
+          ]
+        },
+        {
+          "name": "editor-home-assistant-chromium",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-home-assistant-chromium.xml",
+            "tests/e2e_heating_ha.mjs"
+          ],
+          "env": {
+            "HEATING_HA_PYTHON": ".venv/bin/python"
+          },
+          "timeout_seconds": 180,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-home-assistant-chromium.xml"
+            }
+          ]
+        },
+        {
+          "name": "editor-home-assistant-2026-11-3",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-home-assistant-2026-11-3.xml",
+            "tests/e2e_heating_ha.mjs"
+          ],
+          "env": {
+            "HEATING_HA_PYTHON": ".codex-artifacts/m0/venv-2026.11.3/bin/python"
+          },
+          "timeout_seconds": 180,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-home-assistant-2026-11-3.xml"
+            }
+          ]
+        },
+        {
+          "name": "beispieldatensatz",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.observe",
+            "{artifact_dir}/synthetisches-beispiel"
+          ],
+          "timeout_seconds": 30
+        }
+      ],
+      "version_probes": [
+        [
+          ".venv/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          "node",
+          "--version"
+        ],
+        [
+          "node",
+          "-p",
+          "require(\"playwright/package.json\").version"
+        ]
+      ]
+    },
+    "m3": {
+      "commands": [
+        {
+          "name": "tests-2026-11-3",
+          "kind": "tests",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/tests-2026-11-3.xml"
+          ],
+          "timeout_seconds": 300,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-11-3.xml"
+            }
+          ]
+        },
+        {
+          "name": "zyklus-2026-11-3",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90
+        },
+        {
+          "name": "tests-2026-12-0",
+          "kind": "tests",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/tests-2026-12-0.xml"
+          ],
+          "timeout_seconds": 300,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-12-0.xml"
+            }
+          ]
+        },
+        {
+          "name": "zyklus-2026-12-0",
+          "argv": [
+            ".venv/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90
+        },
+        {
+          "name": "editor-chromium",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-chromium.xml",
+            "tests/test_heating_panel.mjs"
+          ],
+          "timeout_seconds": 120,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-chromium.xml"
+            }
+          ]
+        },
+        {
+          "name": "editor-home-assistant-chromium",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-home-assistant-chromium.xml",
+            "tests/e2e_heating_ha.mjs"
+          ],
+          "env": {
+            "HEATING_HA_PYTHON": ".venv/bin/python"
+          },
+          "timeout_seconds": 180,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-home-assistant-chromium.xml"
+            }
+          ]
+        },
+        {
+          "name": "editor-home-assistant-2026-11-3",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-home-assistant-2026-11-3.xml",
+            "tests/e2e_heating_ha.mjs"
+          ],
+          "env": {
+            "HEATING_HA_PYTHON": ".codex-artifacts/m0/venv-2026.11.3/bin/python"
+          },
+          "timeout_seconds": 180,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-home-assistant-2026-11-3.xml"
+            }
+          ]
+        },
+        {
+          "name": "beispieldatensatz",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.observe",
+            "{artifact_dir}/synthetisches-beispiel"
+          ],
+          "timeout_seconds": 30
+        },
+        {
+          "name": "virtuelle-aktorpruefung",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.actuation"
+          ],
+          "timeout_seconds": 45
+        }
+      ],
+      "version_probes": [
+        [
+          ".venv/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          "node",
+          "--version"
+        ],
+        [
+          "node",
+          "-p",
+          "require(\"playwright/package.json\").version"
+        ]
+      ]
+    },
+    "m4": {
+      "commands": [
+        {
+          "name": "tests-2026-11-3",
+          "kind": "tests",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/tests-2026-11-3.xml"
+          ],
+          "timeout_seconds": 300,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-11-3.xml"
+            }
+          ]
+        },
+        {
+          "name": "zyklus-2026-11-3",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90
+        },
+        {
+          "name": "tests-2026-12-0",
+          "kind": "tests",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/tests-2026-12-0.xml"
+          ],
+          "timeout_seconds": 300,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-12-0.xml"
+            }
+          ]
+        },
+        {
+          "name": "zyklus-2026-12-0",
+          "argv": [
+            ".venv/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90
+        },
+        {
+          "name": "editor-chromium",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-chromium.xml",
+            "tests/test_heating_panel.mjs"
+          ],
+          "timeout_seconds": 120,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-chromium.xml"
+            }
+          ]
+        },
+        {
+          "name": "editor-home-assistant-chromium",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-home-assistant-chromium.xml",
+            "tests/e2e_heating_ha.mjs"
+          ],
+          "env": {
+            "HEATING_HA_PYTHON": ".venv/bin/python"
+          },
+          "timeout_seconds": 180,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-home-assistant-chromium.xml"
+            }
+          ]
+        },
+        {
+          "name": "editor-home-assistant-2026-11-3",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-home-assistant-2026-11-3.xml",
+            "tests/e2e_heating_ha.mjs"
+          ],
+          "env": {
+            "HEATING_HA_PYTHON": ".codex-artifacts/m0/venv-2026.11.3/bin/python"
+          },
+          "timeout_seconds": 180,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-home-assistant-2026-11-3.xml"
+            }
+          ]
+        },
+        {
+          "name": "beispieldatensatz",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.observe",
+            "{artifact_dir}/synthetisches-beispiel"
+          ],
+          "timeout_seconds": 30
+        },
+        {
+          "name": "virtuelle-aktorpruefung",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.actuation"
+          ],
+          "timeout_seconds": 45
+        },
+        {
+          "name": "thermischer-pruefstand",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.thermal"
+          ],
+          "timeout_seconds": 90
+        }
+      ],
+      "version_probes": [
+        [
+          ".venv/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          "node",
+          "--version"
+        ],
+        [
+          "node",
+          "-p",
+          "require(\"playwright/package.json\").version"
+        ]
+      ]
+    },
+    "m5": {
+      "commands": [
+        {
+          "name": "tests-2026-11-3",
+          "kind": "tests",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/tests-2026-11-3.xml"
+          ],
+          "timeout_seconds": 480,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-11-3.xml"
+            }
+          ]
+        },
+        {
+          "name": "zyklus-2026-11-3",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90
+        },
+        {
+          "name": "tests-2026-12-0",
+          "kind": "tests",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/tests-2026-12-0.xml"
+          ],
+          "timeout_seconds": 480,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-12-0.xml"
+            }
+          ]
+        },
+        {
+          "name": "zyklus-2026-12-0",
+          "argv": [
+            ".venv/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90
+        },
+        {
+          "name": "editor-chromium",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-chromium.xml",
+            "tests/test_heating_panel.mjs"
+          ],
+          "timeout_seconds": 120,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-chromium.xml"
+            }
+          ]
+        },
+        {
+          "name": "editor-home-assistant-chromium",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-home-assistant-chromium.xml",
+            "tests/e2e_heating_ha.mjs"
+          ],
+          "env": {
+            "HEATING_HA_PYTHON": ".venv/bin/python"
+          },
+          "timeout_seconds": 480,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-home-assistant-chromium.xml"
+            }
+          ]
+        },
+        {
+          "name": "editor-home-assistant-2026-11-3",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-home-assistant-2026-11-3.xml",
+            "tests/e2e_heating_ha.mjs"
+          ],
+          "env": {
+            "HEATING_HA_PYTHON": ".codex-artifacts/m0/venv-2026.11.3/bin/python"
+          },
+          "timeout_seconds": 480,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-home-assistant-2026-11-3.xml"
+            }
+          ]
+        },
+        {
+          "name": "beispieldatensatz",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.observe",
+            "{artifact_dir}/synthetisches-beispiel"
+          ],
+          "timeout_seconds": 30
+        },
+        {
+          "name": "virtuelle-aktorpruefung",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.actuation"
+          ],
+          "timeout_seconds": 45
+        },
+        {
+          "name": "thermischer-pruefstand",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.thermal"
+          ],
+          "timeout_seconds": 90
+        },
+        {
+          "name": "modellfreigabe-pruefstand",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.learning"
+          ],
+          "timeout_seconds": 420
+        }
+      ],
+      "version_probes": [
+        [
+          ".venv/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          "node",
+          "--version"
+        ],
+        [
+          "node",
+          "-p",
+          "require(\"playwright/package.json\").version"
+        ]
+      ]
+    },
+    "m6": {
+      "commands": [
+        {
+          "name": "tests-2026-11-3",
+          "kind": "tests",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/tests-2026-11-3.xml"
+          ],
+          "timeout_seconds": 750,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-11-3.xml"
+            }
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "zyklus-2026-11-3",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "tests-2026-12-0",
+          "kind": "tests",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/tests-2026-12-0.xml"
+          ],
+          "timeout_seconds": 750,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-12-0.xml"
+            }
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "zyklus-2026-12-0",
+          "argv": [
+            ".venv/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "editor-chromium",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-chromium.xml",
+            "tests/test_heating_panel.mjs"
+          ],
+          "timeout_seconds": 120,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-chromium.xml"
+            }
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "editor-home-assistant-chromium",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-home-assistant-chromium.xml",
+            "tests/e2e_heating_ha.mjs"
+          ],
+          "env": {
+            "HEATING_HA_PYTHON": ".venv/bin/python",
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 480,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-home-assistant-chromium.xml"
+            }
+          ]
+        },
+        {
+          "name": "editor-home-assistant-2026-11-3",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-home-assistant-2026-11-3.xml",
+            "tests/e2e_heating_ha.mjs"
+          ],
+          "env": {
+            "HEATING_HA_PYTHON": ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 480,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-home-assistant-2026-11-3.xml"
+            }
+          ]
+        },
+        {
+          "name": "beispieldatensatz",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.observe",
+            "{artifact_dir}/synthetisches-beispiel"
+          ],
+          "timeout_seconds": 30,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "virtuelle-aktorpruefung",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.actuation"
+          ],
+          "timeout_seconds": 45,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "thermischer-pruefstand",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.thermal"
+          ],
+          "timeout_seconds": 90,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "modellfreigabe-pruefstand",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.learning"
+          ],
+          "timeout_seconds": 420,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "vorausschauende-waermeplanung",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.planning"
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 90
+        }
+      ],
+      "version_probes": [
+        [
+          ".venv/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          "node",
+          "--version"
+        ],
+        [
+          "node",
+          "-p",
+          "require(\"playwright/package.json\").version"
+        ]
+      ]
+    },
+    "m7": {
+      "commands": [
+        {
+          "name": "tests-2026-11-3",
+          "kind": "tests",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/tests-2026-11-3.xml"
+          ],
+          "timeout_seconds": 750,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-11-3.xml"
+            }
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "zyklus-2026-11-3",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "tests-2026-12-0",
+          "kind": "tests",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/tests-2026-12-0.xml"
+          ],
+          "timeout_seconds": 750,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-12-0.xml"
+            }
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "zyklus-2026-12-0",
+          "argv": [
+            ".venv/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "editor-chromium",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-chromium.xml",
+            "tests/test_heating_panel.mjs"
+          ],
+          "timeout_seconds": 120,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-chromium.xml"
+            }
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "editor-home-assistant-chromium",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-home-assistant-chromium.xml",
+            "tests/e2e_heating_ha.mjs"
+          ],
+          "env": {
+            "HEATING_HA_PYTHON": ".venv/bin/python",
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 480,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-home-assistant-chromium.xml"
+            }
+          ]
+        },
+        {
+          "name": "editor-home-assistant-2026-11-3",
+          "argv": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "--test-reporter-destination=stdout",
+            "--test-reporter=junit",
+            "--test-reporter-destination={artifact_dir}/editor-home-assistant-2026-11-3.xml",
+            "tests/e2e_heating_ha.mjs"
+          ],
+          "env": {
+            "HEATING_HA_PYTHON": ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 480,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-home-assistant-2026-11-3.xml"
+            }
+          ]
+        },
+        {
+          "name": "beispieldatensatz",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.observe",
+            "{artifact_dir}/synthetisches-beispiel"
+          ],
+          "timeout_seconds": 30,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "virtuelle-aktorpruefung",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.actuation"
+          ],
+          "timeout_seconds": 45,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "thermischer-pruefstand",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.thermal"
+          ],
+          "timeout_seconds": 90,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "modellfreigabe-pruefstand",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.learning"
+          ],
+          "timeout_seconds": 420,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "vorausschauende-waermeplanung",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.planning"
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 90
+        },
+        {
+          "name": "standortpilot",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "scripts.pilot_report",
+            "--output",
+            "{artifact_dir}/standortpilot.json"
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 90
+        },
+        {
+          "name": "integration-ausliefern",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "scripts.release_bundle",
+            "{artifact_dir}/release",
+            "--requirements",
+            "requirements/ha-2026.12.0.txt"
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 90
+        },
+        {
+          "name": "lizenzen-vormonat",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "-m",
+            "scripts.release_bundle",
+            "{artifact_dir}/previous",
+            "--requirements",
+            "requirements/ha-2026.11.3.txt"
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 90
+        },
+        {
+          "name": "ha-os-app-vorbereiten",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "scripts.stage_compute_app",
+            "{artifact_dir}/addons/thermotwin_compute"
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 90
+        }
+      ],
+      "version_probes": [
+        [
+          ".venv/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          "node",
+          "--version"
+        ],
+        [
+          "node",
+          "-p",
+          "require(\"playwright/package.json\").version"
+        ]
+      ]
+    }
+  }
+}

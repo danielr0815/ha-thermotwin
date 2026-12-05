@@ -1,0 +1,79 @@
+create_override:
+  name: Heiztemperatur vorübergehend ändern
+  description: Legt eine befristete Ausnahme für die angegebenen Räume der Simulation an.
+  fields:
+    installation_id: &installation
+      name: Installation
+      required: true
+      selector:
+        config_entry:
+          integration: thermotwin
+    revision: &revision
+      name: Erwartete Revision
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 2147483647
+          mode: box
+    override:
+      name: Ausnahme mit Räumen, Beginn, Ende und Sollwerten
+      required: true
+      selector:
+        object:
+cancel_override:
+  name: Ausnahme beenden
+  fields:
+    installation_id: *installation
+    revision: *revision
+    override_id:
+      name: Kennung der Ausnahme
+      required: true
+      selector:
+        text:
+set_manual_supply:
+  name: Manuellen Vorlaufsollwert festhalten
+  fields:
+    installation_id: *installation
+    revision: *revision
+    setpoint_c:
+      name: Vorlaufsollwert
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 90
+          step: 0.1
+          unit_of_measurement: °C
+          mode: box
+set_operating_mode:
+  name: Betriebsart der virtuellen Anlage setzen
+  fields:
+    installation_id: *installation
+    revision: *revision
+    mode:
+      name: Betriebsart
+      required: true
+      selector:
+        select:
+          options: ["OFF", "OBSERVE", "READY", "CONTROL", "FALLBACK", "MANUAL"]
+    duration_s:
+      name: Dauer im Handbetrieb in Sekunden
+      selector:
+        number:
+          min: 1
+          max: 86400
+          mode: box
+request_training:
+  name: Virtuelles Modelltraining anfordern
+  fields:
+    installation_id: *installation
+    mode:
+      name: Art des Trainings
+      selector:
+        select:
+          options: ["incremental", "full"]
+    request_id:
+      name: Kennung für wiederholte Zustellung
+      selector:
+        text:

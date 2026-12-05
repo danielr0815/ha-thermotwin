@@ -1,0 +1,82 @@
+name: Home Assistant
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        core: ["2026.11.3", "2026.12.0"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private Ablageorte aus der Versionsverwaltung ausschließen
+        run: |
+          if test -n "$(git ls-files -- docs/references/local docs/planung .codex-artifacts private ':(glob)**/.storage/**' ':(glob)**/*.token' ':(glob)**/secrets.yaml' ':(glob)**/thermotwin_compute.json')"; then
+            echo "Der Git-Index enthält eine private Ablage oder Zugangsdaten."
+            exit 1
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14.7"
+      - name: Testumgebung installieren
+        run: python -m pip install -r requirements/ha-${{ matrix.core }}.txt
+      - name: Heizzyklus und Import prüfen
+        run: python -m pytest -q tests
+      - name: Heizzyklus in Home Assistant ausführen
+        run: python scripts/ha_demo.py
+      - name: Synthetischen OBSERVE-Datensatz auswerten
+        run: python -m examples.observe "$RUNNER_TEMP/observe-example"
+      - name: Virtuelle Aktorprüfung mit Verriegelung und Neustart
+        run: python -m examples.actuation
+      - name: Thermischen Prüfstand und freie Prognose prüfen
+        run: python -m examples.thermal
+      - name: Modellfreigabe auf der virtuellen Referenzanlage prüfen
+        run: python -m examples.learning
+      - name: Vorausschauenden Heizplan am virtuellen Aktor prüfen
+        run: python -m examples.planning
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Browsertests vorbereiten
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+      - name: Editor und Bedienweg in Home Assistant prüfen
+        env:
+          HEATING_HA_PYTHON: python
+        run: node --test tests/test_heating_panel.mjs tests/e2e_heating_ha.mjs
+      - name: Virtuellen Standortbericht und Installationspaket erstellen
+        run: |
+          python -m scripts.pilot_report --output "$RUNNER_TEMP/pilot.json"
+          python -m scripts.release_bundle "$RUNNER_TEMP/release" --requirements requirements/ha-${{ matrix.core }}.txt
+  compute:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: OCI- und HA-OS-Baukontext prüfen
+        run: |
+          python3 scripts/stage_compute_app.py "$RUNNER_TEMP/addons/thermotwin_compute"
+          docker build --tag thermotwin-compute:ci .
+          docker build --tag thermotwin-app:ci "$RUNNER_TEMP/addons/thermotwin_compute"
+      - name: Rechendienst ohne externes Netzwerk starten
+        run: |
+          set -eu
+          THERMOTWIN_COMPUTE_TOKEN=$(openssl rand -hex 32)
+          export THERMOTWIN_COMPUTE_TOKEN
+          docker run -d --name compute-ci --network none --cpus=2 --memory=4g -e THERMOTWIN_COMPUTE_TOKEN thermotwin-app:ci
+          trap 'docker stop compute-ci' EXIT
+          docker exec -i -e THERMOTWIN_COMPUTE_TOKEN compute-ci python3 - <<'PY'
+          import os, time, urllib.error, urllib.request
+          req = urllib.request.Request('http://127.0.0.1:8766/v1/health', headers={'Authorization': 'Bearer ' + os.environ['THERMOTWIN_COMPUTE_TOKEN']})
+          for attempt in range(20):
+              try:
+                  with urllib.request.urlopen(req, timeout=1) as response:
+                      assert response.status == 200
+                  break
+              except urllib.error.URLError:
+                  if attempt == 19:
+                      raise
+                  time.sleep(0.25)
+          PY

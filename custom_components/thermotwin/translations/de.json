@@ -1,0 +1,210 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "ThermoTwin einrichten",
+        "description": "Fügt zwei synthetische Räume mit virtueller Pumpe, virtuellen Ventilen und einem virtuellen Fenster hinzu. Die Simulation startet pausiert. Mit den Tasten läuft sie schrittweise. In der automatischen Simulation entspricht eine Echtzeitsekunde einer simulierten Minute. Wochenprogramme, Zuordnungen und wirksame Sollwerte im [Heizungseditor](/thermotwin) öffnen."
+      }
+    },
+    "abort": {
+      "already_configured": "ThermoTwin ist bereits eingerichtet."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "room_temperature": {
+        "name": "Raumtemperatur"
+      },
+      "floor_temperature": {
+        "name": "Bodentemperatur"
+      },
+      "neighbor_temperature": {
+        "name": "Temperatur im Nachbarraum"
+      },
+      "target_min": {
+        "name": "Mindest-Solltemperatur"
+      },
+      "target_nominal": {
+        "name": "Nominal-Solltemperatur"
+      },
+      "target_max": {
+        "name": "Maximale Solltemperatur"
+      },
+      "target_deadline": {
+        "name": "Frist für Nominal-Solltemperatur"
+      },
+      "valve_opening": {
+        "name": "Ventilöffnung"
+      },
+      "effective_flow": {
+        "name": "Wirksamer Durchfluss (relativ)"
+      },
+      "neighbor_valve_opening": {
+        "name": "Ventilöffnung im Nachbarraum"
+      },
+      "time": {
+        "name": "Simulationszeit"
+      },
+      "reason": {
+        "name": "Heizentscheidung",
+        "state": {
+          "window_setback": "Absenkung bei Langlüftung",
+          "window_reference": "Heizbedarf nach Lüftungsreferenz",
+          "warming_up_valve": "Ventil öffnet",
+          "heating": "Heizimpuls aktiv",
+          "afterheat": "Boden gibt Nachwärme ab",
+          "waiting_for_period": "Wartet auf Heizzeit",
+          "target_reached": "Solltemperatur erreicht",
+          "upper_limit": "Temperaturobergrenze erreicht",
+          "temperature_unavailable": "Raumtemperatur fehlt"
+        }
+      },
+      "neighbor_reason": {
+        "name": "Heizentscheidung im Nachbarraum",
+        "state": {
+          "window_setback": "Absenkung bei Langlüftung",
+          "window_reference": "Heizbedarf nach Lüftungsreferenz",
+          "warming_up_valve": "Ventil öffnet",
+          "heating": "Heizimpuls aktiv",
+          "afterheat": "Boden gibt Nachwärme ab",
+          "waiting_for_period": "Wartet auf Heizzeit",
+          "target_reached": "Solltemperatur erreicht",
+          "upper_limit": "Temperaturobergrenze erreicht",
+          "temperature_unavailable": "Raumtemperatur fehlt"
+        }
+      },
+      "window_mode": {
+        "name": "Lüftungsphase",
+        "state": {
+          "closed": "Geschlossen",
+          "opening": "Prüft Öffnung",
+          "short": "Kurzlüftung",
+          "long": "Langlüftung",
+          "recovery": "Erholung nach Lüftung"
+        }
+      },
+      "afterheat": {
+        "name": "Nachwärme des Bodens"
+      },
+      "pulse_id": {
+        "name": "Nummer des Heizimpulses"
+      },
+      "pulse_requested_seconds": {
+        "name": "Angeforderte Impulsdauer"
+      },
+      "pulse_elapsed_seconds": {
+        "name": "Bisherige Pumpenlaufzeit"
+      },
+      "pulse_started_at": {
+        "name": "Beginn des Heizimpulses"
+      },
+      "pulse_finished_at": {
+        "name": "Ende des Heizimpulses"
+      },
+      "neighbor_floor_temperature": {
+        "name": "Bodentemperatur im Nachbarraum"
+      },
+      "neighbor_target_nominal": {
+        "name": "Nominal-Solltemperatur im Nachbarraum"
+      },
+      "neighbor_effective_flow": {
+        "name": "Wirksamer Durchfluss im Nachbarraum (relativ)"
+      },
+      "window_opened_at": {
+        "name": "Zeitpunkt der Fensteröffnung"
+      },
+      "pulse_end_reason": {
+        "name": "Grund für das Impulsende",
+        "state": {
+          "completed": "Geplante Laufzeit erreicht",
+          "target_limit": "Temperaturgrenze erreicht",
+          "restart": "Simulation wiederhergestellt"
+        }
+      }
+    },
+    "binary_sensor": {
+      "pump_on": {
+        "name": "Pumpe läuft"
+      },
+      "valve_command": {
+        "name": "Ventilbefehl"
+      },
+      "neighbor_valve_command": {
+        "name": "Ventilbefehl im Nachbarraum"
+      }
+    },
+    "switch": {
+      "window_open": {
+        "name": "Virtuelles Fenster"
+      },
+      "automatic": {
+        "name": "Automatische Simulation"
+      }
+    },
+    "select": {
+      "room_program": {"name": "Heizprogramm {room}"},
+      "pump_mode": {"name": "Pumpenansteuerung"},
+      "program": {
+        "name": "Heizprogramm",
+        "state": {
+          "comfort": "Wochenprogramm",
+          "reduced": "Dauerhaft abgesenkt"
+        }
+      },
+      "neighbor_program": {
+        "name": "Heizprogramm im Nachbarraum",
+        "state": {
+          "comfort": "Wochenprogramm",
+          "reduced": "Dauerhaft abgesenkt"
+        }
+      }
+    },
+    "button": {
+      "advance_second": {
+        "name": "Simulation 1 Sekunde weiter"
+      },
+      "advance_minute": {
+        "name": "Simulation 1 Minute weiter"
+      },
+      "reset": {
+        "name": "Simulation zurücksetzen"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "ThermoTwin konfigurieren",
+        "description": "Wochenprogramme, Zuordnungen und wirksame Sollwerte im [Heizungseditor](/thermotwin) öffnen.",
+        "menu_options": {
+          "room": "Raum anlegen",
+          "circuit": "Heizkreis anlegen"
+        }
+      },
+      "room": {
+        "title": "Raum anlegen",
+        "data": {
+          "name": "Raumname",
+          "program_id": "Heizprogramm",
+          "circuit_name": "Name des ersten Heizkreises (optional)"
+        }
+      },
+      "circuit": {
+        "title": "Heizkreis anlegen",
+        "data": {
+          "name": "Name des Heizkreises",
+          "room_id": "Raum",
+          "valve_group": "Ventil mit bestehendem Kreis teilen (optional)"
+        }
+      }
+    },
+    "error": {
+      "conflict": "Eine andere Bearbeitung wurde gespeichert. Auswahl prüfen und erneut bestätigen.",
+      "invalid_input": "Bitte Namen und Zuordnung prüfen.",
+      "save_failed": "Speichern fehlgeschlagen."
+    },
+    "abort": {
+      "no_rooms": "Zuerst einen Raum anlegen."
+    }
+  }
+}

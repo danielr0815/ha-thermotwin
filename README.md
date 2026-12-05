@@ -1,0 +1,43 @@
+# ThermoTwin für Home Assistant
+
+Die Integration simuliert eine Anlage mit gemeinsamer Pumpe und langsam öffnenden Ventilen. Im Home-Assistant-Panel **ThermoTwin** lassen sich Räume und Heizkreise anlegen, Wochenprogramme bearbeiten und die wirksamen Solltemperaturen am laufenden Modell prüfen. Der Bereich **OBSERVE** zeigt, welche Eingangsdaten für eine Auswertung ausreichen. Dort lassen sich auch Wärmezählerstände erfassen.
+
+## Installieren und betreiben
+
+Die [M7-Anleitung](docs/entwicklung/m7.md) beschreibt die Installation aus dem ZIP, den getrennten Rechendienst als Container oder Home-Assistant-OS-App und den Betrieb mit Backup, Restore und Diagnose. Die CI-Matrix umfasst Home Assistant Core 2026.11.3 und 2026.12.0.
+
+## Demo öffnen
+
+[ThermoTwin im lokalen Home Assistant öffnen](http://127.0.0.1:18123/thermotwin)
+
+Nach dem lokalen Start beim ersten Besuch das Home-Assistant-Konto einrichten und den Link erneut öffnen. Beim Entwicklungsstart speichert die Demo Räume, Programme, Ausnahmen und den Simulationsstand unter `.codex-artifacts/ha-demo/`. Die [Docker-Compose-Demo](docs/entwicklung/m7.md#docker-compose-demo-auf-loopback) verwendet eine getrennte Kopie dieser Konfiguration.
+
+| Im Panel | Bedienung |
+|---|---|
+| Räume und Heizkreise | Als Administrator Räume und Komfortzonen anlegen. Jedem Kreis einen Primärraum zuweisen. Kreise mit derselben Ventilgruppe verwenden einen gemeinsamen virtuellen Aktor. |
+| Wochenprogramme | Ein Programm anlegen oder kopieren. Pro Schaltpunkt Wochentage, Ortszeit, Nominaltemperatur und die Abstände zur unteren und oberen Grenze eingeben. Programm den gewünschten Räumen zuordnen und die Auswirkung vor dem Speichern prüfen. |
+| Wochenansicht | Raum und Datum wählen. Die sieben lokalen Tage zeigen die wirksamen Sollwerte und Zeitgrenzen. |
+| Übersicht | Isttemperatur, wirksames Sollband und dessen Quelle sowie Pumpe, Ventilbefehl, Öffnung und Durchfluss ablesen. Über **Zeit vorspulen** den nächsten Zustand berechnen. |
+| Aktorprüfung | Als Administrator die virtuelle Anlage qualifizieren, Pumpenmodus und Startstrategie wählen, befristete Pläne testen und Verriegelung und Rückmeldungen prüfen. |
+| Thermisches Modell | Luft- und Bodenzustände beobachten, freie Temperaturprognosen bis 24 Stunden ausgeben und einen begrenzten Lernversuch mit virtuellen Aktoren durchführen. [M4-Anleitung](docs/entwicklung/m4.md) |
+| Modellanpassung und Freigabe | Mit virtuellen Aktoren Heizwirkung und Wärmeverlust schätzen, Kandidaten im Schattenbetrieb prüfen und die Modellversion wechseln. [M5-Anleitung](docs/entwicklung/m5.md) |
+| Wärmeplanung | Heizplan und Komfortgrenzen für 24, 48 oder 72 Stunden prüfen. Lüftungshinweise, Energiebilanz, Raummatrix und Konfigurationsarchiv öffnen. [M6-Anleitung](docs/entwicklung/m6.md) |
+| OBSERVE | Als Administrator Signale zuordnen, Datenabdeckung und Prognosestatus lesen oder eine Wärmezählerablesung mit Messgrenze und Anzeigeauflösung erfassen. |
+| Betrieb | Als Administrator die Aufbewahrung einstellen, die Größe der Projektkopien prüfen und eine pseudonymisierte Diagnose herunterladen. |
+| Ausnahmen | Einen befristeten Sollwert oder eine Party mit höherem Ziel für ausgewählte Räume planen. |
+
+## Lokal starten
+
+Im Projektverzeichnis mit Python 3.14.7 und `uv` die Umgebung einrichten und anschließend das Frontend starten.
+
+```bash
+uv venv --python 3.14.7 .venv
+uv pip sync --python .venv/bin/python requirements/ha-2026.12.0.txt
+.venv/bin/python scripts/ha_demo.py --serve
+```
+
+Der Server lauscht auf dem Loopback-Port 18123. `Strg+C` beendet ihn. Für den automatisierten M0-Referenzlauf in einem frischen temporären Home Assistant genügt `.venv/bin/python scripts/ha_demo.py`.
+
+[Virtuelle Aktorprüfung und lokaler Fallback](docs/entwicklung/m3.md) · [OBSERVE bedienen und Daten auswerten](docs/entwicklung/m2.md) · [Bedienbeispiel und M1-Prüfumfang](docs/entwicklung/m1.md) · [Erster Heizzyklus](docs/entwicklung/m0.md) · [Anforderungsmatrix](docs/entwicklung/traceability.csv)
+
+Der eigene Softwarecode steht unter Apache License 2.0. Projekttexte und Haushaltsunterlagen unterliegen dieser Softwarelizenz nicht. [Lizenztext](LICENSE)
