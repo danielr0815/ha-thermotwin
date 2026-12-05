@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "pump": "number.example_pump",
+  "outdoor": "sensor.example_outdoor_temperature",
+  "zones": {
+    "example_zone": {
+      "name": "Example zone",
+      "indoor": "sensor.example_zone_temperature",
+      "neighbor": "sensor.example_adjacent_temperature",
+      "windows": ["binary_sensor.example_window"],
+      "valves": {"number.example_valve": 1.0},
+      "models": {
+        "1": {"offset": 0.02, "outsideGap": 0.004, "slope": 0.08, "heatingRecent": 0.24},
+        "3": {"offset": 0.05, "outsideGap": 0.008, "slope": 0.18, "heatingRecent": 0.61}
+      }
+    }
+  }
+}

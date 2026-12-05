@@ -63,6 +63,17 @@ CREATE TABLE IF NOT EXISTS coverage (
 );
 CREATE INDEX IF NOT EXISTS coverage_by_window ON coverage (source, start, end);
 """
+_ROOM_FORECAST_SCHEMA = """
+CREATE TABLE IF NOT EXISTS room_forecast_config (
+    singleton INTEGER PRIMARY KEY CHECK (singleton = 1), data TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS room_forecast_ledger (
+    zone TEXT NOT NULL, horizon INTEGER NOT NULL, anchor TEXT NOT NULL,
+    target_end TEXT NOT NULL, data TEXT NOT NULL, actual REAL, settled INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (zone, horizon, anchor)
+);
+CREATE INDEX IF NOT EXISTS room_forecast_by_target ON room_forecast_ledger (target_end);
+"""
 _RETENTION_SCHEMA = (
     """CREATE TABLE IF NOT EXISTS observation_daily_counts (
         day TEXT NOT NULL, origin TEXT NOT NULL, quality TEXT NOT NULL, samples INTEGER NOT NULL,
@@ -279,6 +290,46 @@ class ObserveStore:
                 db.execute("PRAGMA user_version = 3")
             elif version != 3:
                 raise ValueError(f"unsupported OBSERVE database version {version}")
+
+    def initialize_room_forecasts(self):
+        with self._connection() as db:
+            db.executescript(f"BEGIN IMMEDIATE;{_ROOM_FORECAST_SCHEMA}")
+
+    def room_forecast_profile(self):
+        with self._connection() as db:
+            row = db.execute("SELECT data FROM room_forecast_config WHERE singleton=1").fetchone()
+            return json.loads(row["data"]) if row else None
+
+    def put_room_forecast_profile(self, profile):
+        with self._connection(write=True) as db:
+            if profile is None:
+                db.execute("DELETE FROM room_forecast_config WHERE singleton=1")
+            else:
+                db.execute("INSERT OR REPLACE INTO room_forecast_config VALUES (1, ?)", (_json(profile),))
+
+    def room_forecast_rows(self, cutoff, *, pending_before=None):
+        clause = "AND settled=0 AND target_end <= ?" if pending_before is not None else ""
+        args = (cutoff, pending_before) if pending_before is not None else (cutoff,)
+        with self._connection() as db:
+            rows = db.execute(
+                f"SELECT data,actual,settled FROM room_forecast_ledger "
+                f"WHERE target_end >= ? {clause} ORDER BY target_end,zone,horizon", args,
+            )
+            return [json.loads(row["data"]) | {"actual": row["actual"], "settled": bool(row["settled"])}
+                    for row in rows]
+
+    def save_room_forecast_tick(self, issued, completed, cutoff):
+        with self._connection(write=True) as db:
+            db.executemany(
+                "INSERT OR IGNORE INTO room_forecast_ledger(zone,horizon,anchor,target_end,data) VALUES (?,?,?,?,?)",
+                ((r["zone"], r["horizon"], r["anchor"], r["target_end"], _json(r)) for r in issued),
+            )
+            db.executemany(
+                "UPDATE room_forecast_ledger SET actual=?,settled=1 "
+                "WHERE zone=? AND horizon=? AND anchor=? AND settled=0",
+                ((actual, zone, horizon, anchor) for zone, horizon, anchor, actual in completed),
+            )
+            db.execute("DELETE FROM room_forecast_ledger WHERE target_end < ?", (cutoff,))
 
     @contextmanager
     def _connection(self, *, write: bool = False) -> Iterator[sqlite3.Connection]:

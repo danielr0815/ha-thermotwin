@@ -1392,6 +1392,49 @@
           "require(\"playwright/package.json\").version"
         ]
       ]
+    },
+    "room-forecast": {
+      "commands": [
+        {
+          "name": "pytest",
+          "kind": "tests",
+          "argv": [
+            "python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests",
+            "--junitxml={artifact_dir}/pytest.xml"
+          ],
+          "timeout_seconds": 240,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/pytest.xml"
+            }
+          ]
+        },
+        {
+          "name": "frontend",
+          "kind": "check",
+          "argv": [
+            "node",
+            "--test",
+            "tests/test_heating_panel.mjs"
+          ],
+          "timeout_seconds": 240
+        },
+        {
+          "name": "patch",
+          "kind": "check",
+          "argv": [
+            "git",
+            "diff",
+            "--check"
+          ],
+          "timeout_seconds": 20
+        }
+      ]
     }
   }
 }

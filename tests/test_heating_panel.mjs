@@ -6,6 +6,9 @@ const {chromium} = await import(process.env.HEATING_PLAYWRIGHT_MODULE ?? "playwr
 const script = await readFile(new URL(
   "../custom_components/thermotwin/frontend/heating-panel.js", import.meta.url,
 ));
+const forecastCard = await readFile(new URL(
+  "../custom_components/thermotwin/frontend/room-forecast-card.js", import.meta.url,
+));
 const html = `<!doctype html><meta name="viewport" content="width=device-width">
   <title>Heating panel test</title><script type="module" src="/heating-panel.js"></script>`;
 
@@ -16,8 +19,9 @@ async function withPanel(mode, scenario) {
     const page = await browser.newPage({viewport: {width: 425, height: 900}});
     page.setDefaultTimeout(7500);
     await page.route("https://heating.test/**", route => {
-      const asset = route.request().url().endsWith("/heating-panel.js");
-      return route.fulfill({contentType: asset ? "text/javascript" : "text/html", body: asset ? script : html});
+      const path = new URL(route.request().url()).pathname;
+      const asset = path === "/heating-panel.js" ? script : path === "/room-forecast-card.js" ? forecastCard : null;
+      return route.fulfill({contentType: asset ? "text/javascript" : "text/html", body: asset ?? html});
     });
     const errors = [];
     page.on("pageerror", error => errors.push(error));
@@ -330,4 +334,49 @@ test("non-admin has no actuator testing tab", async () => {
     await page.getByRole("button", {name: "Overview", exact: true}).waitFor();
     assert.equal(await page.getByRole("button", {name: "Actuator testing"}).count(), 0);
   });
+});
+
+test("Room forecast card aligns issued forecasts with observed target hours", async () => {
+  const browser = await chromium.launch({executablePath: process.env.HEATING_CHROMIUM_BINARY});
+  try {
+    const page = await browser.newPage();
+    await page.route("https://heating.test/**", route => {
+      const isScript = route.request().url().endsWith("/room-forecast-card.js");
+      return route.fulfill({
+        contentType: isScript ? "text/javascript" : "text/html",
+        body: isScript ? forecastCard : '<script type="module" src="/room-forecast-card.js"></script>',
+      });
+    });
+    await page.goto("https://heating.test/");
+    await page.evaluate(async () => {
+      await customElements.whenDefined("thermotwin-room-forecast");
+      const card = document.createElement("thermotwin-room-forecast");
+      card.setConfig({type: "custom:thermotwin-room-forecast"});
+      document.body.append(card);
+      card.hass = {
+        language: "de", config: {time_zone: "Europe/Berlin"}, connection: {},
+        async callWS(message) {
+          window.forecastCall = message;
+          const point = {zone: "study", name: "<Arbeitszimmer>", target_start: "2026-01-05T05:30:00Z"};
+          return {configured: true, profile: {}, rows: [
+            {...point, horizon: 1, predicted: 20.48, actual: 20.3, settled: true,
+              issued_at: "2026-01-05T05:30:00Z"},
+            {...point, horizon: 3, predicted: 19.52, actual: 20.3, settled: true,
+              issued_at: "2026-01-05T03:30:00Z"},
+            {...point, horizon: 3, predicted: 20.04, actual: null, settled: false,
+              target_start: "2026-01-05T06:30:00Z", issued_at: "2026-01-05T04:30:00Z"},
+          ]};
+        },
+      };
+    });
+    const measured = page.getByText("20,30 °C", {exact: true});
+    await measured.waitFor();
+    assert.match(await measured.locator("..").innerText(), /20,48 °C\s+19,52 °C\s+20,30 °C/);
+    await page.getByText("Ausstehend", {exact: true}).waitFor();
+    await page.getByRole("heading", {name: "<Arbeitszimmer>"}).waitFor();
+    assert.deepEqual(await page.evaluate(() => window.forecastCall), {type: "thermotwin/room_forecast"});
+    assert.equal(await page.getByRole("button", {name: "Profil speichern"}).count(), 0);
+  } finally {
+    await browser.close();
+  }
 });

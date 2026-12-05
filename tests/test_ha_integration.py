@@ -104,6 +104,21 @@ class HeatingSimulationHATest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(device_registry.async_entries_for_config_entry(
             device_registry.async_get(self.hass), entry.entry_id), [])
 
+        from unittest.mock import Mock
+        from custom_components.thermotwin.panel import handle_message
+        connection = Mock()
+        message = {"id": 1, "type": "thermotwin/room_forecast"}
+        connection.user.is_admin = False
+        await handle_message(self.hass, connection, message)
+        connection.send_error.assert_called_once_with(1, "unauthorized", "Insufficient permissions")
+        connection.send_result.assert_not_called()
+        connection.user.is_admin = True
+        await handle_message(self.hass, connection, message)
+        connection.send_result.assert_called_once_with(1, {"configured": False, "profile": None, "rows": []})
+        with patch.object(type(self.hass.services), "async_call") as service:
+            await entry.runtime_data._room_forecast_hour(datetime.now().astimezone())
+            service.assert_not_called()
+
     async def test_failed_unload_keeps_legacy_mode(self) -> None:
         entry = self.hass.config_entries.async_get_entry(self.entry_id)
         self.hass.config_entries.async_update_entry(entry, data={})

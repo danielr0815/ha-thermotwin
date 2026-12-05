@@ -16,8 +16,10 @@ from homeassistant.helpers.event import (
     async_track_state_change_event,
     async_track_state_report_event,
     async_track_time_interval,
+    async_track_utc_time_change,
 )
 
+from . import room_forecast
 from .const import DOMAIN
 from .observe_forecast import ForecastArchive
 from .observe_meter import MeterJournal
@@ -74,6 +76,8 @@ class LiveObserver:
         self.meters = MeterJournal(self.directory / "meters.sqlite3")
         self.forecasts = ForecastArchive(self.directory / "forecasts.sqlite3")
         self.store = ObserveStore(self.directory / "observe.sqlite3")
+        if self.observe_only:
+            self.store.initialize_room_forecasts()
         return self.store.mappings()
 
     async def async_prepare_storage(self):
@@ -126,6 +130,10 @@ class LiveObserver:
             self.cancel_observers.append(
                 self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self._renamed)
             )
+            if self.observe_only:
+                self.cancel_observers.append(
+                    async_track_utc_time_change(self.hass, self._room_forecast_hour, minute=0, second=0)
+                )
             await self.async_flush()
         except BaseException:
             self._unsubscribe_all()
@@ -220,6 +228,36 @@ class LiveObserver:
         async with self.lock:
             if not self.closed and not self.stop_at:
                 await self.async_flush(end=now)
+
+    async def _room_forecast_hour(self, scheduled):
+        async with self.lock:
+            if self.closed or self.stop_at or not self.observe_only:
+                return
+            anchor = scheduled.replace(minute=0, second=0, microsecond=0)
+            try:
+                await self.async_flush(end=anchor)
+                await project_job(
+                    self.hass, room_forecast.tick, self.store, list(self.bindings.values()),
+                    anchor,
+                )
+            except Exception:
+                _LOGGER.exception("Could not process passive room forecasts")
+
+    async def async_room_forecast(self, *, change=False, profile=None):
+        async with self.lock:
+            if not self.observe_only or self.closed or self.stop_at:
+                raise ValueError("Room forecasts are available only in the active OBSERVE mode")
+            if change:
+                normalized = room_forecast.validate_profile(profile) if profile is not None else None
+                await project_job(
+                    self.hass, self._save_room_forecast_profile, normalized, list(self.bindings.values()),
+                )
+            return await project_job(self.hass, room_forecast.report, self.store, datetime.now(timezone.utc))
+
+    def _save_room_forecast_profile(self, normalized, bindings):
+        if normalized:
+            normalized = room_forecast.bind_profile(normalized, bindings, self.store.room_forecast_profile())
+        self.store.put_room_forecast_profile(normalized)
 
     async def _renamed(self, event):
         old_name = event.data.get("old_entity_id")

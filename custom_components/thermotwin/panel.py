@@ -20,6 +20,7 @@ from .runtime import RevisionConflict
 
 PANEL_PATH = "thermotwin"
 ASSET = "/thermotwin_ui/heating-panel.js"
+FORECAST_ASSET = "/thermotwin_ui/room-forecast-card.js"
 
 
 class HeatingPanel:
@@ -39,8 +40,10 @@ class HeatingPanel:
                 path = Path(__file__).parent / "frontend" / "heating-panel.js"
                 await hass.http.async_register_static_paths(
                     [StaticPathConfig(ASSET, str(path), False),
+                     StaticPathConfig(FORECAST_ASSET, str(path.with_name("room-forecast-card.js")), False),
                      StaticPathConfig("/thermotwin_ui/planning-configuration.js", str(path.with_name("planning-configuration.js")), False)]
                 )
+                frontend.add_extra_js_url(hass, FORECAST_ASSET)
                 self._asset_registered = True
             if self.entry_id is not None and not self._panel_registered:
                 await panel_custom.async_register_panel(
@@ -79,6 +82,7 @@ def register(hass: HomeAssistant) -> None:
         "model": {vol.Required("action"): str, vol.Optional("revision", default=0): int,
                   vol.Optional("payload", default={}): dict},
         "observe": {},
+        "room_forecast": {vol.Optional("profile"): vol.Any(dict, None)},
         "observe_bind": {vol.Required("binding"): dict},
         "observe_meter": {vol.Required("reading"): dict},
         "controller": {
@@ -135,9 +139,20 @@ async def handle_message(hass, connection, msg: dict) -> None:
             if action == "get":
                 connection.send_result(msg["id"], {"mode": "observe", "can_admin": user.is_admin})
                 return
-            if action not in {"observe", "observe_bind", "observe_meter"}:
+            if action not in {"observe", "observe_bind", "observe_meter", "room_forecast"}:
                 connection.send_error(msg["id"], "observe_only", "Only observation is available")
                 return
+        if action == "room_forecast":
+            if not user.is_admin:
+                raise Unauthorized
+            if not isinstance(runtime, LiveObserver):
+                connection.send_error(msg["id"], "observe_only", "Room forecasts require OBSERVE mode")
+                return
+            result = await runtime.async_room_forecast(change="profile" in msg, profile=msg.get("profile"))
+            if not user.is_admin:
+                raise Unauthorized
+            connection.send_result(msg["id"], result)
+            return
         if not _allowed(user, POLICY_READ, entities):
             raise Unauthorized
         can_control = _allowed(user, POLICY_CONTROL, entities)

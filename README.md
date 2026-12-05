@@ -15,6 +15,18 @@ In einer HACS-Oberfläche lässt sich dieselbe URL unter **HACS → ⋮ → Benu
 
 Der Rechendienst für Modellanpassung und Planung lässt sich bei Bedarf separat verbinden. Die Betriebsanleitung erklärt die manuelle ZIP-Installation, den Dienst für Home Assistant Container und HA OS sowie Backup, Wiederherstellung und Diagnose. [Betriebsanleitung](docs/entwicklung/m7.md)
 
+### Raumtemperaturen passiv prognostizieren
+
+In **ThermoTwin → OBSERVE** kann ein Administrator ein [lokales Modellprofil](examples/room_forecast_profile.json) hinterlegen. Entitäten müssen als aktive OBSERVE-Signale passend gebunden sein. Die Beispielkoeffizienten sind synthetisch. Für die eigene Installation werden mit historischen Daten angepasste Koeffizienten benötigt. Das Profil und die Prognosehistorie speichert Home Assistant in seinem privaten OBSERVE-Journal. Das JSON-Literal `null` deaktiviert weitere Prognosen.
+
+Die Karte zeigt für jede Zielstunde die frühere Prognose mit einer und mit drei Stunden Vorlauf. Das gemessene Stundenmittel erscheint nach Ablauf derselben Zielstunde. Für ein bestehendes Heizungsdashboard diese Karte hinzufügen und das Dashboard neu laden.
+
+```yaml
+type: custom:thermotwin-room-forecast
+```
+
+Die Prognose verwendet bis zu drei abgeschlossene Stunden aus dem OBSERVE-Journal. Temperaturmittel sind zeitgewichtet, Befehle nach ihrer gleichzeitigen Dauer gewichtet. Die Karte kennzeichnet fehlende Messwerte und ausstehende Zielstunden. Eine verpasste Ausgabe wird nicht rückwirkend erzeugt. Die Funktion verarbeitet Beobachtungen und löst keine Heizbefehle aus.
+
 ### Bestehende Simulation auf OBSERVE umstellen
 
 Ab v0.9.0 unter **Einstellungen → Geräte & Dienste → ThermoTwin → ⋮ → Neu konfigurieren** den Wechsel zu **OBSERVE** bestätigen. ThermoTwin behält das Messjournal und die Zuordnungen zu echten Entitäten und entfernt seine virtuellen Entitäten. Die Betriebsart lässt sich über diesen Dialog einmalig umstellen.

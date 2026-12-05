@@ -1,3 +1,5 @@
+import "./room-forecast-card.js";
+
 const styles = `
   :host {
     display: block;
@@ -637,6 +639,7 @@ class ThermoTwinPanel extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    if (this.roomForecastCard) this.roomForecastCard.hass = hass;
     const lang = (hass.locale?.language ?? hass.language ?? "en").startsWith("de") ? 0 : 1;
     if (this.languageIndex !== lang) {
       this.languageIndex = lang;
@@ -1265,6 +1268,14 @@ class ThermoTwinPanel extends HTMLElement {
   }
 
   observe() {
+    const forecast = document.createElement("thermotwin-room-forecast");
+    if (this.live?.mode === "observe" && this.live?.can_admin) {
+      forecast.setConfig({configure: true});
+      forecast.hass = this._hass;
+      this.roomForecastCard = forecast;
+    } else {
+      forecast.hidden = true;
+    }
     this.observationSummary = node("div", {class: "observe-summary"});
     this.observationQuality = node("div", {class: "observe-table"});
     this.observationMeters = node("div");
@@ -1277,7 +1288,7 @@ class ThermoTwinPanel extends HTMLElement {
     this.renderObservationMeter();
     this.updateObservation();
     this.updateObservationStatus();
-    return node("div", {},
+    return node("div", {}, forecast,
       this.section("observeQuality", this.hint("observePassive"), this.observationSummary,
         node("div", {class: "actions"}, this.observationRefreshButton), this.observationStatus),
       this.section("observeBindings", this.observationQuality, this.observationBindingForm),
