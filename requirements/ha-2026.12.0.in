@@ -1,5 +1,5 @@
 homeassistant==2026.12.0
-pytest==9.0.2
+pytest==9.0.3
 SQLAlchemy==2.1.9
 fnv-hash-fast==2.0.3
 home-assistant-frontend==20261125.4
