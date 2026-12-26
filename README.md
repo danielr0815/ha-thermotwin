@@ -15,6 +15,12 @@ In einer HACS-Oberfläche lässt sich dieselbe URL unter **HACS → ⋮ → Benu
 
 Der Rechendienst für Modellanpassung und Planung lässt sich bei Bedarf separat verbinden. Die Betriebsanleitung erklärt die manuelle ZIP-Installation, den Dienst für Home Assistant Container und HA OS sowie Backup, Wiederherstellung und Diagnose. [Betriebsanleitung](docs/entwicklung/m7.md)
 
+### Nach einem Update
+
+Ab Version 0.11.1 registriert ThermoTwin die Prognosekarte und das Panel unter Adressen mit der installierten Versionsnummer. Home Assistant lädt beim nächsten Seitenaufruf nach dem Neustart automatisch die passenden Dateien. War das Dashboard während des Updates geöffnet, genügt ein normales Neuladen der Seite. Der Browsercache kann erhalten bleiben.
+
+Für die Karte genügt der unten gezeigte Kartentyp. Zusätzliche manuelle Einträge für ThermoTwin unter **Einstellungen → Dashboards → Ressourcen** können eine alte Fassung vor der aktuellen Karte laden. Prüfe bei abweichender Anzeige, ob dort noch eine manuell eingebundene Kopie steht.
+
 ### Raumtemperaturen passiv prognostizieren
 
 In **ThermoTwin → OBSERVE** kann ein Administrator ein [lokales Modellprofil](examples/room_forecast_profile.json) hinterlegen. Entitäten müssen als aktive OBSERVE-Signale passend gebunden sein. Die Beispielkoeffizienten sind synthetisch. Für die eigene Installation werden mit historischen Daten angepasste Koeffizienten benötigt. Das Profil und die Prognosehistorie speichert Home Assistant in seinem privaten OBSERVE-Journal. Das JSON-Literal `null` deaktiviert weitere Prognosen.

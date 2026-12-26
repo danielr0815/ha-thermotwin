@@ -112,12 +112,28 @@ class HeatingEditorTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn("press", reply["result"]["button"])
         self.assertIn("add_item", reply["result"]["todo"])
 
-    async def test_saved_third_room_controls_two_circuits_and_survives_restart(self):
+    async def test_frontend_advertises_manifest_versioned_assets_and_serves_legacy_aliases(self):
+        integration = Path(__file__).resolve().parents[1] / "custom_components" / "thermotwin"
+        version = json.loads((integration / "manifest.json").read_text())["version"]
+        base = f"/thermotwin_ui/{version}"
         panel = self.hass.data[frontend.DATA_PANELS]["thermotwin"]
         self.assertEqual(panel.sidebar_title, "ThermoTwin")
-        async with self.client.get(self.url + "/thermotwin_ui/heating-panel.js") as response:
-            self.assertEqual(response.status, 200)
-            self.assertIn("thermotwin-panel", await response.text())
+        self.assertEqual(panel.config["_panel_custom"]["module_url"], f"{base}/heating-panel.js")
+        extra_modules = self.hass.data[frontend.DATA_EXTRA_MODULE_URL].urls
+        self.assertEqual(
+            {url for url in extra_modules if url.startswith("/thermotwin_ui/")},
+            {f"{base}/room-forecast-card.js"},
+        )
+        for name in ("heating-panel.js", "room-forecast-card.js", "planning-configuration.js"):
+            expected = (integration / "frontend" / name).read_bytes()
+            for prefix in (base, "/thermotwin_ui"):
+                path = f"{prefix}/{name}"
+                async with self.client.get(self.url + path) as response:
+                    self.assertEqual(response.status, 200, msg=path)
+                    self.assertIn(response.content_type, {"application/javascript", "text/javascript"}, msg=path)
+                    self.assertEqual(await response.read(), expected, msg=path)
+
+    async def test_saved_third_room_controls_two_circuits_and_survives_restart(self):
         view = await self._call("get")
         cfg = view["config"]
         for room in cfg["rooms"]:

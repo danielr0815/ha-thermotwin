@@ -5,6 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 import probatio as vol
+from homeassistant import loader
 from homeassistant.auth.permissions.const import POLICY_CONTROL, POLICY_READ
 from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
@@ -19,8 +20,10 @@ from .observe_live import LiveObserver
 from .runtime import RevisionConflict
 
 PANEL_PATH = "thermotwin"
-ASSET = "/thermotwin_ui/heating-panel.js"
-FORECAST_ASSET = "/thermotwin_ui/room-forecast-card.js"
+ASSET_ROOT = "/thermotwin_ui"
+PANEL_ASSET = "heating-panel.js"
+FORECAST_ASSET = "room-forecast-card.js"
+ASSETS = (PANEL_ASSET, FORECAST_ASSET, "planning-configuration.js")
 
 
 class HeatingPanel:
@@ -28,7 +31,7 @@ class HeatingPanel:
 
     def __init__(self) -> None:
         self.entry_id: str | None = None
-        self._asset_registered = False
+        self._versioned_asset_root: str | None = None
         self._panel_registered = False
         self._lock = asyncio.Lock()
 
@@ -36,15 +39,22 @@ class HeatingPanel:
         async with self._lock:
             if self.entry_id is None or "frontend" not in hass.config.components:
                 return
-            if not self._asset_registered:
-                path = Path(__file__).parent / "frontend" / "heating-panel.js"
+            if self._versioned_asset_root is None:
+                integration = await loader.async_get_integration(hass, DOMAIN)
+                version = integration.version
+                if version is None:
+                    raise HomeAssistantError("ThermoTwin's manifest must specify a version")
+                versioned_root = f"{ASSET_ROOT}/{version}"
+                frontend_path = Path(__file__).parent / "frontend"
                 await hass.http.async_register_static_paths(
-                    [StaticPathConfig(ASSET, str(path), False),
-                     StaticPathConfig(FORECAST_ASSET, str(path.with_name("room-forecast-card.js")), False),
-                     StaticPathConfig("/thermotwin_ui/planning-configuration.js", str(path.with_name("planning-configuration.js")), False)]
+                    [
+                        StaticPathConfig(f"{root}/{name}", str(frontend_path / name), False)
+                        for root in (versioned_root, ASSET_ROOT)
+                        for name in ASSETS
+                    ]
                 )
-                frontend.add_extra_js_url(hass, FORECAST_ASSET)
-                self._asset_registered = True
+                frontend.add_extra_js_url(hass, f"{versioned_root}/{FORECAST_ASSET}")
+                self._versioned_asset_root = versioned_root
             if self.entry_id is not None and not self._panel_registered:
                 await panel_custom.async_register_panel(
                     hass,
@@ -52,7 +62,7 @@ class HeatingPanel:
                     frontend_url_path=PANEL_PATH,
                     sidebar_title=PRODUCT_NAME,
                     sidebar_icon="mdi:heating-coil",
-                    module_url=ASSET,
+                    module_url=f"{self._versioned_asset_root}/{PANEL_ASSET}",
                     require_admin=False,
                     config_panel_domain=DOMAIN,
                 )

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import {once} from "node:events";
 import {readFile} from "node:fs/promises";
+import {createServer} from "node:http";
 import {test} from "node:test";
 
 const {chromium} = await import(process.env.HEATING_PLAYWRIGHT_MODULE ?? "playwright");
@@ -383,6 +385,154 @@ test("Room forecast card aligns issued forecasts with observed target hours", as
     assert.equal(await page.getByRole("button", {name: "Profil speichern"}).count(), 0);
   } finally {
     await browser.close();
+  }
+});
+
+test("versioned frontend loads the current card and planning module with a warm legacy HTTP cache", async () => {
+  const {version} = JSON.parse(await readFile(new URL(
+    "../custom_components/thermotwin/manifest.json", import.meta.url,
+  )));
+  const currentBase = `/thermotwin_ui/${version}`;
+  const legacyBase = "/thermotwin_ui";
+  const cardName = "room-forecast-card.js";
+  const panelName = "heating-panel.js";
+  const planningName = "planning-configuration.js";
+  const tag = "thermotwin-room-forecast";
+  const assets = {
+    [cardName]: forecastCard,
+    [panelName]: script,
+    [planningName]: await readFile(new URL(
+      "../custom_components/thermotwin/frontend/planning-configuration.js", import.meta.url,
+    )),
+  };
+  const legacy = {
+    [cardName]: `customElements.define(${JSON.stringify(tag)}, class extends HTMLElement {
+      static cachedLegacy = true;
+    });`,
+    [planningName]: "export function mountConfiguration() { throw new Error('Legacy planning module'); }",
+  };
+  const requests = [];
+  let upgraded = false;
+  const server = createServer((request, response) => {
+    const path = request.url;
+    requests.push(path);
+    if (path === "/before" || path === "/cache-check" || path === "/after") {
+      const base = path === "/after" ? currentBase : legacyBase;
+      const names = path === "/after" ? [cardName, panelName] : [cardName, planningName];
+      response.writeHead(200, {
+        "Content-Type": "text/html",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; style-src 'unsafe-inline'",
+      });
+      response.end(`<!doctype html><title>Asset upgrade</title>${names.map(name =>
+        `<script type="module" src="${base}/${name}"></script>`).join("")}`);
+      return;
+    }
+    const slash = path.lastIndexOf("/");
+    const base = path.slice(0, slash);
+    const name = path.slice(slash + 1);
+    let asset;
+    if (base === legacyBase) asset = upgraded ? assets[name] : legacy[name];
+    if (upgraded && base === currentBase) asset = assets[name];
+    if (asset) {
+      response.writeHead(200, {"Content-Type": "text/javascript", "Cache-Control": "public, max-age=3600"});
+      response.end(asset);
+      return;
+    }
+    response.writeHead(404).end();
+  });
+  let browser;
+  try {
+    await once(server.listen(0, "127.0.0.1"), "listening");
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    browser = await chromium.launch({executablePath: process.env.HEATING_CHROMIUM_BINARY});
+    const page = await browser.newPage();
+    page.setDefaultTimeout(7500);
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+
+    await page.goto(`${origin}/before`);
+    assert.equal(await page.evaluate(tag => customElements.get(tag).cachedLegacy, tag), true);
+    assert.equal(requests.filter(path => path === `${legacyBase}/${cardName}`).length, 1);
+    assert.equal(requests.filter(path => path === `${legacyBase}/${planningName}`).length, 1);
+
+    // The origin now serves current aliases. Ordinary navigation must still see the fresh cached modules.
+    upgraded = true;
+    await page.goto(`${origin}/cache-check`);
+    assert.equal(await page.evaluate(tag => customElements.get(tag).cachedLegacy, tag), true);
+    assert.equal(requests.filter(path => path === `${legacyBase}/${cardName}`).length, 1);
+    assert.equal(requests.filter(path => path === `${legacyBase}/${planningName}`).length, 1);
+
+    await page.addInitScript(() => {
+      window.definitions = [];
+      const define = customElements.define.bind(customElements);
+      customElements.define = (name, constructor, options) => {
+        window.definitions.push({name, source: new Error().stack});
+        return define(name, constructor, options);
+      };
+    });
+    await page.goto(`${origin}/after`);
+    await page.evaluate(tag => {
+      const card = document.createElement(tag);
+      card.setConfig({type: `custom:${tag}`});
+      card.hass = {
+        locale: {language: "en"},
+        config: {time_zone: "UTC"},
+        async callWS({type}) {
+          if (type !== "thermotwin/room_forecast") throw new Error(type);
+          const current = Object.fromEntries(Array.from({length: 5}, (_, index) => {
+            const name = `Synthetic zone ${index + 1}`;
+            return [`zone_${index + 1}`, {name, measurement_key: `key-${index + 1}`, provisional: index >= 2}];
+          }));
+          return {configured: true, profile: {schema_version: 2}, current, rows: []};
+        },
+      };
+      const panel = document.createElement("thermotwin-panel");
+      document.body.append(card, panel);
+      panel.hass = {
+        locale: {language: "en"}, config: {time_zone: "UTC"},
+        async callWS({type}) {
+          if (type === "thermotwin/get") return {
+            config: {schema_version: 2, timezone: "UTC", rooms: [], programs: [], circuits: [], zones: [], overrides: []},
+            revision: 1, can_admin: true, can_control: false, automatic: false,
+            snapshot: {time: "2026-01-05T05:30:00Z", rooms: [], circuits: []},
+          };
+          if (type === "thermotwin/planning") return {
+            settings_revision: 1,
+            settings: {enabled: false, horizon_h: 24, budget_s: 5},
+            assistance: {air: {}, energy: {savings: {}, pump: {}}, ventilation_forecast: {episode_count: 0},
+              recommendations: [], settings: {anticipation: {}, air: {}, energy: {}}},
+          };
+          throw new Error(type);
+        },
+      };
+    }, tag);
+
+    const card = page.locator(tag);
+    await card.getByRole("heading", {name: "Synthetic zone 5", exact: true}).waitFor();
+    assert.equal(await card.count(), 1);
+    assert.equal(await card.locator(".zone").count(), 5);
+    assert.equal(await card.getByText("Provisional", {exact: true}).count(), 3);
+    await page.getByRole("button", {name: "Heat planning", exact: true}).click();
+    await page.getByRole("button", {name: "Load active configuration", exact: true}).waitFor();
+
+    const {definitions, registeredCards, scripts} = await page.evaluate(tag => ({
+      definitions: window.definitions,
+      registeredCards: window.customCards.filter(card => card.type === tag).length,
+      scripts: performance.getEntriesByType("resource")
+        .map(entry => new URL(entry.name).pathname).filter(path => path.endsWith(".js")).sort(),
+    }), tag);
+    assert.equal(registeredCards, 1);
+    for (const [name, asset] of [[tag, cardName], ["thermotwin-panel", panelName]]) {
+      const registrations = definitions.filter(entry => entry.name === name);
+      assert.equal(registrations.length, 1);
+      assert.ok(registrations[0].source.includes(`${origin}${currentBase}/${asset}:`), registrations[0].source);
+    }
+    assert.deepEqual(scripts, Object.keys(assets).map(name => `${currentBase}/${name}`).sort());
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser?.close();
+    if (server.listening) await new Promise(resolve => server.close(resolve));
   }
 });
 

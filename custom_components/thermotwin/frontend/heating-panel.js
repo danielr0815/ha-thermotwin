@@ -991,7 +991,7 @@ class ThermoTwinPanel extends HTMLElement {
       this.action("planSave", save), this.action("planResetDraft", () => { this.planningForm = null; this.planningAction("status"); }), evidence("planAudit", info.audit)));
     const configuration = node("div");
     content.append(this.section("planConfiguration", configuration));
-    import("/thermotwin_ui/planning-configuration.js").then(({mountConfiguration}) => {
+    import("./planning-configuration.js").then(({mountConfiguration}) => {
       if (configuration.isConnected) mountConfiguration(this, configuration);
     }).catch(error => { if (configuration.isConnected) this.showError(error); });
     return content;
