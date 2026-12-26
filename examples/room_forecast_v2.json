@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "pump": "number.example_pump",
+  "outdoor": "sensor.example_outdoor_temperature",
+  "fallback_outdoor": "sensor.example_weather_station",
+  "supply": "sensor.example_mixed_supply",
+  "power": {"pv": ["sensor.example_generation"]},
+  "circuits": {
+    "loop": {
+      "valve": "number.example_valve", "length_m": 60,
+      "return_sensor": "sensor.example_return", "flow_lph": 90
+    }
+  },
+  "zones": {
+    "example_zone": {
+      "name": "Example zone", "provisional": true,
+      "area_m2": 18, "height_m": 2.5,
+      "indoor": "sensor.example_zone_temperature",
+      "neighbor": "sensor.example_adjacent_temperature",
+      "windows": ["binary_sensor.example_window"],
+      "paths": {"loop": {"meters": 54, "own": true}},
+      "co2": "sensor.example_air",
+      "ventilation": {
+        "source": "pooled", "duration_min": 10,
+        "n_eff": 1, "n_eff_low": 0.5, "n_eff_high": 1.5,
+        "drop_k": 1.2, "recovery_k": 0.8,
+        "opening": {
+          "1": {"due": [0.5, 0.3, 0.7], "expected": [0.3, 0.1, 0.5]},
+          "3": {"due": [0.7, 0.4, 0.9], "expected": [0.6, 0.4, 0.8]}
+        }
+      },
+      "models": {
+        "1": {"intercept": 0.02, "air_delta": 0.12, "outside_10k": 0.04, "recent_own": 0.10, "floor_own": 0.03},
+        "3": {"intercept": 0.06, "air_delta": 0.23, "outside_10k": 0.08, "recent_own": 0.20, "floor_own": 0.08}
+      }
+    }
+  }
+}

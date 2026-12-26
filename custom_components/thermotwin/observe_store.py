@@ -294,6 +294,9 @@ class ObserveStore:
     def initialize_room_forecasts(self):
         with self._connection() as db:
             db.executescript(f"BEGIN IMMEDIATE;{_ROOM_FORECAST_SCHEMA}")
+            columns = {r["name"] for r in db.execute("PRAGMA table_info(room_forecast_ledger)")}
+            if "actual_opened" not in columns:
+                db.execute("ALTER TABLE room_forecast_ledger ADD COLUMN actual_opened INTEGER")
 
     def room_forecast_profile(self):
         with self._connection() as db:
@@ -312,10 +315,11 @@ class ObserveStore:
         args = (cutoff, pending_before) if pending_before is not None else (cutoff,)
         with self._connection() as db:
             rows = db.execute(
-                f"SELECT data,actual,settled FROM room_forecast_ledger "
+                f"SELECT data,actual,settled,actual_opened FROM room_forecast_ledger "
                 f"WHERE target_end >= ? {clause} ORDER BY target_end,zone,horizon", args,
             )
-            return [json.loads(row["data"]) | {"actual": row["actual"], "settled": bool(row["settled"])}
+            return [json.loads(row["data"]) | {"actual": row["actual"], "settled": bool(row["settled"]),
+                    "actual_opened": None if row["actual_opened"] is None else bool(row["actual_opened"])}
                     for row in rows]
 
     def save_room_forecast_tick(self, issued, completed, cutoff):
@@ -325,9 +329,10 @@ class ObserveStore:
                 ((r["zone"], r["horizon"], r["anchor"], r["target_end"], _json(r)) for r in issued),
             )
             db.executemany(
-                "UPDATE room_forecast_ledger SET actual=?,settled=1 "
+                "UPDATE room_forecast_ledger SET actual=?,actual_opened=?,settled=1 "
                 "WHERE zone=? AND horizon=? AND anchor=? AND settled=0",
-                ((actual, zone, horizon, anchor) for zone, horizon, anchor, actual in completed),
+                ((actual, opened[0] if opened else None, zone, horizon, anchor)
+                 for zone, horizon, anchor, actual, *opened in completed),
             )
             db.execute("DELETE FROM room_forecast_ledger WHERE target_end < ?", (cutoff,))
 

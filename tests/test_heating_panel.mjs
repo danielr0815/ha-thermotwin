@@ -26,7 +26,7 @@ async function withPanel(mode, scenario) {
     const errors = [];
     page.on("pageerror", error => errors.push(error));
     await page.goto("https://heating.test/");
-    await page.evaluate(async ({language, admin, control}) => {
+    await page.evaluate(async ({language, admin, control, forecastResult}) => {
       await customElements.whenDefined("thermotwin-panel");
       const config = {
         schema_version: 2, timezone: "Europe/Berlin", extra: {preserve: true}, zones: [], overrides: [],
@@ -51,10 +51,15 @@ async function withPanel(mode, scenario) {
       const panel = document.createElement("thermotwin-panel");
       document.body.append(panel);
       panel.hass = {
-        locale: {language},
+        locale: {language}, config: {time_zone: "Europe/Berlin"},
         async callWS(message) {
           window.calls.push(structuredClone(message));
-          if (message.type === "thermotwin/observe") {
+          if (forecastResult && message.type === "thermotwin/get") return {mode: "observe", can_admin: admin};
+          if (forecastResult && message.type === "thermotwin/room_forecast") {
+            if (message.profile) forecastResult.profile = message.profile;
+            return structuredClone(forecastResult);
+          }
+          if (["thermotwin/observe", "thermotwin/observe_bind"].includes(message.type)) {
             return {mode: "OBSERVE", start: "2026-01-05T05:30:00Z", end: "2026-01-05T06:30:00Z",
               bindings: [], quality: {}, meters: {readings: [], intervals: []},
               forecasts: {status: "missing"}, physical_control_enabled: false};
@@ -379,4 +384,101 @@ test("Room forecast card aligns issued forecasts with observed target hours", as
   } finally {
     await browser.close();
   }
+});
+
+test("OBSERVE v2 separates sensor identities and shows issued forecasts, measured errors and airing estimates", async () => {
+  const ventilation = {status: "expected", ppm: 1150, threshold_at: "2026-10-25T01:15:00Z",
+    probability: 0.4, duration_min: 7, drop_ppm: 380, drop_k: 0.6, recovery_k: 0.3,
+    loss_wh: 130, expected_wh: 52, low_wh: 12, high_wh: 82, source: "pooled"};
+  const study = {zone: "study", name: "Study", measurement_key: "study-new", revision: "synthetic",
+    target_start: "2026-10-25T01:00:00Z", target_end: "2026-10-25T02:00:00Z"};
+  const report = {
+    configured: true,
+    profile: {schema_version: 2},
+    current: {
+      study: {name: "Study", measurement_key: "study-new", mode: "heating", indoor: 20.8, ppm: 950,
+        outside_source: "primary", quality: [], ventilation: {1: ventilation, 3: {status: "below"}}},
+      hall: {name: "Hall", measurement_key: null, provisional: true, mode: "unknown", indoor: null,
+        ppm: null, outside_source: "fallback", quality: ["no_co2", "missing_required"]},
+    },
+    rows: [
+      {...study, horizon: 1, predicted: 20.54, issued_at: "2026-10-25T01:00:05Z",
+        comparison: null, persistence: 20.35, quiet: 20.21, ventilation, actual: null, actual_opened: null,
+        settled: false},
+      {...study, horizon: 1, predicted: 20.1, issued_at: "2026-10-25T00:00:04Z",
+        target_start: "2026-10-25T00:00:00Z", target_end: "2026-10-25T01:00:00Z",
+        persistence: 20.05, ventilation, actual: 20.4, settled: true},
+      {...study, horizon: 3, predicted: 20.6, issued_at: "2026-10-24T23:00:03Z", comparison: 20.7,
+        ventilation, actual: 20.45, actual_opened: true, settled: true},
+      {...study, horizon: 1, measurement_key: "study-old", predicted: 22.42,
+        issued_at: "2026-10-25T01:00:06Z", comparison: 22.2, actual: 22.45, settled: true},
+      {zone: "legacy", name: "Legacy room", measurement_key: "legacy", target_start: study.target_start,
+        target_end: study.target_end, horizon: 1, predicted: 21, issued_at: study.target_start,
+        actual: 21.3, actual_opened: null, settled: true},
+    ],
+  };
+  await withPanel({language: "en", admin: true, forecastResult: report}, async page => {
+    const card = page.locator("thermotwin-room-forecast");
+    const studyZone = card.locator(".zone").filter({has: page.getByRole("heading", {name: "Study", exact: true})});
+    const hallZone = card.locator(".zone").filter({has: page.getByRole("heading", {name: "Hall", exact: true})});
+    await studyZone.getByText("20.54 °C", {exact: true}).waitFor();
+    await hallZone.getByText("CO₂ reading unavailable", {exact: true}).waitFor();
+    await hallZone.getByText("Provisional", {exact: true}).waitFor();
+    assert.equal(await studyZone.getByText("22.42 °C", {exact: true}).count(), 0);
+    const one = studyZone.locator(".forecast").filter({has: page.getByRole("heading", {name: "1 h forecast", exact: true})});
+    const three = studyZone.locator(".forecast").filter({has: page.getByRole("heading", {name: "3 h forecast", exact: true})});
+    await one.locator(":scope > dl").getByText("Pending", {exact: true}).waitFor();
+    await one.getByText("20.40 °C", {exact: true}).waitFor();
+    await one.getByText("0.30 K", {exact: true}).waitFor();
+    await three.getByText("20.45 °C", {exact: true}).waitFor();
+    await three.getByText("0.15 K", {exact: true}).waitFor();
+    const issued = one.locator('time[datetime="2026-10-25T01:00:05Z"]');
+    assert.match(await issued.textContent(), /02:00:05 GMT\+1/);
+    const previousHour = one.locator('time[datetime="2026-10-25T00:00:04Z"]');
+    assert.match(await previousHour.textContent(), /02:00:04 GMT\+2/);
+    await one.getByText("Reference forecasts", {exact: true}).click();
+    await one.getByText("Last hourly reading", {exact: true}).waitFor();
+    await one.getByText("Quiet conditions forecast", {exact: true}).waitFor();
+    assert.equal(await one.getByText("Earlier model", {exact: true}).count(), 0);
+    await three.getByText("Reference forecasts", {exact: true}).click();
+    await three.getByText("20.70 °C", {exact: true}).waitFor();
+    await three.getByText("Airing estimate at issue", {exact: true}).click();
+    await three.getByText("Confirmed", {exact: true}).waitFor();
+    const airing = studyZone.locator(".airing").filter({hasText: "In 1 h · CO₂ threshold expected"});
+    await airing.locator("summary").click();
+    await airing.getByText("52 Wh", {exact: true}).waitFor();
+    await airing.getByText("12 Wh – 82 Wh", {exact: true}).waitFor();
+    await airing.getByText("40%", {exact: true}).waitFor();
+    await studyZone.getByText("Forecast history", {exact: true}).click();
+    await studyZone.getByText("1 h forecast · 20.10 °C", {exact: true}).waitFor();
+    await card.getByText("Earlier forecasts", {exact: true}).click();
+    await card.getByRole("heading", {name: "Legacy room", exact: true}).waitFor();
+    assert.equal(await studyZone.evaluate(zone => zone.scrollWidth <= zone.clientWidth), true);
+
+    await card.getByText("Local model profile (JSON)", {exact: true}).click();
+    const profile = card.getByRole("textbox", {name: "Local model profile (JSON)"});
+    assert.deepEqual(JSON.parse(await profile.inputValue()), {schema_version: 2});
+    await profile.fill(JSON.stringify({schema_version: 2, test_only: true}));
+    await card.getByRole("button", {name: "Save profile"}).click();
+    await card.getByText("Profile saved.", {exact: true}).waitFor();
+    assert.deepEqual(await page.evaluate(() => window.calls.find(call => call.profile)?.profile),
+      {schema_version: 2, test_only: true});
+  });
+});
+
+test("OBSERVE signal bindings offer CO₂ and power with their units", async () => {
+  await withPanel({language: "de", admin: true, forecastResult: {configured: false, profile: null, rows: []}}, async page => {
+    await page.getByRole("heading", {name: "Signalbindungen"}).waitFor();
+    const signal = page.getByLabel("Signalart");
+    const entity = page.getByLabel("HA-Entität");
+    for (const [label, entityId] of [["CO₂-Konzentration (ppm)", "sensor.synthetic_co2"],
+      ["Leistung (W)", "sensor.synthetic_power"]]) {
+      await signal.selectOption({label});
+      await entity.fill(entityId);
+      await page.getByRole("button", {name: "Bindung speichern"}).click();
+    }
+    const writes = await page.evaluate(() => window.calls.filter(call => call.type === "thermotwin/observe_bind"));
+    assert.deepEqual(writes.map(call => [call.binding.kind, call.binding.entity_id]),
+      [["co2", "sensor.synthetic_co2"], ["power", "sensor.synthetic_power"]]);
+  });
 });

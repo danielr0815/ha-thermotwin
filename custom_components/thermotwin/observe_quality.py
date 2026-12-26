@@ -155,6 +155,9 @@ def _normalize(event: dict, mapping: dict) -> _Sample:
         elif unit == "K":
             value -= 273.15
         unit = "°C"
+    elif mapping["kind"] == "co2":
+        if unit != "ppm" or not 250 <= value <= 100_000:
+            return _Sample(at, event, None, unit, "invalid_co2")
     elif not isinstance(unit, str) or not unit.strip():
         if mapping.get("dimensionless") is not True:
             return _Sample(at, event, None, unit, "missing_unit")

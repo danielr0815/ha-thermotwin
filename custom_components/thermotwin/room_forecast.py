@@ -8,6 +8,9 @@ import re
 from datetime import datetime, timedelta, timezone
 from math import isfinite
 
+from . import room_profile
+from .room_thermal import frame, heat_inputs, predict, thermal_features
+from .room_ventilation import predict_ventilation
 from .observe_quality import _collect, utc, utc_text
 
 HOUR = timedelta(hours=1)
@@ -35,8 +38,12 @@ def _entity(value):
 
 def validate_profile(profile):
     """Validate all inputs and strip keys extraneous to runtime."""
+    if isinstance(profile, dict) and profile.get("schema_version") == 2:
+        result = room_profile.validate_v2(profile, _entity, _number, validate_profile)
+        required_entities(result)
+        return result
     if not isinstance(profile, dict) or profile.get("schema_version") != 1:
-        raise ValueError("Expected room forecast profile schema 1")
+        raise ValueError("Expected room forecast profile schema 1 or 2")
     zones = profile.get("zones")
     if not isinstance(zones, dict) or not 1 <= len(zones) <= 16:
         raise ValueError("Configure between one and sixteen forecast zones")
@@ -87,6 +94,9 @@ def required_entities(profile):
 
     add(profile["pump"], "pump_command")
     add(profile["outdoor"], "outdoor_temperature")
+    if profile.get("schema_version") == 2:
+        room_profile.roles(profile, add, required_entities)
+        return result
     for zone in profile["zones"].values():
         add(zone["indoor"], "room_temperature")
         add(zone["neighbor"], "room_temperature")
@@ -109,6 +119,13 @@ def bind_profile(profile, bindings, previous=None):
     ]
     active = {b["signal_id"]: b for b in eligible}
     selected, invalid = {}, []
+    optional = set()
+    if profile.get("schema_version") == 2:
+        required = {profile["pump"], profile["outdoor"]}
+        for zone in profile["zones"].values():
+            required.update([zone["indoor"], *zone["windows"]])
+            required.update(profile["circuits"][k]["valve"] for k, part in zone["paths"].items() if part["own"])
+        optional = expected.keys() - required
     for entity, kind in expected.items():
         pinned = active.get(prior_signals.get(entity))
         if prior_roles.get(entity) == kind and pinned and pinned["kind"] == kind:
@@ -117,6 +134,14 @@ def bind_profile(profile, bindings, previous=None):
         candidates = [
             b["signal_id"] for b in eligible if b["entity_id"] == entity and b["kind"] == kind
         ]
+        # Missing optional sources degrade to a neutral feature. Never quietly
+        # switch a previously pinned identity to a replacement sensor.
+        if entity in optional:
+            if entity in prior_signals and prior_roles.get(entity) == kind:
+                selected[entity] = prior_signals[entity]
+                continue
+            if not candidates:
+                continue
         if len(candidates) != 1 or prior_roles.get(entity) == kind and entity in prior_signals:
             invalid.append(entity)
         else:
@@ -141,7 +166,7 @@ def _policy(mapping):
     return adapt(mapping) | {"config_history": [adapt(p) for p in mapping["config_history"]]}
 
 
-def _spans(store, bindings, start, end):
+def _spans(store, bindings, start, end, samples=None):
     selected = {b["signal_id"]: b for b in bindings}
     if not selected:
         return {}
@@ -154,6 +179,13 @@ def _spans(store, bindings, start, end):
     ]
     coverage = [c for c in coverage if c["source_kind"] == "ha_live" and c["origin"] == "observed"]
     timelines = _collect([_policy(m) for m in mappings], events, coverage, start, end)
+    if samples is not None:
+        for key, timeline in timelines.items():
+            if selected[key]["kind"] == "co2":
+                samples[selected[key]["input_entity"]] = [
+                    s for p in timeline.periods if p.binding.mapping["kind"] == "co2"
+                    for s in p.binding.samples if s.at < end
+                ]
     return {
         selected[key]["input_entity"]: [
             span for period in timeline.periods
@@ -242,17 +274,23 @@ def forecast_features(spans, profile, zone, anchor):
     }
 
 
-def _issue(store, config, bindings, anchor):
-    if config is None:
-        return []
+def _selected(config, bindings):
     expected = required_entities(config)
     by_id = {b["signal_id"]: b for b in bindings if b["enabled"] and b["source"] == SOURCE
              and b["origin"] == "observed"}
-    selected = {
+    return {
         entity: dict(by_id[signal], input_entity=entity)
         for entity, signal in config["signal_ids"].items()
         if signal in by_id and by_id[signal]["kind"] == expected[entity]
     }
+
+
+def _issue(store, config, bindings, anchor):
+    if config is None:
+        return []
+    selected = _selected(config, bindings)
+    if config.get("schema_version") == 2:
+        return _evaluate(store, config, selected, anchor, issue=True)[0]
     spans = _spans(store, selected.values(), anchor - 3 * HOUR, anchor)
     revision = hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()
     rows = []
@@ -302,25 +340,277 @@ def tick(store, bindings, anchor, clock=_now):
             {"signal_id": row["signal_id"], "input_entity": row["signal_id"], "kind": "room_temperature"}
             for row in group
         ]
-        spans = _spans(store, selected, left, left + HOUR)
+        contacts = {s for r in group for s in r.get("window_ids", [])}
+        selected.extend({"signal_id": s, "input_entity": s, "kind": "window_contact"} for s in contacts)
+        earliest = min(utc(r["anchor"]) for r in group) if contacts else left
+        spans = _spans(store, selected, earliest, left + HOUR)
         for row in group:
             actual = _temperature(spans, row["signal_id"], left)
-            completed.append((row["zone"], row["horizon"], row["anchor"], actual))
+            opened = _observed_opening(spans, row)
+            completed.append((row["zone"], row["horizon"], row["anchor"], actual, opened))
     store.save_room_forecast_tick((), completed, cutoff)
+
+
+def _observed_opening(spans, row):
+    """Confirm a new closed → open edge, with unknown outcomes across gaps."""
+    ids = row.get("window_ids")
+    if not ids:
+        return None
+    start, end = utc(row["anchor"]), utc(row["target_end"])
+    known = True
+    for key in ids:
+        cursor, previous = start, row["window_states"][key]
+        for s in spans.get(key, ()):
+            if s.end <= start or s.start >= end:
+                continue
+            if s.start > cursor:
+                previous, known = None, False
+            value = _contact(s)
+            if value is None:
+                known = False
+            if previous == 0 and value == 1:
+                return True
+            previous, cursor = value, s.end
+        known &= cursor >= end
+    return False if known else None
+
+
+def _reading(spans, key, end):
+    return next((s.value for s in reversed(spans.get(key, ())) if s.start < end <= s.end and s.unit == "°C"), None)
+
+
+def _demand(spans, key, end):
+    return next((_command_value(s) for s in reversed(spans.get(key, ())) if s.start < end <= s.end), None)
+
+
+def _contact(span):
+    value = _command_value(span)
+    return value if value in (0, 1) else None
+
+
+def _window_at(spans, key, end):
+    return next((_contact(s) for s in reversed(spans.get(key, ())) if s.start < end <= s.end), None)
+
+
+def _windows(spans, keys, start):
+    opened = known = 0.0
+    for samples, fraction in _hour_segments(spans, keys, start):
+        values = [_contact(s) for s in samples]
+        if None in values:
+            continue
+        opened += max(values) * fraction
+        known += fraction
+    return opened if known >= 0.95 - 1e-9 else None
+
+
+def _joint(spans, pump, valve, start):
+    duty = coverage = 0.0
+    for (p, v), fraction in _hour_segments(spans, [pump, valve], start):
+        a, b = _command_value(p), _command_value(v)
+        if None not in (a, b):
+            duty += a * b * fraction
+            coverage += fraction
+    if coverage < 0.95 - 1e-9:
+        return None
+    settled = duty >= 1 - 1e-9 and all(
+        _continuous_since(spans, k, start, 1) <= start - timedelta(minutes=10) for k in (pump, valve)
+    )
+    return duty, settled
+
+
+def _continuous_since(spans, entity, end, desired):
+    cursor = end
+    for s in reversed(spans.get(entity, ())):
+        if s.start >= cursor:
+            continue
+        if s.end < cursor or _command_value(s) != desired:
+            break
+        cursor = s.start
+    return cursor
+
+
+def _co2_samples(spans, samples, zone, anchor):
+    key = zone["co2"]
+    if not key or not spans.get(key) or spans[key][-1].end < anchor:
+        return []
+    start = anchor - timedelta(minutes=30)
+    # A ventilation transient must never be extrapolated as an occupancy trend.
+    closed = max(_continuous_since(spans, w, anchor, 0) for w in zone["windows"])
+    cursor = anchor
+    for span in reversed(spans[key]):
+        if span.end < cursor:
+            break
+        cursor = span.start
+    start = max(start, cursor)
+    result = []
+    for sample in samples.get(key, ()):
+        if sample.at < start:
+            continue
+        if sample.value is None or sample.unit != "ppm":
+            result.clear()
+        elif start <= sample.measurement_at < anchor:
+            result.append((sample.measurement_at, sample.value))
+    if all(_window_at(spans, w, anchor) == 0 for w in zone["windows"]):
+        return [s for s in result if s[0] >= closed]
+    return result[-1:]
+
+
+def _mean(spans, key, start, unit):
+    """Keep ambiguous units out of a window. Convert pure kW hours locally."""
+    total = known = 0.0
+    units = set()
+    for (s,), fraction in _hour_segments(spans, [key], start):
+        units.add(s.unit)
+        total += fraction * s.value
+        known += fraction
+    if known < 0.95 - 1e-9:
+        return None
+    if unit == "W" and units == {"kW"}:
+        total *= 1000
+    elif units != {unit}:
+        return None
+    value = total / known
+    if not isfinite(value) or unit == "W" and abs(value) > 1_000_000:
+        return None
+    return value
+
+
+def _frames(config, spans, anchor):
+    history = {key: [] for key in config["zones"]}
+    valves = {c["valve"] for c in config["circuits"].values()}
+    for lag in range(1, 13):
+        start = anchor - lag * HOUR
+        commands = {v: pair for v in valves if (pair := _joint(spans, config["pump"], v, start))}
+        outside = _temperature(spans, config["outdoor"], start)
+        if outside is None:
+            outside = _temperature(spans, config["fallback_outdoor"], start)
+        returns = {k: _temperature(spans, c["return_sensor"], start) for k, c in config["circuits"].items()}
+        heat = heat_inputs(config["circuits"], commands, _temperature(spans, config["supply"], start), returns)
+        contacts = {e: _windows(spans, [e], start) for e in config["contacts"]}
+        power = {}
+        for role, sources in config["power"].items():
+            values = [_mean(spans, k, start, "W") for k in sources]
+            if None not in values:
+                power[role] = sum(values)
+        hall = _temperature(spans, config["hall"], start)
+        for key, zone in config["zones"].items():
+            windows = zone["windows"]
+            last = [_window_at(spans, w, start + HOUR) for w in windows]
+            history[key].append(frame(
+                zone, heat, indoor=_temperature(spans, zone["indoor"], start), outdoor=outside,
+                neighbor=_temperature(spans, zone["neighbor"], start), hall=hall,
+                opened=_windows(spans, windows, start), end_open=None if None in last else max(last),
+                others=sum(min(1, 4 * (v or 0)) for k, v in contacts.items() if k not in windows),
+                power=power, ppm=_mean(spans, zone["co2"], start, "ppm"),
+            ))
+    return history
+
+
+def _identity(signal_id):
+    return hashlib.sha256(signal_id.encode()).hexdigest()[:16] if signal_id else None
+
+
+def _evaluate(store, config, selected, anchor, *, issue):
+    samples = {}
+    spans = _spans(store, selected.values(), anchor - 13 * HOUR, anchor, samples)
+    history = _frames(config, spans, anchor)
+    revision = hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()
+    outdoor = _reading(spans, config["outdoor"], anchor)
+    source = "primary"
+    if outdoor is None:
+        outdoor = _reading(spans, config["fallback_outdoor"], anchor)
+        source = "fallback" if outdoor is not None else "missing"
+    valves = {c["valve"] for c in config["circuits"].values()}
+    contacts = set(config["contacts"]).union(*(z["windows"] for z in config["zones"].values()))
+    quiet = all(_continuous_since(spans, e, anchor, 0) <= anchor - 6 * HOUR
+                for e in [config["pump"], *valves, *contacts])
+    hour_source = ("primary" if _temperature(spans, config["outdoor"], anchor - HOUR) is not None
+                   else "fallback" if _temperature(spans, config["fallback_outdoor"], anchor - HOUR) is not None
+                   else "missing")
+    rows, current = [], {}
+    for key, zone in config["zones"].items():
+        indoor = _reading(spans, zone["indoor"], anchor)
+        signal = selected.get(zone["indoor"], {}).get("signal_id")
+        last = {w: _window_at(spans, w, anchor) for w in zone["windows"]}
+        opened = True if any(last.values()) else None if None in last.values() else False
+        recent = _co2_samples(spans, samples, zone, anchor)
+        vent = {h: predict_ventilation(
+            zone["ventilation"], samples=recent, anchor=anchor, horizon=int(h),
+            indoor=indoor, outdoor=outdoor, volume=zone["area_m2"] * zone["height_m"], window_open=opened,
+        ) for h in zone["models"]}
+        ppm = vent["1"]["ppm"]
+        frames = history[key]
+        features = thermal_features(frames, anchor)
+        flags = []
+        if not features:
+            flags.append("missing_required" if None in (indoor, outdoor, opened) else "warming_up")
+        if ppm is None:
+            flags.append("no_co2")
+        if source != "primary":
+            flags.append("fallback_outside" if source == "fallback" else "no_outside")
+        if opened is None:
+            flags.append("missing_contact")
+        own = [config["circuits"][k] for k, part in zone["paths"].items() if part["own"]]
+        pump = _demand(spans, config["pump"], anchor)
+        calls = [_demand(spans, c["valve"], anchor) for c in own]
+        if features and not all(frames):
+            flags.append("short_history")
+        if frames[0] and frames[0]["duty"] and not frames[0]["stable"]:
+            flags.append("index_heat")
+            if (_reading(spans, config["supply"], anchor) is None
+                    or any(_reading(spans, c["return_sensor"], anchor) is None for c in own)):
+                flags.append("no_pipes")
+        if opened:
+            mode = "ventilating"
+        elif opened is None or pump is None or None in calls:
+            mode = "unknown"
+        elif frames[0] and frames[0]["opened"]:
+            mode = "recovery"
+        else:
+            mode = "heating" if pump and any(calls) else "idle"
+        current[key] = dict(name=zone["name"], provisional=zone["provisional"], indoor=indoor, ppm=ppm,
+                            mode=mode, outside_source=source, quality=flags, ventilation=vent,
+                            measurement_key=_identity(signal), revision=revision)
+        if not issue or not features or not signal:
+            continue
+        base = frames[0]["indoor"]
+        legacy = config.get("legacy", {})
+        old = legacy.get("zones", {}).get(key)
+        previous = forecast_features(spans, legacy, old, anchor) if old else None
+        window_states = {selected[w]["signal_id"]: v for w, v in last.items() if w in selected}
+        for h, coefficients in zone["models"].items():
+            comparison = (predict(*previous, old["models"][h])
+                          if previous and h in old["models"] else None)
+            target = anchor + int(h) * HOUR
+            value = predict(base, features, coefficients)
+            if isfinite(value):
+                rows.append(dict(zone=key, name=zone["name"], horizon=int(h), revision=revision,
+                                 anchor=utc_text(anchor), target_start=utc_text(target - HOUR),
+                                 target_end=utc_text(target), measured_entity=zone["indoor"], signal_id=signal,
+                                 predicted=value, persistence=base, comparison=comparison,
+                                 quiet=base if quiet else None, ventilation=vent[h], window_ids=list(window_states),
+                                 window_states=window_states, provisional=zone["provisional"],
+                                 quality=flags, mode=mode, outside_source=hour_source))
+    return rows, current
 
 
 def report(store, now):
     config = store.room_forecast_profile()
     rows = store.room_forecast_rows(utc_text(now - 48 * HOUR))
-    return {
+    public = ("zone", "name", "horizon", "issued_at", "target_start", "target_end", "predicted", "actual",
+              "settled", "revision", "comparison", "persistence", "quiet", "ventilation", "provisional",
+              "quality", "mode", "outside_source", "actual_opened")
+    result = {
         "configured": config is not None,
-        "profile": ({"schema_version": 1, **{k: config[k] for k in ("pump", "outdoor", "zones")}} if config else None),
-        "rows": [
-            {k: row[k] for k in ("zone", "name", "horizon", "issued_at", "target_start", "target_end",
-                                  "predicted", "actual", "settled")}
-            | {"measurement_key": hashlib.sha256(
-                row["signal_id"].encode()
-            ).hexdigest()[:16]}
-            for row in rows
-        ],
+        "profile": ({"schema_version": 1, **{k: v for k, v in config.items() if k != "signal_ids"}}
+                    if config else None),
+        "rows": [{k: row[k] for k in public if k in row}
+                 | {"measurement_key": _identity(row["signal_id"])} for row in rows],
     }
+    for row in result["rows"]:
+        if "ventilation" not in row:
+            row.pop("actual_opened", None)
+    if config and config.get("schema_version") == 2:
+        selected = _selected(config, store.mappings(source=SOURCE))
+        result["current"] = _evaluate(store, config, selected, now, issue=False)[1]
+    return result

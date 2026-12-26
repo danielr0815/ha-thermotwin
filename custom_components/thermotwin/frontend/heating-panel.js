@@ -427,6 +427,8 @@ const words = {
   observeInvalidBinding: ["Gib eine HA-Entität und bei Bedarf ein positives maximales Messwertalter ein.", "Enter a HA entity and, if applicable, a positive maximum reading age."],
   observePumpCommand: ["Pumpenbefehl", "Pump command"], observePumpFeedback: ["Pumpenrückmeldung", "Pump feedback"],
   observeValveFeedback: ["Ventilrückmeldung", "Valve feedback"], observeWindowContact: ["Fensterkontakt", "Window contact"],
+  observeCO2: ["CO₂-Konzentration (ppm)", "CO₂ concentration (ppm)"],
+  observePower: ["Leistung (W)", "Power (W)"],
   observeSupply: ["Vorlauftemperatur", "Supply temperature"], observeReturn: ["Rücklauftemperatur", "Return temperature"],
   observeOutdoor: ["Außentemperatur", "Outdoor temperature"],
   observeForecast: ["Wetterprognose", "Weather forecast"],
@@ -532,7 +534,7 @@ const sameData = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const observationKinds = [
   ["room_temperature", "roomTemp"], ["supply_temperature", "observeSupply"],
   ["return_temperature", "observeReturn"], ["outdoor_temperature", "observeOutdoor"],
-  ["window_contact", "observeWindowContact"],
+  ["co2", "observeCO2"], ["power", "observePower"], ["window_contact", "observeWindowContact"],
   ["pump_command", "observePumpCommand"], ["pump_feedback", "observePumpFeedback"],
   ["valve_command", "command"], ["valve_feedback", "observeValveFeedback"], ["weather_forecast", "observeForecast"],
 ];

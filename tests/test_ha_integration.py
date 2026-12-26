@@ -119,6 +119,42 @@ class HeatingSimulationHATest(unittest.IsolatedAsyncioTestCase):
             await entry.runtime_data._room_forecast_hour(datetime.now().astimezone())
             service.assert_not_called()
 
+    async def test_observe_v2_profile_reload_has_no_service_calls(self) -> None:
+        from custom_components.thermotwin.room_forecast import required_entities, validate_profile
+
+        await self.hass.config_entries.async_remove(self.entry_id)
+        flow = self.hass.config_entries.flow
+        step = await flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+        entry = (await flow.async_configure(step["flow_id"], {"mode": "observe"}))["result"]
+        await self.hass.async_block_till_done()
+        profile = json.loads((COMPONENTS.parent / "examples/room_forecast_v2.json").read_text())
+        observer = entry.runtime_data
+        for e, kind in required_entities(validate_profile(profile)).items():
+            value, unit = {"window_contact": ("off", None), "co2": ("1600", "ppm"),
+                           "power": ("0.8", "kW"), "pump_command": ("40", "%"),
+                           "valve_command": ("80", "%"), "outdoor_temperature": ("5", "°C")}.get(
+                               kind, ("20", "°C"))
+            self.hass.states.async_set(e, value, {"unit_of_measurement": unit} if unit else {})
+            await observer.async_bind({"entity_id": e, "kind": kind, "max_age_seconds": 600})
+        self.hass.states.async_set("sensor.example_air", "1601", {"unit_of_measurement": "ppm"})
+        await self.hass.async_block_till_done()
+        with patch.object(type(self.hass.services), "async_call") as service:
+            first = await observer.async_room_forecast(change=True, profile=profile)
+            self.assertEqual(first["rows"], [])
+            zone = first["current"]["example_zone"]
+            self.assertEqual(zone["ppm"], 1601)
+            self.assertEqual(zone["ventilation"]["1"]["status"], "due")
+            self.assertAlmostEqual(zone["ventilation"]["1"]["loss_wh"], 226.8)
+            self.assertIn("warming_up", zone["quality"])
+            service.assert_not_called()
+        self.assertTrue(await self.hass.config_entries.async_reload(entry.entry_id))
+        await self.hass.async_block_till_done()
+        with patch.object(type(self.hass.services), "async_call") as service:
+            second = await entry.runtime_data.async_room_forecast()
+            self.assertEqual(second["profile"], first["profile"])
+            self.assertEqual(second["current"]["example_zone"]["measurement_key"], zone["measurement_key"])
+            service.assert_not_called()
+
     async def test_failed_unload_keeps_legacy_mode(self) -> None:
         entry = self.hass.config_entries.async_get_entry(self.entry_id)
         self.hass.config_entries.async_update_entry(entry, data={})

@@ -25,7 +25,9 @@ Die Karte zeigt für jede Zielstunde die frühere Prognose mit einer und mit dre
 type: custom:thermotwin-room-forecast
 ```
 
-Die Prognose verwendet bis zu drei abgeschlossene Stunden aus dem OBSERVE-Journal. Temperaturmittel sind zeitgewichtet, Befehle nach ihrer gleichzeitigen Dauer gewichtet. Die Karte kennzeichnet fehlende Messwerte und ausstehende Zielstunden. Eine verpasste Ausgabe wird nicht rückwirkend erzeugt. Die Funktion verarbeitet Beobachtungen und löst keine Heizbefehle aus.
+Das [erweiterte Profil nach Schema 2](examples/room_forecast_v2.json) berücksichtigt bis zu zwölf Stunden Heizvorgeschichte, Raumkopplung, Lüftung und optionale Zusatzsignale. Die Karte zeigt CO₂-Schwellen, den geschätzten Luftwärmeverlust und den mit der Öffnungswahrscheinlichkeit gewichteten Anteil je Horizont. [Einrichtung, Vergleich mit Schema 1 und Modellgrenzen](docs/entwicklung/observe-prognose.md)
+
+Schema 1 verwendet drei abgeschlossene Stunden aus dem OBSERVE-Journal. Temperaturmittel sind zeitgewichtet, Befehle nach ihrer gleichzeitigen Dauer gewichtet. Die Karte kennzeichnet fehlende Messwerte und ausstehende Zielstunden. Eine verpasste Ausgabe wird nicht rückwirkend erzeugt. Die Funktion verarbeitet Beobachtungen und löst keine Heizbefehle aus.
 
 ### Bestehende Simulation auf OBSERVE umstellen
 

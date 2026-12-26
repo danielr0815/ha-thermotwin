@@ -29,6 +29,7 @@ from .project_data import project_job
 
 _LOGGER = logging.getLogger(__name__)
 KINDS = {
+    "co2", "power",
     "room_temperature",
     "supply_temperature",
     "return_temperature",
@@ -252,7 +253,9 @@ class LiveObserver:
                 await project_job(
                     self.hass, self._save_room_forecast_profile, normalized, list(self.bindings.values()),
                 )
-            return await project_job(self.hass, room_forecast.report, self.store, datetime.now(timezone.utc))
+            now = datetime.now(timezone.utc)
+            await self.async_flush(end=now)
+            return await project_job(self.hass, room_forecast.report, self.store, now)
 
     def _save_room_forecast_profile(self, normalized, bindings):
         if normalized:
