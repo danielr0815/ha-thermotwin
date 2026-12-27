@@ -10,6 +10,7 @@ from functools import partial
 from math import isfinite
 from pathlib import Path
 
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT
 from homeassistant.components.weather.const import DATA_COMPONENT, WeatherEntityFeature
 from homeassistant.core import HomeAssistant, callback, valid_entity_id
 from homeassistant.helpers import entity_registry as er
@@ -24,6 +25,7 @@ from homeassistant.helpers.start import async_at_started
 from . import room_forecast
 from .const import DOMAIN
 from .observe_forecast import ForecastArchive
+from .observe_live_buffer import LiveBuffer, LiveReportStore
 from .observe_meter import MeterJournal
 from .observe_quality import build_quality_report
 from .observe_store import ObserveStore, signal_id_for_entity, utc_text
@@ -67,6 +69,7 @@ class LiveObserver:
         self.since = {}
         self.pending = []
         self.pending_forecasts = []
+        self.pending_coverage = []
         self.writer = None
         self.error = None
         self.closed = False
@@ -76,6 +79,8 @@ class LiveObserver:
         self._stored_mappings = None
         self.recorder_history = RecorderHistory(hass, entry_id) if observe_only else None
         self._recorder_warmup = None
+        self._live_buffer = LiveBuffer() if observe_only else None
+        self._recorder_signals = set()
 
     def _open(self):
         self.directory.mkdir(mode=0o700, exist_ok=True)
@@ -84,6 +89,7 @@ class LiveObserver:
         self.store = ObserveStore(self.directory / "observe.sqlite3")
         if self.observe_only:
             self.store.initialize_room_forecasts()
+        self.report_store = LiveReportStore(self.store, self._live_buffer) if self._live_buffer else self.store
         return self.store.mappings()
 
     async def async_prepare_storage(self):
@@ -237,6 +243,14 @@ class LiveObserver:
         async with self.lock:
             if not self.closed and not self.stop_at:
                 await self.async_flush(end=now)
+                if self.recorder_history is not None:
+                    try:
+                        profile = await project_job(self.hass, self.store.room_forecast_profile)
+                        await self.recorder_history.async_probe(profile, self.bindings, now)
+                    except Exception:
+                        self.recorder_history.clear()
+                        _LOGGER.debug("Could not verify Recorder for passive live storage")
+                    self._sync_recorder_routes()
 
     @callback
     def _start_recorder_warmup(self, hass):
@@ -252,10 +266,32 @@ class LiveObserver:
     async def _room_forecast_history(self, cutoff, *, exact=False):
         try:
             profile = await project_job(self.hass, self.store.room_forecast_profile)
-            return await self.recorder_history.async_read(profile, self.bindings, cutoff, exact=exact)
+            history = await self.recorder_history.async_read(profile, self.bindings, cutoff, exact=exact)
         except Exception:
+            self.recorder_history.clear()
             _LOGGER.debug("Could not read Recorder for passive room forecasts")
-            return {}
+            history = {}
+        self._sync_recorder_routes()
+        return history
+
+    def _sync_recorder_routes(self):
+        now = datetime.now(timezone.utc)
+        for key in self.since:
+            binding = self.bindings[key]
+            if binding["kind"] == "weather_forecast":
+                continue
+            supported = self.recorder_history.supports_live(binding)
+            if supported != (key in self._recorder_signals):
+                self._switch_recorder_route(binding, now, supported)
+                self._sample(binding, self.hass.states.get(binding["entity_id"]), now, boundary=True)
+
+    def _switch_recorder_route(self, binding, now, recorder):
+        key = binding["signal_id"]
+        self._advance_coverage(key, now)
+        if recorder:
+            self._recorder_signals.add(key)
+        else:
+            self._recorder_signals.discard(key)
 
     async def _room_forecast_hour(self, scheduled):
         async with self.lock:
@@ -267,7 +303,7 @@ class LiveObserver:
                 history = await self._room_forecast_history(anchor, exact=True)
                 await project_job(
                     self.hass, partial(room_forecast.tick, history=history),
-                    self.store, list(self.bindings.values()), anchor,
+                    self.report_store, list(self.bindings.values()), anchor,
                 )
             except Exception:
                 _LOGGER.exception("Could not process passive room forecasts")
@@ -282,10 +318,20 @@ class LiveObserver:
                     self.hass, self._save_room_forecast_profile, normalized, list(self.bindings.values()),
                 )
                 self.recorder_history.clear()
+                self._sync_recorder_routes()
             now = datetime.now(timezone.utc)
             await self.async_flush(end=now)
             history = await self._room_forecast_history(now)
-            return await project_job(self.hass, partial(room_forecast.report, history=history), self.store, now)
+            report = await project_job(
+                self.hass, partial(room_forecast.report, history=history), self.report_store, now,
+            )
+            if (report["profile"] or {}).get("schema_version") == 2:
+                active = {key for key in self.since if self.bindings[key]["kind"] != "weather_forecast"}
+                recorder_signals = len(active & self._recorder_signals)
+                report["storage"] = {
+                    "recorder_signals": recorder_signals, "journal_signals": len(active) - recorder_signals,
+                }
+            return report
 
     def _save_room_forecast_profile(self, normalized, bindings):
         if normalized:
@@ -336,10 +382,12 @@ class LiveObserver:
         key = mapping["signal_id"]
         await self.async_flush()
         await project_job(self.hass, self.store.put_mappings, [mapping])
+        if key in self.since:
+            self._advance_coverage(key, datetime.now(timezone.utc))
         self._detach(key)
         self.bindings[key] = mapping
         if self.recorder_history is not None:
-            self.recorder_history.clear()
+            self.recorder_history.invalidate_snapshot()
         if mapping["enabled"]:
             self._attach(mapping)
 
@@ -414,7 +462,7 @@ class LiveObserver:
                 event.data["new_state"],
                 event.time_fired,
                 old_state=event.data.get("old_state"),
-                report="last_reported" in event.data,
+                reported_at=event.data.get("last_reported"),
             )
 
         unsub.extend(
@@ -425,17 +473,19 @@ class LiveObserver:
         )
         self._sample(binding, self.hass.states.get(entity), start, boundary=True)
 
-    def _sample(self, binding, state, now, *, old_state=None, report=False, boundary=False):
+    def _sample(self, binding, state, now, *, old_state=None, reported_at=None, boundary=False):
         # The attachment instant establishes an availability boundary. Preserve the actual last
         # measurement time as well, so reconnecting cannot make a stale temperature fresh.
         if not self._is_bound_entity(binding):
             state = old_state = None
-        raw = json.loads(state.as_dict_json) if state else {}
-        observed_at = (
-            now
-            if boundary or state is None
-            else (state.last_reported if report else state.last_updated)
-        )
+        key = binding["signal_id"]
+        observed_at = now if boundary or state is None else reported_at or state.last_updated
+        in_recorder = key in self._recorder_signals
+        if in_recorder and not self.recorder_history.supports_live(binding):
+            self._switch_recorder_route(binding, observed_at, False)
+            if not boundary:
+                self._sample(binding, state if reported_at else old_state, observed_at, boundary=True)
+            in_recorder = False
         item = {
             "source": binding["source"],
             "signal_id": binding["signal_id"],
@@ -447,75 +497,88 @@ class LiveObserver:
             "received_at": utc_text(datetime.now(timezone.utc)),
             "boundary": boundary,
             "state": state.state if state else None,
-            "attributes": raw.get("attributes", {}),
-            "raw": raw,
             "old_state": old_state.state if old_state else None,
             "measurement_at": utc_text(
-                state.last_reported if report or boundary else state.last_updated
+                reported_at or (state.last_reported if boundary else state.last_updated)
             )
             if state
             else None,
         }
-        if report:
+        if reported_at:
             item["event_role"] = "report"
-        self.pending.append(item)
+        if in_recorder:
+            item["unit"] = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) if state else None
+            self._live_buffer.append(item, binding)
+            self._schedule()
+            return
+        raw = json.loads(state.as_dict_json) if state else {}
+        self.pending.append(item | {"raw": raw, "attributes": raw.get("attributes", {})})
         self._schedule()
 
     def _schedule(self):
-        if not self.closed and (self.writer is None or self.writer.done()):
+        if (
+            not self.closed and (self.pending or self.pending_forecasts or self.pending_coverage)
+            and (self.writer is None or self.writer.done())
+        ):
             self.writer = self.hass.async_create_task(self._write(), "Heating observation journal")
 
     async def _write(self):
-        while self.pending or self.pending_forecasts:
-            samples, points = self.pending, self.pending_forecasts
-            self.pending, self.pending_forecasts = [], []
+        while self.pending or self.pending_forecasts or self.pending_coverage:
+            samples, points, coverage = self.pending, self.pending_forecasts, self.pending_coverage
+            self.pending, self.pending_forecasts, self.pending_coverage = [], [], []
             try:
                 if samples:
                     await project_job(self.hass, self.store.append_events, samples)
                 if points:
                     await project_job(self.hass, self.forecasts.append_delivery, points)
+                if coverage:
+                    await project_job(self.hass, self.store.put_coverage, coverage)
             except Exception:
                 self.pending[:0] = samples
                 self.pending_forecasts[:0] = points
+                self.pending_coverage[:0] = coverage
                 self.error = "journal_write_failed"
                 _LOGGER.exception("Could not save the heating observation batch")
                 return
             self.error = None
 
+    def _advance_coverage(self, key, end):
+        start = self.since[key]
+        binding = self.bindings[key]
+        if start >= end or binding["kind"] == "weather_forecast":
+            return
+        record = {
+            **{name: binding[name] for name in ("entity_id", "signal_id", "origin", "source")},
+            "start": utc_text(start),
+            "end": utc_text(end),
+            "complete": True,
+            "config_version": binding.get("config_version", 1),
+            "source_kind": "ha_live",
+            "reason": "subscribed_ha_state_stream",
+        }
+        if key in self._recorder_signals:
+            self._live_buffer.put_coverage(record)
+        else:
+            self.pending_coverage.append(record)
+        self.since[key] = end
+
     async def async_flush(self, *, end=None):
-        # Drain only events received before the requested watermark. Later writes may continue.
         end = end or datetime.now(timezone.utc)
+        for key in self.since:
+            self._advance_coverage(key, end)
+        if self._live_buffer is not None:
+            self._live_buffer.prune(end)
         self._schedule()
         if self.writer:
             await asyncio.shield(self.writer)
         if self.error:
             raise ValueError("Heating journal could not be written")
-        coverage = []
-        for key, start in self.since.items():
-            binding = self.bindings[key]
-            if start < end and binding["kind"] != "weather_forecast":
-                coverage.append(
-                    {
-                        **{k: binding[k] for k in ("entity_id", "signal_id", "origin", "source")},
-                        "start": utc_text(start),
-                        "end": utc_text(end),
-                        "complete": True,
-                        "config_version": binding.get("config_version", 1),
-                        "source_kind": "ha_live",
-                        "reason": "subscribed_ha_state_stream",
-                    }
-                )
-        if coverage:
-            await project_job(self.hass, self.store.put_coverage, coverage)
-            for record in coverage:
-                key = record["signal_id"]
-                if self.since.get(key) and self.since[key] < end:
-                    self.since[key] = end
 
     def _detach(self, key):
         for unsubscribe in self.listeners.pop(key, ()):
             unsubscribe()
         self.since.pop(key, None)
+        self._recorder_signals.discard(key)
 
     def _unsubscribe_all(self):
         if self._recorder_warmup is not None:
@@ -561,7 +624,7 @@ class LiveObserver:
                     ids = [b["signal_id"] for b in active]
                     if not ids:
                         continue
-                    active, events, coverage = self.store.report_inputs(
+                    active, events, coverage = self.report_store.report_inputs(
                         start, end, source=source, signal_ids=ids
                     )
                     reports.update(

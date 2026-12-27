@@ -84,10 +84,12 @@ def test_recorder_recovers_unchanged_values_and_ignores_future_events(forecast):
         assert "reduced" not in row["quality"]
         assert row["comparison"] is None
 
-    # Recorder can support issuance but cannot stand in for observed outcomes.
+    # These states become usable as measured outcomes in the later completed
+    # target hour, while window outcomes still require live evidence.
     rf.tick(store, bindings.values(), ANCHOR + HOUR, lambda: ANCHOR + HOUR, history=history)
     first = rf.report(store, ANCHOR + HOUR, history=history)["rows"][0]
-    assert first["settled"] and first["actual"] is None and first["actual_opened"] is None
+    assert first["settled"] and first["actual"] == pytest.approx((77 + 59 * 99) / 60)
+    assert first["actual_opened"] is None
 
 
 def test_journal_overlay_does_not_duplicate_or_revive_conflicting_recorder_hold(forecast):
@@ -206,7 +208,8 @@ def test_recorder_cannot_extend_co2_sample_into_a_ventilation_trend(forecast):
     _event(store, air, at, 1200, "ppm", end=at + MINUTE)
     history[air["signal_id"]] = {"events": [(ANCHOR - 5 * MINUTE, "1400", "ppm")], "means": {}}
     current = rf.report(store, ANCHOR, history=history)["current"][ZONE]
-    assert current["ppm"] is None
+    assert current["ppm"] == 1400
+    assert current["ventilation"]["1"]["status"] == "unknown"
 
 
 @pytest.mark.parametrize("outage", [False, True])

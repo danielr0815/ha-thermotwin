@@ -181,7 +181,7 @@ def _spans(store, bindings, start, end, samples=None, *, history=None, evidence=
     ]
     coverage = [c for c in coverage if c["source_kind"] == "ha_live" and c["origin"] == "observed"]
     timelines = _collect([_policy(m) for m in mappings], events, coverage, start, end)
-    if samples is not None:
+    if samples is not None and evidence is None:
         for key, timeline in timelines.items():
             if selected[key]["kind"] == "co2":
                 samples[selected[key]["input_entity"]] = [
@@ -203,6 +203,7 @@ def _spans(store, bindings, start, end, samples=None, *, history=None, evidence=
         return {
             selected[key]["input_entity"]: merge(
                 timeline.periods, selected[key], (history or {}).get(key, {}), end, evidence,
+                samples=samples,
             )
             for key, timeline in timelines.items()
         }
@@ -332,6 +333,7 @@ def _now():
 
 def tick(store, bindings, anchor, clock=_now, history=None):
     """Issue only for this actual hour boundary and reconcile completed predictions."""
+    bindings = tuple(bindings)
     cutoff = utc_text(anchor - 7 * 24 * HOUR)
     latest = anchor + timedelta(minutes=2)
     if anchor <= clock() < latest:
@@ -346,6 +348,11 @@ def tick(store, bindings, anchor, clock=_now, history=None):
     by_hour = {}
     for row in rows:
         by_hour.setdefault(row["target_start"], []).append(row)
+    observed_rooms = {
+        b["signal_id"]: dict(b, input_entity=b["signal_id"])
+        for b in bindings if b["enabled"] and b["source"] == SOURCE and b["origin"] == "observed"
+        and b["kind"] == "room_temperature"
+    }
     for start, group in by_hour.items():
         left = utc(start)
         selected = [
@@ -356,8 +363,26 @@ def tick(store, bindings, anchor, clock=_now, history=None):
         selected.extend({"signal_id": s, "input_entity": s, "kind": "window_contact"} for s in contacts)
         earliest = min(utc(r["anchor"]) for r in group) if contacts else left
         spans = _spans(store, selected, earliest, left + HOUR)
+        # Read direct evidence under the policy in force during the target
+        # hour. Recorder additionally requires a currently eligible binding.
+        targets = {
+            row["signal_id"]: {"signal_id": row["signal_id"], "input_entity": row["signal_id"],
+                               "entity_id": row["measured_entity"], "kind": "room_temperature"}
+            for row in group if "ventilation" in row
+        }
+        recorder = {signal: entry for signal, entry in (history or {}).items() if signal in observed_rooms}
+        measured = _spans(
+            store, [observed_rooms.get(signal, target) for signal, target in targets.items()],
+            left, left + HOUR, history=recorder, evidence=RecorderEvidence(),
+        )
         for row in group:
-            actual = _temperature(spans, row["signal_id"], left)
+            signal = row["signal_id"]
+            if "ventilation" in row:
+                temperature = [s for s in measured.get(signal, ())
+                               if s.quality in {"held", "recorded", "measured", RECORDER_RAW}]
+                actual = _temperature({signal: temperature}, signal, left)
+            else:
+                actual = _temperature(spans, signal, left)
             opened = _observed_opening(spans, row)
             completed.append((row["zone"], row["horizon"], row["anchor"], actual, opened))
     store.save_room_forecast_tick((), completed, cutoff)
@@ -450,9 +475,7 @@ def _continuous_since(spans, entity, end, desired):
 
 def _co2_samples(spans, samples, zone, anchor):
     key = zone["co2"]
-    # Recorder states can contribute to completed hours. The ventilation
-    # trend uses only journal measurements with continuously observed support.
-    measured = [s for s in spans.get(key, ()) if s.quality != RECORDER_RAW]
+    measured = spans.get(key, ())
     if not measured or measured[-1].end < anchor:
         return []
     start = anchor - timedelta(minutes=30)
@@ -468,9 +491,7 @@ def _co2_samples(spans, samples, zone, anchor):
     for sample in samples.get(key, ()):
         if sample.at < start:
             continue
-        if sample.value is None or sample.unit != "ppm":
-            result.clear()
-        elif start <= sample.measurement_at < anchor:
+        if start <= sample.measurement_at < anchor:
             result.append((sample.measurement_at, sample.value))
     if all(_window_at(spans, w, anchor) == 0 for w in zone["windows"]):
         return [s for s in result if s[0] >= closed]

@@ -24,7 +24,13 @@ const strings = {
   fallback_outside: ["Außentemperatur aus Ersatzquelle", "Outdoor temperature from fallback source"],
   index_heat: ["Wärmeeintrag als Index", "Heat input uses an index"],
   no_outside: ["Außentemperatur fehlt", "Outdoor temperature unavailable"],
-  recorder_raw: ["Messverlauf aus dem Recorder ergänzt", "History supplemented from Recorder"],
+  recorder_raw: ["Messverlauf aus dem Recorder", "Measurement history from Recorder"],
+  storage: ["Messsignale", "Measurement signals"],
+  journal: ["ThermoTwin-Journal", "ThermoTwin journal"],
+  storageHint: [
+    "Bei Signalen mit bestätigtem Recorder-Verlauf hält ThermoTwin neue Live-Meldungen nur vorübergehend im Arbeitsspeicher. Für die übrigen Signale führt es das Journal weiter. Die Zählung umfasst aktive Messsignale ohne Wettervorhersagen.",
+    "For signals with verified Recorder history, ThermoTwin buffers new live readings in memory. It keeps logging the remaining signals in its journal. Counts include active measurement signals and exclude weather forecasts.",
+  ],
   recorder_held: ["Schätzung mit fortgeschriebener Recorder-Temperatur", "Estimate using a held Recorder temperature"],
   lastReading: ["Letzte Messung", "Last reading"],
   recorder_mean: ["Schätzung mit Recorder-Stundenmitteln", "Estimate using Recorder hourly means"],
@@ -368,6 +374,12 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     }
     const format = formats(this.language(), this._hass?.config?.time_zone);
     if (this.result.current) {
+      const storage = this.result.storage;
+      if (storage && [storage.recorder_signals, storage.journal_signals].every(n => Number.isSafeInteger(n) && n >= 0)) {
+        const label = [this.t("storage"), `HA Recorder ${storage.recorder_signals}`,
+          `${this.t("journal")} ${storage.journal_signals}`].join(" · ");
+        this.content.append(details(label, "storage", styled("p", "note", this.t("storageHint"))));
+      }
       this.renderCurrent(format);
     } else if (this.result.rows.length) {
       this.renderLegacy(format);

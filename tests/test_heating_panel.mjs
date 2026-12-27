@@ -563,6 +563,7 @@ test("OBSERVE v2 separates sensor identities and shows issued forecasts, measure
   const report = {
     configured: true,
     profile: {schema_version: 2},
+    storage: {recorder_signals: 8, journal_signals: 2},
     current: {
       study: {name: "Study", measurement_key: "study-new", mode: "heating", indoor: 20.8, ppm: 950,
         outside_source: "primary", quality: ["recorder_raw"],
@@ -589,6 +590,8 @@ test("OBSERVE v2 separates sensor identities and shows issued forecasts, measure
   };
   await withPanel({language: "en", admin: true, forecastResult: report}, async page => {
     const card = page.locator("thermotwin-room-forecast");
+    await card.getByText("Measurement signals · HA Recorder 8 · ThermoTwin journal 2", {exact: true}).click();
+    await card.getByText(/buffers new live readings in memory/).waitFor();
     const studyZone = card.locator(".zone").filter({has: page.getByRole("heading", {name: "Study", exact: true})});
     const hallZone = card.locator(".zone").filter({has: page.getByRole("heading", {name: "Hall", exact: true})});
     await studyZone.getByText("20.54 °C", {exact: true}).waitFor();
@@ -597,7 +600,7 @@ test("OBSERVE v2 separates sensor identities and shows issued forecasts, measure
     assert.equal(await studyZone.getByText("22.42 °C", {exact: true}).count(), 0);
     const one = studyZone.locator(".forecast").filter({has: page.getByRole("heading", {name: "1 h forecast", exact: true})});
     const three = studyZone.locator(".forecast").filter({has: page.getByRole("heading", {name: "3 h forecast", exact: true})});
-    await studyZone.getByText("History supplemented from Recorder", {exact: true}).waitFor();
+    await studyZone.getByText("Measurement history from Recorder", {exact: true}).waitFor();
     await studyZone.getByText("Gaps in measurement history", {exact: true}).click();
     assert.match(await studyZone.getByText(/sensor\.study · /).textContent(), /Sensor unavailable/);
     assert.equal(await hallZone.getByText(/sensor\.study/).count(), 0);

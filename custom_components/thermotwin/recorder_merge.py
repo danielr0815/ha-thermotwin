@@ -1,13 +1,14 @@
-"""Merge forecast-only Recorder evidence into gaps in the live journal."""
+"""Use Recorder as the primary state history, supplemented by newer live evidence."""
 from __future__ import annotations
 
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field, replace
 from datetime import timedelta
 from itertools import groupby
 from math import isfinite
 
 from .observe_quality import _Span, _active_entity, _normalize, _rename_times, utc
+from .room_ventilation import MAX_REPORT_GAP
 
 HOUR = timedelta(hours=1)
 RECORDER_RAW = "recorder_raw"
@@ -26,55 +27,53 @@ class RecorderEvidence:
     blocked: dict = field(default_factory=dict)
 
 
-def _raw_spans(rows, binding, entity, start, end):
-    """Read the recorded state as a step function bounded by changes and outages."""
-    mapping = binding.mapping
-    journal = binding.samples
-    journal_times = [sample.at for sample in journal]
-    normalized = []
+def _signature(sample):
+    return sample.value, sample.unit, sample.reason
+
+
+def _raw_samples(rows, mapping):
     for at, same_time in groupby(rows, key=lambda row: row[0]):
         samples = [_normalize({"event_at": at, "state": state, "unit": unit}, mapping)
                    for _, state, unit in same_time]
         sample = samples[0]
-        if any((s.value, s.unit, s.reason) != (sample.value, sample.unit, sample.reason) for s in samples[1:]):
+        if any(_signature(other) != _signature(sample) for other in samples[1:]):
             sample = replace(sample, value=None, reason="ambiguous_order")
-        normalized.append(sample)
+        yield sample
 
-    for index, sample in enumerate(normalized):
+
+def _raw_spans(recorded, binding, start, end):
+    """Bound Recorder carries by freshness and subsequent contradictory observations."""
+    mapping = binding.mapping
+    kind = mapping["kind"]
+    temperature = "temperature" in kind
+    max_age = binding.max_age or (MAX_REPORT_GAP.total_seconds() if kind == "co2" else binding.warning)
+    journal = [sample for sample in binding.samples if sample.reason not in UNVERIFIED]
+    journal_times = [sample.at for sample in journal]
+    for index, sample in enumerate(recorded):
         left = max(start, sample.at)
-        right = min(end, normalized[index + 1].at) if index + 1 < len(normalized) else end
-        if left >= right or _active_entity(mapping, sample.at) != entity:
-            continue
-        if sample.value is not None or sample.reason in EXPLICIT_OUTAGE:
-            # A journal transition missing from Recorder, for example during
-            # its commit interval, also invalidates the older Recorder hold.
-            first = bisect_left(journal_times, sample.at)
-            for live in journal[first:bisect_left(journal_times, right)]:
-                if live.reason in UNVERIFIED:
-                    continue
-                restored = sample.value is None and live.value is not None
-                disagrees = sample.value is not None and (live.value, live.unit) != (sample.value, sample.unit)
-                if restored or disagrees:
-                    right = live.at
-                    break
+        right = min(end, recorded[index + 1].at) if index + 1 < len(recorded) else end
+        first = bisect_left(journal_times, sample.at)
+        for live in journal[first:bisect_left(journal_times, right)]:
+            if live.value is not None and live.measurement_at <= sample.at:
+                continue
+            if _signature(live) != _signature(sample):
+                right = live.at
+                break
         if left < right:
             unit = sample.unit
-            if unit == "1" and mapping["kind"] in {"pump_command", "valve_command"}:
+            if unit == "1" and kind in {"pump_command", "valve_command"}:
                 unit = None
             span = _Span(left, right, sample.value, unit, sample.reason or RECORDER_RAW, "observed")
-            temperature = "temperature" in mapping["kind"]
-            if sample.value is not None and (temperature or mapping["kind"] in {"co2", "power"}):
-                max_age = binding.max_age or binding.warning
-                if max_age is not None:
-                    fresh_until = sample.at + timedelta(seconds=max_age)
-                    if not temperature:
-                        if left < min(right, fresh_until):
-                            yield replace(span, end=min(right, fresh_until))
-                        continue
-                    if left < fresh_until < right:
-                        yield replace(span, end=fresh_until)
-                    if fresh_until < right:
-                        span = replace(span, start=max(left, fresh_until), quality=RECORDER_HELD)
+            if sample.value is not None and max_age is not None and (temperature or kind in {"co2", "power"}):
+                fresh_until = sample.at + timedelta(seconds=max_age)
+                if not temperature:
+                    if left < min(right, fresh_until):
+                        yield replace(span, end=min(right, fresh_until))
+                    continue
+                if left < fresh_until < right:
+                    yield replace(span, end=fresh_until)
+                if fresh_until < right:
+                    span = replace(span, start=max(left, fresh_until), quality=RECORDER_HELD)
             yield span
 
 
@@ -101,60 +100,91 @@ def _raw_periods(period, entity, rows):
     mapping = period.binding.mapping
     previous = rows[0][0] if rows else start
     renames = [utc(rename["at"]) for rename in _rename_times(mapping, min(start, previous), end)]
-    lower = max((at for at in renames if at <= start), default=None)
+    effective = mapping.get("effective_from")
+    bounds = [at for at in renames if at <= start]
+    if effective is not None:
+        bounds.append(utc(effective))
+    lower = max(bounds, default=None)
     for right in [*(at for at in renames if start < at < end), end]:
         if _active_entity(mapping, start) == entity:
-            selected = [row for row in rows if row[0] < right and (lower is None or lower <= row[0])]
-            yield start, right, list(_raw_spans(selected, period.binding, entity, start, right))
+            selected = [row for row in rows if row[0] < right and (lower is None or lower <= row[0])
+                        and _active_entity(mapping, row[0]) == entity]
+            yield start, right, list(_raw_samples(selected, mapping))
         start = lower = right
 
 
-def _journal_masks(period, outages):
-    """A journal hold cannot restart after a Recorder outage without a new observation."""
-    updates = [s.at for s in period.binding.samples if s.value is not None]
-    for outage in outages:
-        index = bisect_left(updates, outage.end)
-        end = updates[index] if index < len(updates) else period.end
-        yield replace(outage, end=end)
+def _journal_spans(binding, recorded):
+    """End each live carry at newer Recorder evidence, even across a subsequent gap."""
+    analog = binding.mapping["kind"] not in {"window_contact", "pump_command", "valve_command"}
+    samples = binding.samples
+    live_times = [sample.at for sample in samples]
+    recorded_times = [sample.at for sample in recorded]
+    for span in binding.spans:
+        if span.quality in UNVERIFIED:
+            continue
+        index = bisect_right(live_times, span.start) - 1
+        if index < 0:
+            continue
+        sample = samples[index]
+        # A coincident live outage cannot be replaced by a usable value with
+        # indistinguishable timing. For equal usable observations use Recorder.
+        if span.value is None:
+            cutoff = bisect_right(recorded_times, sample.at)
+        else:
+            at = sample.measurement_at if analog else sample.at
+            cutoff = bisect_left(recorded_times, at)
+        right = min(span.end, recorded_times[cutoff]) if cutoff < len(recorded_times) else span.end
+        if span.start < right:
+            yield replace(span, end=right)
 
 
-def merge(periods, selected, entry, end, evidence):
+def _co2_observations(recorded, live, usable):
+    """Keep actual reports whose value is supported by the merged state at that instant."""
+    observations = {}
+    spans = iter(usable)
+    span = next(spans, None)
+    samples = sorted([*live, *recorded], key=lambda sample: sample.at)
+    for sample in samples:
+        while span is not None and span.end <= sample.at:
+            span = next(spans, None)
+        if (span is not None and span.start <= sample.at and sample.unit == "ppm"
+                and sample.value == span.value
+                and sample.event.get("quality", "measured") in {"measured", "recorded"}):
+            observations[sample.measurement_at] = sample
+    return [observations[at] for at in sorted(observations)]
+
+
+def merge(periods, selected, entry, end, evidence, *, samples=None):
     """Return nonoverlapping usable spans and retain hard gaps for diagnosis."""
     alias, entity, kind = (selected[key] for key in ("input_entity", "entity_id", "kind"))
     rows = sorted((row for row in entry.get("events", ()) if row[0] < end), key=lambda row: row[0])
     means = entry.get("means", {})
     usable, blocked, estimate_ranges = [], [], []
+    live_samples, recorder_samples = [], []
     for period in periods:
         mapping = period.binding.mapping
-        if mapping["kind"] != kind:
+        if mapping["kind"] != kind or not mapping.get("enabled", True):
             continue
-        journal = [s for s in period.binding.spans if s.quality not in UNVERIFIED]
+        raw, recorded = [], []
+        for start, right, states in _raw_periods(period, entity, rows):
+            estimate_ranges.append((start, right))
+            raw.extend(_raw_spans(states, period.binding, start, right))
+            recorded.extend(states)
+        journal = list(_journal_spans(period.binding, recorded))
         observed = [s for s in journal if s.value is not None and s.quality in USABLE and s.origin == "observed"]
         invalid = [s for s in journal if s.value is None or s.quality not in USABLE]
-        if not mapping.get("enabled", True):
-            usable.extend(observed)
-            blocked.extend(invalid)
-            continue
-        raw = []
-        for start, right, intervals in _raw_periods(period, entity, rows):
-            estimate_ranges.append((start, right))
-            raw.extend(intervals)
-        outages = [s for s in raw if s.quality in EXPLICIT_OUTAGE]
-        observed = list(_uncovered(observed, list(_journal_masks(period, outages)))) if outages else observed
-        # An older Recorder state was already cut at the conflicting live
-        # outage event. A subsequent Recorder update can prove recovery
-        # while the journal is disconnected.
-        journal_outages = (s for s in invalid if s.quality in EXPLICIT_OUTAGE)
-        recoveries = [s for s in raw if s.value is not None]
-        invalid = [*(s for s in invalid if s.quality not in EXPLICIT_OUTAGE),
-                   *_uncovered(journal_outages, recoveries)]
         usable.extend(observed)
-        blocked.extend(outages)
         blocked.extend(invalid)
         authority = sorted([*observed, *invalid], key=lambda span: span.start)
-        for span in _uncovered((s for s in raw if s.quality not in EXPLICIT_OUTAGE), authority):
+        for span in _uncovered(raw, authority):
             (usable if span.value is not None else blocked).append(span)
+        if samples is not None and kind == "co2":
+            live_samples.extend(period.binding.samples)
+            recorder_samples.extend(recorded)
 
+    usable.sort(key=lambda span: span.start)
+    if samples is not None and kind == "co2":
+        samples[alias] = _co2_observations(recorder_samples, live_samples, usable)
     evidence.blocked[alias] = blocked
     if "temperature" in kind:
         for start, value in means.items():
@@ -163,4 +193,4 @@ def merge(periods, selected, entry, end, evidence):
                     and isfinite(value) and any(a <= start and right <= b for a, b in estimate_ranges)
                     and not any(gap.start < right and start < gap.end for gap in blocked)):
                 evidence.means[alias, start] = value
-    return sorted(usable, key=lambda span: span.start)
+    return usable
