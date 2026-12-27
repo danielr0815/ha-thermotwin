@@ -1,0 +1,280 @@
+"""Read a short forecast snapshot from Home Assistant's optional Recorder."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from math import isfinite
+
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfTemperature
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.recorder import DATA_INSTANCE
+from homeassistant.util.unit_conversion import TemperatureConverter
+
+from . import room_forecast
+from .observe_store import instant
+
+_LOGGER = logging.getLogger(__name__)
+_WINDOW = timedelta(hours=24)
+_HOUR = timedelta(hours=1)
+_CACHE_AGE = timedelta(seconds=30)
+_QUERY_TIMEOUT = 5
+_PREDECESSOR_BATCH = 100
+_TEMPERATURES = {"room_temperature", "outdoor_temperature", "supply_temperature", "return_temperature"}
+
+
+@dataclass(frozen=True)
+class _Target:
+    signal_id: str
+    entity_id: str
+    registry_id: str
+    identity_start: datetime
+    temperature: bool
+
+
+def _hour(at):
+    return at.replace(minute=0, second=0, microsecond=0)
+
+
+class RecorderHistory:
+    """Hold only a recent in-memory snapshot of the active forecast inputs."""
+
+    def __init__(self, hass, entry_id):
+        self.hass = hass
+        self.entry_id = entry_id
+        self._snapshot = None
+        self._job = None
+
+    def clear(self):
+        self._snapshot = None
+
+    def _targets(self, recorder, profile, bindings, end):
+        registry = er.async_get(self.hass)
+        expected = room_forecast.required_entities(profile)
+        targets = []
+        for entity, signal in sorted(profile["signal_ids"].items()):
+            binding = bindings.get(signal)
+            if (
+                not binding or not binding.get("enabled") or not binding.get("live")
+                or binding["source"] != "ha-local" or binding["origin"] != "observed"
+                or binding["kind"] != expected.get(entity)
+            ):
+                continue
+            entity_id = binding["entity_id"]
+            registered = registry.async_get(entity_id)
+            if (
+                registered is None or registered.id != binding.get("registry_id")
+                or registered.config_entry_id == self.entry_id or registered.disabled
+                or (recorder.entity_filter is not None and not recorder.entity_filter(entity_id))
+            ):
+                continue
+            # A matching name is insufficient for rows recorded by a previous owner.
+            # Recorder may migrate names on rename, but it can encounter name collisions.
+            lower = instant(registered.created_at)
+            if aliases := binding.get("aliases"):
+                lower = max(lower, instant(aliases[-1]["until"]))
+            if lower < end:
+                targets.append(_Target(signal, entity_id, registered.id, lower, binding["kind"] in _TEMPERATURES))
+        return tuple(targets)
+
+    async def async_read(self, profile, bindings, end, *, exact=False):
+        recorder = self.hass.data.get(DATA_INSTANCE)
+        if profile is None or profile.get("schema_version") != 2 or not self._ready(recorder):
+            self.clear()
+            return {}
+        targets = self._targets(recorder, profile, bindings, end)
+        if not targets:
+            self.clear()
+            return {}
+        if self._snapshot:
+            saved_targets, saved_end, history = self._snapshot
+            if saved_targets == targets and (
+                saved_end == end
+                or not exact and _hour(saved_end) == _hour(end) and timedelta(0) < end - saved_end <= _CACHE_AGE
+            ):
+                return history
+        self.clear()
+        if self._job is not None and not self._job.done():
+            # A timed-out job may still be running in Recorder's thread pool.
+            return {}
+        try:
+            self._job = job = recorder.async_add_executor_job(_read, self.hass, targets, end)
+            job.add_done_callback(_consume_error)
+            done, _ = await asyncio.wait((job,), timeout=_QUERY_TIMEOUT)
+            if not done:
+                return {}
+            history = job.result()
+        except Exception:
+            _LOGGER.debug("Recorder forecast snapshot unavailable")
+            return {}
+        if (
+            recorder is not self.hass.data.get(DATA_INSTANCE) or not self._ready(recorder)
+            or targets != self._targets(recorder, profile, bindings, end)
+        ):
+            return {}
+        self._snapshot = targets, end, history
+        return history
+
+    @staticmethod
+    def _ready(recorder):
+        if recorder is None or not recorder.enabled:
+            return False
+        ready = recorder.async_db_ready
+        return ready.done() and not ready.cancelled() and ready.exception() is None and ready.result()
+
+
+def _consume_error(future):
+    if not future.cancelled():
+        future.exception()
+
+
+def _read(hass, targets, end):
+    """Run on Recorder's executor. Keep only the values needed by the model."""
+    start = end - _WINDOW
+    result = {}
+    try:
+        _read_events(hass, targets, start, end, result)
+    except Exception:
+        _LOGGER.debug("Recorder state history unavailable for room forecasts")
+    try:
+        _read_means(hass, targets, start, end, result)
+    except Exception:
+        _LOGGER.debug("Recorder hourly statistics unavailable for room forecasts")
+    return result
+
+
+def _read_events(hass, targets, start, end, result):
+    from homeassistant.components.recorder.history import get_significant_states
+
+    states = get_significant_states(
+        hass,
+        start - timedelta(microseconds=1),
+        end,
+        entity_ids=sorted({target.entity_id for target in targets}),
+        include_start_time_state=False,
+        significant_changes_only=False,
+    )
+    for target in targets:
+        events = []
+        for row in states.get(target.entity_id, ()):
+            if row.entity_id != target.entity_id or not isinstance(row.state, str):
+                continue
+            at = instant(row.last_updated)
+            if not max(start, target.identity_start) <= at < end:
+                continue
+            unit = row.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+            events.append((at, row.state, unit if isinstance(unit, str) else None))
+        if events:
+            signal = result.setdefault(target.signal_id, {"events": [], "means": {}})
+            signal["events"] = sorted(events, key=lambda event: event[0])
+
+    try:
+        predecessors = _read_predecessors(hass, targets, start)
+    except Exception:
+        _LOGGER.debug("Recorder forecast predecessors unavailable")
+        return
+    for target in targets:
+        previous = [
+            event for event in predecessors.get(target.entity_id, ())
+            if target.identity_start <= event[0] < start
+        ]
+        if previous:
+            signal = result.setdefault(target.signal_id, {"events": [], "means": {}})
+            signal["events"][:0] = previous
+
+
+def _read_predecessors(hass, targets, start):
+    """Read the actual last row before the window, bounded by the current identity."""
+    from homeassistant.components.recorder.db_schema import (
+        SHARED_ATTR_OR_LEGACY_ATTRIBUTES,
+        StateAttributes,
+        States,
+        StatesMeta,
+    )
+    from homeassistant.helpers.recorder import session_scope
+    from homeassistant.util.json import json_loads_object
+    from sqlalchemy import case, select
+
+    # HA's include_start_time_state creates an artificial timestamp at the
+    # query boundary. Use the same indexed lookup but retain the row timestamp.
+    lower_bounds = {
+        target.entity_id: target.identity_start.timestamp()
+        for target in targets if target.identity_start < start
+    }
+    if not lower_bounds:
+        return {}
+    entity_ids = sorted(lower_bounds)
+    before = start.timestamp()
+    result = {}
+    with session_scope(hass=hass, read_only=True) as session:
+        for index in range(0, len(entity_ids), _PREDECESSOR_BATCH):
+            batch = {entity: lower_bounds[entity] for entity in entity_ids[index:index + _PREDECESSOR_BATCH]}
+            last_update = (
+                select(States.last_updated_ts)
+                .where(
+                    States.metadata_id == StatesMeta.metadata_id,
+                    States.last_updated_ts < before,
+                    States.last_updated_ts >= case(batch, value=StatesMeta.entity_id),
+                )
+                .order_by(States.last_updated_ts.desc())
+                .limit(1)
+                .correlate(StatesMeta)
+                .scalar_subquery()
+            )
+            statement = (
+                select(StatesMeta.entity_id, States.last_updated_ts, States.state, SHARED_ATTR_OR_LEGACY_ATTRIBUTES)
+                .select_from(StatesMeta)
+                .join(States, (States.metadata_id == StatesMeta.metadata_id) & (States.last_updated_ts == last_update))
+                .outerjoin(StateAttributes, StateAttributes.attributes_id == States.attributes_id)
+                .where(StatesMeta.entity_id.in_(batch))
+            )
+            for entity, at, state, attributes in session.execute(statement):
+                if not isinstance(state, str):
+                    continue
+                try:
+                    unit = json_loads_object(attributes).get(ATTR_UNIT_OF_MEASUREMENT) if attributes else None
+                except ValueError:
+                    unit = None
+                result.setdefault(entity, []).append(
+                    (datetime.fromtimestamp(at, timezone.utc), state, unit if isinstance(unit, str) else None)
+                )
+    return result
+
+
+def _read_means(hass, targets, start, end, result):
+    from homeassistant.components.recorder.statistics import get_metadata, statistics_during_period
+
+    temperatures = {target.entity_id: target for target in targets if target.temperature}
+    if not temperatures:
+        return
+    metadata = get_metadata(
+        hass, statistic_ids=set(temperatures), statistic_type="mean", statistic_source="recorder",
+    )
+    selected = {
+        entity: temperatures[entity] for entity, (_, meta) in metadata.items()
+        if entity in temperatures and meta.get("unit_of_measurement") in TemperatureConverter.VALID_UNITS
+    }
+    if not selected:
+        return
+    means = statistics_during_period(
+        hass, _hour(start), _hour(end), set(selected), "hour",
+        {TemperatureConverter.UNIT_CLASS: UnitOfTemperature.CELSIUS}, {"mean"},
+    )
+    for entity, target in selected.items():
+        buckets = {}
+        for row in means.get(entity, ()):
+            mean = row.get("mean")
+            left = row.get("start")
+            if type(mean) not in (int, float) or not isfinite(mean) or type(left) not in (int, float):
+                continue
+            # Reject an incomplete hour, including one straddling a registry identity boundary.
+            if not max(start, target.identity_start).timestamp() <= left <= (end - _HOUR).timestamp():
+                continue
+            at = datetime.fromtimestamp(left, timezone.utc)
+            if at == _hour(at) and row.get("end") == left + _HOUR.total_seconds():
+                buckets[at] = float(mean)
+        if buckets:
+            signal = result.setdefault(target.signal_id, {"events": [], "means": {}})
+            signal["means"] = buckets

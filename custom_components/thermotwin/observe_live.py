@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 from datetime import datetime, timedelta, timezone
+from functools import partial
 from math import isfinite
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from homeassistant.helpers.event import (
     async_track_time_interval,
     async_track_utc_time_change,
 )
+from homeassistant.helpers.start import async_at_started
 
 from . import room_forecast
 from .const import DOMAIN
@@ -26,6 +28,7 @@ from .observe_meter import MeterJournal
 from .observe_quality import build_quality_report
 from .observe_store import ObserveStore, signal_id_for_entity, utc_text
 from .project_data import project_job
+from .recorder_history import RecorderHistory
 
 _LOGGER = logging.getLogger(__name__)
 KINDS = {
@@ -71,6 +74,8 @@ class LiveObserver:
         self.cancel_observers = []
         self.lock = asyncio.Lock()
         self._stored_mappings = None
+        self.recorder_history = RecorderHistory(hass, entry_id) if observe_only else None
+        self._recorder_warmup = None
 
     def _open(self):
         self.directory.mkdir(mode=0o700, exist_ok=True)
@@ -133,9 +138,12 @@ class LiveObserver:
             )
             if self.observe_only:
                 self.cancel_observers.append(
-                    async_track_utc_time_change(self.hass, self._room_forecast_hour, minute=0, second=0)
+                    # Recorder summarizes the preceding hour shortly after the turn of the hour.
+                    async_track_utc_time_change(self.hass, self._room_forecast_hour, minute=0, second=30)
                 )
             await self.async_flush()
+            if self.observe_only:
+                self.cancel_observers.append(async_at_started(self.hass, self._start_recorder_warmup))
         except BaseException:
             self._unsubscribe_all()
             self.closed = True
@@ -230,6 +238,25 @@ class LiveObserver:
             if not self.closed and not self.stop_at:
                 await self.async_flush(end=now)
 
+    @callback
+    def _start_recorder_warmup(self, hass):
+        self._recorder_warmup = hass.async_create_background_task(
+            self._warm_recorder(), "ThermoTwin forecast Recorder warmup",
+        )
+
+    async def _warm_recorder(self):
+        async with self.lock:
+            if not self.closed and not self.stop_at:
+                await self._room_forecast_history(datetime.now(timezone.utc))
+
+    async def _room_forecast_history(self, cutoff, *, exact=False):
+        try:
+            profile = await project_job(self.hass, self.store.room_forecast_profile)
+            return await self.recorder_history.async_read(profile, self.bindings, cutoff, exact=exact)
+        except Exception:
+            _LOGGER.debug("Could not read Recorder for passive room forecasts")
+            return {}
+
     async def _room_forecast_hour(self, scheduled):
         async with self.lock:
             if self.closed or self.stop_at or not self.observe_only:
@@ -237,9 +264,10 @@ class LiveObserver:
             anchor = scheduled.replace(minute=0, second=0, microsecond=0)
             try:
                 await self.async_flush(end=anchor)
+                history = await self._room_forecast_history(anchor, exact=True)
                 await project_job(
-                    self.hass, room_forecast.tick, self.store, list(self.bindings.values()),
-                    anchor,
+                    self.hass, partial(room_forecast.tick, history=history),
+                    self.store, list(self.bindings.values()), anchor,
                 )
             except Exception:
                 _LOGGER.exception("Could not process passive room forecasts")
@@ -253,9 +281,11 @@ class LiveObserver:
                 await project_job(
                     self.hass, self._save_room_forecast_profile, normalized, list(self.bindings.values()),
                 )
+                self.recorder_history.clear()
             now = datetime.now(timezone.utc)
             await self.async_flush(end=now)
-            return await project_job(self.hass, room_forecast.report, self.store, now)
+            history = await self._room_forecast_history(now)
+            return await project_job(self.hass, partial(room_forecast.report, history=history), self.store, now)
 
     def _save_room_forecast_profile(self, normalized, bindings):
         if normalized:
@@ -308,6 +338,8 @@ class LiveObserver:
         await project_job(self.hass, self.store.put_mappings, [mapping])
         self._detach(key)
         self.bindings[key] = mapping
+        if self.recorder_history is not None:
+            self.recorder_history.clear()
         if mapping["enabled"]:
             self._attach(mapping)
 
@@ -486,6 +518,11 @@ class LiveObserver:
         self.since.pop(key, None)
 
     def _unsubscribe_all(self):
+        if self._recorder_warmup is not None:
+            self._recorder_warmup.cancel()
+            self._recorder_warmup = None
+        if self.recorder_history is not None:
+            self.recorder_history.clear()
         for unsubscribe in self.cancel_observers:
             unsubscribe()
         self.cancel_observers.clear()

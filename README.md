@@ -33,6 +33,8 @@ type: custom:thermotwin-room-forecast
 
 Das [erweiterte Profil nach Schema 2](examples/room_forecast_v2.json) berücksichtigt bis zu zwölf Stunden Heizvorgeschichte, Raumkopplung, Lüftung und optionale Zusatzsignale. Die Karte zeigt CO₂-Schwellen, den geschätzten Luftwärmeverlust und den mit der Öffnungswahrscheinlichkeit gewichteten Anteil je Horizont. [Einrichtung, Vergleich mit Schema 1 und Modellgrenzen](docs/entwicklung/observe-prognose.md)
 
+Ab Version 0.12.0 ergänzt Schema 2 das lokale OBSERVE-Journal bei Bedarf aus den letzten 24 Stunden des Home-Assistant-Recorders. Die Prognosekarte kennzeichnet Schätzungen und zeigt unter „Lücken im Messverlauf“ die betroffenen Sensoren und Stunden. Eine vereinfachte Prognose hält die zuletzt gemessene Temperatur konstant. [Datenquellen und Grenzen](docs/entwicklung/observe-prognose.md#auswertung)
+
 Schema 1 verwendet drei abgeschlossene Stunden aus dem OBSERVE-Journal. Temperaturmittel sind zeitgewichtet, Befehle nach ihrer gleichzeitigen Dauer gewichtet. Die Karte kennzeichnet fehlende Messwerte und ausstehende Zielstunden. Eine verpasste Ausgabe wird nicht rückwirkend erzeugt. Die Funktion verarbeitet Beobachtungen und löst keine Heizbefehle aus.
 
 ### Bestehende Simulation auf OBSERVE umstellen

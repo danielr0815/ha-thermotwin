@@ -547,18 +547,20 @@ test("OBSERVE v2 separates sensor identities and shows issued forecasts, measure
     profile: {schema_version: 2},
     current: {
       study: {name: "Study", measurement_key: "study-new", mode: "heating", indoor: 20.8, ppm: 950,
-        outside_source: "primary", quality: [], ventilation: {1: ventilation, 3: {status: "below"}}},
+        outside_source: "primary", quality: ["recorder_raw"],
+        gaps: [{entity_id: "sensor.study", start: "2026-10-24T20:00:00Z", reason: "explicit_outage"}],
+        ventilation: {1: ventilation, 3: {status: "below"}}},
       hall: {name: "Hall", measurement_key: null, provisional: true, mode: "unknown", indoor: null,
         ppm: null, outside_source: "fallback", quality: ["no_co2", "missing_required"]},
     },
     rows: [
-      {...study, horizon: 1, predicted: 20.54, issued_at: "2026-10-25T01:00:05Z",
+      {...study, horizon: 1, predicted: 20.54, quality: ["reduced"], issued_at: "2026-10-25T01:00:05Z",
         comparison: null, persistence: 20.35, quiet: 20.21, ventilation, actual: null, actual_opened: null,
         settled: false},
       {...study, horizon: 1, predicted: 20.1, issued_at: "2026-10-25T00:00:04Z",
         target_start: "2026-10-25T00:00:00Z", target_end: "2026-10-25T01:00:00Z",
         persistence: 20.05, ventilation, actual: 20.4, settled: true},
-      {...study, horizon: 3, predicted: 20.6, issued_at: "2026-10-24T23:00:03Z", comparison: 20.7,
+      {...study, horizon: 3, predicted: 20.6, quality: ["recorder_mean", "recorder_held"], issued_at: "2026-10-24T23:00:03Z", comparison: 20.7,
         ventilation, actual: 20.45, actual_opened: true, settled: true},
       {...study, horizon: 1, measurement_key: "study-old", predicted: 22.42,
         issued_at: "2026-10-25T01:00:06Z", comparison: 22.2, actual: 22.45, settled: true},
@@ -577,6 +579,12 @@ test("OBSERVE v2 separates sensor identities and shows issued forecasts, measure
     assert.equal(await studyZone.getByText("22.42 °C", {exact: true}).count(), 0);
     const one = studyZone.locator(".forecast").filter({has: page.getByRole("heading", {name: "1 h forecast", exact: true})});
     const three = studyZone.locator(".forecast").filter({has: page.getByRole("heading", {name: "3 h forecast", exact: true})});
+    await studyZone.getByText("History supplemented from Recorder", {exact: true}).waitFor();
+    await studyZone.getByText("Gaps in measurement history", {exact: true}).click();
+    assert.match(await studyZone.getByText(/sensor\.study · /).textContent(), /Sensor unavailable/);
+    assert.equal(await hallZone.getByText(/sensor\.study/).count(), 0);
+    await one.getByText("Reduced forecast · temperature held constant", {exact: true}).waitFor();
+    await three.getByText("Estimate using Recorder hourly means", {exact: true}).waitFor();
     await one.locator(":scope > dl").getByText("Pending", {exact: true}).waitFor();
     await one.getByText("20.40 °C", {exact: true}).waitFor();
     await one.getByText("0.30 K", {exact: true}).waitFor();
@@ -587,7 +595,8 @@ test("OBSERVE v2 separates sensor identities and shows issued forecasts, measure
     const previousHour = one.locator('time[datetime="2026-10-25T00:00:04Z"]');
     assert.match(await previousHour.textContent(), /02:00:04 GMT\+2/);
     await one.getByText("Reference forecasts", {exact: true}).click();
-    await one.getByText("Last hourly reading", {exact: true}).waitFor();
+    await three.getByText("Estimate using a held Recorder temperature", {exact: true}).waitFor();
+    await one.getByText("Last reading", {exact: true}).waitFor();
     await one.getByText("Quiet conditions forecast", {exact: true}).waitFor();
     assert.equal(await one.getByText("Earlier model", {exact: true}).count(), 0);
     await three.getByText("Reference forecasts", {exact: true}).click();

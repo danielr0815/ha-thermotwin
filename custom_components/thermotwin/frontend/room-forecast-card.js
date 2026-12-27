@@ -24,6 +24,16 @@ const strings = {
   fallback_outside: ["Außentemperatur aus Ersatzquelle", "Outdoor temperature from fallback source"],
   index_heat: ["Wärmeeintrag als Index", "Heat input uses an index"],
   no_outside: ["Außentemperatur fehlt", "Outdoor temperature unavailable"],
+  recorder_raw: ["Messverlauf aus dem Recorder ergänzt", "History supplemented from Recorder"],
+  recorder_held: ["Schätzung mit fortgeschriebener Recorder-Temperatur", "Estimate using a held Recorder temperature"],
+  lastReading: ["Letzte Messung", "Last reading"],
+  recorder_mean: ["Schätzung mit Recorder-Stundenmitteln", "Estimate using Recorder hourly means"],
+  reduced: ["Vereinfachte Prognose · Temperatur konstant angenommen", "Reduced forecast · temperature held constant"],
+  gaps: ["Lücken im Messverlauf", "Gaps in measurement history"],
+  missing_binding: ["Sensor nicht zugeordnet", "Sensor not linked"],
+  explicit_outage: ["Sensor nicht verfügbar", "Sensor unavailable"],
+  invalid_state: ["Ungültiger Messwert", "Invalid reading"],
+  missing_history: ["Zu wenige Messdaten", "Insufficient readings"],
   short_history: ["Bodenwärme aus weniger als zwölf Stunden", "Less than twelve hours of floor heat history"],
   reaction: ["Temperaturänderung bis zur Zielstunde", "Temperature change to target hour"],
   revision: ["Modellstand", "Model revision"],
@@ -423,6 +433,16 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       section.append(quality);
     }
 
+    if (state.gaps?.length) {
+      const gaps = node("ul");
+      for (const gap of state.gaps) {
+        const item = node("li", gap.entity_id);
+        item.append(" · ", timestamp(format.local, gap.start), " · ", this.t(gap.reason) ?? this.t("unknown"));
+        gaps.append(item);
+      }
+      section.append(details(this.t("gaps"), JSON.stringify([id, "gaps"]), gaps));
+    }
+
     const grid = styled("div", "grid");
     const sorted = [...points].sort((a, b) => Date.parse(b.issued_at) - Date.parse(a.issued_at));
     const visible = new Set();
@@ -442,6 +462,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
             const prior = styled("div", "prior");
             prior.append(node("strong", this.t("latestActual")), this.forecastTimes(checked, format),
               this.observation(checked, format, true));
+            if (checked.quality?.includes("reduced")) prior.append(node("small", this.t("reduced")));
             card.append(prior);
           }
         }
@@ -490,7 +511,11 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
 
   forecastDetails(point, format, key) {
     const extras = [];
-    const reference = [["old", point.comparison], ["persistence", point.persistence], ["quiet", point.quiet]]
+    for (const code of ["reduced", "recorder_mean", "recorder_held", "recorder_raw"]) {
+      if (point.quality?.includes(code)) extras.push(styled("div", "quality", this.t(code)));
+    }
+    const baseline = point.quality?.includes("reduced") ? "lastReading" : "persistence";
+    const reference = [["old", point.comparison], [baseline, point.persistence], ["quiet", point.quiet]]
       .filter(([, value]) => Number.isFinite(value));
     if (reference.length) {
       extras.push(details(this.t("comparison"), JSON.stringify([...key, "comparison"]),
