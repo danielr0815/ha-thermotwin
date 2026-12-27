@@ -1,4 +1,4 @@
-"""Read a short forecast snapshot from Home Assistant's optional Recorder."""
+"""Verify live Recorder storage and read scoped room forecast history."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from math import isfinite
 
-from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfTemperature
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, EVENT_STATE_CHANGED, UnitOfTemperature
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.recorder import DATA_INSTANCE
 from homeassistant.util.unit_conversion import TemperatureConverter
@@ -32,6 +32,7 @@ class _Target:
     registry_id: str
     identity_start: datetime
     temperature: bool
+    config_version: int = 1
 
 
 def _hour(at):
@@ -39,7 +40,7 @@ def _hour(at):
 
 
 class RecorderHistory:
-    """Hold only a recent in-memory snapshot of the active forecast inputs."""
+    """Keep live storage proof independent of the recent model snapshot."""
 
     def __init__(self, hass, entry_id):
         self.hass = hass
@@ -50,26 +51,31 @@ class RecorderHistory:
 
     def clear(self):
         self.invalidate_snapshot()
-        self._proof = None
+        self.invalidate_proof()
 
     def invalidate_snapshot(self):
         self._snapshot = None
 
+    def invalidate_proof(self):
+        self._proof = None
+
     def supports_live(self, binding):
         recorder = self.hass.data.get(DATA_INSTANCE)
         proof = self._proof
+        target = proof[1].get(binding["signal_id"]) if proof and proof[0] is recorder else None
         return bool(
-            proof and proof[0] is recorder and self._ready(recorder)
-            and proof[1].get(binding["signal_id"]) == (
-                binding["entity_id"], binding.get("registry_id"), binding.get("config_version", 1),
-            )
-            and self._eligible_entity(recorder, binding)
+            target is not None and self._recording(recorder) and target == self._target(recorder, binding)
         )
 
-    def _eligible_entity(self, recorder, binding):
+    def forget_live(self, signal_id):
+        if self._proof:
+            self._proof[1].pop(signal_id, None)
+
+    def _target(self, recorder, binding):
         if not (
             binding.get("enabled") and binding.get("live")
             and binding["source"] == "ha-local" and binding["origin"] == "observed"
+            and binding["kind"] != "weather_forecast"
         ):
             return None
         entity_id = binding["entity_id"]
@@ -80,68 +86,66 @@ class RecorderHistory:
             or (recorder.entity_filter is not None and not recorder.entity_filter(entity_id))
         ):
             return None
-        return registered
+        # A matching name is insufficient for rows recorded by a previous owner.
+        # Recorder may migrate names on rename but can encounter name collisions.
+        lower = instant(registered.created_at)
+        if aliases := binding.get("aliases"):
+            lower = max(lower, instant(aliases[-1]["until"]))
+        return _Target(
+            binding["signal_id"], entity_id, registered.id, lower, binding["kind"] in _TEMPERATURES,
+            binding.get("config_version", 1),
+        )
 
-    def _targets(self, recorder, profile, bindings, end):
+    def _live_targets(self, recorder, bindings, end):
+        return tuple(
+            target for binding in bindings.values()
+            if (target := self._target(recorder, binding)) is not None and target.identity_start < end
+        )
+
+    def _forecast_targets(self, recorder, profile, bindings, end):
         expected = room_forecast.required_entities(profile)
         targets = []
         for entity, signal in sorted(profile["signal_ids"].items()):
             binding = bindings.get(signal)
             if not binding or binding["kind"] != expected.get(entity):
                 continue
-            registered = self._eligible_entity(recorder, binding)
-            if registered is None:
-                continue
-            # A matching name is insufficient for rows recorded by a previous owner.
-            # Recorder may migrate names on rename, but it can encounter name collisions.
-            lower = instant(registered.created_at)
-            if aliases := binding.get("aliases"):
-                lower = max(lower, instant(aliases[-1]["until"]))
-            if lower < end:
-                targets.append(_Target(
-                    signal, binding["entity_id"], registered.id, lower, binding["kind"] in _TEMPERATURES,
-                ))
+            target = self._target(recorder, binding)
+            if target is not None and target.identity_start < end:
+                targets.append(target)
         return tuple(targets)
 
-    def _record_proof(self, recorder, targets, bindings, signals):
-        self._proof = recorder, {
-            target.signal_id: (
-                target.entity_id, target.registry_id, bindings[target.signal_id].get("config_version", 1),
-            )
-            for target in targets if target.signal_id in signals
-        }
-
-    async def async_probe(self, profile, bindings, end):
-        """Recheck the last real row per scoped signal without rereading the model window."""
+    async def async_probe(self, bindings, end):
+        """Verify an actual Recorder row for each eligible live measurement."""
         recorder = self.hass.data.get(DATA_INSTANCE)
-        if profile is None or profile.get("schema_version") != 2 or not self._ready(recorder):
-            self.clear()
+        if not self._recording(recorder):
+            self.invalidate_proof()
             return
-        targets = self._targets(recorder, profile, bindings, end)
+        targets = self._live_targets(recorder, bindings, end)
         if not targets:
-            self.clear()
+            self.invalidate_proof()
             return
         if self._job is not None and not self._job.done():
+            # A previous query has timed out and is still occupying the executor job.
+            self.invalidate_proof()
             return
-        rows = await self._async_query(recorder, _read_predecessors, self.hass, targets, end)
-        if rows is None or not self._valid_query(recorder, targets, profile, bindings, end):
-            self.clear()
+        entities = await self._async_query(recorder, _read_proof, recorder, targets, end)
+        if entities is None or not self._recording(recorder):
+            self.invalidate_proof()
             return
-        self._record_proof(
-            recorder, targets, bindings,
-            {target.signal_id for target in targets if rows.get(target.entity_id)},
-        )
-        if self._snapshot and self._snapshot[:2] != (recorder, targets):
-            self.invalidate_snapshot()
+        proven = {target for target in targets if target.entity_id in entities}
+        self._proof = recorder, {
+            target.signal_id: target
+            for target in self._live_targets(recorder, bindings, end) if target in proven
+        }
 
     async def async_read(self, profile, bindings, end, *, exact=False):
         recorder = self.hass.data.get(DATA_INSTANCE)
-        if profile is None or profile.get("schema_version") != 2 or not self._ready(recorder):
-            self.clear()
+        if profile is None or profile.get("schema_version") != 2 or not self._current(recorder):
+            self.invalidate_snapshot()
             return {}
-        targets = self._targets(recorder, profile, bindings, end)
+        targets = self._forecast_targets(recorder, profile, bindings, end)
         if not targets:
-            self.clear()
+            self.invalidate_snapshot()
             return {}
         if self._snapshot:
             saved_recorder, saved_targets, saved_end, history = self._snapshot
@@ -155,20 +159,20 @@ class RecorderHistory:
             # A timed-out job may still be running in Recorder's thread pool.
             return {}
         history = await self._async_query(recorder, _read, self.hass, targets, end)
-        if history is None or not self._valid_query(recorder, targets, profile, bindings, end):
-            self.clear()
+        if (
+            history is None or not self._current(recorder)
+            or targets != self._forecast_targets(recorder, profile, bindings, end)
+        ):
             return {}
         self._snapshot = recorder, targets, end, history
-        self._record_proof(
-            recorder, targets, bindings,
-            {signal_id for signal_id, result in history.items() if result.get("events")},
-        )
         return history
 
-    def _valid_query(self, recorder, targets, profile, bindings, end):
+    def _current(self, recorder):
+        return recorder is self.hass.data.get(DATA_INSTANCE) and self._ready(recorder)
+
+    def _recording(self, recorder):
         return (
-            recorder is self.hass.data.get(DATA_INSTANCE) and self._ready(recorder)
-            and targets == self._targets(recorder, profile, bindings, end)
+            self._current(recorder) and recorder.recording and EVENT_STATE_CHANGED not in recorder.exclude_event_types
         )
 
     async def _async_query(self, recorder, query, *args):
@@ -176,9 +180,9 @@ class RecorderHistory:
             self._job = job = recorder.async_add_executor_job(query, *args)
             job.add_done_callback(_consume_error)
             done, _ = await asyncio.wait((job,), timeout=_QUERY_TIMEOUT)
-            return job.result() if done else None
+            return job.result() if done and not job.cancelled() else None
         except Exception:
-            _LOGGER.debug("Recorder forecast snapshot unavailable")
+            _LOGGER.debug("Recorder history query unavailable")
             return None
 
     @staticmethod
@@ -250,6 +254,44 @@ def _read_events(hass, targets, start, end, result):
             signal["events"][:0] = previous
 
 
+def _predecessor_batches(targets, end):
+    lower_bounds = {
+        target.entity_id: target.identity_start.timestamp()
+        for target in targets if target.identity_start < end
+    }
+    entity_ids = sorted(lower_bounds)
+    for index in range(0, len(entity_ids), _PREDECESSOR_BATCH):
+        yield {entity: lower_bounds[entity] for entity in entity_ids[index:index + _PREDECESSOR_BATCH]}
+
+
+def _read_proof(recorder, targets, end):
+    """Return only entity IDs backed by a real row within their identity interval."""
+    from homeassistant.components.recorder.db_schema import States, StatesMeta
+    from homeassistant.helpers.recorder import session_scope
+    from sqlalchemy import case, select
+
+    end_ts = end.timestamp()
+    proven = set()
+    # Bind this query to the same Recorder instance that the observer verified.
+    with session_scope(session=recorder.get_session(), read_only=True) as session:
+        for batch in _predecessor_batches(targets, end):
+            last_state = (
+                select(States.state)
+                .where(
+                    States.metadata_id == StatesMeta.metadata_id,
+                    States.last_updated_ts < end_ts,
+                    States.last_updated_ts >= case(batch, value=StatesMeta.entity_id),
+                )
+                .order_by(States.last_updated_ts.desc(), States.state_id.desc())
+                .limit(1)
+                .correlate(StatesMeta)
+                .scalar_subquery()
+            )
+            statement = select(StatesMeta.entity_id).where(StatesMeta.entity_id.in_(batch), last_state.is_not(None))
+            proven.update(session.scalars(statement))
+    return proven
+
+
 def _read_predecessors(hass, targets, start):
     """Read the actual last row before the window, bounded by the current identity."""
     from homeassistant.components.recorder.db_schema import (
@@ -264,18 +306,13 @@ def _read_predecessors(hass, targets, start):
 
     # HA's include_start_time_state creates an artificial timestamp at the
     # query boundary. Use the same indexed lookup but retain the row timestamp.
-    lower_bounds = {
-        target.entity_id: target.identity_start.timestamp()
-        for target in targets if target.identity_start < start
-    }
-    if not lower_bounds:
+    batches = tuple(_predecessor_batches(targets, start))
+    if not batches:
         return {}
-    entity_ids = sorted(lower_bounds)
     before = start.timestamp()
     result = {}
     with session_scope(hass=hass, read_only=True) as session:
-        for index in range(0, len(entity_ids), _PREDECESSOR_BATCH):
-            batch = {entity: lower_bounds[entity] for entity in entity_ids[index:index + _PREDECESSOR_BATCH]}
+        for batch in batches:
             last_update = (
                 select(States.last_updated_ts)
                 .where(

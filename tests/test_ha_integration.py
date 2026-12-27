@@ -114,7 +114,10 @@ class HeatingSimulationHATest(unittest.IsolatedAsyncioTestCase):
         connection.send_result.assert_not_called()
         connection.user.is_admin = True
         await handle_message(self.hass, connection, message)
-        connection.send_result.assert_called_once_with(1, {"configured": False, "profile": None, "rows": []})
+        connection.send_result.assert_called_once_with(1, {
+            "configured": False, "profile": None, "rows": [],
+            "storage": {"recorder_signals": 0, "journal_signals": 0},
+        })
         with patch.object(type(self.hass.services), "async_call") as service:
             await entry.runtime_data._room_forecast_hour(datetime.now().astimezone())
             service.assert_not_called()

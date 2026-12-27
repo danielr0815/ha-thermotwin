@@ -244,54 +244,58 @@ class LiveObserver:
             if not self.closed and not self.stop_at:
                 await self.async_flush(end=now)
                 if self.recorder_history is not None:
-                    try:
-                        profile = await project_job(self.hass, self.store.room_forecast_profile)
-                        await self.recorder_history.async_probe(profile, self.bindings, now)
-                    except Exception:
-                        self.recorder_history.clear()
-                        _LOGGER.debug("Could not verify Recorder for passive live storage")
-                    self._sync_recorder_routes()
+                    await self._check_recorder_storage(now)
 
     @callback
     def _start_recorder_warmup(self, hass):
         self._recorder_warmup = hass.async_create_background_task(
-            self._warm_recorder(), "ThermoTwin forecast Recorder warmup",
+            self._warm_recorder(), "ThermoTwin live Recorder warmup",
         )
 
     async def _warm_recorder(self):
         async with self.lock:
             if not self.closed and not self.stop_at:
-                await self._room_forecast_history(datetime.now(timezone.utc))
+                await self._check_recorder_storage(datetime.now(timezone.utc))
+
+    async def _check_recorder_storage(self, cutoff):
+        try:
+            await self.recorder_history.async_probe(self.bindings, cutoff)
+        except Exception:
+            self.recorder_history.invalidate_proof()
+            _LOGGER.debug("Could not verify Recorder for passive live storage")
+        self._sync_recorder_routes(allow_enable=True)
 
     async def _room_forecast_history(self, cutoff, *, exact=False):
         try:
             profile = await project_job(self.hass, self.store.room_forecast_profile)
-            history = await self.recorder_history.async_read(profile, self.bindings, cutoff, exact=exact)
+            return await self.recorder_history.async_read(profile, self.bindings, cutoff, exact=exact)
         except Exception:
-            self.recorder_history.clear()
+            self.recorder_history.invalidate_snapshot()
             _LOGGER.debug("Could not read Recorder for passive room forecasts")
-            history = {}
-        self._sync_recorder_routes()
-        return history
+            return {}
 
-    def _sync_recorder_routes(self):
+    def _sync_recorder_routes(self, *, allow_enable=False):
         now = datetime.now(timezone.utc)
         for key in self.since:
-            binding = self.bindings[key]
-            if binding["kind"] == "weather_forecast":
+            routed = key in self._recorder_signals
+            if not routed and not allow_enable:
                 continue
+            binding = self.bindings[key]
             supported = self.recorder_history.supports_live(binding)
-            if supported != (key in self._recorder_signals):
-                self._switch_recorder_route(binding, now, supported)
-                self._sample(binding, self.hass.states.get(binding["entity_id"]), now, boundary=True)
+            if supported != routed:
+                boundary = self._switch_recorder_route(binding, now, supported)
+                self._sample(binding, self.hass.states.get(binding["entity_id"]), boundary, boundary=True)
 
     def _switch_recorder_route(self, binding, now, recorder):
         key = binding["signal_id"]
+        now = max(now, self.since[key])
         self._advance_coverage(key, now)
         if recorder:
             self._recorder_signals.add(key)
         else:
             self._recorder_signals.discard(key)
+            self.recorder_history.forget_live(key)
+        return now
 
     async def _room_forecast_hour(self, scheduled):
         async with self.lock:
@@ -317,20 +321,19 @@ class LiveObserver:
                 await project_job(
                     self.hass, self._save_room_forecast_profile, normalized, list(self.bindings.values()),
                 )
-                self.recorder_history.clear()
-                self._sync_recorder_routes()
+                self.recorder_history.invalidate_snapshot()
             now = datetime.now(timezone.utc)
             await self.async_flush(end=now)
             history = await self._room_forecast_history(now)
             report = await project_job(
                 self.hass, partial(room_forecast.report, history=history), self.report_store, now,
             )
-            if (report["profile"] or {}).get("schema_version") == 2:
-                active = {key for key in self.since if self.bindings[key]["kind"] != "weather_forecast"}
-                recorder_signals = len(active & self._recorder_signals)
-                report["storage"] = {
-                    "recorder_signals": recorder_signals, "journal_signals": len(active) - recorder_signals,
-                }
+            self._sync_recorder_routes()
+            active = {key for key in self.since if self.bindings[key]["kind"] != "weather_forecast"}
+            recorder_signals = len(active & self._recorder_signals)
+            report["storage"] = {
+                "recorder_signals": recorder_signals, "journal_signals": len(active) - recorder_signals,
+            }
             return report
 
     def _save_room_forecast_profile(self, normalized, bindings):
@@ -388,6 +391,7 @@ class LiveObserver:
         self.bindings[key] = mapping
         if self.recorder_history is not None:
             self.recorder_history.invalidate_snapshot()
+            self.recorder_history.forget_live(key)
         if mapping["enabled"]:
             self._attach(mapping)
 
@@ -482,7 +486,7 @@ class LiveObserver:
         observed_at = now if boundary or state is None else reported_at or state.last_updated
         in_recorder = key in self._recorder_signals
         if in_recorder and not self.recorder_history.supports_live(binding):
-            self._switch_recorder_route(binding, observed_at, False)
+            observed_at = self._switch_recorder_route(binding, observed_at, False)
             if not boundary:
                 self._sample(binding, state if reported_at else old_state, observed_at, boundary=True)
             in_recorder = False
@@ -564,6 +568,8 @@ class LiveObserver:
 
     async def async_flush(self, *, end=None):
         end = end or datetime.now(timezone.utc)
+        if self.recorder_history is not None and not self.stop_at:
+            self._sync_recorder_routes()
         for key in self.since:
             self._advance_coverage(key, end)
         if self._live_buffer is not None:

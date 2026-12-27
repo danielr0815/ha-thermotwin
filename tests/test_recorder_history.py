@@ -14,6 +14,7 @@ from homeassistant.components.recorder import history, statistics
 from homeassistant.components.recorder.models import StatisticMeanType
 from homeassistant.components.recorder.tasks import SynchronizeTask
 from homeassistant.config_entries import ConfigEntries
+from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.recorder import DATA_INSTANCE, async_initialize_recorder
@@ -234,11 +235,25 @@ def test_queries_real_recorder_in_isolated_home_assistant(tmp_path, caplog):
                                       aliases=[{"until": identity_change}]),
             }
             cutoff = datetime.now(timezone.utc)
+            await adapter.async_probe(bindings, cutoff)
+            assert adapter.supports_live(bindings["room-id"])
+            assert not adapter.supports_live(bindings["outdoor-id"])
+            assert not adapter.supports_live(bindings["room-id"] | {"registry_id": "replacement"})
+            assert not adapter.supports_live(bindings["room-id"] | {"kind": "weather_forecast"})
+
             result = await adapter.async_read(PROFILE, bindings, cutoff, exact=True)
             assert [(value, unit) for _, value, unit in result["room-id"]["events"]] == [
                 ("20", "°C"), ("20", "°F"),
             ]
             assert "outdoor-id" not in result
+            assert await adapter.async_read(None, bindings, cutoff) == {}
+            assert adapter.supports_live(bindings["room-id"])
+
+            recorder = hass.data[DATA_INSTANCE]
+            with patch.object(recorder, "exclude_event_types", {EVENT_STATE_CHANGED}):
+                assert not adapter.supports_live(bindings["room-id"])
+                await adapter.async_probe(bindings, cutoff)
+            assert not adapter.supports_live(bindings["room-id"])
 
             # Place the window after both signals' last Recorder rows. Both
             # identity limits predate the window, but only ROOM owns its predecessor.

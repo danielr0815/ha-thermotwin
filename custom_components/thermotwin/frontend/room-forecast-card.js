@@ -373,13 +373,13 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       return;
     }
     const format = formats(this.language(), this._hass?.config?.time_zone);
+    const storage = this.result.storage;
+    if (storage && [storage.recorder_signals, storage.journal_signals].every(n => Number.isSafeInteger(n) && n >= 0)) {
+      const label = [this.t("storage"), `HA Recorder ${storage.recorder_signals}`,
+        `${this.t("journal")} ${storage.journal_signals}`].join(" · ");
+      this.content.append(details(label, "storage", styled("p", "note", this.t("storageHint"))));
+    }
     if (this.result.current) {
-      const storage = this.result.storage;
-      if (storage && [storage.recorder_signals, storage.journal_signals].every(n => Number.isSafeInteger(n) && n >= 0)) {
-        const label = [this.t("storage"), `HA Recorder ${storage.recorder_signals}`,
-          `${this.t("journal")} ${storage.journal_signals}`].join(" · ");
-        this.content.append(details(label, "storage", styled("p", "note", this.t("storageHint"))));
-      }
       this.renderCurrent(format);
     } else if (this.result.rows.length) {
       this.renderLegacy(format);

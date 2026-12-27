@@ -647,7 +647,10 @@ test("OBSERVE v2 separates sensor identities and shows issued forecasts, measure
 });
 
 test("OBSERVE signal bindings offer CO₂ and power with their units", async () => {
-  await withPanel({language: "de", admin: true, forecastResult: {configured: false, profile: null, rows: []}}, async page => {
+  await withPanel({language: "de", admin: true, forecastResult: {
+    configured: false, profile: null, rows: [], storage: {recorder_signals: 3, journal_signals: 0},
+  }}, async page => {
+    await page.getByText("Messsignale · HA Recorder 3 · ThermoTwin-Journal 0", {exact: true}).waitFor();
     await page.getByRole("heading", {name: "Signalbindungen"}).waitFor();
     const signal = page.getByLabel("Signalart");
     const entity = page.getByLabel("HA-Entität");
