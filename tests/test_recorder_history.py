@@ -1,6 +1,7 @@
 """Verify the bounded, identity-checked Recorder view used by passive forecasts."""
 
 import asyncio
+import logging
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -10,6 +11,8 @@ import pytest
 from homeassistant import loader
 from homeassistant.bootstrap import async_load_base_functionality
 from homeassistant.components.recorder import history, statistics
+from homeassistant.components.recorder.models import StatisticMeanType
+from homeassistant.components.recorder.tasks import SynchronizeTask
 from homeassistant.config_entries import ConfigEntries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
@@ -51,6 +54,14 @@ def state(entity, at, value, unit=None):
                            attributes={"unit_of_measurement": unit, "private": "do not retain"})
 
 
+def temperature_meta(entity):
+    return {
+        "statistic_id": entity, "source": "recorder", "name": None, "has_sum": False,
+        "mean_type": StatisticMeanType.ARITHMETIC, "unit_class": "temperature",
+        "unit_of_measurement": "°F",
+    }
+
+
 def bucket(at, value):
     return {"start": at.timestamp(), "end": (at + HOUR).timestamp(), "mean": value}
 
@@ -72,7 +83,7 @@ def test_reads_scoped_events_and_only_completed_temperature_means():
         PUMP: [state(PUMP, start, "foreign"), state(PUMP, created, "40", "%")],
         "sensor.foreign": [state("sensor.foreign", start, "private")],
     }
-    meta = {ROOM: (1, {"unit_of_measurement": "°F"})}
+    meta = {ROOM: (1, temperature_meta(ROOM))}
     means = {ROOM: [bucket(start - HOUR, 5), bucket(start, 19.5), bucket(ANCHOR - HOUR, 20),
                     bucket(ANCHOR, 90), bucket(start + HOUR, float("nan"))]}
     with (
@@ -86,7 +97,7 @@ def test_reads_scoped_events_and_only_completed_temperature_means():
         None, start - timedelta(microseconds=1), ANCHOR, entity_ids=[PUMP, ROOM],
         include_start_time_state=False, significant_changes_only=False,
     )
-    meta_api.assert_called_once_with(None, statistic_ids={ROOM}, statistic_type="mean", statistic_source="recorder")
+    meta_api.assert_called_once_with(None, statistic_ids={ROOM})
     stats_api.assert_called_once_with(None, start, ANCHOR, {ROOM}, "hour", {"temperature": "°C"}, {"mean"})
     assert result == {
         "room": {"events": [(prior, "68", "°F"), (start, "unavailable", None)],
@@ -95,11 +106,18 @@ def test_reads_scoped_events_and_only_completed_temperature_means():
     }
 
 
-def test_non_temperature_statistics_and_private_errors_are_ignored(caplog):
+@pytest.mark.parametrize("unsupported", [
+    {"source": "external"},
+    {"mean_type": StatisticMeanType.NONE},
+    {"mean_type": StatisticMeanType.CIRCULAR},
+    {"unit_class": "energy"},
+    {"unit_of_measurement": "%"},
+])
+def test_unsuitable_statistics_and_private_errors_are_ignored(caplog, unsupported):
     targets = (source._Target("room", ROOM, "room-reg", ANCHOR - 2 * HOUR, True),)
     with (
         patch.object(history, "get_significant_states", side_effect=ValueError("private value")),
-        patch.object(statistics, "get_metadata", return_value={ROOM: (0, {"unit_of_measurement": "%"})}),
+        patch.object(statistics, "get_metadata", return_value={ROOM: (0, temperature_meta(ROOM) | unsupported)}),
         patch.object(statistics, "statistics_during_period") as stats_api,
         caplog.at_level("DEBUG"),
     ):
@@ -182,7 +200,7 @@ def test_query_timeout_does_not_queue_another_query(monkeypatch):
     asyncio.run(exercise())
 
 
-def test_queries_real_recorder_in_isolated_home_assistant(tmp_path):
+def test_queries_real_recorder_in_isolated_home_assistant(tmp_path, caplog):
     async def exercise():
         hass = HomeAssistant(str(tmp_path))
         hass.config.skip_pip = True
@@ -228,6 +246,25 @@ def test_queries_real_recorder_in_isolated_home_assistant(tmp_path):
                 PROFILE, bindings, cutoff + timedelta(hours=24, seconds=1), exact=True,
             )
             assert result == {"room-id": {"events": [(true_prior, "20", "°F")], "means": {}}}
+
+            # Seed real HA hourly statistics through Recorder. Use a cutoff
+            # after registry creation so the identity owns the complete bucket.
+            hour = cutoff.replace(minute=0, second=0, microsecond=0) + HOUR
+            statistics.async_import_statistics(hass, temperature_meta(ROOM), [
+                {"start": hour, "mean": 68.0},
+                {"start": hour + HOUR, "mean": 77.0},
+            ])
+            # Wait for the import task even if it is already off the queue.
+            imported = asyncio.get_running_loop().create_future()
+            hass.data[DATA_INSTANCE].queue_task(SynchronizeTask(imported))
+            await asyncio.wait_for(imported, timeout=5)
+
+            caplog.clear()
+            with caplog.at_level(logging.DEBUG):
+                result = await adapter.async_read(PROFILE, bindings, hour + HOUR, exact=True)
+            assert result["room-id"]["means"] == {hour: pytest.approx(20.0)}
+            assert not [record for record in caplog.records if record.levelno >= logging.ERROR]
+            assert "Recorder hourly statistics unavailable" not in caplog.text
         finally:
             if hass.is_running:
                 await hass.async_stop()

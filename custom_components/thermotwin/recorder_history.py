@@ -244,17 +244,21 @@ def _read_predecessors(hass, targets, start):
 
 
 def _read_means(hass, targets, start, end, result):
+    from homeassistant.components.recorder.const import DOMAIN as RECORDER_DOMAIN
+    from homeassistant.components.recorder.models import StatisticMeanType
     from homeassistant.components.recorder.statistics import get_metadata, statistics_during_period
 
     temperatures = {target.entity_id: target for target in targets if target.temperature}
     if not temperatures:
         return
-    metadata = get_metadata(
-        hass, statistic_ids=set(temperatures), statistic_type="mean", statistic_source="recorder",
-    )
+    metadata = get_metadata(hass, statistic_ids=set(temperatures))
     selected = {
         entity: temperatures[entity] for entity, (_, meta) in metadata.items()
-        if entity in temperatures and meta.get("unit_of_measurement") in TemperatureConverter.VALID_UNITS
+        if entity in temperatures
+        and meta.get("source") == RECORDER_DOMAIN
+        and meta.get("mean_type") == StatisticMeanType.ARITHMETIC
+        and meta.get("unit_class") in (None, TemperatureConverter.UNIT_CLASS)
+        and meta.get("unit_of_measurement") in TemperatureConverter.VALID_UNITS
     }
     if not selected:
         return

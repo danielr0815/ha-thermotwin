@@ -317,10 +317,10 @@ class ObserveStore:
             rows = db.execute(
                 f"SELECT data,actual,settled,actual_opened FROM room_forecast_ledger "
                 f"WHERE target_end >= ? {clause} ORDER BY target_end,zone,horizon", args,
-            )
-            return [json.loads(row["data"]) | {"actual": row["actual"], "settled": bool(row["settled"]),
-                    "actual_opened": None if row["actual_opened"] is None else bool(row["actual_opened"])}
-                    for row in rows]
+            ).fetchall()
+        return [json.loads(row["data"]) | {"actual": row["actual"], "settled": bool(row["settled"]),
+                "actual_opened": None if row["actual_opened"] is None else bool(row["actual_opened"])}
+                for row in rows]
 
     def save_room_forecast_tick(self, issued, completed, cutoff):
         with self._connection(write=True) as db:
@@ -566,23 +566,30 @@ class ObserveStore:
         start, end = _window(start, end)
         with self._connection() as db:
             db.execute("BEGIN")
-            return self._events(db, start, end, source, signal_ids, include_prior, origin)
+            current, prior = self._event_rows(db, start, end, source, signal_ids, include_prior, origin)
+        return self._decode_events(current, prior)
 
-    def _events(self, db, start, end, source, signal_ids, include_prior, origin) -> list[dict]:
+    @staticmethod
+    def _event_rows(db, start, end, source, signal_ids, include_prior, origin, *, point_in_time=False):
         clause, args = _selectors(source, signal_ids)
         if origin is not None:
             clause += " AND origin = ?"
             args.append(origin)
-        fields = """data, (SELECT group_concat(sha256) FROM event_inputs WHERE event_id=events.event_id) hashes"""
-        current = db.execute(f"SELECT {fields} FROM events WHERE event_at >= ? AND event_at < ? {clause}",
-                             (start, end, *args))
-        result = [self._decode_event(row) for row in current]
+        fields = ("events.data, (SELECT group_concat(sha256) FROM event_inputs "
+                  "WHERE event_id=events.event_id) hashes")
+        # Binding-index lookups without an origin and evidence stream cannot seek
+        # by timestamp. Prefer the window index for interactive and forecast reads.
+        use_window = point_in_time or instant(end) - instant(start) <= timedelta(days=2)
+        index = " INDEXED BY events_by_window" if use_window else ""
+        current = db.execute(f"SELECT {fields} FROM events{index} WHERE event_at >= ? AND event_at < ? {clause}",
+                             (start, end, *args)).fetchall()
+        prior = []
         if include_prior:
             # The indexed lookup covers just the last timestamp per
             # stream and preserves every observation tied at that instant.
             prior = db.execute(f"""
                 WITH streams AS (SELECT * FROM event_streams WHERE 1 {clause})
-                SELECT {fields} FROM streams
+                SELECT {fields}, events.source, events.signal_id, events.event_at, events.evidence_stream FROM streams
                 JOIN events ON events.source = streams.source AND events.signal_id = streams.signal_id
                     AND events.origin = streams.origin AND events.evidence_stream = streams.evidence_stream
                     AND events.event_at = (
@@ -591,8 +598,12 @@ class ObserveStore:
                             AND previous.origin = streams.origin AND previous.evidence_stream = streams.evidence_stream
                             AND previous.event_at < ?
                     )
-            """, (*args, start))
-            result.extend(self._decode_event(row, prior=True) for row in prior)
+            """, (*args, start)).fetchall()
+        return current, prior
+
+    def _decode_events(self, current, prior):
+        result = [self._decode_event(row) for row in current]
+        result.extend(self._decode_event(row, prior=True) for row in prior)
         return sorted(result, key=lambda event: (event["event_at"], event["source"], event["signal_id"],
                                                  not event["boundary"], event["source_order"], event["received_at"],
                                                  event["event_id"]))
@@ -717,6 +728,28 @@ class ObserveStore:
                     known_at = row["event_at"]
         return result
 
+    @staticmethod
+    def _report_coverage_rows(db, start, end, source, signals, prior_bounds):
+        clause, args = _selectors(source, signals)
+        bounds = _json([(*key, since) for key, since in prior_bounds.items()])
+        earliest = min(prior_bounds.values(), default=start)
+        # Scan the existing coverage index once, including coverage overlapping
+        # each selected stream's predecessor. Joining the bounds avoids scanning
+        # the same source's history separately for every carried state.
+        return db.execute(f"""
+            WITH bounds AS MATERIALIZED (
+                SELECT json_extract(value, '$[0]') AS prior_source,
+                       json_extract(value, '$[1]') AS prior_signal,
+                       json_extract(value, '$[2]') AS since
+                FROM json_each(?)
+            )
+            SELECT coverage.start, coverage.end, coverage.source, coverage.signal_id, coverage.data
+            FROM coverage
+            LEFT JOIN bounds ON coverage.source = bounds.prior_source AND coverage.signal_id = bounds.prior_signal
+            WHERE coverage.start < ? AND coverage.end > ? {clause}
+                AND coverage.end > coalesce(bounds.since, ?)
+        """, (bounds, end, earliest, *args, start)).fetchall()
+
     def report_inputs(self, start: str, end: str, *, source: str | None = None,
                       signal_ids=None, point_in_time=False) -> tuple[list[dict], list[dict], list[dict]]:
         """Return mappings, events and coverage from one committed SQLite snapshot."""
@@ -725,27 +758,39 @@ class ObserveStore:
         with self._connection() as db:
             db.execute("BEGIN")
             mappings = self._mappings(db, source, signals, with_history=True)
-            events = self._events(db, start, end, source, signals, not point_in_time, None)
+            current, prior = self._event_rows(
+                db, start, end, source, signals, not point_in_time, None, point_in_time=point_in_time,
+            )
             if point_in_time:
-                events = self._received_priors(db, start, end, source, signals) + events
-            coverage = self._coverage(db, start, end, source, signals)
-            known_versions = {
-                (mapping["source"], mapping["signal_id"], version["config_version"])
-                for mapping in mappings for version in mapping["config_history"]
-            }
+                received_priors = self._received_priors(db, start, end, source, signals)
+                state_priors = (e for e in received_priors if e["source_kind"] != "ha_csv")
+            else:
+                received_priors = []
+                state_priors = (e for e in prior if e["evidence_stream"] != "csv")
             prior_bounds = {}
-            for event in events:
-                if (event["source"], event["signal_id"], event["config_version"]) not in known_versions:
-                    event["binding_version_unverified"] = True
-                if event["prior"] and event["source_kind"] != "ha_csv":
-                    key = event["source"], event["signal_id"]
-                    earlier = prior_bounds.get(key, start)
-                    prior_bounds[key] = min(earlier, event["event_at"])
-            for (prior_source, prior_signal), from_prior in prior_bounds.items():
-                coverage.extend(self._coverage(db, from_prior, start, prior_source, (prior_signal,)))
-            unique_coverage = {_json(row): row for row in coverage}
-            ordered = sorted(unique_coverage.values(), key=lambda row: (row["start"], row["source"], row["signal_id"]))
-            return mappings, events, ordered
+            for event in state_priors:
+                key = event["source"], event["signal_id"]
+                prior_bounds[key] = min(prior_bounds.get(key, start), event["event_at"])
+            coverage_rows = self._report_coverage_rows(db, start, end, source, signals, prior_bounds)
+
+        events = received_priors + self._decode_events(current, prior)
+        known_versions = {
+            (mapping["source"], mapping["signal_id"], version["config_version"])
+            for mapping in mappings for version in mapping["config_history"]
+        }
+        for event in events:
+            if (event["source"], event["signal_id"], event["config_version"]) not in known_versions:
+                event["binding_version_unverified"] = True
+        # Preserve the prior API order, including window rows before
+        # predecessor-only rows with the same start, source, and signal.
+        coverage_rows.sort(key=lambda row: (
+            row["start"], row["source"], row["signal_id"], row["end"] <= start, row["data"],
+        ))
+        coverage = {}
+        for row in coverage_rows:
+            item = json.loads(row["data"])
+            coverage[_json(item)] = item
+        return mappings, events, list(coverage.values())
 
     def inventory(self, *, source: str | None = None) -> dict:
         """Return a JSON-ready import journal and mapping export."""

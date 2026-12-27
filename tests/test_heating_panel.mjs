@@ -383,6 +383,24 @@ test("Room forecast card aligns issued forecasts with observed target hours", as
     await page.getByRole("heading", {name: "<Arbeitszimmer>"}).waitFor();
     assert.deepEqual(await page.evaluate(() => window.forecastCall), {type: "thermotwin/room_forecast"});
     assert.equal(await page.getByRole("button", {name: "Profil speichern"}).count(), 0);
+    const parallel = await page.evaluate(async () => {
+      const card = document.querySelector("thermotwin-room-forecast");
+      let calls = 0;
+      const pending = Promise.withResolvers();
+      card.hass = {language: "de", connection: {}, callWS() { calls++; return pending.promise; }};
+      const loading = card.shadowRoot.textContent.includes("Messverlauf und Prognosen werden geladen");
+      void card.refresh();
+      const during = calls;
+      card.hass = {language: "de", connection: {}, async callWS() {
+        calls++;
+        return {configured: false, rows: []};
+      }};
+      pending.resolve({configured: true, rows: []});
+      await pending.promise;
+      await card.refresh();
+      return {loading, during, calls, configured: card.result.configured};
+    });
+    assert.deepEqual(parallel, {loading: true, during: 1, calls: 3, configured: false});
   } finally {
     await browser.close();
   }

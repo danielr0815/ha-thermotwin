@@ -87,6 +87,7 @@ const strings = {
   collecting: ["Warte auf drei ausreichend erfasste Stunden.", "Waiting for three sufficiently observed hours."],
   unavailable: ["Prognosen sind nur für Administratoren im OBSERVE-Modus verfügbar.",
     "Forecasts are available only to administrators in OBSERVE mode."],
+  loading: ["Messverlauf und Prognosen werden geladen …", "Loading measurement history and forecasts …"],
   loadError: ["Prognosen konnten nicht geladen werden.", "Forecasts could not be loaded."],
   profile: ["Lokales Modellprofil (JSON)", "Local model profile (JSON)"],
   save: ["Profil speichern", "Save profile"],
@@ -300,8 +301,10 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
   t(key) { return strings[key]?.[this.language().startsWith("de") ? 0 : 1]; }
 
   async refresh() {
-    if (!this._hass || !this.isConnected || this.saving) return;
+    if (!this._hass || !this.isConnected || this.saving || this.readSession === this.session) return;
     const session = this.session;
+    this.readSession = session;
+    if (!this.result) this.render();
     try {
       const result = await this._hass.callWS({type: "thermotwin/room_forecast"});
       if (!this.isConnected || this.session !== session || this.saving) return;
@@ -312,6 +315,8 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       this.resetSession();
       this.readError = ["unauthorized", "observe_only", "not_loaded"].includes(error?.code)
         ? "unavailable" : "loadError";
+    } finally {
+      if (this.readSession === session) this.readSession = null;
     }
     this.render();
   }
@@ -358,6 +363,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     this.content.replaceChildren();
     if (!this.result || this.readError) {
       if (this.readError) this.content.append(node("p", this.t(this.readError)));
+      else if (this.readSession === this.session) this.content.append(node("p", this.t("loading")));
       return;
     }
     const format = formats(this.language(), this._hass?.config?.time_zone);
