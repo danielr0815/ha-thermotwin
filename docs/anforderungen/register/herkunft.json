@@ -1,0 +1,884 @@
+{
+  "chapters": {
+    "1": "Geltungsbereich und Systemgrenzen",
+    "2": "Architektur und Verantwortlichkeiten",
+    "3": "Konfigurationsmodell und Beziehungen",
+    "4": "Sensoren und Datenqualität",
+    "5": "Historienimport und Datenvertrag",
+    "6": "Raumprogramme und Wochenpläne",
+    "7": "Zeitbehandlung und Bewohnerausnahmen",
+    "8": "Aktorvertrag und zwei Pumpenmodi",
+    "9": "Synchronisierte PWM mit variabler Periode",
+    "10": "Hydraulische Ablaufplanung",
+    "11": "Betriebsgrenzen und Mindestschutz",
+    "12": "Betriebszustände und Rückfallregelung",
+    "13": "Thermisches Modell und Zustandsgrößen",
+    "14": "Wärmebilanzen und physikalische Bedingungen",
+    "15": "Hydraulik und Temperaturbeobachtung im Modell",
+    "16": "Identifizierbarkeit und Modellgrenzen",
+    "17": "Initiales Setup und Inbetriebnahme",
+    "18": "Zustandsschätzung und laufende Prognosen",
+    "19": "Nachlernen und Modellfreigabe",
+    "20": "Vorausschauende Regelung und Zielfunktion",
+    "21": "Planer und numerische Umsetzung",
+    "22": "Lüftung und Luftqualität",
+    "23": "Energiebezug und überprüfbare Einsparungen",
+    "24": "Schnittstelle zwischen Integration und Rechendienst",
+    "25": "Bedienung und Home Assistant Entitäten",
+    "26": "Betrieb, Datenschutz und Softwarequalität",
+    "27": "Standardwerte und zwingende Standortparameter",
+    "28": "Abnahmetests für Struktur, Daten und Programme",
+    "29": "Abnahmetests für Ansteuerung und Ausfälle",
+    "30": "Abnahmetests für Modell und Lernen",
+    "31": "Abnahmetests für Planung, Lüftung und Energie",
+    "32": "Abnahmetests für Schnittstellen und Lieferung",
+    "33": "Qualitätsprofil und Freigabe im Gebäude",
+    "34": "Lieferpakete und Umsetzungsreihenfolge",
+    "35": "Offene Standortparameter",
+    "36": "Konfigurationsbeispiel und Validierungsregeln",
+    "37": "Quellen und Nachvollziehbarkeit",
+    "38": "Relative Komfortziele und Endzeitlogik",
+    "39": "Lüftungszustände und Modellbehandlung",
+    "40": "Raummatrix und Luftaustausch",
+    "41": "Lüftungsmuster und vorausschauende Energie",
+    "42": "Parameterprofile und Ersatzwerte",
+    "43": "Ergänzende Abnahme: Komfort und Lüftung",
+    "44": "Ergänzende Abnahme: Matrix, Lernen, Parameter",
+    "45": "Adaptive Pumpenansteuerung und Periodendauer",
+    "46": "Abnahme der Pumpenplanung und ergänzende Quellen"
+  },
+  "rules": {
+    "SYS-01": [
+      1,
+      "U"
+    ],
+    "SYS-02": [
+      1,
+      "S"
+    ],
+    "SYS-03": [
+      1,
+      "S"
+    ],
+    "SYS-04": [
+      1,
+      "S"
+    ],
+    "SYS-05": [
+      1,
+      "S"
+    ],
+    "SYS-06": [
+      1,
+      "S"
+    ],
+    "ARC-01": [
+      2,
+      "S"
+    ],
+    "ARC-02": [
+      2,
+      "S"
+    ],
+    "ARC-03": [
+      2,
+      "U"
+    ],
+    "ARC-04": [
+      2,
+      "S"
+    ],
+    "ARC-05": [
+      2,
+      "S"
+    ],
+    "ARC-06": [
+      2,
+      "S"
+    ],
+    "CFG-01": [
+      3,
+      "S"
+    ],
+    "CFG-02": [
+      3,
+      "S"
+    ],
+    "CFG-03": [
+      3,
+      "S"
+    ],
+    "CFG-04": [
+      3,
+      "S"
+    ],
+    "CFG-05": [
+      3,
+      "S"
+    ],
+    "DAT-01": [
+      4,
+      "S"
+    ],
+    "DAT-02": [
+      4,
+      "S"
+    ],
+    "DAT-03": [
+      4,
+      "S"
+    ],
+    "DAT-04": [
+      4,
+      "S"
+    ],
+    "HIS-01": [
+      5,
+      "U"
+    ],
+    "HIS-02": [
+      5,
+      "S"
+    ],
+    "HIS-03": [
+      5,
+      "S"
+    ],
+    "HIS-04": [
+      5,
+      "S"
+    ],
+    "HIS-05": [
+      5,
+      "S"
+    ],
+    "HIS-06": [
+      5,
+      "S"
+    ],
+    "HIS-07": [
+      5,
+      "S"
+    ],
+    "HIS-08": [
+      5,
+      "S"
+    ],
+    "SCH-01": [
+      6,
+      "U"
+    ],
+    "SCH-02": [
+      6,
+      "U"
+    ],
+    "SCH-03": [
+      6,
+      "S"
+    ],
+    "SCH-04": [
+      6,
+      "S"
+    ],
+    "SCH-05": [
+      6,
+      "U"
+    ],
+    "SCH-06": [
+      6,
+      "S"
+    ],
+    "SCH-07": [
+      6,
+      "S"
+    ],
+    "TIM-01": [
+      7,
+      "S"
+    ],
+    "TIM-02": [
+      7,
+      "S"
+    ],
+    "TIM-03": [
+      7,
+      "S"
+    ],
+    "OVR-01": [
+      7,
+      "S"
+    ],
+    "OVR-02": [
+      7,
+      "S"
+    ],
+    "OVR-03": [
+      7,
+      "S"
+    ],
+    "OVR-04": [
+      7,
+      "S"
+    ],
+    "OCC-01": [
+      7,
+      "S"
+    ],
+    "OCC-02": [
+      7,
+      "S"
+    ],
+    "ACT-01": [
+      8,
+      "U"
+    ],
+    "ACT-02": [
+      8,
+      "U"
+    ],
+    "ACT-03": [
+      8,
+      "U"
+    ],
+    "ACT-04": [
+      8,
+      "S"
+    ],
+    "ACT-05": [
+      8,
+      "S"
+    ],
+    "ACT-06": [
+      8,
+      "S"
+    ],
+    "ACT-07": [
+      8,
+      "S"
+    ],
+    "PWM-01": [
+      9,
+      "S"
+    ],
+    "PWM-02": [
+      9,
+      "S"
+    ],
+    "PWM-03": [
+      9,
+      "S"
+    ],
+    "PWM-04": [
+      9,
+      "S"
+    ],
+    "PWM-05": [
+      9,
+      "S"
+    ],
+    "PWM-06": [
+      9,
+      "S"
+    ],
+    "HYD-01": [
+      10,
+      "U"
+    ],
+    "HYD-02": [
+      10,
+      "S"
+    ],
+    "HYD-03": [
+      10,
+      "S"
+    ],
+    "HYD-04": [
+      10,
+      "S"
+    ],
+    "HYD-05": [
+      10,
+      "S"
+    ],
+    "HYD-06": [
+      10,
+      "S"
+    ],
+    "SAFE-01": [
+      11,
+      "S"
+    ],
+    "SAFE-02": [
+      11,
+      "S"
+    ],
+    "SAFE-03": [
+      11,
+      "S"
+    ],
+    "SAFE-04": [
+      11,
+      "S"
+    ],
+    "SAFE-05": [
+      11,
+      "S"
+    ],
+    "SAFE-06": [
+      11,
+      "S"
+    ],
+    "SAFE-07": [
+      11,
+      "S"
+    ],
+    "SAFE-08": [
+      11,
+      "S"
+    ],
+    "RUN-01": [
+      12,
+      "S"
+    ],
+    "RUN-02": [
+      12,
+      "S"
+    ],
+    "RUN-03": [
+      12,
+      "S"
+    ],
+    "RUN-04": [
+      12,
+      "S"
+    ],
+    "RUN-05": [
+      12,
+      "S"
+    ],
+    "RUN-06": [
+      12,
+      "S"
+    ],
+    "MOD-01": [
+      13,
+      "S"
+    ],
+    "MOD-02": [
+      13,
+      "S"
+    ],
+    "MOD-03": [
+      13,
+      "S"
+    ],
+    "MOD-04": [
+      13,
+      "S"
+    ],
+    "MOD-05": [
+      13,
+      "S"
+    ],
+    "PHY-01": [
+      14,
+      "S"
+    ],
+    "PHY-02": [
+      14,
+      "S"
+    ],
+    "PHY-03": [
+      14,
+      "S"
+    ],
+    "PHY-04": [
+      14,
+      "S"
+    ],
+    "WAT-01": [
+      15,
+      "S"
+    ],
+    "WAT-02": [
+      15,
+      "S"
+    ],
+    "WAT-03": [
+      15,
+      "S"
+    ],
+    "WAT-04": [
+      15,
+      "S"
+    ],
+    "WAT-05": [
+      15,
+      "S"
+    ],
+    "WAT-06": [
+      15,
+      "S"
+    ],
+    "IDN-01": [
+      16,
+      "S"
+    ],
+    "IDN-02": [
+      16,
+      "S"
+    ],
+    "IDN-03": [
+      16,
+      "S"
+    ],
+    "IDN-04": [
+      16,
+      "S"
+    ],
+    "IDN-05": [
+      16,
+      "S"
+    ],
+    "SET-01": [
+      17,
+      "S"
+    ],
+    "SET-02": [
+      17,
+      "S"
+    ],
+    "SET-03": [
+      17,
+      "S"
+    ],
+    "SET-04": [
+      17,
+      "S"
+    ],
+    "SET-05": [
+      17,
+      "S"
+    ],
+    "SET-06": [
+      17,
+      "S"
+    ],
+    "SET-07": [
+      17,
+      "S"
+    ],
+    "EST-01": [
+      18,
+      "S"
+    ],
+    "EST-02": [
+      18,
+      "S"
+    ],
+    "EST-03": [
+      18,
+      "S"
+    ],
+    "EST-04": [
+      18,
+      "S"
+    ],
+    "EST-05": [
+      18,
+      "S"
+    ],
+    "EST-06": [
+      18,
+      "S"
+    ],
+    "EST-07": [
+      18,
+      "S"
+    ],
+    "LRN-01": [
+      19,
+      "S"
+    ],
+    "LRN-02": [
+      19,
+      "S"
+    ],
+    "LRN-03": [
+      19,
+      "S"
+    ],
+    "LRN-04": [
+      19,
+      "S"
+    ],
+    "LRN-05": [
+      19,
+      "S"
+    ],
+    "LRN-06": [
+      19,
+      "S"
+    ],
+    "LRN-07": [
+      19,
+      "S"
+    ],
+    "LRN-08": [
+      19,
+      "S"
+    ],
+    "MPC-01": [
+      20,
+      "S"
+    ],
+    "MPC-02": [
+      20,
+      "S"
+    ],
+    "MPC-03": [
+      20,
+      "U"
+    ],
+    "MPC-04": [
+      20,
+      "S"
+    ],
+    "MPC-05": [
+      20,
+      "U"
+    ],
+    "MPC-06": [
+      20,
+      "S"
+    ],
+    "MPC-07": [
+      20,
+      "S"
+    ],
+    "MPC-08": [
+      20,
+      "S"
+    ],
+    "OPT-01": [
+      21,
+      "S"
+    ],
+    "OPT-02": [
+      21,
+      "S"
+    ],
+    "OPT-03": [
+      21,
+      "S"
+    ],
+    "OPT-04": [
+      21,
+      "S"
+    ],
+    "OPT-05": [
+      21,
+      "S"
+    ],
+    "OPT-06": [
+      21,
+      "S"
+    ],
+    "OPT-07": [
+      21,
+      "S"
+    ],
+    "AIR-01": [
+      22,
+      "S"
+    ],
+    "AIR-02": [
+      22,
+      "S"
+    ],
+    "AIR-03": [
+      22,
+      "S"
+    ],
+    "AIR-04": [
+      22,
+      "U"
+    ],
+    "AIR-05": [
+      22,
+      "U"
+    ],
+    "AIR-06": [
+      22,
+      "S"
+    ],
+    "AIR-07": [
+      22,
+      "S"
+    ],
+    "AIR-08": [
+      22,
+      "S"
+    ],
+    "AIR-09": [
+      22,
+      "S"
+    ],
+    "ENE-01": [
+      23,
+      "S"
+    ],
+    "ENE-02": [
+      23,
+      "S"
+    ],
+    "ENE-03": [
+      23,
+      "S"
+    ],
+    "ENE-04": [
+      23,
+      "S"
+    ],
+    "ENE-05": [
+      23,
+      "S"
+    ],
+    "ENE-06": [
+      23,
+      "S"
+    ],
+    "ENE-07": [
+      23,
+      "S"
+    ],
+    "ENE-08": [
+      23,
+      "S"
+    ],
+    "API-01": [
+      24,
+      "S"
+    ],
+    "API-02": [
+      24,
+      "S"
+    ],
+    "API-03": [
+      24,
+      "S"
+    ],
+    "API-04": [
+      24,
+      "S"
+    ],
+    "API-05": [
+      24,
+      "S"
+    ],
+    "UI-01": [
+      25,
+      "S"
+    ],
+    "UI-02": [
+      25,
+      "S"
+    ],
+    "UI-03": [
+      25,
+      "S"
+    ],
+    "UI-04": [
+      25,
+      "S"
+    ],
+    "UI-05": [
+      25,
+      "S"
+    ],
+    "UI-06": [
+      25,
+      "S"
+    ],
+    "NFR-01": [
+      26,
+      "S"
+    ],
+    "NFR-02": [
+      26,
+      "S"
+    ],
+    "NFR-03": [
+      26,
+      "S"
+    ],
+    "NFR-04": [
+      26,
+      "S"
+    ],
+    "NFR-05": [
+      26,
+      "S"
+    ],
+    "NFR-06": [
+      26,
+      "S"
+    ],
+    "NFR-07": [
+      26,
+      "S"
+    ],
+    "NFR-08": [
+      26,
+      "S"
+    ],
+    "PAR-01": [
+      27,
+      "S"
+    ],
+    "COM-01": [
+      38,
+      "U"
+    ],
+    "COM-02": [
+      38,
+      "S"
+    ],
+    "COM-03": [
+      38,
+      "S"
+    ],
+    "COM-04": [
+      38,
+      "S"
+    ],
+    "COM-05": [
+      38,
+      "U"
+    ],
+    "COM-06": [
+      38,
+      "S"
+    ],
+    "VNT-01": [
+      39,
+      "U"
+    ],
+    "VNT-02": [
+      39,
+      "S"
+    ],
+    "VNT-03": [
+      39,
+      "S"
+    ],
+    "VNT-04": [
+      39,
+      "U"
+    ],
+    "VNT-05": [
+      39,
+      "S"
+    ],
+    "VNT-06": [
+      39,
+      "S"
+    ],
+    "MAT-01": [
+      40,
+      "U"
+    ],
+    "MAT-02": [
+      40,
+      "S"
+    ],
+    "MAT-03": [
+      40,
+      "S"
+    ],
+    "MAT-04": [
+      40,
+      "S"
+    ],
+    "MAT-05": [
+      40,
+      "S"
+    ],
+    "MAT-06": [
+      40,
+      "S"
+    ],
+    "ANT-01": [
+      41,
+      "U"
+    ],
+    "ANT-02": [
+      41,
+      "S"
+    ],
+    "ANT-03": [
+      41,
+      "S"
+    ],
+    "ANT-04": [
+      41,
+      "S"
+    ],
+    "ANT-05": [
+      41,
+      "S"
+    ],
+    "ANT-06": [
+      41,
+      "S"
+    ],
+    "DEF-01": [
+      42,
+      "U"
+    ],
+    "DEF-02": [
+      42,
+      "S"
+    ],
+    "DEF-03": [
+      42,
+      "S"
+    ],
+    "DEF-04": [
+      42,
+      "S"
+    ],
+    "DEF-05": [
+      42,
+      "S"
+    ],
+    "DEF-06": [
+      42,
+      "S"
+    ],
+    "PMP-01": [
+      45,
+      "U"
+    ],
+    "PMP-02": [
+      45,
+      "U"
+    ],
+    "PMP-03": [
+      45,
+      "S"
+    ],
+    "PMP-04": [
+      45,
+      "S"
+    ],
+    "PMP-05": [
+      45,
+      "S"
+    ],
+    "PMP-06": [
+      45,
+      "S"
+    ]
+  }
+}

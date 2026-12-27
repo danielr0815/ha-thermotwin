@@ -1,6 +1,6 @@
 # Passive Raumprognose in OBSERVE
 
-Die Karte zeigt eine Prognose für das Mittel der nächsten Stunde und das Mittel der dritten Stunde. Eine um 12 Uhr berechnete Dreistundenprognose gehört zum Zeitraum 14 bis 15 Uhr. Nach Abschluss ergänzt das Journal das beobachtete Mittel und bei verfügbarer Kontakthistorie eine neu begonnene Öffnung. Die Karte vergleicht dieselbe Messidentität und Zielstunde. Früher ausgegebene Prognosen bleiben beim Profilwechsel erhalten. Im Journal gelten weiterhin sieben Tage Aufbewahrung und in der Abfrage 48 Stunden Sichtfenster.
+Die Karte zeigt die Mittelwerte der ersten und dritten Zielstunde. Die lokale Erweiterung von Schema 2 unterstützt je Zone zusätzlich die sechste, zwölfte und vierundzwanzigste Zielstunde. Eine um 12 Uhr berechnete Dreistundenprognose gehört zum Zeitraum 14 bis 15 Uhr. Nach Abschluss ergänzt das Journal das beobachtete Mittel und bei verfügbarer Kontakthistorie eine neu begonnene Öffnung. Die Karte vergleicht dieselbe Messidentität und Zielstunde. Früher ausgegebene Prognosen bleiben beim Profilwechsel erhalten. Im Journal gelten weiterhin sieben Tage Aufbewahrung und in der Abfrage 48 Stunden Sichtfenster.
 
 ## Lokal einrichten
 
@@ -8,6 +8,12 @@ Die Karte zeigt eine Prognose für das Mittel der nächsten Stunde und das Mitte
 2. Das [synthetische Profil](../../examples/room_forecast_v2.json) anpassen. Jede Zone benötigt je einen eigenen Temperaturmesspunkt, mindestens einen Fensterkontakt, eine positive Fläche und Höhe sowie mindestens einen eigenen Heizkreis. Jeder Teilweg enthält die im Raum liegenden Meter. Die Summe je Kreis darf dessen Rohrlänge nicht überschreiten. Durchlaufende Leitungen anderer Räume als `own: false` kennzeichnen. Kreise mit gleichem Ventilbefehl bleiben hydraulisch uneindeutig.
 3. Das JSON im Panel speichern. Ein eingelernter Parametersatz besteht aus einem Koeffizientensatz je Horizont und Zone. Die Beispielwerte testen die Integration und sind ungeeignet für Aussagen über eine reale Wohnung. Eine komplette Konfiguration nach Schema 1 bleibt gültig. Als optionaler Eintrag `legacy` in Schema 2 ermöglicht sie eine Vergleichsprognose für Zonen mit identischem Schlüssel und Temperaturfühler. Optionale Bindungen nach dem ersten Anlegen durch erneutes Speichern des Profils übernehmen.
 4. Ein bestehendes Dashboard kann die Karte `custom:thermotwin-room-forecast` einbinden. Unter „Vergleichswerte“ erscheinen das vorherige Stundenmittel und je nach Verfügbarkeit alte Prognose und Ruheprognose. Die Lüftungsannahme zum Ausgabezeitpunkt bleibt von der laufend aktualisierten Vorschau getrennt. Das JSON-Literal `null` deaktiviert künftige Prognosen.
+
+## Weitere Zielstunden konfigurieren
+
+Im Objekt `models` der jeweiligen Zone bleiben die Schlüssel `"1"` und `"3"` erforderlich. Für jeden weiteren Horizont einen separat trainierten Koeffizientensatz unter `"6"`, `"12"` oder `"24"` hinzufügen. Ausgelassene Horizonte erhalten keine Prognose. Schema 1 bleibt unverändert. Vor der Verwendung das Profil in einer isolierten Installation prüfen. Frühere Softwarestände akzeptieren die neuen Schlüssel und Speichermerkmale nicht. Vor einem Rückweg das bisherige Profil sichern und wieder einsetzen.
+
+Eine Ausgabe um 12 Uhr für +24 h bezieht sich bei unveränderter Ortszeit auf 11 bis 12 Uhr am Folgetag. Der Abstand wird in verstrichenen Stunden bestimmt. Das Journal ergänzt die bestätigte Messung erst nach Ablauf der Zielstunde. Reduzierte Fortschreibung bei unvollständiger Historie, CO₂-Ausblick und Fenstervergleich bleiben auf die kurzen Horizonte beschränkt. Es gibt keine Übertragung einer kurzfristigen Lüftungsannahme auf den ganzen Tag.
 
 ## Auswertung
 
@@ -28,6 +34,20 @@ Der Algorithmus in [room_thermal.py](../../custom_components/thermotwin/room_the
 - Für den parallelen Ruhevergleich müssen alle konfigurierten Ventile, die Pumpe und sämtliche konfigurierten Kontakte sechs Stunden durchgehend inaktiv sein. Dafür unter `contacts` auch Kontakte außerhalb der modellierten Zonen hinterlegen. Der Vergleich hält die Raumtemperatur konstant und löst keine Umschaltung aus.
 - Ein fehlender optionaler Nachbar-, Leistungs-, CO₂- oder Rohrwert verhindert keine Temperaturprognose. Eine ungültige Außentemperatur wird nach Möglichkeit durch `fallback_outdoor` ersetzt. Fehlen beide Quellen, bleibt bei frischem Raumwert die vereinfachte Prognose möglich.
 
+## Wärmespeicher und Modellprüfung
+
+Die thermische Raumprognose kann vier weitere Merkmale verwenden. Ohne entsprechende Koeffizienten bleibt die Berechnung bestehender Profile unverändert.
+
+- `slab_own` und `slab_cross` beschreiben den verzögerten Wärmefluss eigener und durchlaufender Leitungen. Der flächenbezogene Wärmeeintrag durchläuft zwei hintereinander geschaltete Speicher. Der erste gibt Wärme an den zweiten ab, der zweite an den Raum. Die angenommenen Halbwertszeiten von einer und vier Stunden sind Modellannahmen. Je volle Stunde wird der lineare Übergang bei konstantem Eingang analytisch integriert. Beide Speicher beginnen am Anfang des höchstens zwölfstündigen Fensters leer. Eine fehlende ältere Stunde bringt keine neue Energie ein. Vorhandene Speicher kühlen weiter ab.
+- Die Leistungsmerkmale sind auf 50 W/m² normiert. `heating_tail` gewichtet den eigenen verzögerten Wärmefluss mit dem inaktiven Anteil der letzten Stunde. `mass_gap` ist die Differenz zwischen der mittleren Raumtemperatur der vorangehenden sechs Stunden mit geschlossenen Fenstern und der aktuellen Stundentemperatur. Ohne geeignete Stunde ist die Differenz neutral.
+- Diese Größen sind Schätzungen. Der physikalische Modellkern führt Raumluft, Bodenbereiche und Gebäudemasse separat. Prozess- und Messabweichungen wirken getrennt. Bei stehender Pumpe setzt flussgetragene Leistung einen ausdrücklich belegten sekundären Zirkulationspfad und gemessenen Vorlauf voraus. Dieser Beleg gilt nur für einen einzelnen beobachteten Integrationsschritt ohne Ereigniswechsel. Er wird weder im Stundenmodell noch im Zustandsbeobachter, Lernverfahren oder Planer fortgeschrieben. Ein als gemessen gekennzeichneter sekundärer Pumpenfluss oberhalb der Pumpenkapazität oder bei Stillstand wird zurückgewiesen.
+
+Zur Prüfung jede Prognoselänge separat mit abgeschlossenen Zielstunden vor dem Stichtag anpassen. Historische Durchflussversuche erst ab Versuchsende verwenden. Bei festem Parametersatz nur das bis zur Ausgabe bekannte Messfenster aktualisieren. Die letzte vollständige Stunde, das Modell ohne zusätzliche Zustände und das erweiterte Modell an denselben Zielzeiten vergleichen. Tageswechsel einschließlich Sommerzeit zulassen. Je Zone und Betriebsfall Abdeckung, Anzahl unterschiedlicher Heiztage, mittleren absoluten Fehler, systematische Abweichung und große Fehler ausweisen. Überlappende Stunden sind keine unabhängigen Versuche.
+
+Der passive [Szenarienvergleich](../../custom_components/thermotwin/model_identification.py) des Zustandsmodells verwirft für den Vergleich unbekannte Kreiskombinationen, ungewohnte Einzelanteile oder Summen je Kombination und Werte außerhalb der Lernbereiche für Durchfluss, Außen- und Vorlauftemperatur. Die Unsicherheit steigt. Diese Vorprüfung erteilt keine Steuerfreigabe. Die Stundenprognose und der Mehrstart-Fit des Zustandsmodells sind getrennte Verfahren. Eine lokale Auswertung von Stundenmitteln belegt weder das Live-Eintreffen der Rohdaten noch die Wirkung einer geänderten Fahrweise.
+
+[Ausführbare Prüffälle für Speicher und Lerngrenzen](../../tests/test_p1_storage.py) · [Physik](../../tests/test_p1_physics.py) · [Zielstunden](../../tests/test_p1_horizons.py)
+
 ## Lüftungsenergie
 
 Bei mindestens 1.500 ppm oder einem robusten Anstieg bis zur Schwelle innerhalb des Horizonts wird genau eine Lüftung betrachtet. Ein Anstieg benötigt mindestens drei Werte über zehn Minuten aus den letzten 30 Minuten. Messlücken über zehn Minuten und Öffnungen trennen die Segmente. Fehlende aktuelle Werte erlauben keine Schwellenprognose. Die Messung muss höchstens zehn Minuten alt sein. Offene Fenster erhalten kein zweites künftiges Ereignis.
@@ -39,3 +59,380 @@ Die Horizonte überlappen sich. Die Karte bildet weder Summen über Vorschauen o
 ## Grenzen zur späteren Planung
 
 Eine künftige Regelung kann den unteren und oberen Abstand zum Nominalwert als Minimum und Maximum darstellen. Getrennte Szenarien mit und ohne zunächst erwartete Lüftung sollen Mindesttemperatur zum Nutzungsbeginn, die Frist zum Nominalwert, Nachwärme und eine mögliche Überschreitung der Obergrenze prüfen. Bei unvereinbaren Vorgaben braucht es eine sichtbare Konfliktmeldung. OBSERVE liest keine Komfortprogramme und gibt keine Stellwerte aus.
+
+## SHADOW-Impulsvergleich
+
+SHADOW ist eine optionale passive Vergleichsrechnung innerhalb von OBSERVE. Der Abschnitt in der Prognosekarte vergleicht für dieselbe Ausgangslage alternative Dauern je Ventilgruppe. Er hat keinen Zugriff auf die Steuerung. Ohne Temperaturziel berechnet er die erwartete Mehrtemperatur. Eine erforderliche Laufzeit oder Heizenergie in kWh lässt sich daraus allein nicht bestimmen.
+
+### Einrichtung und Lesebeispiel
+
+1. Im privaten Schema-2-Profil der gewünschten Zone ein Objekt `shadow` mit `baseline` und `groups` ergänzen. Einträge ohne dieses Objekt behalten die bisherige Darstellung. Vor dem Import ein kompatibles früheres Profil aufbewahren.
+2. Unter `baseline` für die fünf Zeithorizonte separat angepasste Koeffizienten hinterlegen. Die Referenz setzt ab der Stundengrenze keine weitere eigene Heizanforderung an. Nachwärme und der aktuelle Gebäudezustand wirken weiter. Das reguläre Modell unter `models` kann implizit die bisher übliche Weiterheizung beinhalten und darf deshalb nicht ungeprüft als Basis dienen.
+3. Je unabhängig angefordertem eigenen Ventil unter `groups` genau einen eigenen Kreisschlüssel angeben. Gemeinsam geschaltete Schleifen haben eine gemeinsame Verstärkung. `gain_k_per_h` ist der nichtnegative Modellfaktor in K pro Stunde Vollanforderung. `training_days` zählt unterschiedliche Lerntage mit mindestens zwei Stunden gemeinsamer Anforderung der Pumpe und dieses Ventils.
+4. In der Karte den Vergleich der Zone öffnen. Die Stundengrenze ist der gemeinsame Modellstart. Ein 15-Minuten-Impuls ab 12 Uhr endet modellseitig um 12:15 Uhr. Der angezeigte Wert für drei Stunden gilt für das Mittel von 14 bis 15 Uhr. Die Alternativen nicht summieren. Der Vergleich wird beim Abruf neu gerechnet und bleibt außerhalb des Prognosejournals.
+
+Synthetisches Beispiel für eine Zone mit nur einem Ventil und dem eigenen Kreisschlüssel `loop`. Die absichtlich konstant gehaltene Basis und der frei gewählte Beispielgewinn dienen nur dem Funktionstest.
+
+```json
+{
+  "shadow": {
+    "baseline": {
+      "1": {"intercept": 0}, "3": {"intercept": 0}, "6": {"intercept": 0},
+      "12": {"intercept": 0}, "24": {"intercept": 0}
+    },
+    "groups": {"loop": {"gain_k_per_h": 0.5, "training_days": 0}}
+  }
+}
+```
+
+### Rechenweg und Nachweisgrenze
+
+[Das Impulsmodell](../../custom_components/thermotwin/room_shadow.py) berechnet die Abweichung zur Basis mit zwei linear gekoppelten Speichern. Für den zusätzlichen Wärmeeintrag S und die normierte Raumreaktion T gelten `dS/dt = u − a S` und `dT/dt = a S − b T`. Beide Abweichungen starten bei null. Die Raten sind ln(2)/4 und ln(2)/12 je Stunde. Diese Halbwertszeiten von vier und zwölf Stunden sind Modellannahmen. Die gemeinsame Vollanforderung u beträgt während des Impulses eins und danach null. Der Faktor der Gruppe multipliziert das analytisch integrierte Stundenmittel von T. Bei einem 120-Minuten-Impuls kann die zweite Stunde noch keine Auswirkung auf das Mittel der ersten Stunde haben.
+
+Zur Anpassung vollständige Pumpen- und Ventilverläufe zeitgleich auswerten. Anteilig angeforderte Leistung kann zeitanteilig angenähert werden. Sie belegt keine einzelne Schaltflanke. Die tatsächliche Reaktion hängt unter anderem von Vorlauf, Begrenzerstellung, weiteren Kreisen und der Ausgangstemperatur des Bodens ab. Änderungen dieser Bedingungen erfordern eine erneute Prüfung.
+
+Für die historische Prüfung vorab Stichtage festlegen und nur vollständig abgeschlossene Lernziele verwenden. Auf späteren Tagen das gemessene Temperaturmittel mit der Rechnung für den bekannten Befehlsverlauf und mit der Basis vergleichen. Ein solcher bedingter Rücktest kennt den späteren Heizverlauf als Versuchsvorgabe. Er belegt weder die Vorhersagbarkeit der Bedienung noch die tatsächlich unbeobachtete Temperatur ohne Heizung. Exakt abgegrenzte Einzelimpulse, parallele Kreise, Teilanforderungen, Fensteröffnungen und Messlücken getrennt ausweisen. Ein langer Heizlauf ist kein Nachweis für das Verhalten nach einem kurzen Abschalten.
+
+Fehlt die zwölfstündige Anforderungshistorie oder eine benötigte Zuordnung, ist der Fensterzustand offen oder unbekannt oder läuft bereits eine eigene Anforderung, bleibt der Vergleich aus. Auch eine bereits beendete Öffnung oder eigene Anforderung seit Stundenbeginn unterbricht den Vergleich bis zur nächsten Stundengrenze. Für den Einfluss parallel betriebener Kreise muss bei eigener Anforderung in der letzten abgeschlossenen Stunde auch die Anforderung aller fremden Kreise für diese Stunde bekannt sein. Ein regulärer Ausblick kann weiterhin verfügbar sein. Keine Standortdaten oder trainierten Parameter in öffentliche Beispieldateien übernehmen.
+
+## SHADOW-Heizplan
+
+Mit einem optionalen Tagesprogramm im privaten Schema-2-Profil beantwortet die Karte je Zone die Frage, welche Zeitfenster im Modell zur Einhaltung eines Temperaturbands beitragen könnten. Der Abruf setzt einen verfügbaren Impulsvergleich voraus. Ein laufender eigener Heizvorgang, offene oder unbekannte Fenster und fehlende Anforderungshistorie sperren beide Rechnungen. Das Ergebnis ist eine Momentaufnahme. Es gibt keine Übertragung an die Wochenprogramme, keine Speicherung als reguläre Prognose und keine Schaltaufträge.
+
+### Testprogramm hinzufügen
+
+Im vorhandenen Objekt `zones.<zone>.shadow` neben `baseline` und `groups` das Feld `schedule` ergänzen. Der folgende Ausschnitt zeigt fiktive Testwerte. Es gibt keine Vorgaben ab Werk.
+
+```json
+{
+  "schedule": {
+    "timezone": "Europe/Berlin",
+    "periods": [
+      {"hour": 7, "minimum_c": 19, "nominal_c": 20, "maximum_c": 21, "grace_hours": 1},
+      {"hour": 21, "minimum_c": 17, "nominal_c": 18, "maximum_c": 20, "grace_hours": 2}
+    ]
+  }
+}
+```
+
+Die Zeiten gelten täglich in der angegebenen IANA-Zeitzone. Eine bis 24 eindeutige ganze Stunden von 0 bis 23 stehen aufsteigend im Profil. Die letzte Periode reicht bis zum ersten Wechsel am Folgetag. Bei einer einzigen Periode gilt ein ganzer Tag. Die drei Werte liegen aufsteigend oder gleich zwischen 5 und 35 °C. Die Frist in ganzen Stunden ab null ist kürzer als die Periode. Zum Entfernen des Plans das Feld `schedule` wieder entfernen. Der Impulsvergleich bleibt verfügbar.
+
+### Einen Plan lesen
+
+In der Prognosekarte den Heizplan der Zone öffnen. Der Modellstart ist die letzte volle UTC-Stunde. Die nächsten 24 Stundenenden und alle Intervalle erscheinen in Profilzeit. Ein Ziel um 07 Uhr wird am Mittel von 06 bis 07 Uhr geprüft. Im Beispiel gilt ab 07 Uhr mindestens 19 °C, ab 08 Uhr zusätzlich das Nominalziel 20 °C. Beide Prüfungen laufen bis zum Wechsel weiter. Die Frist folgt der lokalen Uhr. Beim Zeitwechsel zählt eine doppelte Stunde zweimal mit demselben Band, eine fehlende Stunde entfällt. Bei Zeitzonen mit angebrochenen Stunden greift eine Änderung am nächsten Rasterpunkt.
+
+Die Basis ohne neue eigene Anforderung enthält den bisherigen Ladezustand des Bodens. Zwischen den Modellstunden 1, 3, 6, 12 und 24 wird linear interpoliert. Die Suche beginnt beim nächsten noch vollständig verfügbaren Viertelstundenblock. Sie addiert die verzögerten Beiträge der beiden Speicher aus dem Impulsvergleich einschließlich des Nachlaufs nach dem Abschalten. Pro Zone kann je Block eine Ventilgruppe volle gemeinsame Anforderung erhalten. Benachbarte Blöcke derselben Gruppe bilden ein Intervall.
+
+1. Kein zusätzlicher Beitrag darf eine stündliche Obergrenze verletzen oder eine ohnehin vorhandene Überschreitung verstärken, auch wenn eine erwartete Lüftung ausbleibt.
+2. Zuerst werden die Mindestwerte chronologisch bearbeitet, danach die fälligen Nominalziele. Für jedes noch offene Ziel zählt der größte nutzbare Temperaturbeitrag. Bei Gleichstand hat der kleinere Überschuss Vorrang, dann der spätere Block.
+3. Die Karte nennt offene Abstände in K. Eine Lücke bedeutet, dass die schrittweise Suche das Ziel verfehlt hat. Sie beweist keine physikalische Unmöglichkeit. Ein leeres Intervallverzeichnis kann auch durch eine spätere Obergrenze entstehen.
+
+### Lüftung und Grenzen
+
+Die vorhandene CO₂-Schätzung für drei Stunden liefert höchstens eine bedingte Öffnung ab der gemessenen oder erwarteten Schwelle. Viertelstunden, die sich mit der bekannten Öffnungsdauer überschneiden, bleiben frei. Die Temperatur sinkt im Szenario linear bis zum Schließen und erholt sich in einer Stunde um den historisch geschätzten Betrag, höchstens bis zur trockenen Kurve. Der Rest klingt mit angenommener Halbwertszeit von zwölf Stunden ab. Die Stundenmittel entstehen durch Integration. Der Luftwärmeverlust in Wh bleibt eine separate Angabe. Er wird kein zweites Mal als Temperaturabzug verrechnet.
+
+Bei unbekanntem CO₂-Verlauf oder ungeeigneter Temperaturreaktion gibt es nur die Rechnung ohne Temperaturabzug und einen Hinweis. Ein Luftwärmeverlust kann auch ohne quantifizierbaren Temperaturabfall verfügbar sein. Weitere Öffnungen, Spitzen innerhalb einer Stunde und Nachwärme jenseits der 24 Stunden sind ungeprüft. Insbesondere spät im Horizont kann eine günstige Rechnung spätere Überschreitungen übersehen. Die Zonenergebnisse sind unabhängig, ohne hydraulische Gesamtoptimierung, Mindestschaltzeiten oder Umrechnung in bezogene Energie. Die Karte liefert weder einen Nachweis der realen Zielerreichung noch eine Freigabe zur Steuerung.
+
+Versteht der Browser die Profilzeitzone nicht, sind die Anzeigezeiten ausdrücklich als UTC gekennzeichnet. Die Berechnung verwendet weiterhin die Profilzeitzone. Kleine positive Konflikte unterhalb der Rundungsgrenze werden als kleiner als 0,01 K angezeigt.
+
+## SHADOW-Gesamtplan
+
+Der Gesamtplan vergleicht alle im privaten Profil eingerichteten Luftzonen an einer gemeinsamen Pumpe. Er erscheint vor den bisherigen Einzelplänen. Diese bleiben unabhängige Alternativen. Sie dürfen nicht zum Gesamtplan addiert werden.
+
+### Einrichtung
+
+Jede Zone benötigt einen [SHADOW-Heizplan](#shadow-heizplan). Ein Ventil darf nur einer Zone gehören. Es darf mehrere Abgänge schalten und als Transitweg durch andere Zonen führen. Im Schema-2-Profil auf oberster Ebene neben `zones` den Schlüssel `shadow_joint` ergänzen. Ein leeres Objekt aktiviert die Vergleichsrechnung ohne zusätzliche Obergrenzen. Entfernen des Schlüssels schaltet nur diese Ansicht ab.
+
+Das folgende Fragment zeigt zwei optionale Rechengrenzen mit fiktiven Testwerten.
+
+```json
+{
+  "shadow_joint": {
+    "max_groups": 2,
+    "max_flow_lph": 250
+  }
+}
+```
+
+- `max_groups` ist eine ganze Zahl von 1 bis 32 und zählt gleichzeitige Ventilgruppen. Ein gemeinsam geschaltetes Ventil zählt einmal.
+- `max_flow_lph` ist ein positiver endlicher Wert in Litern pro Stunde für die Summe aller modellierten offenen Abgänge auf der Heizkreisseite. Der Primärdurchfluss vor einem Mischer ist hierfür ungeeignet. Beide Grenzen können unabhängig fehlen oder `null` sein.
+- Unter `circuits` wird je Abgang die bereits vorhandene Referenz `flow_lph` verwendet. Bei mehreren Abgängen an einem Ventil ist der Gruppenwert nur bekannt, wenn alle Einzelwerte vorhanden sind. Der angezeigte Schlüssel steht für die gesamte Gruppe. Bei einem Durchflusslimit sind unbekannte Gruppen ausgeschlossen. Ohne Limit bleiben sie möglich. In betroffenen Intervallen bleibt der Durchfluss unbekannt, ebenso Tagesspitze und Gesamtvolumen.
+
+### Planung und Ablesung
+
+Alle Zonen müssen zum selben Modellstart auswertbar sein. Der Pumpenbefehl muss am Stundenanker und bis zum Abruf durchgehend als aus belegt sein. Ein fehlender Verlauf sperrt die gemeinsame Rechnung. Die Zone mit der größten offenen Abweichung zur jeweiligen Zielstunde erhält zuerst einen geeigneten freien Viertelstundenblock. Die Suche prüft die Mindestziele chronologisch vor den fälligen Nominalzielen. Eine Zone belegt höchstens eine Gruppe pro Block. Sie verwendet die Fensterprognose ihres Einzelplans. Die Grenzen für Anzahl und Durchfluss gelten bereits bei der Auswahl.
+
+Die Wärmebeiträge laufen nach dem Ende des 24-Stunden-Plans bis Stunde 48 weiter. Für Stunden 25 bis 48 bleibt die unbeheizte Basis der 24. Stunde konstant. Es kommen weder neue Heizintervalle noch weitere Lüftungen hinzu. Die Obergrenzen folgen weiterhin dem lokalen Tagesprogramm. Auch bei ausbleibender Lüftung darf im Stundenmittel keine neue oder höhere Überschreitung entstehen. Eine Überschreitung allein durch die Basis bleibt sichtbar. Die Nachlaufspitze in K beschreibt nur den zusätzlichen Beitrag der geplanten Intervalle. Der Folgezeitraum ist eine Modellprüfung der Restwärme und keine validierte Vorhersage des Wetters oder der Raumtemperatur am nächsten Tag.
+
+Zum Bündeln verschiebt die Suche einzeln belegte Viertelstunden auf schon laufende Pumpenfenster, sofern kein stündliches Komfortdefizit wächst und keine Grenze verletzt wird. Sie darf dabei keinen Lauf teilen. Zusammenhängende Blöcke zählen als ein Start, auch wenn die Gruppen wechseln. Die Gesamtzeit ist die Vereinigung der belegten Zeitabschnitte. Die Parallelzeit umfasst Abschnitte mit mindestens zwei Gruppen. Das Volumen in Litern ergibt sich aus der Summe der Durchflüsse mal jeweiliger Laufzeit in Stunden. Der Vergleichswert aus den Einzelplänen ist deren zeitliche Vereinigung ohne gemeinsame Grenzen oder Nachlaufprüfung am Folgetag.
+
+Die Rechnung unterstellt eine gemeinsame Konstantdruckpumpe, unveränderte Vorlaufbegrenzer und additive Referenzströme. Sie bildet keine gemessene Pumpenkennlinie ab. Nicht modellierte Ventile gelten für dieses Szenario als geschlossen. Der gelernte Temperaturbeitrag pro Ventilgruppe bleibt unverändert. Ohne Messung des parallelen Arbeitspunkts ist die Übertragbarkeit der Einzelwerte offen. Die schrittweise Suche garantiert kein globales Optimum. Pumpenminuten sind keine elektrische oder thermische Energieeinsparung. Es gibt keine Schaltberechtigung, keine neuen Messabfragen und keine zusätzlichen Prognoseeinträge.
+
+## SHADOW-Neuplanung
+
+Im Schema 2 aktiviert `"shadow_joint": {"rolling": true}` die zusätzliche Sicht
+`shadow_rolling`. Bestehende Grenzen `max_groups` und `max_flow_lph` im selben
+Objekt beibehalten. Jede Zone benötigt weiterhin ein vollständiges Testband
+und je Ventilgruppe eine kalibrierte Wirkung. Ohne die Option bleibt die Karte
+unverändert. Der bisherige Gesamtplan bleibt auf Pumpenruhe beschränkt.
+
+Die geöffnete Karte fordert den Bericht regelmäßig neu an. Auch bei laufender
+Heizanforderung wird aus den dann belegten Messungen ein neuer Vergleich
+gerechnet. Es gibt keinen eigenständigen Hintergrundplaner, keinen
+Schaltauftrag und keine Fortschreibung früherer Planentscheidungen.
+`calculated_at` bezeichnet den Abruf, `anchor` die letzte volle UTC-Stunde und
+`next_start` den ersten noch vollständig verfügbaren Viertelstundenblock.
+`active_groups` sind beobachtete Anforderungen unmittelbar vor dem Abruf,
+`next_groups` die hypothetische Belegung genau dieses Blocks. Die Pumpenzeit
+und die Zahl der Laufblöcke beziehen sich nur auf den neuen Plan. Ein erster
+Block kann einen laufenden Vorgang fortsetzen. Die Restzeit einer angebrochenen
+Viertelstunde bleibt ohne zusätzliche Wärmegutschrift. Die Ziele enden 24 Stunden
+nach dem Anker, die Nachlaufkontrolle nach 48 Stunden.
+
+* Die letzten zwölf abgeschlossenen Stunden liefern die Heizvorgeschichte.
+  `slab_wh_m2` ist der modellierte Bodeninhalt aus eigenen und durchlaufenden
+  Leitungen am Anker. Sein Temperatureinfluss steckt bereits in den angepassten
+  Merkmalen. Seitdem zählt pro Ventil nur der beobachtete zeitliche Überlapp
+  mit der Pumpe, gewichtet mit beiden Anforderungsanteilen. `elapsed_delta_k`
+  zeigt dessen zusätzliche Wirkung bis Stunde 48. Ein Teillastanteil ist kein
+  Beleg für die Schaltphase oder den tatsächlichen Durchfluss.
+* Aus dem lokalen Wetterarchiv wird bei genau einer aktiven beobachteten
+  lokalen Wetterbindung die zum Abruf bekannte Fassung je exakter Zielstunde
+  verwendet. Ausgabe und Empfang dürfen nicht in der Zukunft liegen.
+  Fehlt die Ausgabezeit, zählt der Empfang. `weather_hours` zählt verfügbare
+  Stunden. `missing_weather_hours` enthält fehlende Zielstunden ab Anker. Bei Lücken gilt weiterhin der Außenwert der letzten vollen Stunde.
+  Die mittlere Abweichung bis zur Zielstunde wird mit dem nichtnegativen
+  interpolierten Modellkoeffizienten für 10 K Außendifferenz gewichtet.
+  Das ist eine prüfbare Näherung. Ein Koeffizient von null hat keine Wirkung.
+  Nach Stunde 24 bleibt die wetterbereinigte Basis konstant, die zusätzliche
+  Wirkung der beobachteten und durchgespielten Impulse klingt weiter ab.
+* Ein aktuell offenes Fenster hält die Zone für die gesamte Vorschau frei.
+  Nach dem Schließen ist sie beim nächsten Abruf wieder verfügbar. Bei einer
+  neuen Öffnung nach geschlossenem Stundenanker wird ein bereits gemessener Temperaturabfall
+  gegenüber dem letzten Stundenmittel vorläufig mit einstündiger Halbwertszeit
+  abgebaut. Abgeschlossene Stunden nutzen die gelernten Erholungsmerkmale.
+  Bei durchgängig geschlossenem Fenster bleibt das letzte vollständige
+  Stundenmittel die Lufttemperaturbasis bis zur nächsten vollen Stunde.
+  Der aktuelle Raumwert muss auch zwischen diesen Zeitpunkten gültig sein.
+  Eine bevorstehende CO₂-Lüftung wird wie im Tagesplan berücksichtigt. Die
+  Obergrenze gilt auch bei ausbleibender zukünftiger Lüftung.
+* Bei fehlender Pflichtmessung oder Lücke in der notwendigen Befehlsfolge
+  ist `shadow_rolling` null. CO₂ und Wetter sind optional. `baseline_c`
+  je Zone enthält 48 Stundenmittel ohne weitere Heizanforderung vor einer
+  möglichen künftigen Lüftung. `delta_k` enthält nur den neu berechneten
+  Heizanteil. Beide bleiben getrennt von den regulär gespeicherten Prognosen.
+
+## SHADOW-Stabilisierung
+
+Die zusätzliche Vergleichsansicht wird im Schema 2 gezielt unter `shadow_joint`
+aktiviert. Das folgende Beispiel enthält frei gewählte Testparameter. Alle
+fünf unten gezeigten Werte in `stability` sind erforderlich. Bestehende hydraulische Grenzen
+im selben Objekt beibehalten.
+
+```json
+{
+  "shadow_joint": {
+    "rolling": true,
+    "stability": {
+      "minimum_run_minutes": 30,
+      "minimum_pause_minutes": 15,
+      "opening_minutes": 4,
+      "closing_minutes": 4,
+      "switch_tolerance_k": 0.05
+    }
+  }
+}
+```
+
+* Lauf- und Pausenzeit gelten für die Pumpe und jede Ventilgruppe, jeweils
+  15 bis 120 Minuten in ganzen Viertelstunden. Beide Hubzeiten betragen
+  jeweils 1 bis 15 ganze Minuten und gelten gemeinsam für alle Ventile.
+  Die Toleranz für einen Planvergleich liegt zwischen 0 und 1 K.
+  Das sind Eingabebereiche dieser Modellvariante. Gerätevorgaben und
+  mechanische Zeiten müssen separat ermittelt werden.
+* Ohne diese Option bleibt die freie Neuplanung unverändert. Bei unvollständiger
+  Messbasis ist auch `shadow_stable` gesperrt. Die Anzeige trennt die stabile
+  Alternative von `shadow_rolling`. Sie schreibt keine Komfortvorgabe und hat
+  keine Verbindung zur Aktorausgabe.
+* Der Bericht rekonstruiert aus zwölf Stunden Befehlsverlauf einen normierten
+  Öffnungsgrad. Die Ventile öffnen und schließen linear, bei einer Umkehr ab
+  der zuletzt erreichten Stellung. Der Rechenstart ist geschlossen. Bei
+  Teillast wird der relative Pumpenanteil während eines beobachteten Abschnitts
+  mit dessen mittlerem Öffnungsgrad multipliziert. Ein positiver Befehl zählt
+  für die Mindestdauer als Anforderung. Physische Takte sind damit nicht belegt.
+* Die so berechnete Wärmewirkung seit Stundenbeginn ersetzt den entsprechenden
+  Beitrag der freien Variante genau einmal. Frühere volle Stunden verbleiben
+  im bestehenden Speichermodell. Bis zum ersten vollständigen Block gelten
+  die gerade beobachteten Befehle in dieser Variante als unverändert. Die
+  Zeitspanne `bridge_minutes` zählt für Hub, Laufzeit und Pause. Die hierfür
+  angenommene Wärme `bridge_delta_k` bleibt von der beobachteten Wirkung
+  getrennt. Sie gehört zur Basis beider stabilisierten Alternativen. Auch
+  eine bereits bestehende Anforderung bei geöffnetem Fenster kann in diesem
+  Zeitstück noch Wärme eintragen. Die neuen Intervalle und Pumpenminuten
+  beginnen erst am nächsten vollständigen Block.
+* Aus der freien Vorschlagsfolge werden chronologisch zusammenhängende
+  Mindestblöcke reserviert. Angefangene Anforderungen haben Vorrang. Ein
+  zusätzlicher Block kann entfallen, etwa bei offener Lüftung, fehlendem
+  hydraulischem Spielraum, zu kurzem Resthorizont oder einer unzulässigen
+  Nachwärmespitze. Eine angenommene Lüftung darf keine neue Überschreitung
+  beim Ausbleiben der künftigen Öffnung rechtfertigen.
+* Bei Pumpenanforderung wird auch die auslaufende Wärme schließender Ventile
+  berücksichtigt. Für ein konfiguriertes Limit wird jeder noch beteiligte Weg
+  vorsichtshalber mit vollem Referenzstrom angesetzt. Die Gruppen der
+  angezeigten Intervalle sowie deren Strom- und Volumenrichtwerte beschreiben
+  die angeforderten Wege. Die effektiven Minuten einer Zone summieren dagegen
+  die mittleren Öffnungsgrade aller eigenen Wege bei modellierter Pumpenlaufzeit.
+  Laufblöcke können Fortsetzungen sein. Sie sind keine gemessenen Schaltzahlen.
+  Ist ein eigenständig angefordertes Ventil keiner geplanten Zone zugeordnet,
+  muss dessen Befehl für mindestens die ganze Schließzeit auf null stehen.
+  Sonst bleibt der stabilisierte Vergleich gesperrt. Nebenabgänge an einem
+  gemeinsamen Ventil bleiben Teil der zugehörigen Gruppe. Eine zu kurze
+  Anforderung wird auch bei gesperrter Pumpe als Unterbrechung ausgewiesen,
+  ohne nur dafür eine Pumpe anzufordern.
+* Für denselben nächsten Block wird eine Alternative mit den früheren Gruppen
+  durchgerechnet, wenn der letzte erfolgreiche Bericht höchstens eine
+  Viertelstunde zurückliegt. Bei jeder Zielstunde werden die Mindest- und die
+  fälligen Nominaldefizite mit der mechanisch zulässigen Alternative ohne
+  Vorplan verglichen. Kein erreichtes Minimum darf verloren gehen. Die
+  Toleranz ist eine absolute Grenze pro Stunde und Zone. Sie lockert weder
+  das Maximum noch die hydraulischen Grenzen. Die Suche ist heuristisch.
+* `previous_used` zeigt eine gültige Vergleichsbasis, `revised` eine abweichende
+  Gruppenauswahl. Der letzte Vorschlag liegt ausschließlich im Arbeitsspeicher
+  der OBSERVE-Instanz. Bei Profilwechsel, fehlender Grundlage, Fehler oder
+  Neustart beginnt die Folge neu. Der Vorschlag darf nie als tatsächlich
+  ausgeführte Heizung in die thermische Bilanz eingehen.
+
+### Erholung nach Lüftung
+
+Mit dem zusätzlichen Eintrag `"ventilation_recovery_minutes": 60` in
+`shadow_joint.stability` prüft die stabilisierte Variante das Minimum eine
+Stunde nach dem Schließen des letzten offenen Fensters der Zone. Zulässig
+sind 1 bis 180 ganze Minuten. Ohne den Eintrag bleibt die Berechnung
+unverändert. Die Frist ist eine Prüfannahme und keine Gerätevorgabe.
+
+* Bei offenem Fenster bleibt die Zone gesperrt. Die Anzeige wartet auf das
+  gemeinsame Schließen. Die Berechnung verwirft eine Schließung bei einer
+  Lücke im Kontaktverlauf oder einer neuen Öffnung. Sie verwendet einen
+  frischen Wert unmittelbar vor der belegten Öffnung und den aktuellen
+  Raumwert, um den vorübergehenden Abfall zu begrenzen. Ohne belegten
+  Ausgangswert wird keine Unterschreitung herausgerechnet.
+* Bei angekündigter Lüftung stammen Schließzeit und Temperatureinbruch
+  aus der bedingten CO₂-Schätzung. Ohne ausreichende Daten gibt es keine
+  Frist aus der Vorschau. Die Erholung nach einer bestätigten Schließung hat
+  Vorrang vor einer weiteren hypothetischen Erholung. Der punktuelle
+  Vergleich bis zu dieser Frist unterstellt keine weitere Lüftung. In den
+  Stundenwerten bleiben angekündigte Lüftungen enthalten. Reale Öffnungen
+  werden bei der nächsten Berechnung neu bewertet.
+* Die stündliche Bewertung lässt nur vor Fristende den zurechenbaren
+  Abfall beim Minimum und beim fälligen Nominalwert zu. Der herausgerechnete
+  Teil des Mindestdefizits erscheint separat als `allowed_kh`. Der
+  reguläre Temperaturverlauf bleibt erhalten. Ohne Lüftung erzielbare
+  Temperaturmaxima begrenzen weiterhin jeden neuen Wärmeeintrag.
+* Der Plan bevorzugt im Rahmen der verfügbaren Viertelstunden zulässige
+  Wärmeeinträge vor Fristablauf. Für `gap_k` am ausgewiesenen Zeitpunkt
+  interpoliert er zwischen aktuellem Raumwert und den als Stützstellen
+  verwendeten Mitten der prognostizierten Stunden. Die Zusatzwirkung der
+  Intervalle folgt der zeitpunktbezogenen Antwort der beiden Wärmespeicher.
+  Für den Mindestwert gilt das Testband zur lokalen Uhrzeit der Frist.
+  Das ist eine Schätzung, besonders bei einem Bandwechsel oder unmittelbar
+  nach dem Schließen. Eine positive Differenz bleibt als Zielkonflikt sichtbar.
+  Die Prognose ist keine Zusicherung der tatsächlichen Rückkehr.
+
+### Stundenvergleich und Bodenwärme
+
+Die beiden folgenden Schalter ergänzen das bestehende Objekt
+`shadow_joint.stability`. Sie sind einzeln optional und ohne Angabe inaktiv.
+Die übrigen Profilfelder bleiben erhalten. Die Lüftungsvorschau benötigt
+zusätzlich die oben beschriebene Erholungsfrist.
+
+```json
+{
+  "ventilation_recovery_minutes": 60,
+  "anticipate_ventilation": true,
+  "stabilize_hour": true
+}
+```
+
+**Lüftungsvorschau.** Die Karte zeigt die modellierte, gespeicherte Wärme
+am Stundenanfang in Wh/m². Für den bedingten Rückkehrzeitpunkt vergleicht
+sie die Temperaturbasis mit und ohne die Merkmale der eigenen und
+durchlaufenden Bodenheizung und des Heiznachlaufs aus abgeschlossenen
+Stunden. Die Differenz in K ist bereits in der Vorhersage enthalten. Sie
+kann bei gelernten Koeffizienten auch negativ sein. Ein hoher Speicherwert
+allein ergibt keine fest zugesicherte Raumtemperatur.
+
+Die erwartete CO₂-Schwelle steht für eine mögliche Öffnung. Die
+Wahrscheinlichkeit erscheint nur bei ausreichender Kalibrierung. Bei
+fehlender Dauer oder Temperaturwirkung bleibt die Schätzung offen.
+Bei einer bereits fälligen Lüftung gibt es keine Zeit mehr zum Vorziehen.
+Die stabilisierte Planung kann während einer noch laufenden realen
+Erholung eine weitere erwartete Lüftung berücksichtigen. Die bestätigte
+Frist hat Vorrang.
+
+`floor_reserve.gap_before_k` ist der geschätzte Abstand zum Minimum bei
+Ablauf der bedingten Frist ohne neue Impulse. `gap_after_k` berücksichtigt
+davon ausgehend nur die Wärmewirkung vor der angenommenen Öffnung.
+`gap_final_k` berücksichtigt zusätzlich die Intervalle nach der Lüftung. Das Feld
+`deadline` kennzeichnet die Frist der erwarteten Lüftung auch dann, wenn noch
+eine bestätigte Erholung läuft.
+`preheat_minutes` zählt alle dafür vorgesehenen Anforderungsminuten,
+einschließlich ohnehin geplanter Wärme. Bei einem Restbedarf versucht die
+Rechnung, spätere Anforderungen vorzuziehen. Die Verschiebung selbst darf
+weder die Summe der Ventilminuten noch die Minuten der vorgezogenen Zone
+erhöhen. Die Obergrenzen gelten weiterhin ohne unterstellte Abkühlung
+durch Lüften. Auch die zeitlich nachfolgenden Schritte prüfen die Fristen.
+
+**Stundenvergleich.** Die vier Blöcke ab dem nächsten vollständigen
+Viertelstundenbeginn werden nach absoluten Zeiten verglichen. Zuerst gilt
+die bisherige Auswahl für den ersten Block. Anschließend prüft das Modell
+eine begrenzte Menge von Alternativen, etwa einen Tausch mit späterem
+Bedarf, die frühere Gruppenfolge oder die Beibehaltung der Pumpenzeiten
+bei anderer Gruppenauswahl. Jede Alternative wird mit den aktuellen
+Beobachtungen neu berechnet. Vorrang haben weniger geänderte
+Pumpenbelegungen, dann weniger geänderte Gruppenbelegungen und einzelne
+Gruppenwechsel. Die Stundenauswahl darf je Ventilgruppe keine zusätzliche
+Anforderungszeit erzeugen. Die thermische Toleranz gilt gegenüber dem neu
+berechneten mechanischen Plan. Sie wird nicht pro Suchschritt addiert.
+
+`hour_comparison` gibt die früheren und aktuellen vier Belegungen sowie die
+Zahl geänderter Pumpenblöcke vor und nach dieser Auswahl an. Gezählt
+werden Unterschiede zwischen Vorschlägen für denselben Zeitpunkt.
+Die Anzahl der Laufblöcke innerhalb eines Plans ist eine eigene Größe.
+Fehlt ein passender früherer Bericht, sind die vier Vergleichswerte
+unbekannt. Eine laufende Anforderung kann in der nächsten Berechnung
+weiterhin eine Pause oder eine Verschiebung erzwingen. Es gibt keine
+Garantie, dass sämtliche Änderungen entfallen. Die freigegebene
+Beobachtung, die Messhistorie und die Aktorgrenzen bleiben unverändert.
+
+### Manuelles Lüften
+
+Für manuell geöffnete Fenster lässt sich in `shadow_joint.stability`
+zusätzlich `"manual_ventilation": true` setzen. Das setzt
+`anticipate_ventilation` mit Erholungsfrist voraus. Ohne Angabe bleibt
+die bisherige Szenariorechnung erhalten.
+
+Die 1.500 ppm markieren einen ungefähren Lüftungsbedarf. Im stabilisierten
+Vorschlag löst ein hoher oder schwankender CO₂-Wert keine Pause aus.
+Die Rechnung plant zunächst mit dem tatsächlichen Fensterzustand und
+ohne einen angenommenen zukünftigen Temperaturabfall. Das gilt auch
+bei wiederholtem Überschreiten. Ein gemeldetes offenes Fenster hat
+sofort Vorrang bei der nächsten Berechnung. Die Erholung beginnt mit
+der beobachteten Schließung des letzten offenen Fensters der Zone.
+Erneutes Öffnen hebt die laufende Frist auf.
+
+Eine zusätzliche bedingte Vorschau zeigt weiterhin, was bei einer
+Öffnung um den geschätzten Zeitpunkt passieren könnte. Sie schreibt
+während betroffener Viertelstunden keine neuen Heizimpulse gut.
+Der angezeigte Endzeitpunkt dieses Szenarios begründet keine tatsächliche
+Frist. Die freie Vergleichsrechnung führt weiterhin das ursprüngliche
+Lüftungsszenario. Die Defizite im stabilisierten Hauptplan beziehen
+sich auf die Kontaktlage, die bedingten Defizite auf die Vorschau.
+
+Die Vorschau darf bereits erforderliche Wärme nach vorn verschieben.
+Die nächsten vier Viertelstunden bleiben dabei unverändert. Das gilt
+auch für den fünften Block, der bei einer Neuplanung 15 Minuten später
+in das Vergleichsfenster rückt. Der Hinweis allein erzeugt keine
+zusätzlichen Pumpenminuten, Pumpenläufe oder Ventilminuten je Gruppe.
+Messwerte, Schaltanforderungen, Wetter und Kontakte dürfen eine
+Neuplanung weiterhin verändern. Bei ausbleibender Öffnung entsteht
+kein nachzuholender Lüftungsverlust.

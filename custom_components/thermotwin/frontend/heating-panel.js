@@ -324,6 +324,18 @@ const words = {
   controllerProfile: ["Pumpen- und Sicherheitsprofil", "Pump and safety profile"],
   controllerStatus: ["Betriebszustand", "Operating state"], controllerMode: ["Pumpenmodus", "Pump mode"],
   controllerApplyMode: ["Betriebszustand setzen", "Set operating state"],
+  stopUnconfirmed: ["Pumpenstillstand nicht bestätigt. Keine neuen Heizversuche starten. Im virtuellen Aktorjournal Abschaltauftrag, Quittung und elektrischen Zustand prüfen. Erst nach bestätigtem Stillstand und behobener Ursache zurücksetzen.",
+    "Pump stop unconfirmed. Do not start another heating trial. Check the stop request, acknowledgement and electrical state in the virtual actuator log. Reset only after confirming standstill and resolving the cause."],
+  keepPath: ["Den letzten erforderlichen Durchflussweg bis zur Bestätigung offen halten.",
+    "Keep the last required flow path open until the stop is confirmed."],
+  stopResolved: ["Pumpenstillstand bestätigt. Störungsursache prüfen und erst nach Behebung zurücksetzen.",
+    "Pump stop confirmed. Check and resolve the fault before resetting."],
+  affectedEndpoints: ["Betroffene Aktoren", "Affected actuators"],
+  valveFeedback: ["Positionsrückmeldung", "Position feedback"],
+  flowSample: ["Virtueller Durchfluss (normiert)", "Virtual flow (normalized)"],
+  applyFlow: ["Messwert übernehmen", "Apply measurement"],
+  clearFlow: ["Messausfall simulieren", "Simulate measurement loss"],
+  flowBound: ["Gesicherte Untergrenze", "Qualified lower bound"],
   controllerReset: ["Verriegelung prüfen und zurücksetzen", "Check and reset fault"],
   controllerSave: ["Aktorprofil speichern", "Save actuator profile"],
   controllerReload: ["Gespeichertes Aktorprofil laden", "Load saved actuator profile"],
@@ -556,11 +568,13 @@ const controllerEnvironmentNumbers = {
   critical_age_s: "controllerCriticalAge", supply_limit_c: "controllerSupplyLimit", surface_limit_c: "controllerSurfaceLimit",
 };
 const controllerExtraPump = [
+  "no_flow_operation_allowed", "shutdown_behavior", "flow_measurement_source", "flow_measurement_max_age_s",
+  "flow_measurement_minimum", "flow_measurement_maximum", "flow_measurement_uncertainty",
   "minimum_on_s", "minimum_off_s", "max_no_flow_s", "minimum_flow", "bypass_flow", "execution_lease_s",
   "acceptance_window_s", "fallback_max_pulse_s", "external_period_s", "latency_s",
 ];
 const controllerExtraValve = [
-  "polarity", "open_delay_s", "close_delay_s", "open_time_constant_s", "close_time_constant_s",
+  "mechanical_feedback", "polarity", "open_delay_s", "close_delay_s", "open_time_constant_s", "close_time_constant_s",
   "minimum_dwell_s", "useful_opening", "weight", "uncertainty_factor",
 ];
 const controllerRegimeLabels = {
@@ -736,8 +750,11 @@ class ThermoTwinPanel extends HTMLElement {
       this.modelReport = {};
       this.modelForecastContext = null;
     }
-    const showController = this.tab === "controller" && this.live?.snapshot.local_control?.started
-      !== result.snapshot.local_control?.started;
+    const previousControl = this.live?.snapshot.local_control;
+    const nextControl = result.snapshot.local_control;
+    const sourceChanged = previousControl?.profile?.flow_measurement_source !== nextControl?.profile?.flow_measurement_source;
+    if (sourceChanged && this.controllerForm) delete this.controllerForm.measuredFlow;
+    const showController = this.tab === "controller" && (sourceChanged || previousControl?.started !== nextControl?.started);
     this.live = result;
     if (replaceDraft || !this.dirty && (runtimeChanged || this.baseRevision !== result.revision)) {
       this.baseRevision = result.revision;
@@ -1562,7 +1579,8 @@ class ThermoTwinPanel extends HTMLElement {
     const editable = this.canEdit;
     const content = node("div");
     this.controllerSummary = node("div");
-    const virtual = this.section("controllerVirtual", this.controllerSummary);
+    this.stopAdvice = node("div", {role: "alert", class: "error"});
+    const virtual = this.section("controllerVirtual", this.controllerSummary, this.stopAdvice);
     content.append(virtual);
     if (!control.started) {
       virtual.append(node("div", {class: "actions stack"},
@@ -1666,7 +1684,16 @@ class ThermoTwinPanel extends HTMLElement {
       }
       this.runController(action, {room: form.room, ...data});
     };
+    const flowSource = this.localControl.profile?.flow_measurement_source;
     return this.section("controllerInstruments",
+      ...(flowSource ? [node("div", {class: "actions stack"},
+        this.number("flowSample", form, "measuredFlow", editable, {minimum: 0}),
+        this.controllerAction("applyFlow", () => {
+          const sample = {source: flowSource, observed_at: this.localControl.now, value: form.measuredFlow};
+          this.runController("instruments", {signals: {flow_measurement: sample}});
+        }, () => Number.isFinite(form.measuredFlow) && form.measuredFlow >= 0),
+        this.controllerAction("clearFlow", () => this.runController("instruments", {signals: {flow_measurement: null}})),
+      )] : []),
       node("div", {class: "fields"},
         this.select(this.t("room"), form.room, rooms.map(room => [room.id, room.name]),
           editable && (value => { form.room = value; })),
@@ -1816,8 +1843,19 @@ class ThermoTwinPanel extends HTMLElement {
     const state = control.state ?? control.operating_state;
     const stateName = typeof state === "string" ? state : state?.mode;
     const reason = state?.reason_code ?? control.reason_code;
+    // A latched primary fault must not mask a subsequent stop failure.
+    const pump = control.pump;
+    const stopReason = reason === "pump_off_unconfirmed" ||
+      (pump?.command_requested?.target_state === 0 && (stateName === "FAULT" ||
+        (pump.failure === true && pump.off_confirmed !== true)));
+    const advice = !stopReason ? "" : control.pump?.off_confirmed === true
+      ? this.t("stopResolved")
+      : this.t("stopUnconfirmed") + (control.profile?.no_flow_operation_allowed === true ? "" : " " + this.t("keepPath"));
+    if (this.stopAdvice.textContent !== advice) this.stopAdvice.textContent = advice;
     const summary = [
       ["time", this.formatTime(snapshot.time)], ["pump", this.state(snapshot.pump_on)],
+      ["affectedEndpoints", control.state_objects?.join(", ") || null],
+      ["flowBound", control.flow_measurement?.lower_bound],
       ["controllerStatus", stateName], ["reason", reason], ["controllerGeneration", control.generation],
       ["controllerTransition", control.transition_at], ["controllerManualUntil", control.manual_until],
     ].filter(([, value]) => value != null);
@@ -1858,11 +1896,13 @@ class ThermoTwinPanel extends HTMLElement {
     if (control.pump) actuators.unshift([this.t("pump"), control.pump, this.formatNumber(
       control.pump.hydraulic_state_estimated?.flow)]);
     this.updateTable(this.controllerActuators, this.table([
-      "name", "controllerRequest", "controllerAcknowledged", "controllerElectrical", "controllerEstimated", "reason",
+      "name", "controllerRequest", "controllerAcknowledged", "controllerElectrical", "controllerEstimated", "valveFeedback", "reason",
     ], actuators.map(([name, status, estimate]) => [
       name, this.formatNumber(status.command_requested?.target_state, " %"),
       this.formatNumber(status.command_acknowledged?.target_state, " %"),
-      this.formatNumber(status.electrical_state, " %"), estimate, status.failure ?? "—",
+      this.formatNumber(status.electrical_state, " %"), estimate,
+      status.mechanical_feedback?.opening == null ? "—" : this.formatNumber(status.mechanical_feedback.opening * 100, " %"),
+      status.failure ?? "—",
     ])));
     const reports = {
       period: control.period_metrics ?? control.period ?? {

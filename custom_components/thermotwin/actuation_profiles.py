@@ -15,9 +15,13 @@ def seconds(value: int, field: str, *, minimum: int = 0) -> None:
 
 
 def number(value: float, field: str, lower: float, upper: float | None = None) -> None:
-    if type(value) not in (int, float) or not isfinite(value) or value < lower or (
-        upper is not None and value > upper
-    ):
+    if type(value) not in (int, float) or value < lower or (upper is not None and value > upper):
+        raise ValueError(f"{field} is outside its valid range")
+    try:
+        finite = isfinite(value)
+    except OverflowError:
+        finite = False
+    if not finite:
         raise ValueError(f"{field} is outside its valid range")
 
 
@@ -56,6 +60,12 @@ class ActuationProfile:
     fallback_max_pulse_s: int | None = None
     watchdog_timeout_s: int | None = None
     legacy_controller_active: bool = False
+    shutdown_behavior: str | None = "confirmed_stop"
+    flow_measurement_source: str | None = None
+    flow_measurement_max_age_s: int | None = None
+    flow_measurement_minimum: float | None = None
+    flow_measurement_maximum: float | None = None
+    flow_measurement_uncertainty: float | None = None
 
     def __post_init__(self) -> None:
         if self.mode not in (INTERNAL_PWM, EXTERNAL_DUTY):
@@ -73,6 +83,21 @@ class ActuationProfile:
         number(self.start_fraction, "start_fraction", 0, 1)
         number(self.minimum_flow, "minimum_flow", 0)
         number(self.bypass_flow, "bypass_flow", 0)
+        if self.shutdown_behavior not in ("confirmed_stop", "unverified", None):
+            raise ValueError("invalid pump shutdown behavior")
+        if self.flow_measurement_source is not None:
+            validate_flow_source(self.flow_measurement_source)
+        if self.flow_measurement_max_age_s is not None:
+            seconds(self.flow_measurement_max_age_s, "flow_measurement_max_age_s", minimum=1)
+        for field in ("flow_measurement_minimum", "flow_measurement_maximum", "flow_measurement_uncertainty"):
+            if (value := getattr(self, field)) is not None:
+                number(value, field, 0)
+        if (
+            self.flow_measurement_minimum is not None
+            and self.flow_measurement_maximum is not None
+            and self.flow_measurement_minimum >= self.flow_measurement_maximum
+        ):
+            raise ValueError("invalid flow measurement range")
         if self.minimum_on_s + self.minimum_off_s > self.period_s:
             raise ValueError("period_s cannot fit the pump minimum times")
         flags(self, (
@@ -89,6 +114,8 @@ class ActuationProfile:
             return "legacy_controller_active"
         if not self.commissioned or not self.safety_qualified:
             return "commissioning_required"
+        if self.shutdown_behavior != "confirmed_stop":
+            return "pump_shutdown_unqualified"
         if max(self.ack_delay_s, self.electrical_delay_s) > self.latency_s:
             return "pump_latency_unqualified"
         if self.mode == EXTERNAL_DUTY:
@@ -96,6 +123,21 @@ class ActuationProfile:
         if not self.internal_endpoints_qualified or not self.rest_pwm_excluded:
             return "internal_endpoints_unqualified"
         return None if self.watchdog_qualified and self.watchdog_timeout_s is not None else "watchdog_unqualified"
+
+    @property
+    def measured_flow_start_window_s(self) -> int:
+        return max(self.ack_delay_s, self.electrical_delay_s) + self.minimum_on_s + self.latency_s
+
+    @property
+    def measured_flow_capacity(self) -> float:
+        if (
+            self.flow_measurement_source is None or self.flow_measurement_max_age_s is None
+            or self.flow_measurement_minimum is None or self.flow_measurement_maximum is None
+            or self.flow_measurement_uncertainty is None
+            or self.flow_measurement_max_age_s < self.measured_flow_start_window_s
+        ):
+            return 0
+        return max(0, self.flow_measurement_maximum - self.flow_measurement_uncertainty)
 
     @property
     def fraction(self) -> float:
@@ -110,6 +152,33 @@ _VALVE_DEFAULTS = {
     "open_time_constant_s": 90,
     "close_time_constant_s": 120,
 }
+
+
+def validate_flow_source(value: str) -> None:
+    if not isinstance(value, str) or not value.strip() or value != value.strip() or len(value) > 128:
+        raise ValueError("invalid virtual flow measurement source")
+
+
+@dataclass(frozen=True)
+class FlowMeasurement:
+    source: str
+    value: float
+    observed_at: int
+
+    def __post_init__(self) -> None:
+        validate_flow_source(self.source)
+        number(self.value, "flow measurement", 0)
+        seconds(self.observed_at, "flow observation time")
+
+    def lower_bound(self, profile: ActuationProfile, now: int, *, required_until: int) -> float:
+        if (
+            not profile.measured_flow_capacity or self.source != profile.flow_measurement_source
+            or self.observed_at > now
+            or required_until - self.observed_at > profile.flow_measurement_max_age_s
+            or not profile.flow_measurement_minimum <= self.value <= profile.flow_measurement_maximum
+        ):
+            return 0
+        return max(0, self.value - profile.flow_measurement_uncertainty)
 
 
 @dataclass(frozen=True)
@@ -128,10 +197,13 @@ class ValveProfile:
     electrical_delay_s: int = 0
     uncertainty_factor: float | None = None
     command_qualified: bool = True
+    mechanical_feedback: str = "unavailable"
 
     def __post_init__(self) -> None:
         if self.polarity not in ("NO", "NC"):
             raise ValueError("invalid valve polarity")
+        if self.mechanical_feedback not in ("unavailable", "position"):
+            raise ValueError("invalid mechanical feedback")
         for field in ("minimum_dwell_s", "ack_delay_s", "electrical_delay_s"):
             seconds(getattr(self, field), field)
         for field in (*_VALVE_DEFAULTS, "travel_seconds"):

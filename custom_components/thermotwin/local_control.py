@@ -6,6 +6,7 @@ from dataclasses import asdict, replace
 from math import isfinite
 
 from .actuation import ActuationProfile, Sequencer, ValveProfile
+from .actuation_profiles import FlowMeasurement
 from .fallback import RoomFallback, ThermalSample, fallback_capabilities
 from .safety_module import ADDITIONAL_SIGNALS, CHANNELS, SAFETY_PROFILE, assess_safety, validate_safety_profile
 
@@ -34,11 +35,17 @@ EDITABLE_PUMP_FIELDS = frozenset({
     "mode", "period_s", "duty", "pump_start_strategy", "start_fraction", "minimum_on_s", "minimum_off_s",
     "max_no_flow_s", "minimum_flow", "bypass_flow", "execution_lease_s", "acceptance_window_s",
     "fallback_max_pulse_s", "external_period_s", "latency_s", "watchdog_timeout_s",
+    "no_flow_operation_allowed", "shutdown_behavior", "flow_measurement_source",
+    "flow_measurement_max_age_s", "flow_measurement_minimum", "flow_measurement_maximum",
+    "flow_measurement_uncertainty",
 })
 EDITABLE_VALVE_FIELDS = frozenset({
     "polarity", "open_delay_s", "close_delay_s", "open_time_constant_s", "close_time_constant_s",
     "minimum_dwell_s", "useful_opening", "weight", "uncertainty_factor",
+    "mechanical_feedback",
 })
+
+FLOW_SIGNAL = "flow_measurement"
 
 
 def number(value, lower, upper, *, integer=False):
@@ -139,10 +146,13 @@ class LocalControl:
 
     @staticmethod
     def validate_signals(changes):
-        if not isinstance(changes, dict) or not changes or changes.keys() - SIGNALS.keys():
+        if not isinstance(changes, dict) or not changes or changes.keys() - (SIGNALS.keys() | {FLOW_SIGNAL}):
             raise ValueError("Unknown synthetic instrument")
         for key, val in changes.items():
-            if key.endswith("_c"):
+            if key == FLOW_SIGNAL:
+                if val is not None and (not isinstance(val, dict) or val.keys() != {"source", "value", "observed_at"}):
+                    raise ValueError("Invalid virtual flow sample")
+            elif key.endswith("_c"):
                 number(val, -50, 150)
             elif type(val) is not bool:
                 raise ValueError("Simulated signal must be boolean")
@@ -193,7 +203,10 @@ class LocalControl:
 
     def instrument(self, now, changes):
         self.validate_signals(changes)
-        self.signals.update(changes)
+        if FLOW_SIGNAL in changes:
+            sample = changes[FLOW_SIGNAL]
+            self.sequence.report_flow_measurement(now, None if sample is None else FlowMeasurement(**sample))
+        self.signals.update({key: value for key, value in changes.items() if key != FLOW_SIGNAL})
         self.safety(now)
 
     def room_sensor(self, now, room, online):
@@ -207,6 +220,10 @@ class LocalControl:
     def instrument_is_emergency(self, now, changes):
         """Check prospective urgent causes without changing readings or observations."""
         self.validate_signals(changes)
+        if FLOW_SIGNAL in changes:
+            sample = changes[FLOW_SIGNAL]
+            if self.sequence.loses_measured_flow(now, None if sample is None else FlowMeasurement(**sample)):
+                return True
         return bool(self._assess_safety(now, self.signals | changes).causes - self.causes)
 
     def _assess_safety(self, now, signals, *, refresh=True):

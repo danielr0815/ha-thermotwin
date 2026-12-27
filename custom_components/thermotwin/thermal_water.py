@@ -63,21 +63,47 @@ class ThermalControls:
     effective_flow: Mapping[str, float] = field(default_factory=dict)
     source: str = "m3_effective_flow_estimate"
     uncertainty_fraction: float = 0.0
+    flow_boundary: str = "modeled_secondary"
 
     def __post_init__(self) -> None:
         if type(self.pump_on) is not bool:
             raise ValueError("pump status must be boolean")
+        if self.flow_boundary not in {"modeled_secondary", "measured_secondary"}:
+            raise ValueError("circuit flow requires a secondary measurement or model")
         for flow in self.effective_flow.values():
             finite(flow, "normalized M3 flow", minimum=0, maximum=1)
+        if self.flow_boundary == "measured_secondary" and not self.pump_on and any(self.effective_flow.values()):
+            raise ValueError("measured secondary flow contradicts pump state")
         finite(self.uncertainty_fraction, "flow uncertainty", minimum=0, maximum=1)
 
     def to_dict(self) -> dict:
-        return {"pump_on": self.pump_on, "effective_flow": dict(self.effective_flow),
+        data = {"pump_on": self.pump_on, "effective_flow": dict(self.effective_flow),
                 "source": self.source, "uncertainty_fraction": self.uncertainty_fraction}
+        if self.flow_boundary != "modeled_secondary":
+            data["flow_boundary"] = self.flow_boundary
+        return data
 
     @classmethod
     def from_dict(cls, data: Mapping) -> ThermalControls:
         return cls(**data)
+
+
+@dataclass(frozen=True)
+class NaturalCirculation:
+    """Separately observed secondary circuit flow while the pump is stopped."""
+
+    effective_flow: Mapping[str, float]
+    evidence_reference: str
+    uncertainty_fraction: float
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.evidence_reference, str) or not self.evidence_reference.strip():
+            raise ValueError("natural circulation requires a separate secondary flow observation")
+        if not self.effective_flow:
+            raise ValueError("natural circulation requires observed circuit shares")
+        for flow in self.effective_flow.values():
+            finite(flow, "observed natural circulation flow", minimum=0, maximum=1)
+        finite(self.uncertainty_fraction, "natural circulation uncertainty", minimum=0, maximum=1)
 
 
 def allocate_flows(
@@ -85,6 +111,11 @@ def allocate_flows(
 ) -> dict[str, float]:
     """Accept effective M3 circuit shares and cap their sum at the common pump capacity."""
     raw = {circuit.id: controls.effective_flow.get(circuit.id, 0) for circuit in circuits}
+    if controls.flow_boundary == "measured_secondary":
+        if controls.effective_flow.keys() - raw.keys():
+            raise ValueError("measured secondary flow references an unknown circuit")
+        if fsum(raw.values()) > (pump_capacity if controls.pump_on else 0):
+            raise ValueError("measured secondary flow contradicts pump state or capacity")
     if not controls.pump_on:
         return dict.fromkeys(raw, 0.0)
     # M3 normally allocated these shares. Only constrain an overcommitted manifold.

@@ -378,19 +378,53 @@ def fit_thermal_candidate(model: ThermalModel, initial_state: ThermalState, trai
             "energy_scale": model.energy_anchor or "unanchored_model_prior"}
 
 
+def _flow_regime(controls):
+    if controls.pump_on:
+        source, shares = "pump", controls.effective_flow
+    else:
+        return "off", {}
+    positive = {key: value for key, value in shares.items() if value > 0}
+    return (source, positive) if positive else ("idle_pump" if controls.pump_on else "off", {})
+
+
 def thermal_operating_range(samples):
-    flow = [sum(row.controls.effective_flow.values()) if row.controls.pump_on else 0 for row in samples]
-    patterns = {tuple(sorted(key for key, value in row.controls.effective_flow.items() if value > 0))
-                if row.controls.pump_on else () for row in samples}
-    return {"flow_fraction_sum": _range(flow), "flow_patterns": [list(item) for item in sorted(patterns)],
+    samples = list(samples)
+    patterns = {}
+    totals = []
+    for row in samples:
+        source, shares = _flow_regime(row.controls)
+        key = source, tuple(sorted(shares))
+        patterns.setdefault(key, []).append(shares)
+        totals.append(sum(shares.values()))
+    limits = [
+        {"source": source, "groups": list(pattern),
+         "total": _range([sum(row.values()) for row in rows]),
+         "shares": {key: _range([row[key] for row in rows]) for key in pattern}}
+        for (source, pattern), rows in sorted(patterns.items())
+    ]
+    return {"flow_fraction_sum": _range(totals), "flow_patterns": [list(p) for p in sorted({p for _, p in patterns})],
+            "flow_regimes": limits,
             "outdoor_c": _range([row.disturbances.outdoor_c for row in samples if row.disturbances.outdoor_c is not None]),
             "supply_c": _range([row.disturbances.supply_c for row in samples if row.disturbances.supply_c is not None])}
 
 
 def operating_support(ranges, controls, disturbances):
-    flow = sum(controls.effective_flow.values()) if controls.pump_on else 0
-    pattern = sorted(key for key, value in controls.effective_flow.items() if value > 0) if controls.pump_on else []
-    issues = [] if pattern in ranges["flow_patterns"] else ["unseen_group_combination"]
+    source, shares = _flow_regime(controls)
+    flow = sum(shares.values())
+    pattern = sorted(shares)
+    limits = next((record for record in ranges.get("flow_regimes", ())
+                   if record["source"] == source and list(record["groups"]) == pattern), None)
+    issues = []
+    if limits is None:
+        issues.append("unseen_group_combination")
+    else:
+        low, high = limits["total"]
+        if not low <= flow <= high:
+            issues.append("pattern_total")
+        for key in pattern:
+            low, high = limits["shares"][key]
+            if not low <= shares[key] <= high:
+                issues.append("flow_share:" + key)
     inputs = {"flow_fraction_sum": flow, "outdoor_c": disturbances.outdoor_c, "supply_c": disturbances.supply_c}
     for key, value in inputs.items():
         bounds = ranges[key]
@@ -398,6 +432,19 @@ def operating_support(ranges, controls, disturbances):
             issues.append(key)
     return {"supported": not issues, "issues": issues, "quality": "within_observed_range" if not issues else "out_of_range",
             "parameter_uncertainty_multiplier": 1 if not issues else 2, "qualified_plan": False}
+
+
+def screen_thermal_scenarios(ranges, scenarios):
+    """Filter hypothetical model inputs only. Never return an actuator plan.
+
+    The validated weather, supply and flow envelope must all hold. A smaller
+    total flow does not make an unseen combination of circuits identifiable.
+    Unsupported scenarios remain in the report for uncertainty diagnostics.
+    """
+    checks = [operating_support(ranges, controls, weather) for controls, weather in scenarios]
+    return {"assessments": checks,
+            "comparable_indices": [i for i, check in enumerate(checks) if check["supported"]],
+            "qualified_plan": False}
 
 
 def compare_model_structure(reference: ThermalModel, candidate: ThermalModel, reference_state: ThermalState,
@@ -497,6 +544,9 @@ def synthetic_identification_report() -> dict:
         independent_step = _independent_single_zone if len(rooms) == 1 else _independent_coupled_zones
         plants[name] = {
             "truth": {"heat": heat, "loss": loss}, "fit": report,
+            "scenario_screen": screen_thermal_scenarios(
+                report["operating_range"], [(row.controls, row.disturbances) for row in samples[24:]]
+            ),
             "independent_dynamics": {"method": "scalar_analytic_response" if len(rooms) == 1 else "explicit_nonlinear_coupled_rooms",
                                      "fit": _independent_validation(model, initial, samples, independent_step)},
         }

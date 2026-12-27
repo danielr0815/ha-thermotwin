@@ -8,12 +8,16 @@ import re
 from datetime import datetime, timedelta, timezone
 from math import isfinite
 
-from . import room_profile
+from . import room_profile, room_shadow
+from .observe_forecast import hourly_weather
 from .observe_quality import _collect, utc, utc_text
 from .recorder_merge import (
     EXPLICIT_OUTAGE, RECORDER_HELD, RECORDER_MEAN, RECORDER_RAW, USABLE, RecorderEvidence, merge,
 )
-from .room_thermal import frame, heat_inputs, predict, thermal_features
+from .room_heat_plan import heat_plan
+from .room_joint_plan import joint_plan
+from .room_rolling import rolling_plan
+from .room_thermal import frame, heat_inputs, predict, slab_balance, thermal_features
 from .room_ventilation import predict_ventilation
 
 HOUR = timedelta(hours=1)
@@ -58,7 +62,7 @@ def validate_profile(profile):
             not isinstance(name, str) or not 1 <= len(name.strip()) <= 80
             or not isinstance(valves, dict) or not 1 <= len(valves) <= 16
             or not isinstance(windows, list) or len(windows) > 16
-            or not isinstance(models, dict) or not models or models.keys() - {"1", "3"}
+            or not isinstance(models, dict) or not models or models.keys() - room_profile.SHORT_HORIZONS
         ):
             raise ValueError("Invalid forecast zone configuration")
         coefficients = {}
@@ -210,23 +214,27 @@ def _spans(store, bindings, start, end, samples=None, *, history=None, evidence=
     return result
 
 
-def _hour_segments(spans, entities, start):
-    """Intersect usable spans so concurrent command fractions are exact."""
-    end = start + HOUR
+def _span_overlaps(spans, entities, start, end):
+    """Yield the exact overlaps of usable spans across all requested entities."""
     streams = [[s for s in spans.get(entity, ()) if s.start < end and start < s.end] for entity in entities]
-    if not all(streams):
+    if not streams or not all(streams):
         return
     indexes = [0] * len(streams)
     while all(index < len(stream) for index, stream in zip(indexes, streams, strict=True)):
         active = [stream[index] for index, stream in zip(indexes, streams, strict=True)]
         left, right = max(start, *(s.start for s in active)), min(end, *(s.end for s in active))
         if left < right:
-            yield active, (right - left) / HOUR
+            yield left, right, active
         if right >= end:
             break
         for index, span in enumerate(active):
             if span.end == right:
                 indexes[index] += 1
+
+
+def _hour_segments(spans, entities, start):
+    for left, right, active in _span_overlaps(spans, entities, start, start + HOUR):
+        yield active, (right - left) / HOUR
 
 
 def _temperature(spans, entity, start):
@@ -359,16 +367,18 @@ def tick(store, bindings, anchor, clock=_now, history=None):
             {"signal_id": row["signal_id"], "input_entity": row["signal_id"], "kind": "room_temperature"}
             for row in group
         ]
-        contacts = {s for r in group for s in r.get("window_ids", [])}
+        airing_rows = [r for r in group if r.get("window_ids")]
+        contacts = {s for r in airing_rows for s in r["window_ids"]}
         selected.extend({"signal_id": s, "input_entity": s, "kind": "window_contact"} for s in contacts)
-        earliest = min(utc(r["anchor"]) for r in group) if contacts else left
+        earliest = min((utc(r["anchor"]) for r in airing_rows), default=left)
         spans = _spans(store, selected, earliest, left + HOUR)
         # Read direct evidence under the policy in force during the target
-        # hour. Recorder additionally requires a currently eligible binding.
+        # hour. Schema 2 rows carry a persistence reference across all
+        # temperature horizons. Recorder requires a currently eligible binding.
         targets = {
             row["signal_id"]: {"signal_id": row["signal_id"], "input_entity": row["signal_id"],
                                "entity_id": row["measured_entity"], "kind": "room_temperature"}
-            for row in group if "ventilation" in row
+            for row in group if "persistence" in row
         }
         recorder = {signal: entry for signal, entry in (history or {}).items() if signal in observed_rooms}
         measured = _spans(
@@ -377,7 +387,7 @@ def tick(store, bindings, anchor, clock=_now, history=None):
         )
         for row in group:
             signal = row["signal_id"]
-            if "ventilation" in row:
+            if "persistence" in row:
                 temperature = [s for s in measured.get(signal, ())
                                if s.quality in {"held", "recorded", "measured", RECORDER_RAW}]
                 actual = _temperature({signal: temperature}, signal, left)
@@ -462,12 +472,13 @@ def _joint(spans, pump, valve, start):
     return duty, settled
 
 
-def _continuous_since(spans, entity, end, desired):
+def _continuous_since(spans, entity, end, desired=None):
     cursor = end
     for s in reversed(spans.get(entity, ())):
         if s.start >= cursor:
             continue
-        if s.end < cursor or _command_value(s) != desired:
+        value = _command_value(s)
+        if s.end < cursor or value is None or desired is not None and value != desired:
             break
         cursor = s.start
     return cursor
@@ -641,16 +652,168 @@ def _recorder_flags(config, zone, spans, anchor):
     return [RECORDER_RAW] if RECORDER_RAW in qualities else []
 
 
-def _evaluate(store, config, selected, anchor, *, issue, history=None):
+def _shadow_at(config, zone, spans, selected, frames, hour, now):
+    pump = config["pump"]
+    valves = {config["circuits"][key]["valve"] for key in zone["paths"]}
+    own = {config["circuits"][key]["valve"] for key, part in zone["paths"].items() if part["own"]}
+    required = {pump, *valves, zone["indoor"], *zone["windows"]}
+    if not required <= selected.keys():
+        return None
+    if any(_continuous_since(spans, e, hour) > hour - 12 * HOUR for e in {pump, *valves}):
+        return None
+    # The parallel-load feature uses all circuits in the most recent frame,
+    # including valves whose routes do not cross this zone.
+    if frames[0] and frames[0]["duty"] and any(
+        model.get("parallel") for model in zone["shadow"]["baseline"].values()
+    ):
+        for valve in {c["valve"] for c in config["circuits"].values()} - valves:
+            if valve not in selected or _continuous_since(spans, valve, hour) > hour - HOUR:
+                return None
+    for end in {hour, now}:
+        if any(_window_at(spans, window, end) != 0 for window in zone["windows"]):
+            return None
+        demand = _demand(spans, pump, end)
+        calls = [_demand(spans, valve, end) for valve in own]
+        if demand is None or None in calls or demand and any(calls):
+            return None
+    # A short episode that has already ended also invalidates the comparison
+    # anchored to the beginning of this hour. Never bridge a missing segment.
+    if any(_continuous_since(spans, w, now, 0) > hour for w in zone["windows"]):
+        return None
+    for valve in own:
+        covered = 0.0
+        for (p, v), fraction in _hour_segments(spans, [pump, valve], hour):
+            a, b = _command_value(p), _command_value(v)
+            if a is None or b is None or (a and b):
+                return None
+            covered += fraction
+        if covered + 1e-10 < (now - hour) / HOUR:
+            return None
+    if _reading(spans, zone["indoor"], now) is None:
+        return None
+    features = thermal_features(frames, hour)
+    if features is None:
+        return None
+    return room_shadow.scenarios(zone["shadow"], config["circuits"], hour, frames[0]["indoor"], features)
+
+
+def _joint_ready(config, current, spans, hour, now):
+    if any(zone.get("shadow_plan") is None for zone in current.values()):
+        return False
+    pump = config["pump"]
+    return _demand(spans, pump, hour) == 0 and _continuous_since(spans, pump, now, 0) <= hour
+
+
+def _command_history(spans, entity, now):
+    start = now - 12 * HOUR
+    return [
+        ((min(span.end, now) - max(span.start, start)).total_seconds(), _command_value(span))
+        for span in spans[entity]
+        if span.start < now and start < span.end
+    ]
+
+
+def _ventilation_recovery(spans, zone, now, indoor):
+    """Find a proven transition from any window open to all windows closed."""
+    start = now - 12 * HOUR
+    cursor, previous = start, None
+    opened_at = closed_at = None
+    for left, right, active in _span_overlaps(spans, zone["windows"], start, now):
+        contacts = [_contact(span) for span in active]
+        opened = None if None in contacts else any(contacts)
+        if left != cursor or opened is None:
+            previous = opened_at = closed_at = None
+        if opened is True:
+            closed_at = None
+            if previous is False:
+                opened_at = left
+        elif opened is False and previous is True:
+            closed_at = left
+        previous, cursor = opened, right
+    if cursor != now or closed_at is None:
+        return None, None
+    baseline = _reading(spans, zone["indoor"], opened_at) if opened_at is not None else None
+    dip = baseline - indoor if baseline is not None and baseline > indoor else None
+    return utc(closed_at), dip
+
+
+def _rolling_snapshot(config, zone, selected, spans, frames, hour, now, indoor, vent):
+    pump = config["pump"]
+    valves = {c["valve"] for c in config["circuits"].values()}
+    required = {pump, *valves, zone["indoor"], *zone["windows"]}
+    if indoor is None or not required <= selected.keys() or not all(frames):
+        return None
+    if any(_continuous_since(spans, e, now) > hour - 12 * HOUR for e in {pump, *valves}):
+        return None
+    features = thermal_features(frames, hour)
+    if features is None:
+        return None
+    opened = recent = False
+    for key in zone["windows"]:
+        if _window_at(spans, key, hour) is None or _continuous_since(spans, key, now) > hour:
+            return None
+        if _window_at(spans, key, now) is None or any(
+            _contact(s) is None for s in spans[key] if s.start < now and s.end > hour
+        ):
+            return None
+        opened |= bool(_window_at(spans, key, now))
+        recent |= _continuous_since(spans, key, now, 0) > hour
+    last = frames[0]
+    recovering = recent or last["opened"] or last["end_open"]
+    active, elapsed = [], []
+    demand = _demand(spans, pump, now)
+    for group in zone["shadow"]["groups"]:
+        valve = config["circuits"][group]["valve"]
+        if demand and _demand(spans, valve, now):
+            active.append(group)
+        for (p, v), _ in _hour_segments(spans, [pump, valve], hour):
+            left, right = max(hour, p.start, v.start), min(now, p.end, v.end)
+            duty = _command_value(p) * _command_value(v)
+            if duty and left < right:
+                elapsed.append((group, (left - hour) / HOUR, (right - hour) / HOUR, duty))
+    state = dict(features=features, air=last["indoor"], outside=last["outdoor"], pump=bool(demand),
+                 active=active, elapsed=elapsed, vent=vent,
+                 slab=sum(slab_balance(frames, path)["slab_wh_m2"] for path in ("own", "cross")),
+                 window="open" if opened else "recovery" if recovering else "closed",
+                 dip=min(0., indoor - last["indoor"]) if recent and not last["end_open"] else 0.)
+    stability = config.get("shadow_joint", {}).get("stability")
+    if stability is not None:
+        state["valves"] = {
+            group: _command_history(spans, config["circuits"][group]["valve"], now)
+            for group in zone["shadow"]["groups"]
+        }
+        state["pump_history"] = _command_history(spans, pump, now)
+        owned = {config["circuits"][k]["valve"] for z in config["zones"].values()
+                 for k in z["shadow"]["groups"]}
+        state["other_closed_seconds"] = min(
+            ((now - _continuous_since(spans, valve, now, 0)).total_seconds() for valve in valves - owned),
+            default=None,
+        )
+        if "ventilation_recovery_minutes" in stability:
+            closed_at, dip = _ventilation_recovery(spans, zone, now, indoor)
+            state.update(last_window_closed_at=closed_at, vent_dip_k=dip, vent_indoor_c=indoor)
+    return state
+
+
+def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_inputs=None):
     samples = {}
     hour = anchor if history is None else anchor.replace(minute=0, second=0, microsecond=0)
     evidence = RecorderEvidence()
     journal = {}
     mean_use = set()
-    spans = _spans(store, selected.values(), hour - 13 * HOUR, anchor, samples,
+    shadow_hour = hour
+    if not issue and any("shadow" in zone for zone in config["zones"].values()):
+        shadow_hour = utc(anchor).replace(minute=0, second=0, microsecond=0)
+    spans = _spans(store, selected.values(), min(hour, shadow_hour) - 13 * HOUR, anchor, samples,
                    history=history, evidence=evidence, journal_only=journal)
     frames_by_zone = _frames(config, spans, hour, evidence.means, mean_use)
-    revision = hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()
+    shadow_frames = (frames_by_zone if shadow_hour == hour
+                     else _frames(config, spans, shadow_hour, evidence.means))
+    # The revision identifies the issued temperature model and its inputs.
+    forecast_config = {k: v for k, v in config.items() if k != "shadow_joint"} | {"zones": {
+        key: {k: v for k, v in zone.items() if k != "shadow"} for key, zone in config["zones"].items()
+    }}
+    revision = hashlib.sha256(json.dumps(forecast_config, sort_keys=True).encode()).hexdigest()
     outdoor = _reading(spans, config["outdoor"], anchor)
     source = "primary"
     if outdoor is None:
@@ -674,7 +837,7 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None):
         vent = {h: predict_ventilation(
             zone["ventilation"], samples=recent, anchor=anchor, horizon=int(h),
             indoor=indoor, outdoor=outdoor, volume=zone["area_m2"] * zone["height_m"], window_open=opened,
-        ) for h in zone["models"]}
+        ) for h in room_profile.SHORT_HORIZONS}
         ppm = vent["1"]["ppm"]
         frames = frames_by_zone[key]
         features = thermal_features(frames, hour)
@@ -715,6 +878,18 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None):
                             mode=mode, outside_source=source, quality=flags, ventilation=vent,
                             measurement_key=_identity(signal), revision=revision,
                             gaps=_gaps(config, zone, selected, spans, evidence, hour))
+        if not issue and "shadow" in zone:
+            shadow = _shadow_at(config, zone, spans, selected, shadow_frames[key], shadow_hour, anchor)
+            current[key]["shadow"] = shadow
+            if "schedule" in zone["shadow"]:
+                current[key]["shadow_plan"] = None if shadow is None else heat_plan(
+                    schedule=zone["shadow"]["schedule"], baseline=shadow["baseline_c"],
+                    groups=zone["shadow"]["groups"], hour=shadow_hour, now=anchor, ventilation=vent["3"],
+                )
+        if rolling_inputs is not None:
+            rolling_inputs[key] = _rolling_snapshot(
+                config, zone, selected, spans, shadow_frames[key], shadow_hour, utc(anchor), indoor, vent["3"],
+            )
         if not issue or (not features and not reduced) or not signal:
             continue
         base = indoor if reduced else frames[0]["indoor"]
@@ -734,23 +909,31 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None):
                 observed = _window_at(journal, w, anchor)
                 window_states[selected[w]["signal_id"]] = observed if observed == model_state else None
         for h, coefficients in zone["models"].items():
+            # Long horizons require their model inputs. The existing reduced
+            # persistence fallback covers the short outlook.
+            if reduced and h not in vent:
+                continue
             comparison = (predict(*previous, old["models"][h])
                           if previous and h in old["models"] else None)
             target = anchor + int(h) * HOUR
             value = base if reduced else predict(base, features, coefficients)
             if isfinite(value):
-                rows.append(dict(zone=key, name=zone["name"], horizon=int(h), revision=revision,
-                                 anchor=utc_text(anchor), target_start=utc_text(target - HOUR),
-                                 target_end=utc_text(target), measured_entity=zone["indoor"], signal_id=signal,
-                                 predicted=value, persistence=base, comparison=comparison,
-                                 quiet=base if quiet else None, ventilation=vent[h], window_ids=list(window_states),
-                                 window_states=window_states, windows_complete=len(window_states) == len(last),
-                                 provisional=zone["provisional"],
-                                 quality=row_flags, mode=mode, outside_source=hour_source))
-    return rows, current
+                row = dict(zone=key, name=zone["name"], horizon=int(h), revision=revision,
+                           anchor=utc_text(anchor), target_start=utc_text(target - HOUR),
+                           target_end=utc_text(target), measured_entity=zone["indoor"], signal_id=signal,
+                           predicted=value, persistence=base, comparison=comparison, quiet=base if quiet else None,
+                           provisional=zone["provisional"], quality=row_flags, mode=mode, outside_source=hour_source)
+                if h in vent:
+                    row.update(ventilation=vent[h], window_ids=list(window_states), window_states=window_states,
+                               windows_complete=len(window_states) == len(last))
+                rows.append(row)
+    joint_hour = None
+    if not issue and "shadow_joint" in config and _joint_ready(config, current, spans, shadow_hour, utc(anchor)):
+        joint_hour = shadow_hour
+    return rows, current, joint_hour
 
 
-def report(store, now, history=None):
+def report(store, now, history=None, weather_archive=None, *, previous_stable=None):
     config = store.room_forecast_profile()
     rows = store.room_forecast_rows(utc_text(now - 48 * HOUR))
     public = ("zone", "name", "horizon", "issued_at", "target_start", "target_end", "predicted", "actual",
@@ -767,6 +950,28 @@ def report(store, now, history=None):
         if "ventilation" not in row:
             row.pop("actual_opened", None)
     if config and config.get("schema_version") == 2:
-        selected = _selected(config, store.mappings(source=SOURCE))
-        result["current"] = _evaluate(store, config, selected, now, issue=False, history=history)[1]
+        bindings = list(store.mappings(source=SOURCE))
+        selected = _selected(config, bindings)
+        shadow_joint = config.get("shadow_joint", {})
+        snapshots = {} if shadow_joint.get("rolling") else None
+        _, result["current"], joint_hour = _evaluate(
+            store, config, selected, now, issue=False, history=history, rolling_inputs=snapshots,
+        )
+        if snapshots is not None:
+            hour = utc(now).replace(minute=0, second=0, microsecond=0)
+            result["shadow_rolling"] = rolling_plan(
+                config=config, snapshots=snapshots, hour=hour, now=utc(now),
+                weather=hourly_weather(weather_archive, bindings, hour, now),
+            )
+            if "stability" in shadow_joint:
+                from .room_stability import stable_plan
+
+                result["shadow_stable"] = stable_plan(
+                    config=config, snapshots=snapshots, hour=hour, now=utc(now),
+                    reference=result["shadow_rolling"], previous=previous_stable,
+                )
+        if "shadow_joint" in config:
+            result["shadow_joint"] = None if joint_hour is None else joint_plan(
+                config=config, current=result["current"], hour=joint_hour, now=utc(now),
+            )
     return result

@@ -15,7 +15,8 @@ HYDRAULIC = ("parallel", "stable_heat")
 AIR = ("window_minutes", "cooling", "rebound", "hall_trend", "other_windows")
 POWER = ("oven", "load", "pv")
 EXTRA = ("co2", "co2_change")
-FEATURES = set(BASE + FAST + SLOW + HYDRAULIC + AIR + POWER + EXTRA)
+STORAGE = ("slab_own", "slab_cross", "mass_gap", "heating_tail")
+FEATURES = set(BASE + FAST + SLOW + HYDRAULIC + AIR + POWER + EXTRA + STORAGE)
 DECAY = tuple(2 ** (-i / 4) for i in range(12))
 RECENT = (0.6, 0.3, 0.1)
 
@@ -68,6 +69,40 @@ def frame(zone, heat, *, indoor, outdoor, neighbor, hall, opened, end_open,
                 parallel=max(duty) * sum(v[2] for v in heat.values() if v[2] > 0))
 
 
+def slab_balance(history, path):
+    """Energy per m² from the known part of the 12 h history only.
+
+    Two serial first-order stores, 1 h and 4 h half-life. The hourly
+    inputs are constant within each bin. Integrate both states analytically.
+    A gap gives no new credit and cannot move an old pulse closer to now.
+    """
+    from math import log
+
+    fast, slow = log(2), log(2) / 4
+    a, b = 0.5, 2 ** (-0.25)
+    transfer = fast * (b - a) / (fast - slow)
+    pipe = slab = supplied = 0.0
+    for row in reversed(history[:12]):
+        watts = 50 * row[path] if row else 0.0
+        supplied += watts
+        slab = b * slab + (1 - b) * watts / slow + transfer * (pipe - watts / fast)
+        pipe = a * pipe + (1 - a) * watts / fast
+    return {"input_wh_m2": supplied, "pipe_wh_m2": pipe, "slab_wh_m2": slab,
+            "released_wh_m2": supplied - pipe - slab, "output_w_m2": slow * slab}
+
+
+def storage_features(history):
+    """Use unventilated air as a proxy for the slow building mass, never a wall sensor."""
+    own = slab_balance(history, "own")["output_w_m2"] / 50
+    cross = slab_balance(history, "cross")["output_w_m2"] / 50
+    now = history[0]
+    prior = [row["indoor"] for row in history[1:7]
+             if row and row["opened"] == 0 and row["indoor"] is not None]
+    gap = sum(prior) / len(prior) - now["indoor"] if prior else 0.0
+    return {"slab_own": own, "slab_cross": cross, "mass_gap": gap,
+            "heating_tail": own * (1 - now["duty"])}
+
+
 def thermal_features(history, anchor):
     """At least three complete hours. Missing optional features are neutral."""
     if len(history) < 3 or any(
@@ -92,6 +127,7 @@ def thermal_features(history, anchor):
     hall = now["hall"]
     ppm = now["ppm"]
     return {
+        **storage_features(history),
         "intercept": 1.0, "outside_10k": gap, "air_delta": slope,
         "inertia_6h": sum(older) / len(older) - air,
         "hall_gap": hall - air if hall is not None else 0,

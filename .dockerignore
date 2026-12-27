@@ -62,6 +62,7 @@ custom_components/thermotwin/compute/*
 !custom_components/thermotwin/profiles.py
 !custom_components/thermotwin/safety_module.py
 !custom_components/thermotwin/simulation.py
+!custom_components/thermotwin/virtual_handover.py
 !custom_components/thermotwin/targets.py
 !custom_components/thermotwin/thermal_air.py
 !custom_components/thermotwin/thermal_model.py

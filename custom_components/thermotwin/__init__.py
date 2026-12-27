@@ -45,7 +45,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SimulationConfigEntry) -
     panel.entry_id = entry.entry_id
     entry.async_on_unload(lambda: panel.detach(hass))
     project = ProjectData(Path(hass.config.path(".storage")), entry.entry_id)
-    lease = await hass.async_add_executor_job(partial(project.acquire, active=True))
+    observe_only = entry.data.get(MODE) == MODE_OBSERVE
+    lease = await hass.async_add_executor_job(
+        partial(project.acquire, active=True, observe_only=observe_only)
+    )
     entry.async_on_unload(lease.close)
     # HA shutdown does not unload config entries. Keep the lease through the
     # stop listeners and final storage writes, then release it on final close.
@@ -54,7 +57,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: SimulationConfigEntry) -
         lease.close()
 
     entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_CLOSE, close_project))
-    observe_only = entry.data.get(MODE) == MODE_OBSERVE
     observer = LiveObserver(hass, entry.entry_id, project=project, observe_only=observe_only)
     if observe_only:
         entry.runtime_data = observer
@@ -63,9 +65,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: SimulationConfigEntry) -
         entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, observer.async_stop))
         _remove_simulation_entities(hass, entry.entry_id)
         return True
+    # All simulated valve groups share one pump. Reserve the complete manifold,
+    # including future topology edits, before restoring even the first virtual tick.
+    from .actuator_registry import ActuatorConflict, ActuatorRegistry
+
+    try:
+        actuators = await hass.async_add_executor_job(
+            ActuatorRegistry(project.storage).claim, ("pump", "valve:*")
+        )
+    except ActuatorConflict as error:
+        from homeassistant.exceptions import ConfigEntryError
+        raise ConfigEntryError(str(error)) from error
+    entry.async_on_unload(actuators.close)
+
+    @callback
+    def close_actuators(_event):
+        actuators.close()
+
+    entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_CLOSE, close_actuators))
     runtime = entry.runtime_data = await SimulationRuntime.async_restore(
         hass, SimulationCheckpoint(hass, entry.entry_id, project=project),
-        prepare_storage=observer.async_prepare_storage,
+        prepare_storage=observer.async_prepare_storage, instance_key=actuators.instance_key,
     )
     entry.async_on_unload(runtime.async_stop_timer)
     entry.async_on_unload(

@@ -508,8 +508,16 @@ class Simulation:
                 {k: asdict(w) for k, w in self._windows.items()},
                 {g: v.opening for g, v in self._actuators.valves.items()},
             )
+            from .virtual_handover import prepare_handover
+
+            evidence = prepare_handover(control, self._group_rooms)
             if self._actuators.active:
                 self._actuators.stop(now, "commissioning")
+            if self._actuators.active or self._actuators.pump_on:
+                raise ValueError("Previous virtual controller still active")
+            evidence["legacy_off"] = True
+            control.sequence.adapter.log(now, "virtual_handover", **evidence)
+            self.record_change("virtual_handover", None, evidence)
             self._local_control = control
             self._actuators = control.sequence
             self._windows = {r: f.window for r, f in control.fallback.items()}

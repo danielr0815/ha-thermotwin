@@ -1,5 +1,7 @@
 # ThermoTwin für Home Assistant
 
+[Anforderungsvertrag und Prüfnachweise](docs/anforderungen/README.md)
+
 **OBSERVE** erfasst ausgewählte Temperaturwerte, Zustände, Wetterprognosen und Wärmezählerstände in Home Assistant. Die Ansicht zeigt die letzten Werte und Datenlücken. Der Betrieb erfordert keine Komfortvorgaben. Für die virtuelle Demo gibt es die Betriebsart **Simulation** mit Räumen, Heizkreisen und Wochenprogrammen.
 
 ## Installieren und betreiben
@@ -36,6 +38,12 @@ Das [erweiterte Profil nach Schema 2](examples/room_forecast_v2.json) berücksic
 Ab Version 0.14.0 prüft OBSERVE für jedes aktive Messsignal, ob der Home-Assistant-Recorder den Verlauf speichert. Das funktioniert auch ohne Prognoseprofil. Nach erfolgreicher Prüfung des Sensorverlaufs hält ThermoTwin neue Live-Meldungen dieses Signals nur vorübergehend im Arbeitsspeicher. Das Journal bleibt für die übrigen Signale, das Profil und ausgegebene Prognosen erhalten. Das Update löscht keine alten Messreihen. Unter „Messsignale“ zeigt die Karte die aktuelle Aufteilung. Die Prognosekarte kennzeichnet Schätzungen und zeigt unter „Lücken im Messverlauf“ die betroffenen Sensoren und Stunden. Eine vereinfachte Prognose hält die zuletzt gemessene Temperatur konstant. [Datenquellen und Grenzen](docs/entwicklung/observe-prognose.md#auswertung)
 
 Schema 1 verwendet drei abgeschlossene Stunden aus dem Live-Puffer und dem OBSERVE-Journal. Temperaturmittel sind zeitgewichtet, Befehle nach ihrer gleichzeitigen Dauer gewichtet. Die Karte kennzeichnet fehlende Messwerte und ausstehende Zielstunden. Eine verpasste Ausgabe wird nicht rückwirkend erzeugt. Die Funktion verarbeitet Beobachtungen und löst keine Heizbefehle aus.
+
+### Heizpläne passiv vergleichen
+
+Ab Version 0.15.0 kann OBSERVE mit einem entsprechend eingerichteten Profil auch sechs, zwölf und 24 Stunden vorausblicken. Der optionale SHADOW-Vergleich zeigt, wie sich Heizimpulse, Bodenwärme und gemeinsame Pumpenlaufzeiten auf die Raumtemperatur auswirken könnten. Er sendet keine Heizbefehle.
+
+Bei [manuellem Lüften](docs/entwicklung/observe-prognose.md#manuelles-lüften) sind 1.500 ppm CO₂ ein Richtwert. Die Fensterkontakte bestimmen, wann die Planung eine Heizpause und die anschließende Erholung berücksichtigt. Die [Stundenplanung](docs/entwicklung/observe-prognose.md#stundenvergleich-und-bodenwärme) vergleicht vier aufeinanderfolgende Viertelstunden. Diese Optionen bleiben bei einem Update ohne Profiländerung inaktiv.
 
 ### Bestehende Simulation auf OBSERVE umstellen
 

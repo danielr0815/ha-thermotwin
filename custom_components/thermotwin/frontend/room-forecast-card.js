@@ -3,6 +3,9 @@ const strings = {
   hour: ["Zielstunde ab", "Target hour starts"],
   one: ["Prognose 1 h", "1 h forecast"],
   three: ["Prognose 3 h", "3 h forecast"],
+  six: ["Prognose 6 h", "6 h forecast"],
+  twelve: ["Prognose 12 h", "12 h forecast"],
+  twentyFour: ["Prognose 24 h", "24 h forecast"],
   actual: ["Gemessen", "Measured"],
   predicted: ["Prognose", "Forecast"],
   indoor: ["Raumtemperatur", "Room temperature"],
@@ -54,6 +57,290 @@ const strings = {
   history: ["Prognoseverlauf", "Forecast history"],
   previousHistory: ["Frühere Prognosen", "Earlier forecasts"],
   comparison: ["Vergleichswerte", "Reference forecasts"],
+  shadow: ["Passiver Impulsvergleich", "Passive heat-pulse comparison"],
+  shadowNote: ["Vorläufige Modellschätzung ohne Ansteuerung.", "Provisional model estimate. No equipment is controlled."],
+  shadowMissing: ["Vergleich derzeit nicht verfügbar.", "Comparison currently unavailable."],
+  shadowAnchor: ["Stundenmittel ab Modellstart", "Hourly averages from model start"],
+  shadowBaseline: ["Basis ohne neuen eigenen Heizimpuls", "Baseline without a new heating pulse in this zone"],
+  shadowGroup: ["Ventilgruppe", "Valve group"],
+  shadowDays: ["Heiztage im Training", "Heating days in training"],
+  shadowValues: ["Jedes Szenario öffnet im Modell nur diese Gruppe. Je Horizont steht die Mehrtemperatur zur Basis neben der geschätzten Raumtemperatur.",
+    "Each scenario opens only this group in the model. Each horizon shows the temperature change from baseline alongside the estimated room temperature."],
+  shadowPlan: ["Passiver SHADOW-Heizplan", "Passive SHADOW heating plan"],
+  planNote: ["Vorläufige Modellschätzung ohne aktiven Heizbefehl.", "Provisional model estimate. No active heating command."],
+  planBlocked: ["Heizplan derzeit gesperrt.", "Heating plan currently blocked."],
+  planAnchor: ["Modellstart", "Model start"],
+  planTimezone: ["Profilzeitzone", "Profile time zone"],
+  planTimezoneFallback: [
+    "Der Browser unterstützt die Profilzeitzone nicht. Alle Planzeiten werden in UTC angezeigt.",
+    "The browser does not support the profile time zone. All plan times are shown in UTC.",
+  ],
+  planIntervals: ["Heizintervalle im Modell", "Modelled heating intervals"],
+  planEmpty: ["Keine Heizintervalle im Modellplan.", "No heating intervals in the modelled plan."],
+  planHours: ["24 Stunden im Modell", "24 modelled hours"],
+  planBasis: [
+    "Die Prognosen sind Stundenmittel bis zur angegebenen Endzeit. Das Zielband und die Fälligkeit des Nominalziels werden am Stundenende bewertet.",
+    "Forecasts are hourly averages up to the displayed end time. The target band and whether the nominal target is due are evaluated at the end of the hour.",
+  ],
+  planLimits: [
+    "Das Modell berücksichtigt höchstens eine Lüftung in den ersten 3 Stunden. Der Wärmenachlauf nach 24 Stunden ist ungeprüft.",
+    "The model covers at most one opening in the first 3 hours. Residual heating after 24 hours is unverified.",
+  ],
+  planOpening: ["Bedingte CO₂-Öffnung", "Conditional CO₂-related opening"],
+  planAirUnquantified: ["CO₂-bedingte Öffnung nicht quantifizierbar", "CO₂-related opening cannot be quantified"],
+  planAirUnknown: ["Lüftungslage unbekannt, Öffnung nicht quantifiziert", "Airing status unknown, opening not quantified"],
+  planBand: ["Zielband am Stundenende", "Target band at hour end"],
+  planMinimum: ["Minimum", "Minimum"],
+  planNominal: ["Nominalziel", "Nominal target"],
+  planMaximum: ["Maximum", "Maximum"],
+  planNominalDue: ["Nominalziel fällig", "Nominal target due"],
+  planYes: ["Ja", "Yes"],
+  planNo: ["Nein", "No"],
+  planBaseline: ["Basis ohne neue Heizintervalle", "Baseline without new heating intervals"],
+  planDry: ["Mit Plan ohne Lüftung", "With plan, no airing"],
+  planVented: ["Mit Plan und bedingter CO₂-Öffnung", "With plan and conditional CO₂-related opening"],
+  planConflicts: ["Konflikte mit dem Zielband", "Target band conflicts"],
+  planConflictsBasis: [
+    "Für Minimum und Nominalziel zählt das kühlere Planszenario. Für das Maximum zählt das wärmere Planszenario ohne Lüftung.",
+    "The cooler plan scenario is checked against the minimum and nominal targets. The warmer plan scenario without airing is checked against the maximum.",
+  ],
+  planMinGap: ["Minimum unterschritten", "Below minimum"],
+  planNominalGap: ["Fälliges Nominalziel verfehlt", "Below nominal target when due"],
+  planMaxExcess: ["Maximum überschritten", "Above maximum"],
+  jointPlan: ["Passiver SHADOW-Gesamtplan", "Passive joint SHADOW heating plan"],
+  jointBlocked: [
+    "Der Gesamtplan ist gesperrt. Er setzt verfügbare Einzelpläne für alle Zonen und eine seit Stundenbeginn durchgehend ruhende Pumpe voraus.",
+    "The joint plan is blocked. It requires individual plans for every zone and a pump that has remained idle since the start of the hour.",
+  ],
+  jointPump: ["Gemeinsame Pumpenlaufzeit in 24 h", "Joint pump runtime over 24 h"],
+  jointIndependent: ["Pumpenlaufzeit aus Vereinigung der unkoordinierten Einzelpläne", "Pump runtime from the union of uncoordinated individual plans"],
+  jointStarts: ["Pumpenstarts", "Pump starts"],
+  jointParallel: ["Laufzeit mit parallelen Ventilgruppen", "Runtime with parallel valve groups"],
+  jointFlowBasis: [
+    "Bei angenommenem Konstantdruck werden die geschätzten Durchflüsse der gleichzeitig geöffneten Gruppen addiert.",
+    "Estimated flows of simultaneously open groups are added, assuming constant pressure.",
+  ],
+  jointGroupFlows: ["Referenzdurchfluss je Ventilgruppe", "Reference flow by valve group"],
+  jointGroupFlowsBasis: [
+    "Der Gruppenname steht für alle gemeinsam geschalteten Abgänge.",
+    "The group name represents all outlets switched together.",
+  ],
+  jointPeakFlow: ["Geschätzter Spitzendurchfluss", "Estimated peak flow"],
+  jointVolume: ["Geschätztes Wasservolumen", "Estimated water volume"],
+  jointFlowLimit: ["Durchflussgrenze", "Flow limit"],
+  jointGroupLimit: ["Höchstzahl paralleler Ventilgruppen", "Maximum simultaneous valve groups"],
+  jointNoLimit: ["Keine Grenze gesetzt", "No limit set"],
+  jointBlockedGroups: [
+    "Wegen unbekannten Durchflusses bei gesetzter Durchflussgrenze ausgeschlossen",
+    "Excluded because flow is unknown and a flow limit is set",
+  ],
+  jointFlow: ["Geschätzter Durchfluss", "Estimated flow"],
+  jointZones: ["Ergebnis je Zone", "Results by zone"],
+  jointMinutes: ["Heizdauer", "Heating duration"],
+  jointMinGap: ["Aufsummiertes Defizit zum Minimum", "Cumulative shortfall below minimum"],
+  jointNominalGap: ["Aufsummiertes Defizit zum fälligen Nominalziel", "Cumulative shortfall below nominal target when due"],
+  jointTailPeak: ["Größte Mehrtemperatur durch Nachlauf", "Peak additional temperature from residual heat"],
+  jointTailAt: ["Zeitpunkt der größten Mehrtemperatur", "Time of peak additional temperature"],
+  jointTailExcess: ["Größte Überschreitung des Maximums inkl. Basis", "Largest excess above maximum including baseline"],
+  jointTailBasis: [
+    "Für Stunde 25 bis 48 bleibt die Basistemperatur auf dem Wert aus Stunde 24. Das Modell berücksichtigt in dieser Zeit keine weitere Heizung.",
+    "For hours 25 to 48, the baseline temperature is held at its hour 24 value. The model assumes no further heating during that period.",
+  ],
+  jointIndividualNote: [
+    "Dieser Einzelplan ist eine unabhängig berechnete Alternative zum Gesamtplan.",
+    "This individual plan is an independently calculated alternative to the joint plan.",
+  ],
+  rollingPlan: ["Passive fortlaufende Neuplanung", "Passive rolling heating plan"],
+  rollingBlocked: [
+    "Die fortlaufende Neuplanung ist wegen Datenlücken derzeit gesperrt.",
+    "The rolling heating plan is currently blocked because data is missing.",
+  ],
+  rollingCalculated: ["Zuletzt berechnet", "Last calculated"],
+  rollingPump: ["Pumpenanforderung bei Berechnung", "Pump request at calculation"],
+  rollingPumpRequested: ["Angefordert", "Requested"],
+  rollingPumpNotRequested: ["Keine Anforderung", "No request"],
+  rollingBlocks: ["Modellierte Pumpenlaufblöcke", "Modelled pump run blocks"],
+  rollingBlocksNote: [
+    "Der erste Laufblock kann eine bestehende Pumpenanforderung fortsetzen.",
+    "The first run block may continue an existing pump request.",
+  ],
+  rollingNextStart: ["Beginn des nächsten vollständigen Viertelstundenblocks", "Start of the next full 15-minute block"],
+  rollingWeather: ["Stunden mit archivierter Außentemperaturprognose", "Hours with archived outdoor temperature forecasts"],
+  rollingWeatherGaps: ["Fehlende Wetter-Zielstunden ab Modellstart", "Missing weather target hours from model start"],
+  rollingWeatherFallback: [
+    "Für Stunden ohne archivierte Außentemperaturprognose schreibt das Modell den Außenwert der letzten vollen Stunde fort.",
+    "For hours without an archived outdoor temperature forecast, the model carries forward the outdoor temperature from the last full hour.",
+  ],
+  rollingWeatherDelta: ["Einfluss der Außentemperaturprognose auf die Raumtemperatur in Stunde 24",
+    "Effect of the outdoor temperature forecast on room temperature in hour 24"],
+  rollingTailBasis: [
+    "Nach Stunde 24 bleiben Außenannahme, Wetterbeitrag und unbeheizte Referenz auf dem Stand aus Stunde 24. Wärme aus bereits angeforderten und geplanten Heizintervallen wirkt bis Stunde 48 weiter.",
+    "After hour 24, the outdoor temperature assumption, weather contribution and unheated reference are held at their hour 24 values. Heat from already requested and planned heating intervals continues to have an effect through hour 48.",
+  ],
+  rollingIndependent: ["Pumpenlaufzeit aus Vereinigung der unkoordinierten aktualisierten Alternativen",
+    "Pump runtime from the union of uncoordinated updated alternatives"],
+  rollingActiveGroups: ["Angeforderte Ventilgruppen bei Berechnung", "Valve groups requested at calculation"],
+  rollingNextGroups: ["Modellierte Ventilgruppen im nächsten vollständigen Viertelstundenblock",
+    "Modelled valve groups in the next full 15-minute block"],
+  rollingNoGroups: ["Keine", "None"],
+  rollingWindow: ["Fensterzustand", "Window state"],
+  rollingWindowClosed: ["Geschlossen", "Closed"],
+  rollingPaused: ["Neuplanung für diese Zone pausiert bei offenem Fenster.",
+    "Replanning for this zone is paused while its window is open."],
+  rollingSlab: ["Modellierte gespeicherte Bodenwärme", "Modelled heat stored in the floor"],
+  stablePlan: ["Passive stabilisierte Neuplanung", "Passive stabilised heating plan"],
+  stableBlocked: [
+    "Die stabilisierte Neuplanung ist derzeit gesperrt.",
+    "The stabilised heating plan is currently blocked.",
+  ],
+  stableBasis: [
+    "Das Modell nimmt für alle Ventile dasselbe Öffnungs- und Schließverhalten an. Mindestlaufzeit und Mindestpause gelten für die Pumpe und jede Ventilgruppe.",
+    "The model assumes identical opening and closing behaviour for all valves. The minimum run and pause apply to the pump and each valve group.",
+  ],
+  stableComparison: [
+    "Der Vergleich zur freien Neuplanung ist flüchtig. Er löst keine Schaltung aus.",
+    "The comparison with the rolling plan without stabilisation is temporary. It triggers no switching.",
+  ],
+  stableFlowBasis: [
+    "Durchfluss und Volumen sind reine Richtwerte aus den Befehlen bei angenommenem Konstantdruck, ohne Ventilhub. Die Wärme- und Grenzprüfung berücksichtigt auch schließende Ventile.",
+    "Flow and volume are indicative values based on commands at assumed constant pressure, without valve travel. Heat and limit checks also account for closing valves.",
+  ],
+  stableBridge: [
+    "Zwischenzeit bis zum nächsten vollständigen Viertelstundenblock",
+    "Time until the next full 15-minute block",
+  ],
+  stableBridgeNote: [
+    "Bis zum ersten Block gelten im Modell die beobachteten Befehle unverändert. Temperaturwirkung, Ventilhübe und Laufzeiten werden für diese Zwischenzeit modelliert. Planintervalle und Pumpenminuten zählen ab dem ersten Block.",
+    "The model holds the observed commands steady until the first block and estimates heat, valve travel and runtimes in the meantime. Listed intervals and pump minutes start at the first block.",
+  ],
+  stableMinimumRun: ["Mindestlaufzeit", "Minimum run time"],
+  stableMinimumPause: ["Mindestpause", "Minimum pause"],
+  stableOpening: ["Angenommene Öffnungszeit", "Assumed opening time"],
+  stableClosing: ["Angenommene Schließzeit", "Assumed closing time"],
+  stableTolerance: [
+    "Temperaturtoleranz für das Beibehalten des Vorschlags",
+    "Temperature tolerance for keeping the proposal",
+  ],
+  stableRecoveryMinutes: ["Modellfrist nach letzter Fensterschließung", "Modelled period after the last window closure"],
+  stableRecoveryBasis: [
+    "Die Frist gilt im Modell für lüftungsbedingtes Unterschreiten der Mindesttemperatur.",
+    "In the model, this period applies to shortfalls below the minimum temperature caused by airing.",
+  ],
+  stableManualVentilation: [
+    "Beim manuellen Lüften dient der prognostizierte CO₂-Zeitpunkt für 1.500 ppm nur als Orientierung. Bei geschlossenem Fenster gibt er keine Heizpause vor. Die Erholungsfrist beginnt erst nach einer vom Fensterkontakt bestätigten Schließung.",
+    "For manual airing, the predicted time at 1,500 ppm CO₂ is only a guide. It does not impose a heating pause while the window is closed. The recovery period starts only when a window contact confirms closure.",
+  ],
+  stableRecoveryStatus: ["Grundlage der Lüftungsfrist", "Basis for the airing recovery period"],
+  stableRecoveryOpen: ["Neue Bewertung nach Fensterschließung", "Reassess after the window closes"],
+  stableRecoveryUnknown: ["Keine Frist bestimmbar", "Recovery period cannot be determined"],
+  stableRecoveryObserved: ["Bestätigte Fensterschließung", "Confirmed window closure"],
+  stableRecoveryExpected: ["Angenommene Fensterschließung", "Assumed window closure"],
+  stableRecoveryDeadline: ["Ende der modellierten Lüftungsfrist", "Modelled airing recovery deadline"],
+  stableRecoveryGap: [
+    "Geschätztes Defizit zum Minimum am Fristende",
+    "Estimated shortfall below the minimum at the deadline",
+  ],
+  stableRecoveryAllowed: [
+    "Geschätztes im Modell toleriertes Lüftungsdefizit",
+    "Estimated airing-related shortfall allowed by the model",
+  ],
+  stablePreviousGroups: [
+    "Zuvor für denselben Viertelstundenblock vorgeschlagene Ventilgruppen",
+    "Valve groups previously proposed for the same 15-minute block",
+  ],
+  stableRevised: ["Vorschlag für denselben Block geändert", "Proposal changed for the same block"],
+  stableNoPrevious: [
+    "Für denselben Viertelstundenblock liegt kein früherer Vorschlag zum Vergleich vor.",
+    "No earlier proposal is available for comparison for the same 15-minute block.",
+  ],
+  stableHour: ["Vergleich der nächsten vier Viertelstunden", "Comparison for the next four 15-minute blocks"],
+  stableHourNoPrevious: [
+    "Für diese Stunde liegt kein passender Vorplan vor.",
+    "No matching earlier plan is available for this hour.",
+  ],
+  stableHourCompared: ["Vergleichbare Viertelstunden", "Comparable 15-minute blocks"],
+  stableHourPumpBefore: [
+    "Geänderte Pumpenblöcke vor der Stundenstabilisierung",
+    "Pump blocks changed before hourly stabilisation",
+  ],
+  stableHourPumpAfter: [
+    "Geänderte Pumpenblöcke nach der Stundenstabilisierung",
+    "Pump blocks changed after hourly stabilisation",
+  ],
+  stableHourGroupsAfter: [
+    "Blöcke mit geänderten Ventilgruppen nach der Stundenstabilisierung",
+    "Blocks with changed valve groups after hourly stabilisation",
+  ],
+  stableHourBasis: [
+    "Die Änderungen beziehen sich jeweils auf denselben Vorplan. Die Pfeile zeigen je Block die Pumpenanforderung im Vorplan und im endgültigen Plan.",
+    "All change counts use the same earlier plan. The arrows show the pump request in the earlier and final plans for each block.",
+  ],
+  stableHourSlotMissing: ["Kein Vorplan", "No earlier plan"],
+  stableFloor: ["Bodenwärme vor der Lüftung", "Stored floor heat before airing"],
+  stableFloorExpected: ["Fensteröffnung erwartet", "Window opening expected"],
+  stableFloorManualExpected: ["Öffnung für die Wärmeschätzung angenommen", "Opening assumed for the heat estimate"],
+  stableFloorInsufficient: ["Zu wenige Daten für die Abschätzung", "Insufficient data for an estimate"],
+  stableFloorDue: ["Lüftung fällig", "Airing is due"],
+  stableFloorManualDue: ["CO₂-Richtwert erreicht", "CO₂ guide level reached"],
+  stableFloorOpen: ["Fenster bereits offen", "Window already open"],
+  stableFloorNone: ["Keine Fensteröffnung erwartet", "No window opening expected"],
+  stableFloorOpening: ["Erwartete Fensteröffnung", "Expected window opening"],
+  stableFloorManualOpening: ["Angenommene Öffnung für die Wärmeschätzung", "Assumed opening for the heat estimate"],
+  stableFloorDeadline: ["Frist nach erwarteter Schließung", "Deadline after expected closure"],
+  stableFloorFinal: [
+    "Defizit am Fristende mit allen geplanten Impulsen",
+    "Shortfall at the deadline with all planned pulses",
+  ],
+  stableFloorStored: [
+    "Modellierte gespeicherte Bodenwärme zum Stundenbeginn",
+    "Modelled heat stored in the floor at the hour boundary",
+  ],
+  stableFloorEffect: [
+    "Bereits eingerechneter Bodenbeitrag am Fristende",
+    "Floor heat contribution already included at the deadline",
+  ],
+  stableFloorMinutes: [
+    "Heizminuten vor Öffnung im endgültigen Plan",
+    "Heating minutes before opening in the final plan",
+  ],
+  stableFloorBefore: [
+    "Defizit zum Minimum am Fristende ohne diese Impulse",
+    "Shortfall below the minimum at the deadline without these pulses",
+  ],
+  stableFloorAfter: [
+    "Defizit zum Minimum am Fristende mit diesen Impulsen",
+    "Shortfall below the minimum at the deadline with these pulses",
+  ],
+  stableFloorProbability: ["Kalibrierte Öffnungswahrscheinlichkeit", "Calibrated probability of opening"],
+  stableFloorBasis: [
+    "Die Schätzung am Fristende setzt voraus, dass das Fenster wie angenommen geöffnet und geschlossen wird. Sie bietet keine Garantie für die Mindesttemperatur.",
+    "The estimate at the deadline assumes the window opens and closes as expected. It offers no guarantee that the minimum temperature will be met.",
+  ],
+  stableUnmetRun: [
+    "Vorrangige Grenzen unterbrechen laufende Ventilanforderungen vor Ablauf der Mindestlaufzeit",
+    "Higher-priority limits interrupt active valve requests before the minimum run time is met",
+  ],
+  stablePumpInterrupted: [
+    "Vorrangige Grenzen unterbrechen die laufende Pumpenanforderung vor Ablauf der Mindestlaufzeit.",
+    "Higher-priority limits interrupt the active pump request before the minimum run time is met.",
+  ],
+  stableValveStarts: ["Modellierte Laufblöcke der Ventilgruppen", "Modelled valve group run blocks"],
+  stableValveBlocksNote: [
+    "Ein Laufblock einer Ventilgruppe kann eine bestehende Anforderung fortsetzen.",
+    "A valve group run block may continue an existing request.",
+  ],
+  stableReferencePump: ["Pumpenlaufzeit bei freier Neuplanung", "Pump runtime in rolling plan without stabilisation"],
+  stableReferenceStarts: ["Pumpenlaufblöcke bei freier Neuplanung", "Pump run blocks in rolling plan without stabilisation"],
+  stableReferenceValveStarts: [
+    "Laufblöcke der Ventilgruppen bei freier Neuplanung",
+    "Valve group run blocks in rolling plan without stabilisation",
+  ],
+  stableEffectiveMinutes: [
+    "Modellierte effektive Öffnungszeit aller eigenen Ventile bei laufender Pumpe",
+    "Modelled effective opening time across all valves in this zone while the pump is on",
+  ],
+  jointIdleAlternative: ["Separat berechnete Alternative für eine ruhende Pumpe.",
+    "Separately calculated alternative for an idle pump."],
   old: ["Früheres Modell", "Earlier model"],
   persistence: ["Letzter Stundenwert", "Last hourly reading"],
   quiet: ["Ruheprognose", "Quiet conditions forecast"],
@@ -99,6 +386,9 @@ const strings = {
   save: ["Profil speichern", "Save profile"],
   saved: ["Profil gespeichert.", "Profile saved."],
 };
+
+const temperatureHorizons = [[1, "one"], [3, "three"], [6, "six"], [12, "twelve"], [24, "twentyFour"]];
+const horizonLabels = new Map(temperatureHorizons);
 
 const css = `
   :host { display:block; }
@@ -160,6 +450,15 @@ const css = `
   .history li { padding:8px 0; border-top:1px solid var(--divider-color, #b9c3cf); }
   .history details { margin-top:4px; }
   .airing { padding:0 6px; border:1px solid var(--divider-color, #b9c3cf); border-radius:8px; margin-top:0; }
+  .shadow-comparison h4 { overflow-wrap:anywhere; }
+  .shadow-baseline { max-width:32rem; }
+  :is(.shadow-plan, .shadow-joint, .shadow-rolling, .shadow-stable) .facts { grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); }
+  .plan-intervals, :is(.shadow-joint, .shadow-rolling, .shadow-stable) .note { overflow-wrap:anywhere; }
+  .plan-intervals { padding-inline-start:18px; }
+  .shadow-plan .plan-hours { max-height:30rem; overflow:auto; padding:2px; }
+  .shadow-plan .plan-hour h5 { margin-top:10px; }
+  .shadow-plan .plan-hour time { color:inherit; }
+  .stable-floor h6 { margin:12px 0 0; font-size:.84rem; }
   strong, dd, time { font-variant-numeric:tabular-nums; }
 `;
 
@@ -204,13 +503,23 @@ function formats(language, timeZone) {
   const local = new Intl.DateTimeFormat(language, {...dateOpts, year: "numeric", second: "2-digit",
     hourCycle: "h23", timeZoneName: "shortOffset"});
   const temp = new Intl.NumberFormat(language, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const signedTemp = new Intl.NumberFormat(language, {
+    minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "exceptZero",
+  });
   const amount = new Intl.NumberFormat(language, {maximumFractionDigits: 1});
+  const exact = new Intl.NumberFormat(language, {maximumSignificantDigits: 17});
   const percent = new Intl.NumberFormat(language, {style: "percent", maximumFractionDigits: 1});
   return {
     date, local,
     temperature: value => numeric(temp, "°C", value),
     difference: value => numeric(temp, "K", value),
+    magnitude: (value, unit) => value > 0 && value < 0.005
+      ? `< ${numeric(temp, unit, 0.01)}` : numeric(temp, unit, value),
+    signedDifference: value => numeric(signedTemp, "K", value),
     number: (value, unit) => numeric(amount, unit, value),
+    positiveAmount: (value, unit) => value > 0 && value < 0.05
+      ? `< ${numeric(amount, unit, 0.1)}` : numeric(amount, unit, value),
+    exactNumber: (value, unit) => numeric(exact, unit, value),
     percent: value => numeric(percent, "", value),
   };
 }
@@ -379,6 +688,12 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
         `${this.t("journal")} ${storage.journal_signals}`].join(" · ");
       this.content.append(details(label, "storage", styled("p", "note", this.t("storageHint"))));
     }
+    for (const variant of ["stable", "rolling", "joint"]) {
+      const key = `shadow_${variant}`;
+      if (Object.hasOwn(this.result, key)) {
+        this.content.append(this.renderShadowJoint(this.result[key], format, variant));
+      }
+    }
     if (this.result.current) {
       this.renderCurrent(format);
     } else if (this.result.rows.length) {
@@ -464,9 +779,11 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     const grid = styled("div", "grid");
     const sorted = [...points].sort((a, b) => Date.parse(b.issued_at) - Date.parse(a.issued_at));
     const visible = new Set();
-    for (const [horizon, label] of [[1, "one"], [3, "three"]]) {
+    const models = this.result.profile?.zones?.[id]?.models ?? {};
+    for (const [horizon, label] of temperatureHorizons) {
       const series = sorted.filter(point => point.horizon === horizon);
       const latest = series[0];
+      if (horizon > 3 && !latest && !Object.hasOwn(models, horizon)) continue;
       const card = styled("div", "forecast");
       card.append(node("h5", this.t(label)));
       if (latest) {
@@ -501,9 +818,360 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       airing.append(panel);
     }
     section.append(node("h4", this.t("ventilation")), airing);
+    if (Object.hasOwn(state, "shadow")) section.append(this.renderShadow(id, state.shadow, format));
+    if (Object.hasOwn(state, "shadow_plan")) section.append(this.renderShadowPlan(id, state.shadow_plan));
     const history = sorted.filter(point => !visible.has(point));
     if (history.length) section.append(this.renderHistory(id, history, format));
     return section;
+  }
+
+  renderShadow(id, shadow, format) {
+    const panel = details(this.t("shadow"), JSON.stringify([id, "shadow"]),
+      styled("p", "note", this.t("shadowNote")));
+    panel.className = "shadow-comparison";
+    if (!shadow) {
+      panel.append(node("p", this.t("shadowMissing")));
+      return panel;
+    }
+
+    const anchor = styled("p", "time");
+    anchor.append(this.t("shadowAnchor"), " · ", timestamp(format.local, shadow.anchor));
+    const horizonFacts = valueFor => facts(temperatureHorizons.map(([hours]) => [
+      format.number(hours, "h"), valueFor(hours),
+    ]));
+    const baseline = styled("div", "shadow-baseline");
+    baseline.append(node("h4", this.t("shadowBaseline")),
+      horizonFacts(hours => format.temperature(shadow.baseline_c[hours])));
+    panel.append(anchor, baseline);
+
+    for (const group of shadow.groups) {
+      const section = node("section");
+      section.append(node("h4", `${this.t("shadowGroup")} · ${group.circuits.join(", ")}`),
+        styled("p", "time", `${this.t("shadowDays")} · ${format.number(group.training_days, "")}`),
+        styled("p", "note", this.t("shadowValues")));
+      const pulses = styled("div", "grid");
+      for (const pulse of group.pulses) {
+        const card = styled("div", "forecast");
+        card.append(node("h5", `${format.number(pulse.minutes, "min")} · ${format.percent(1)}`),
+          horizonFacts(hours => {
+            const change = format.signedDifference(pulse.delta_k[hours]);
+            return Number.isFinite(pulse.predicted_c?.[hours])
+              ? `${change} · ${format.temperature(pulse.predicted_c[hours])}` : change;
+          }));
+        pulses.append(card);
+      }
+      section.append(pulses);
+      panel.append(section);
+    }
+    return panel;
+  }
+
+  renderShadowJoint(plan, format, variant) {
+    const {local, number, magnitude, positiveAmount, exactNumber} = format;
+    const rolling = variant !== "joint";
+    const stable = variant === "stable";
+    const panel = details(this.t(`${variant}Plan`), `shadow_${variant}`,
+      styled("p", "note", this.t("planNote")));
+    panel.className = `shadow-${variant}`;
+    if (!rolling && Object.hasOwn(this.result, "shadow_rolling")) {
+      panel.append(styled("p", "note", this.t("jointIdleAlternative")));
+    }
+    if (!plan) {
+      panel.append(node("p", this.t(`${variant}Blocked`)));
+      return panel;
+    }
+
+    if (stable) {
+      this.renderStability(panel, plan.stability, format);
+      if (plan.stability.hour_comparison) {
+        this.renderStabilityHour(panel, plan.stability.hour_comparison, plan.next_start, format);
+      }
+    }
+    if (rolling) {
+      const state = [
+        ["rollingCalculated", timestamp(local, plan.calculated_at)],
+        ["rollingNextStart", timestamp(local, plan.next_start)],
+        ["rollingPump", this.t(plan.pump_running ? "rollingPumpRequested" : "rollingPumpNotRequested")],
+        ["rollingWeather", `${number(plan.weather_hours, "")} / 24`],
+      ];
+      if (plan.weather_hours > 0 && plan.weather_hours < 24 && plan.missing_weather_hours?.length) {
+        state.push(["rollingWeatherGaps", plan.missing_weather_hours.map(hour => `+${number(hour, "h")}`).join(", ")]);
+      }
+      panel.append(this.labeledFacts(state));
+      if (plan.weather_hours < 24) panel.append(styled("p", "note", this.t("rollingWeatherFallback")));
+    }
+    const estimated = (value, unit, format) => Number.isFinite(value) ? format(value, unit) : this.t("unknown");
+    const flowFormat = Number.isFinite(plan.max_flow_lph) ? exactNumber : positiveAmount;
+    const flow = value => estimated(value, "L/h", flowFormat);
+    const limit = (value, unit) => value === null ? this.t("jointNoLimit") : exactNumber(value, unit);
+    panel.append(this.labeledFacts([
+      ["planAnchor", timestamp(local, plan.anchor)],
+      ["jointPump", number(plan.pump_minutes, "min")],
+      [rolling ? "rollingIndependent" : "jointIndependent", number(plan.independent_minutes, "min")],
+      [rolling ? "rollingBlocks" : "jointStarts", number(plan.starts, "")],
+      ["jointParallel", number(plan.parallel_minutes, "min")],
+      ["jointPeakFlow", flow(plan.peak_lph)],
+      ["jointVolume", estimated(plan.volume_l, "L", positiveAmount)],
+      ["jointFlowLimit", limit(plan.max_flow_lph, "L/h")],
+      ["jointGroupLimit", limit(plan.max_groups, "")],
+    ]));
+    if (rolling) panel.append(styled("p", "note", this.t("rollingBlocksNote")));
+    panel.append(styled("p", "note", this.t(stable ? "stableFlowBasis" : "jointFlowBasis")));
+    if (plan.blocked_groups.length) {
+      panel.append(styled("p", "note", `${this.t("jointBlockedGroups")} · ${plan.blocked_groups.join(", ")}`));
+    }
+    const groupFlows = Object.entries(plan.group_flow_lph ?? {});
+    if (groupFlows.length) {
+      panel.append(node("h4", this.t("jointGroupFlows")), styled("p", "note", this.t("jointGroupFlowsBasis")),
+        facts(groupFlows.map(([group, value]) => [group, flow(value)])));
+    }
+    panel.append(node("h4", this.t("planIntervals")));
+    if (plan.intervals.length) {
+      const intervals = styled("ul", "plan-intervals");
+      for (const {start, end, groups, flow_lph} of plan.intervals) {
+        const interval = node("li");
+        interval.append(timestamp(local, start), " – ", timestamp(local, end), node("br"),
+          groups.join(", "), " · ", `${this.t("jointFlow")} · ${flow(flow_lph)}`);
+        intervals.append(interval);
+      }
+      panel.append(intervals);
+    } else {
+      panel.append(styled("p", "note", this.t("planEmpty")));
+    }
+
+    const zones = styled("div", "grid");
+    for (const [id, zone] of Object.entries(plan.zones)) {
+      const card = styled("section", "forecast joint-zone");
+      const name = Object.hasOwn(this.result.current ?? {}, id) ? this.result.current[id].name : null;
+      card.append(node("h5", name ?? id));
+      if (rolling) this.renderRollingZone(card, zone, format);
+      const outcome = [
+        ["jointMinutes", number(zone.minutes, "min")],
+        ["jointMinGap", magnitude(zone.min_gap_kh, "K·h")],
+        ["jointNominalGap", magnitude(zone.nominal_gap_kh, "K·h")],
+        ["jointTailPeak", magnitude(zone.peak_tail_k, "K")],
+        ["jointTailAt", timestamp(local, zone.peak_tail_at)],
+        ["jointTailExcess", magnitude(zone.tail_excess_k, "K")],
+      ];
+      if (stable) outcome.splice(1, 0, ["stableEffectiveMinutes", positiveAmount(zone.effective_minutes, "min")]);
+      card.append(this.labeledFacts(outcome));
+      if (stable && zone.recovery) this.renderStabilityRecovery(card, zone.recovery, format);
+      if (stable && zone.floor_reserve) {
+        this.renderStabilityFloor(card, zone.floor_reserve, format, plan.stability.manual_ventilation === true);
+      }
+      zones.append(card);
+    }
+    panel.append(node("h4", this.t("jointZones")),
+      styled("p", "note", this.t(rolling ? "rollingTailBasis" : "jointTailBasis")), zones);
+    return panel;
+  }
+
+  renderStability(panel, stability, {number, exactNumber, positiveAmount}) {
+    const settings = [
+      ["stableMinimumRun", number(stability.minimum_run_minutes, "min")],
+      ["stableMinimumPause", number(stability.minimum_pause_minutes, "min")],
+      ["stableOpening", number(stability.opening_minutes, "min")],
+      ["stableClosing", number(stability.closing_minutes, "min")],
+      ["stableTolerance", exactNumber(stability.switch_tolerance_k, "K")],
+    ];
+    if (stability.previous_used) {
+      settings.push(
+        ["stablePreviousGroups", stability.previous_groups.join(", ") || this.t("rollingNoGroups")],
+        ["stableRevised", this.t(stability.revised ? "planYes" : "planNo")],
+      );
+    }
+    const showRecovery = Number.isFinite(stability.ventilation_recovery_minutes);
+    if (showRecovery) settings.push(["stableRecoveryMinutes", number(stability.ventilation_recovery_minutes, "min")]);
+    panel.append(styled("p", "note", this.t("stableBasis")), this.labeledFacts(settings));
+    if (showRecovery) panel.append(styled("p", "note", this.t("stableRecoveryBasis")));
+    if (stability.manual_ventilation === true) {
+      panel.append(styled("p", "note", this.t("stableManualVentilation")));
+    }
+    if (stability.bridge_minutes > 0) {
+      panel.append(this.labeledFacts([["stableBridge", positiveAmount(stability.bridge_minutes, "min")]]),
+        styled("p", "note", this.t("stableBridgeNote")));
+    }
+    if (!stability.previous_used) panel.append(styled("p", "note", this.t("stableNoPrevious")));
+    if (stability.unmet_run_groups.length) {
+      panel.append(styled("p", "note", `${this.t("stableUnmetRun")} · ${stability.unmet_run_groups.join(", ")}`));
+    }
+    if (stability.pump_run_interrupted) panel.append(styled("p", "note", this.t("stablePumpInterrupted")));
+    panel.append(styled("p", "note", this.t("stableComparison")), this.labeledFacts([
+      ["stableValveStarts", number(stability.valve_starts, "")],
+      ["stableReferencePump", number(stability.reference_pump_minutes, "min")],
+      ["stableReferenceStarts", number(stability.reference_starts, "")],
+      ["stableReferenceValveStarts", number(stability.reference_valve_starts, "")],
+    ]), styled("p", "note", this.t("stableValveBlocksNote")));
+  }
+
+  renderStabilityRecovery(card, recovery, {local, magnitude}) {
+    const status = {
+      open: "stableRecoveryOpen", unknown: "stableRecoveryUnknown",
+      observed: "stableRecoveryObserved", expected: "stableRecoveryExpected",
+    };
+    const estimate = (value, unit) => Number.isFinite(value) ? magnitude(value, unit) : this.t("unknown");
+    const rows = [["stableRecoveryStatus", this.t(status[recovery.status] ?? "stableRecoveryUnknown")]];
+    if (recovery.deadline) rows.push(["stableRecoveryDeadline", timestamp(local, recovery.deadline)]);
+    if (recovery.deadline || Number.isFinite(recovery.gap_k)) {
+      rows.push(["stableRecoveryGap", estimate(recovery.gap_k, "K")]);
+    }
+    rows.push(["stableRecoveryAllowed", estimate(recovery.allowed_kh, "K·h")]);
+    card.append(this.labeledFacts(rows));
+  }
+
+  renderStabilityHour(panel, comparison, nextStart, {local, number}) {
+    const section = styled("section", "stable-hour");
+    section.append(node("h4", this.t("stableHour")));
+    if (comparison.compared > 0) {
+      section.append(this.labeledFacts([
+        ["stableHourCompared", `${number(comparison.compared, "")} / 4`],
+        ["stableHourPumpBefore", number(comparison.before_changes, "")],
+        ["stableHourPumpAfter", number(comparison.pump_changes, "")],
+        ["stableHourGroupsAfter", number(comparison.group_changes, "")],
+      ]));
+    } else {
+      section.append(styled("p", "note", this.t("stableHourNoPrevious")));
+    }
+    section.append(styled("p", "note", this.t("stableHourBasis")));
+    const pumpRequest = (value, missing) => {
+      if (typeof value !== "boolean") return this.t(missing);
+      return this.t(value ? "rollingPumpRequested" : "rollingPumpNotRequested");
+    };
+    const slots = styled("ul", "plan-intervals");
+    const start = Date.parse(nextStart);
+    for (let index = 0; index < 4; index += 1) {
+      const interval = node("li");
+      const time = Number.isFinite(start) ? new Date(start + index * 15 * 60 * 1000).toISOString() : null;
+      interval.append(timestamp(local, time), node("br"),
+        pumpRequest(comparison.previous_slots?.[index], "stableHourSlotMissing"), " → ",
+        pumpRequest(comparison.pump_slots?.[index], "unknown"));
+      slots.append(interval);
+    }
+    section.append(slots);
+    panel.append(section);
+  }
+
+  renderStabilityFloor(card, reserve, {local, magnitude, positiveAmount, signedDifference, percent}, manualVentilation) {
+    const status = {
+      expected: manualVentilation ? "stableFloorManualExpected" : "stableFloorExpected",
+      due: manualVentilation ? "stableFloorManualDue" : "stableFloorDue",
+      insufficient_data: "stableFloorInsufficient", open: "stableFloorOpen", none: "stableFloorNone",
+    };
+    const section = styled("section", "stable-floor");
+    const estimate = value => Number.isFinite(value) ? magnitude(value, "K") : this.t("unknown");
+    section.append(node("h6", this.t("stableFloor")), styled("p", "note", this.t(status[reserve.status] ?? "unknown")));
+    if (reserve.status === "expected") {
+      const rows = [
+        [manualVentilation ? "stableFloorManualOpening" : "stableFloorOpening", timestamp(local, reserve.opening)],
+        ["stableFloorDeadline", timestamp(local, reserve.deadline)],
+        ["stableFloorStored", positiveAmount(reserve.stored_wh_m2, "Wh/m²")],
+        ["stableFloorEffect", Number.isFinite(reserve.stored_effect_k)
+          ? signedDifference(reserve.stored_effect_k) : this.t("unknown")],
+        ["stableFloorMinutes", positiveAmount(reserve.preheat_minutes, "min")],
+        ["stableFloorBefore", estimate(reserve.gap_before_k)],
+        ["stableFloorAfter", estimate(reserve.gap_after_k)],
+        ["stableFloorFinal", estimate(reserve.gap_final_k)],
+      ];
+      if (Number.isFinite(reserve.probability) && reserve.probability >= 0 && reserve.probability <= 1) {
+        rows.push(["stableFloorProbability", percent(reserve.probability)]);
+      }
+      section.append(this.labeledFacts(rows), styled("p", "note", this.t("stableFloorBasis")));
+    }
+    card.append(section);
+  }
+
+  renderRollingZone(card, zone, {positiveAmount, signedDifference}) {
+    const windowState = {open: "air_open", recovery: "recovery", closed: "rollingWindowClosed"};
+    const ventilation = {
+      due: "air_due", expected: "air_expected", below: "air_below", unknown: "air_unknown",
+      unquantified: "planAirUnquantified", open: "air_open",
+    };
+    const groupNames = groups => groups.length ? groups.join(", ") : this.t("rollingNoGroups");
+    card.append(this.labeledFacts([
+      ["rollingActiveGroups", groupNames(zone.active_groups)],
+      ["rollingNextGroups", groupNames(zone.next_groups)],
+      ["rollingWindow", this.t(windowState[zone.window] ?? "unknown")],
+      ["ventilation", this.t(ventilation[zone.ventilation] ?? "air_unknown")],
+      ["rollingSlab", positiveAmount(zone.slab_wh_m2, "Wh/m²")],
+      ["rollingWeatherDelta", signedDifference(zone.weather_delta_24_k)],
+    ]));
+    if (zone.window === "open") card.append(styled("p", "note", this.t("rollingPaused")));
+  }
+
+  renderShadowPlan(id, plan) {
+    const panel = details(this.t("shadowPlan"), JSON.stringify([id, "shadow_plan"]),
+      styled("p", "note", this.t("planNote")));
+    panel.className = "shadow-plan";
+    if (!plan) {
+      panel.append(node("p", this.t("planBlocked")));
+      return panel;
+    }
+    if (Object.hasOwn(this.result, "shadow_joint")) {
+      panel.append(styled("p", "note", this.t("jointIndividualNote")));
+    }
+
+    let format;
+    try {
+      format = formats(this.language(), plan.timezone);
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      format = formats(this.language(), "UTC");
+      panel.append(styled("p", "note", this.t("planTimezoneFallback")));
+    }
+    const ventilation = {
+      unknown: "planAirUnknown", below: "air_below", due: "air_due",
+      expected: "air_expected", unquantified: "planAirUnquantified",
+    };
+    const overview = [
+      ["planAnchor", timestamp(format.local, plan.anchor)],
+      ["planTimezone", plan.timezone],
+      ["ventilation", this.t(ventilation[plan.ventilation] ?? "planAirUnknown")],
+    ];
+    if (plan.opening_at) overview.push(["planOpening", timestamp(format.local, plan.opening_at)]);
+    if (Number.isFinite(plan.loss_wh)) overview.push(["loss", format.number(plan.loss_wh, "Wh")]);
+    panel.append(this.labeledFacts(overview), styled("p", "note", this.t("planLimits")),
+      node("h4", this.t("planIntervals")));
+    if (plan.intervals.length) {
+      const intervals = styled("ul", "plan-intervals");
+      for (const {group, start, end} of plan.intervals) {
+        const interval = node("li", `${this.t("shadowGroup")} · ${group} · `);
+        interval.append(timestamp(format.local, start), " – ", timestamp(format.local, end));
+        intervals.append(interval);
+      }
+      panel.append(intervals);
+    } else {
+      panel.append(styled("p", "note", this.t("planEmpty")));
+    }
+
+    const hours = styled("div", "grid plan-hours");
+    hours.tabIndex = 0;
+    hours.setAttribute("role", "region");
+    hours.setAttribute("aria-label", this.t("planHours"));
+    hours.append(...plan.rows.map(row => this.renderShadowPlanHour(row, format)));
+    panel.append(node("h4", this.t("planHours")), styled("p", "note", this.t("planBasis")),
+      styled("p", "note", this.t("planConflictsBasis")), hours);
+    return panel;
+  }
+
+  renderShadowPlanHour(row, {local, temperature, magnitude}) {
+    const hour = styled("div", "forecast plan-hour");
+    const end = node("h5");
+    end.append(timestamp(local, row.end));
+    hour.append(end, this.labeledFacts([
+      ["planBaseline", temperature(row.baseline_c)],
+      ["planDry", temperature(row.dry_c)],
+      ["planVented", temperature(row.vented_c)],
+    ]), node("h5", this.t("planBand")), this.labeledFacts([
+      ["planMinimum", temperature(row.minimum_c)],
+      ["planNominal", temperature(row.nominal_c)],
+      ["planMaximum", temperature(row.maximum_c)],
+      ["planNominalDue", this.t(row.nominal_due ? "planYes" : "planNo")],
+    ]), node("h5", this.t("planConflicts")), this.labeledFacts([
+      ["planMinGap", magnitude(row.min_gap_k, "K")],
+      ["planNominalGap", magnitude(row.nominal_gap_k, "K")],
+      ["planMaxExcess", magnitude(row.max_excess_k, "K")],
+    ]));
+    return hour;
   }
 
   forecastTimes(point, {local}) {
@@ -597,7 +1265,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     const list = styled("ol", "history");
     for (const point of points.slice(0, 24)) {
       const item = node("li");
-      const label = this.t(point.horizon === 1 ? "one" : "three");
+      const label = this.t(horizonLabels.get(point.horizon));
       const key = [id, point.horizon, point.target_start, point.issued_at];
       item.append(node("strong", `${label} · ${format.temperature(point.predicted)}`),
         this.forecastTimes(point, format), this.observation(point, format), ...this.forecastDetails(point, format, key));
@@ -608,11 +1276,13 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
 
   renderLegacy({date, local, temperature}, rows = this.result.rows, into = this.content) {
     for (const {name, hours} of groups(rows).values()) {
+      const recorded = new Set([...hours.values()].flatMap(points => [...points.keys()]));
+      const horizons = temperatureHorizons.filter(([horizon]) => horizon <= 3 || recorded.has(horizon));
       const table = node("table");
       table.setAttribute("aria-label", name);
       const heading = node("thead");
       const labels = node("tr");
-      for (const key of ["hour", "one", "three", "actual"]) {
+      for (const key of ["hour", ...horizons.map(([, label]) => label), "actual"]) {
         const cell = node("th", this.t(key));
         cell.scope = "col";
         labels.append(cell);
@@ -625,7 +1295,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
         hour.scope = "row";
         hour.title = local.format(new Date(start));
         row.append(hour);
-        for (const horizon of [1, 3]) {
+        for (const [horizon] of horizons) {
           const point = points.get(horizon);
           const cell = node("td", point ? temperature(point.predicted) : "—");
           if (point) cell.title = local.format(new Date(point.issued_at));

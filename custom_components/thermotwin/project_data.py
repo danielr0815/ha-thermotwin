@@ -19,8 +19,11 @@ from tempfile import NamedTemporaryFile
 from .const import DOMAIN
 from .observe_store import instant
 
-DATABASES = ("observe.sqlite3", "forecasts.sqlite3", "meters.sqlite3", "model_forecasts.sqlite3")
+OBSERVE_JOURNALS = ("observe.sqlite3", "forecasts.sqlite3", "meters.sqlite3")
+DATABASES = (*OBSERVE_JOURNALS, "model_forecasts.sqlite3")
 SIDECARS = ("-journal", "-wal", "-shm")
+OBSERVE_RESTORE_MARKER = "observe-project.json"
+OBSERVE_RESTORE_METADATA = {"version": 1, "mode": "observe"}
 
 
 class ProjectBusy(ValueError):
@@ -134,7 +137,7 @@ class ProjectData:
         self.legacy_checkpoint = storage / self.key
         self._active_restored = None
 
-    def acquire(self, *, active=False):
+    def acquire(self, *, active=False, observe_only=None):
         """Keep the returned file open until the last writer has drained."""
         self.storage.mkdir(mode=0o700, parents=True, exist_ok=True)
         lease = _lock_file(self.storage / f"{self.key}.operation-lock")
@@ -142,10 +145,20 @@ class ProjectData:
             if active:
                 self._active_restored = ensure_directory(self.directory)
                 paths = self.project_files()
-                if self._active_restored and not ensure_regular(paths["checkpoint.json"]):
-                    raise ValueError("Restored heating project checkpoint is missing")
+                if self._active_restored:
+                    has_checkpoint = ensure_regular(paths["checkpoint.json"])
+                    observe_restore = self.is_observe_restore()
+                    if has_checkpoint == observe_restore:
+                        raise ValueError("Restored heating project has inconsistent mode or checkpoint")
+                    if observe_restore and observe_only is False:
+                        raise ValueError("Restored OBSERVE project requires an OBSERVE config entry")
+                    if observe_restore and any(not ensure_regular(paths[name]) for name in OBSERVE_JOURNALS):
+                        raise ValueError("Restored OBSERVE journals are incomplete")
                 for path in (*paths.values(), self.checkpoint):
                     ensure_regular(path)
+                if observe_only is False and not self._active_restored:
+                    if not ensure_regular(self.legacy_simulation_marker):
+                        atomic_json(self.legacy_simulation_marker, {"version": 1, "mode": "simulation"})
         except BaseException:
             lease.close()
             raise
@@ -162,6 +175,17 @@ class ProjectData:
         if self._active_restored is not None:
             return self._active_restored
         return ensure_directory(self.directory)
+
+    def is_observe_restore(self) -> bool:
+        marker = self.directory / OBSERVE_RESTORE_MARKER
+        if not self._restored() or not ensure_regular(marker):
+            return False
+        if marker.stat().st_size > 256:
+            raise ValueError("Invalid restored OBSERVE project marker")
+        data = json.loads(marker.read_text(encoding="utf-8"))
+        if data != OBSERVE_RESTORE_METADATA or type(data["version"]) is not int:
+            raise ValueError("Invalid restored OBSERVE project marker")
+        return True
 
     @property
     def observations(self) -> Path:
@@ -182,6 +206,22 @@ class ProjectData:
     @property
     def retention(self) -> Path:
         return self.checkpoint.with_name(self.key + ".retention")
+
+    @property
+    def pending_checkpoint(self) -> Path:
+        return self.checkpoint.with_name(self.key + ".plan-pending")
+
+    @property
+    def legacy_simulation_marker(self) -> Path:
+        return self.legacy_checkpoint.with_name(self.key + ".simulation")
+
+    def require_observe_candidate(self) -> None:
+        if self._restored() and not self.is_observe_restore():
+            raise ValueError("Restored heating project checkpoint is missing")
+        files = (self.checkpoint, self.trip, self.pending_checkpoint, *_database_files(self.learning),
+                 *_database_files(self.observations / "model_forecasts.sqlite3"), self.legacy_simulation_marker)
+        if any(ensure_regular(path) for path in files):
+            raise ValueError("Heating project has simulation state and requires a valid checkpoint")
 
     def policy(self) -> Retention:
         if not ensure_regular(self.retention):
@@ -220,7 +260,7 @@ class ProjectData:
     def legacy_files(self):
         base = self.legacy_checkpoint
         return (base, base.with_suffix(".trip-" + self.entry_id), base.with_name(self.key + ".plan-pending"),
-                base.with_name(self.key + ".retention"),
+                base.with_name(self.key + ".retention"), self.legacy_simulation_marker,
                 *_database_files(base.with_suffix(".learning-" + self.entry_id + ".sqlite3")))
 
     def fresh(self) -> bool:
@@ -231,6 +271,10 @@ class ProjectData:
         size = 0
         paths = {path for path in self.project_files().values()}
         paths.add(self.checkpoint)  # A separate trip checkpoint can coexist.
+        if self._restored():
+            paths.add(self.directory / OBSERVE_RESTORE_MARKER)
+        else:
+            paths.add(self.legacy_simulation_marker)
         for path in paths:
             files = _database_files(path) if path.suffix == ".sqlite3" else (path,)
             for file in files:
@@ -249,7 +293,7 @@ class ProjectData:
                 _remove_project_directory(
                     self.directory, self.directory / "observe",
                     (self.checkpoint, self.trip, self.retention, *_database_files(self.learning),
-                     self.checkpoint.with_name(self.key + ".plan-pending")),
+                     self.pending_checkpoint, self.directory / OBSERVE_RESTORE_MARKER),
                 )
             if ensure_directory(self.legacy_observations):
                 _remove_project_directory(self.legacy_observations, self.legacy_observations)

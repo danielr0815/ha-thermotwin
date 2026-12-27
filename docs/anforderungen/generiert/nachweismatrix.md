@@ -1,0 +1,9952 @@
+# Nachweise in beiden Richtungen
+
+[Vertrag](gesamt.md) · [Lücken](luecken.md) · [Tests](#tests) · [Verfahren](#verfahren) · [Symbolindex](#symbole) · [CSV](nachweismatrix.csv)
+
+Symbole zeigen Einstiegspunkte. Bei Gruppen sind die Symbole der Teilregeln zunächst Suchräume der Gruppe. Ein direkter Test belegt nur die angegebene Erwartung. Verweise einer Entscheidung sind aus ihren Regeln abgeleitet.
+
+<a id="TIM-03"></a>
+
+## TIM-03 · Monotone Pumpenperioden
+
+[TIM-03](gesamt.md#TIM-03) · [`Sequencer.clock_jump`](../../../custom_components/thermotwin/actuation.py#L800) · [`Sequencer._roll_period`](../../../custom_components/thermotwin/actuation.py#L1084)
+
+- direkt · [TEST-00104](nachweismatrix.md#TEST-00104)
+
+<a id="ACT-01"></a>
+
+## ACT-01 · Binäre Ventilbefehle und Polarität
+
+[ACT-01](gesamt.md#ACT-01) · [`VirtualActuatorAdapter.request`](../../../custom_components/thermotwin/actuation_adapter.py#L90) · [`Sequencer.step`](../../../custom_components/thermotwin/actuation.py#L1320)
+
+- CI · [CHECK-0003](nachweismatrix.md#CHECK-0003)
+- direkt · [TEST-00095](nachweismatrix.md#TEST-00095)
+
+<a id="ACT-02"></a>
+
+## ACT-02 · Externe Pumpen-PWM
+
+[ACT-02](gesamt.md#ACT-02) · [`VirtualActuatorAdapter.request`](../../../custom_components/thermotwin/actuation_adapter.py#L90) · [`Sequencer.step`](../../../custom_components/thermotwin/actuation.py#L1320)
+
+- direkt · [TEST-00095](nachweismatrix.md#TEST-00095) · [TEST-00115](nachweismatrix.md#TEST-00115)
+
+<a id="ACT-03"></a>
+
+## ACT-03 · Interne Pumpen-PWM
+
+[ACT-03](gesamt.md#ACT-03) · [`VirtualActuatorAdapter.request`](../../../custom_components/thermotwin/actuation_adapter.py#L90) · [`Sequencer.step`](../../../custom_components/thermotwin/actuation.py#L1320) · [`Sequencer._roll_period`](../../../custom_components/thermotwin/actuation.py#L1084) · [`Sequencer.submit_plan`](../../../custom_components/thermotwin/actuation.py#L950)
+
+- direkt · [TEST-00096](nachweismatrix.md#TEST-00096) · [TEST-00105](nachweismatrix.md#TEST-00105) · [TEST-00448](nachweismatrix.md#TEST-00448) · [TEST-00449](nachweismatrix.md#TEST-00449) · [TEST-00450](nachweismatrix.md#TEST-00450)
+
+<a id="ACT-04"></a>
+
+## ACT-04 · Qualifizierung der Pumpenendpunkte
+
+[ACT-04](gesamt.md#ACT-04) · [`Sequencer.qualify`](../../../custom_components/thermotwin/actuation.py#L1402)
+
+- direkt · [TEST-00095](nachweismatrix.md#TEST-00095) · [TEST-00106](nachweismatrix.md#TEST-00106) · [TEST-00125](nachweismatrix.md#TEST-00125)
+
+<a id="ACT-05"></a>
+
+## ACT-05 · Befehl, Quittung und Wirkung
+
+[ACT-05](gesamt.md#ACT-05) · [`VirtualActuatorAdapter.acknowledge`](../../../custom_components/thermotwin/actuation_adapter.py#L129) · [`VirtualActuatorAdapter.observe`](../../../custom_components/thermotwin/actuation_adapter.py#L205)
+
+- direkt · [TEST-00013](nachweismatrix.md#TEST-00013) · [TEST-00094](nachweismatrix.md#TEST-00094) · [TEST-00185](nachweismatrix.md#TEST-00185) · [TEST-00320](nachweismatrix.md#TEST-00320) · [TEST-00334](nachweismatrix.md#TEST-00334)
+
+<a id="ACT-06"></a>
+
+## ACT-06 · Gültigkeit und Wiederholungen von Befehlen
+
+[ACT-06](gesamt.md#ACT-06) · [`Command`](../../../custom_components/thermotwin/actuation_adapter.py#L20) · [`VirtualActuatorAdapter.advance_generation`](../../../custom_components/thermotwin/actuation_adapter.py#L80)
+
+- direkt · [TEST-00094](nachweismatrix.md#TEST-00094)
+
+<a id="ACT-07"></a>
+
+## ACT-07 · Zeit- und Ausfallprofile für Aktoren
+
+[ACT-07](gesamt.md#ACT-07) · [`ValveProfile`](../../../custom_components/thermotwin/actuation_profiles.py#L184) · [`ValveProfile.default_times`](../../../custom_components/thermotwin/actuation_profiles.py#L225) · [`ValveProfile.model_time`](../../../custom_components/thermotwin/actuation_profiles.py#L221) · [`ActuationProfile.blocked_reason`](../../../custom_components/thermotwin/actuation_profiles.py#L109) · [`ThermoTwinPanel.controllerProfile`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1734)
+
+- direkt · [TEST-00106](nachweismatrix.md#TEST-00106) · [TEST-00451](nachweismatrix.md#TEST-00451) · [TEST-00452](nachweismatrix.md#TEST-00452) · [TEST-00453](nachweismatrix.md#TEST-00453) · [TEST-00454](nachweismatrix.md#TEST-00454) · [TEST-00466](nachweismatrix.md#TEST-00466) · [TEST-00489](nachweismatrix.md#TEST-00489)
+
+<a id="PWM-01"></a>
+
+## PWM-01 · Periodenraster und Soll-Laufzeit
+
+[PWM-01](gesamt.md#PWM-01) · [`ActuationProfile`](../../../custom_components/thermotwin/actuation_profiles.py#L34) · [`Sequencer._roll_period`](../../../custom_components/thermotwin/actuation.py#L1084)
+
+- direkt · [TEST-00096](nachweismatrix.md#TEST-00096) · [TEST-00097](nachweismatrix.md#TEST-00097) · [TEST-00283](nachweismatrix.md#TEST-00283) · [TEST-00419](nachweismatrix.md#TEST-00419)
+
+<a id="PWM-02"></a>
+
+## PWM-02 · Gemeinsame Wahl von Kreisen und Impuls
+
+[PWM-02](gesamt.md#PWM-02) · [`plan_heat`](../../../custom_components/thermotwin/planner.py#L261) · [`Sequencer._prepare`](../../../custom_components/thermotwin/actuation.py#L1187)
+
+Keine eigene Prüfkante.
+
+<a id="PWM-03"></a>
+
+## PWM-03 · Ventilnachlauf und letzte Durchflussstrecke
+
+[PWM-03](gesamt.md#PWM-03) · [`Sequencer.step`](../../../custom_components/thermotwin/actuation.py#L1320) · [`HeatingCircuit`](../../../custom_components/thermotwin/thermal_water.py#L30) · [`Sequencer.flows`](../../../custom_components/thermotwin/actuation.py#L1372) · [`simulate`](../../../custom_components/thermotwin/planner_physics.py#L319) · [`Sequencer._stop`](../../../custom_components/thermotwin/actuation.py#L562)
+
+- direkt · [TEST-00108](nachweismatrix.md#TEST-00108) · [TEST-00127](nachweismatrix.md#TEST-00127) · [TEST-00419](nachweismatrix.md#TEST-00419) · [TEST-00455](nachweismatrix.md#TEST-00455) · [TEST-00456](nachweismatrix.md#TEST-00456) · [TEST-00457](nachweismatrix.md#TEST-00457) · [TEST-00482](nachweismatrix.md#TEST-00482)
+
+<a id="PWM-04"></a>
+
+## PWM-04 · Vorbereitung vor der Periode
+
+[PWM-04](gesamt.md#PWM-04) · [`plan_heat`](../../../custom_components/thermotwin/planner.py#L261) · [`Sequencer._prepare`](../../../custom_components/thermotwin/actuation.py#L1187)
+
+- direkt · [TEST-00107](nachweismatrix.md#TEST-00107)
+
+<a id="PWM-05"></a>
+
+## PWM-05 · Kontinuierlicher Pumpenbetrieb
+
+[PWM-05](gesamt.md#PWM-05) · [`Sequencer._continue_at_boundary`](../../../custom_components/thermotwin/actuation.py#L1103)
+
+- direkt · [TEST-00116](nachweismatrix.md#TEST-00116) · [TEST-00117](nachweismatrix.md#TEST-00117) · [TEST-00118](nachweismatrix.md#TEST-00118)
+
+<a id="PWM-06"></a>
+
+## PWM-06 · Mindestlaufzeit und Mindestpause
+
+[PWM-06](gesamt.md#PWM-06) · [`Sequencer._requested`](../../../custom_components/thermotwin/actuation.py#L1032)
+
+- direkt · [TEST-00110](nachweismatrix.md#TEST-00110) · [TEST-00122](nachweismatrix.md#TEST-00122)
+
+<a id="HYD-01"></a>
+
+## HYD-01 · Anlagenspezifischer Durchflussnachweis
+
+[HYD-01](gesamt.md#HYD-01) · [`Sequencer._prepare`](../../../custom_components/thermotwin/actuation.py#L1187) · [`ActuationProfile`](../../../custom_components/thermotwin/actuation_profiles.py#L34) · [`Sequencer._verified_passive_flow`](../../../custom_components/thermotwin/actuation.py#L466) · [`Sequencer._measured_flow`](../../../custom_components/thermotwin/actuation.py#L472) · [`Sequencer._enough_flow`](../../../custom_components/thermotwin/actuation.py#L547) · [`Sequencer.report_flow_measurement`](../../../custom_components/thermotwin/actuation.py#L505) · [`FlowMeasurement.lower_bound`](../../../custom_components/thermotwin/actuation_profiles.py#L173) · [`LocalControl.instrument`](../../../custom_components/thermotwin/local_control.py#L204) · [`ThermoTwinPanel.controllerSignals`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1670)
+
+- direkt · [TEST-00126](nachweismatrix.md#TEST-00126) · [TEST-00458](nachweismatrix.md#TEST-00458) · [TEST-00459](nachweismatrix.md#TEST-00459) · [TEST-00460](nachweismatrix.md#TEST-00460) · [TEST-00467](nachweismatrix.md#TEST-00467) · [TEST-00490](nachweismatrix.md#TEST-00490) · [TEST-00491](nachweismatrix.md#TEST-00491) · [TEST-00492](nachweismatrix.md#TEST-00492) · [TEST-00493](nachweismatrix.md#TEST-00493) · [TEST-00494](nachweismatrix.md#TEST-00494) · [TEST-00495](nachweismatrix.md#TEST-00495) · [TEST-00496](nachweismatrix.md#TEST-00496) · [TEST-00497](nachweismatrix.md#TEST-00497) · [TEST-00504](nachweismatrix.md#TEST-00504)
+- extern · [CHECK-0017](nachweismatrix.md#CHECK-0017)
+
+<a id="HYD-02"></a>
+
+## HYD-02 · Kreismenge während des Impulses
+
+[HYD-02](gesamt.md#HYD-02) · [`Sequencer.submit_plan`](../../../custom_components/thermotwin/actuation.py#L950) · [`Sequencer._tick_running`](../../../custom_components/thermotwin/actuation.py#L1115)
+
+- direkt · [TEST-00118](nachweismatrix.md#TEST-00118) · [TEST-00461](nachweismatrix.md#TEST-00461)
+
+<a id="HYD-03"></a>
+
+## HYD-03 · Unterschiedliche Kreiswirkungen
+
+[HYD-03](gesamt.md#HYD-03) · [`simulate`](../../../custom_components/thermotwin/planner_physics.py#L319) · [`allocate_flows`](../../../custom_components/thermotwin/thermal_water.py#L109)
+
+- direkt · [TEST-00099](nachweismatrix.md#TEST-00099)
+
+<a id="HYD-04"></a>
+
+## HYD-04 · Gruppenwechsel unter externer PWM
+
+[HYD-04](gesamt.md#HYD-04) · [`Sequencer._tick_running`](../../../custom_components/thermotwin/actuation.py#L1115) · [`Sequencer._period_measurements`](../../../custom_components/thermotwin/actuation.py#L1525) · [`Sequencer.snapshot`](../../../custom_components/thermotwin/actuation.py#L1537)
+
+- direkt · [TEST-00109](nachweismatrix.md#TEST-00109)
+
+<a id="HYD-05"></a>
+
+## HYD-05 · Mindestdurchfluss ohne Überheizung
+
+[HYD-05](gesamt.md#HYD-05) · [`Sequencer._prepare`](../../../custom_components/thermotwin/actuation.py#L1187) · [`ActuationProfile`](../../../custom_components/thermotwin/actuation_profiles.py#L34)
+
+- direkt · [TEST-00099](nachweismatrix.md#TEST-00099)
+
+<a id="HYD-06"></a>
+
+## HYD-06 · Planersatz während Ventilbewegungen
+
+[HYD-06](gesamt.md#HYD-06) · [`Sequencer.submit_plan`](../../../custom_components/thermotwin/actuation.py#L950) · [`Sequencer._tick_running`](../../../custom_components/thermotwin/actuation.py#L1115)
+
+- direkt · [TEST-00101](nachweismatrix.md#TEST-00101) · [TEST-00108](nachweismatrix.md#TEST-00108) · [TEST-00127](nachweismatrix.md#TEST-00127)
+
+<a id="PMP-01"></a>
+
+## PMP-01 · Änderbare Periodendauer
+
+[PMP-01](gesamt.md#PMP-01) · [`ActuationProfile`](../../../custom_components/thermotwin/actuation_profiles.py#L34) · [`Sequencer._roll_period`](../../../custom_components/thermotwin/actuation.py#L1084)
+
+- direkt · [TEST-00002](nachweismatrix.md#TEST-00002) · [TEST-00022](nachweismatrix.md#TEST-00022) · [TEST-00096](nachweismatrix.md#TEST-00096) · [TEST-00283](nachweismatrix.md#TEST-00283)
+
+<a id="PMP-02"></a>
+
+## PMP-02 · Explizite Nullförderfreigabe
+
+[PMP-02](gesamt.md#PMP-02) · [`Sequencer._prepare`](../../../custom_components/thermotwin/actuation.py#L1187) · [`ActuationProfile`](../../../custom_components/thermotwin/actuation_profiles.py#L34) · [`Sequencer._verified_passive_flow`](../../../custom_components/thermotwin/actuation.py#L466) · [`Sequencer._measured_flow`](../../../custom_components/thermotwin/actuation.py#L472) · [`Sequencer._tick_running`](../../../custom_components/thermotwin/actuation.py#L1115)
+
+- direkt · [TEST-00110](nachweismatrix.md#TEST-00110) · [TEST-00462](nachweismatrix.md#TEST-00462) · [TEST-00463](nachweismatrix.md#TEST-00463) · [TEST-00464](nachweismatrix.md#TEST-00464) · [TEST-00465](nachweismatrix.md#TEST-00465) · [TEST-00468](nachweismatrix.md#TEST-00468) · [TEST-00469](nachweismatrix.md#TEST-00469)
+- extern · [CHECK-0017](nachweismatrix.md#CHECK-0017)
+
+<a id="PMP-03"></a>
+
+## PMP-03 · Pumpenstartstrategien und Restbereitschaft
+
+[PMP-03](gesamt.md#PMP-03) · [`plan_heat`](../../../custom_components/thermotwin/planner.py#L261) · [`Sequencer._prepare`](../../../custom_components/thermotwin/actuation.py#L1187)
+
+- direkt · [TEST-00098](nachweismatrix.md#TEST-00098) · [TEST-00130](nachweismatrix.md#TEST-00130)
+
+<a id="PMP-04"></a>
+
+## PMP-04 · Pumpenlaufzeit und nutzbare Heizleistung
+
+[PMP-04](gesamt.md#PMP-04) · [`ValveProfile`](../../../custom_components/thermotwin/actuation_profiles.py#L184)
+
+- direkt · [TEST-00095](nachweismatrix.md#TEST-00095) · [TEST-00098](nachweismatrix.md#TEST-00098) · [TEST-00126](nachweismatrix.md#TEST-00126) · [TEST-00128](nachweismatrix.md#TEST-00128) · [TEST-00174](nachweismatrix.md#TEST-00174) · [TEST-00185](nachweismatrix.md#TEST-00185) · [TEST-00407](nachweismatrix.md#TEST-00407) · [TEST-00419](nachweismatrix.md#TEST-00419)
+
+<a id="PMP-05"></a>
+
+## PMP-05 · Gemeinsame adaptive Impulsplanung
+
+[PMP-05](gesamt.md#PMP-05) · [`plan_heat`](../../../custom_components/thermotwin/planner.py#L261) · [`Sequencer._prepare`](../../../custom_components/thermotwin/actuation.py#L1187)
+
+- direkt · [TEST-00107](nachweismatrix.md#TEST-00107) · [TEST-00266](nachweismatrix.md#TEST-00266) · [TEST-00274](nachweismatrix.md#TEST-00274)
+
+<a id="PMP-06"></a>
+
+## PMP-06 · Kontrollierter Periodenwechsel
+
+[PMP-06](gesamt.md#PMP-06) · [`ActuationProfile`](../../../custom_components/thermotwin/actuation_profiles.py#L34) · [`Sequencer._roll_period`](../../../custom_components/thermotwin/actuation.py#L1084)
+
+Keine eigene Prüfkante.
+
+<a id="REQ-ACT-0100"></a>
+
+## REQ-ACT-0100 · Sicherer interner Periodenwechsel
+
+[REQ-ACT-0100](gesamt.md#REQ-ACT-0100) · [`ActuationProfile`](../../../custom_components/thermotwin/actuation_profiles.py#L34) · [`Sequencer._roll_period`](../../../custom_components/thermotwin/actuation.py#L1084)
+
+- direkt · [TEST-00105](nachweismatrix.md#TEST-00105)
+
+<a id="REQ-ACT-0101"></a>
+
+## REQ-ACT-0101 · Reale externe Periode und unbekannte Phase
+
+[REQ-ACT-0101](gesamt.md#REQ-ACT-0101) · [`ActuationProfile.blocked_reason`](../../../custom_components/thermotwin/actuation_profiles.py#L109) · [`Sequencer._roll_period`](../../../custom_components/thermotwin/actuation.py#L1084)
+
+- direkt · [TEST-00095](nachweismatrix.md#TEST-00095) · [TEST-00105](nachweismatrix.md#TEST-00105) · [TEST-00115](nachweismatrix.md#TEST-00115)
+
+<a id="REQ-ACT-0102"></a>
+
+## REQ-ACT-0102 · Dokumentation der Startwahl und Wirkung
+
+[REQ-ACT-0102](gesamt.md#REQ-ACT-0102) · [`Sequencer._report_period`](../../../custom_components/thermotwin/actuation.py#L1074) · [`Sequencer.snapshot`](../../../custom_components/thermotwin/actuation.py#L1537)
+
+- direkt · [TEST-00095](nachweismatrix.md#TEST-00095) · [TEST-00419](nachweismatrix.md#TEST-00419)
+
+<a id="REQ-DAT-0001"></a>
+
+## REQ-DAT-0001 · Recorder unabhängig vom Modell prüfen
+
+[REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [`RecorderHistory.async_probe`](../../../custom_components/thermotwin/recorder_history.py#L117) · [`LiveObserver._check_recorder_storage`](../../../custom_components/thermotwin/observe_live.py#L262)
+
+- direkt · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00359](nachweismatrix.md#TEST-00359) · [TEST-00381](nachweismatrix.md#TEST-00381)
+- thematisch · [TEST-00379](nachweismatrix.md#TEST-00379)
+
+<a id="REQ-DAT-0002"></a>
+
+## REQ-DAT-0002 · Doppelte Messreihen verhindern
+
+[REQ-DAT-0002](gesamt.md#REQ-DAT-0002) · [`LiveObserver._sample`](../../../custom_components/thermotwin/observe_live.py#L494) · [`LiveBuffer.append`](../../../custom_components/thermotwin/observe_live_buffer.py#L30)
+
+- direkt · [TEST-00357](nachweismatrix.md#TEST-00357) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00359](nachweismatrix.md#TEST-00359)
+
+<a id="REQ-DAT-0003"></a>
+
+## REQ-DAT-0003 · Messidentität beim Istabgleich beachten
+
+[REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L342) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L157)
+
+- direkt · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00356](nachweismatrix.md#TEST-00356) · [TEST-00358](nachweismatrix.md#TEST-00358)
+- thematisch · [TEST-00386](nachweismatrix.md#TEST-00386)
+
+<a id="REQ-SAFE-0001"></a>
+
+## REQ-SAFE-0001 · Aktorzugriff in OBSERVE sperren
+
+[REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001) · [`handle_message`](../../../custom_components/thermotwin/panel.py#L125) · [`async_setup_entry`](../../../custom_components/thermotwin/__init__.py#L30)
+
+- direkt · [TEST-00005](nachweismatrix.md#TEST-00005) · [TEST-00008](nachweismatrix.md#TEST-00008) · [TEST-00009](nachweismatrix.md#TEST-00009) · [TEST-00012](nachweismatrix.md#TEST-00012) · [TEST-00069](nachweismatrix.md#TEST-00069) · [TEST-00113](nachweismatrix.md#TEST-00113) · [TEST-00358](nachweismatrix.md#TEST-00358)
+- thematisch · [TEST-00010](nachweismatrix.md#TEST-00010) · [TEST-00011](nachweismatrix.md#TEST-00011)
+
+<a id="REQ-PLN-0001"></a>
+
+## REQ-PLN-0001 · Stundenprognosen paarweise bewerten
+
+[REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L342) · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L325)
+
+- direkt · [TEST-00024](nachweismatrix.md#TEST-00024) · [TEST-00026](nachweismatrix.md#TEST-00026) · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00382](nachweismatrix.md#TEST-00382) · [TEST-00385](nachweismatrix.md#TEST-00385) · [TEST-00394](nachweismatrix.md#TEST-00394) · [TEST-00400](nachweismatrix.md#TEST-00400) · [TEST-00401](nachweismatrix.md#TEST-00401)
+- thematisch · [TEST-00391](nachweismatrix.md#TEST-00391) · [TEST-00396](nachweismatrix.md#TEST-00396) · [TEST-00405](nachweismatrix.md#TEST-00405) · [TEST-00406](nachweismatrix.md#TEST-00406) · [TEST-00513](nachweismatrix.md#TEST-00513)
+
+<a id="REQ-PLN-0002"></a>
+
+## REQ-PLN-0002 · CO₂-Schwelle vorausschauend bewerten
+
+[REQ-PLN-0002](gesamt.md#REQ-PLN-0002) · [`predict_ventilation`](../../../custom_components/thermotwin/room_ventilation.py#L117)
+
+- direkt · [TEST-00009](nachweismatrix.md#TEST-00009) · [TEST-00353](nachweismatrix.md#TEST-00353) · [TEST-00389](nachweismatrix.md#TEST-00389) · [TEST-00401](nachweismatrix.md#TEST-00401) · [TEST-00403](nachweismatrix.md#TEST-00403) · [TEST-00410](nachweismatrix.md#TEST-00410) · [TEST-00411](nachweismatrix.md#TEST-00411) · [TEST-00412](nachweismatrix.md#TEST-00412) · [TEST-00413](nachweismatrix.md#TEST-00413) · [TEST-00414](nachweismatrix.md#TEST-00414) · [TEST-00415](nachweismatrix.md#TEST-00415) · [TEST-00416](nachweismatrix.md#TEST-00416) · [TEST-00418](nachweismatrix.md#TEST-00418)
+- thematisch · [TEST-00513](nachweismatrix.md#TEST-00513)
+
+<a id="REQ-PLN-0003"></a>
+
+## REQ-PLN-0003 · Ausgaben zeitlich einfrieren
+
+[REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L342) · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L325)
+
+- direkt · [TEST-00382](nachweismatrix.md#TEST-00382) · [TEST-00394](nachweismatrix.md#TEST-00394) · [TEST-00395](nachweismatrix.md#TEST-00395) · [TEST-00398](nachweismatrix.md#TEST-00398) · [TEST-00399](nachweismatrix.md#TEST-00399) · [TEST-00400](nachweismatrix.md#TEST-00400) · [TEST-00401](nachweismatrix.md#TEST-00401)
+- thematisch · [TEST-00388](nachweismatrix.md#TEST-00388) · [TEST-00513](nachweismatrix.md#TEST-00513) · [TEST-00514](nachweismatrix.md#TEST-00514)
+
+<a id="REQ-PLN-0004"></a>
+
+## REQ-PLN-0004 · Luftwärmeverlust und Erwartungswert trennen
+
+[REQ-PLN-0004](gesamt.md#REQ-PLN-0004) · [`predict_ventilation`](../../../custom_components/thermotwin/room_ventilation.py#L117)
+
+- direkt · [TEST-00009](nachweismatrix.md#TEST-00009) · [TEST-00026](nachweismatrix.md#TEST-00026) · [TEST-00401](nachweismatrix.md#TEST-00401) · [TEST-00410](nachweismatrix.md#TEST-00410) · [TEST-00416](nachweismatrix.md#TEST-00416) · [TEST-00418](nachweismatrix.md#TEST-00418)
+
+<a id="REQ-OPS-0001"></a>
+
+## REQ-OPS-0001 · Passende Browsermodule laden
+
+[REQ-OPS-0001](gesamt.md#REQ-OPS-0001) · [`HeatingPanel.async_register`](../../../custom_components/thermotwin/panel.py#L38)
+
+- direkt · [TEST-00025](nachweismatrix.md#TEST-00025) · [TEST-00061](nachweismatrix.md#TEST-00061)
+- manuell · [CHECK-0014](nachweismatrix.md#CHECK-0014)
+
+<a id="REQ-PLN-0005"></a>
+
+## REQ-PLN-0005 · Passiver Heizimpulsvergleich
+
+[REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [`response_hours`](../../../custom_components/thermotwin/room_shadow.py#L28) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L45) · [`validate_v2`](../../../custom_components/thermotwin/room_profile.py#L166) · [`_shadow`](../../../custom_components/thermotwin/room_profile.py#L79) · [`scenarios`](../../../custom_components/thermotwin/room_shadow.py#L42) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L798) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L936) · [`_shadow_at`](../../../custom_components/thermotwin/room_forecast.py#L655) · [`_continuous_since`](../../../custom_components/thermotwin/room_forecast.py#L475) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L750) · [`ThermoTwinRoomForecastCard.renderShadow`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L828) · [`formats`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L500)
+
+- direkt · [TEST-00520](nachweismatrix.md#TEST-00520) · [TEST-00521](nachweismatrix.md#TEST-00521) · [TEST-00522](nachweismatrix.md#TEST-00522) · [TEST-00523](nachweismatrix.md#TEST-00523) · [TEST-00524](nachweismatrix.md#TEST-00524) · [TEST-00525](nachweismatrix.md#TEST-00525) · [TEST-00526](nachweismatrix.md#TEST-00526) · [TEST-00527](nachweismatrix.md#TEST-00527) · [TEST-00528](nachweismatrix.md#TEST-00528) · [TEST-00529](nachweismatrix.md#TEST-00529)
+
+<a id="REQ-PLN-0006"></a>
+
+## REQ-PLN-0006 · Passiver Tagesplan je Luftzone
+
+[REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [`_schedule`](../../../custom_components/thermotwin/room_profile.py#L40) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L45) · [`_shadow`](../../../custom_components/thermotwin/room_profile.py#L79) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L798) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L936) · [`_issue`](../../../custom_components/thermotwin/room_forecast.py#L309) · [`_shadow_at`](../../../custom_components/thermotwin/room_forecast.py#L655) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L750) · [`ThermoTwinRoomForecastCard.renderShadowPlan`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1101) · [`ThermoTwinRoomForecastCard.renderShadowPlanHour`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1156) · [`formats`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L500) · [`hourly_baseline`](../../../custom_components/thermotwin/room_heat_plan.py#L17) · [`heat_plan`](../../../custom_components/thermotwin/room_heat_plan.py#L117) · [`_band`](../../../custom_components/thermotwin/room_heat_plan.py#L27) · [`_select`](../../../custom_components/thermotwin/room_heat_plan.py#L63) · [`_intervals`](../../../custom_components/thermotwin/room_heat_plan.py#L107) · [`_opening`](../../../custom_components/thermotwin/room_heat_plan.py#L34)
+
+- direkt · [TEST-00530](nachweismatrix.md#TEST-00530) · [TEST-00531](nachweismatrix.md#TEST-00531) · [TEST-00532](nachweismatrix.md#TEST-00532) · [TEST-00533](nachweismatrix.md#TEST-00533) · [TEST-00534](nachweismatrix.md#TEST-00534) · [TEST-00535](nachweismatrix.md#TEST-00535) · [TEST-00536](nachweismatrix.md#TEST-00536) · [TEST-00537](nachweismatrix.md#TEST-00537) · [TEST-00538](nachweismatrix.md#TEST-00538) · [TEST-00539](nachweismatrix.md#TEST-00539) · [TEST-00540](nachweismatrix.md#TEST-00540) · [TEST-00541](nachweismatrix.md#TEST-00541) · [TEST-00542](nachweismatrix.md#TEST-00542) · [TEST-00543](nachweismatrix.md#TEST-00543)
+
+<a id="REQ-PLN-0007"></a>
+
+## REQ-PLN-0007 · Gemeinsame passive Pumpenplanung
+
+[REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L137) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L45) · [`validate_v2`](../../../custom_components/thermotwin/room_profile.py#L166) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L798) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L936) · [`_issue`](../../../custom_components/thermotwin/room_forecast.py#L309) · [`_joint_ready`](../../../custom_components/thermotwin/room_forecast.py#L700) · [`_continuous_since`](../../../custom_components/thermotwin/room_forecast.py#L475) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L669) · [`ThermoTwinRoomForecastCard.renderShadowJoint`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L869) · [`ThermoTwinRoomForecastCard.renderShadowPlan`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1101) · [`formats`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L500) · [`group_flows`](../../../custom_components/thermotwin/room_joint_plan.py#L18) · [`_pump`](../../../custom_components/thermotwin/room_joint_plan.py#L158) · [`joint_plan`](../../../custom_components/thermotwin/room_joint_plan.py#L186) · [`_fits`](../../../custom_components/thermotwin/room_joint_plan.py#L35) · [`_allocate`](../../../custom_components/thermotwin/room_joint_plan.py#L109) · [`_flow`](../../../custom_components/thermotwin/room_joint_plan.py#L29) · [`_zone`](../../../custom_components/thermotwin/room_joint_plan.py#L64) · [`_offer`](../../../custom_components/thermotwin/room_joint_plan.py#L85) · [`_summary`](../../../custom_components/thermotwin/room_joint_plan.py#L176) · [`_bundle`](../../../custom_components/thermotwin/room_joint_plan.py#L132)
+
+- direkt · [TEST-00544](nachweismatrix.md#TEST-00544) · [TEST-00545](nachweismatrix.md#TEST-00545) · [TEST-00546](nachweismatrix.md#TEST-00546) · [TEST-00547](nachweismatrix.md#TEST-00547) · [TEST-00548](nachweismatrix.md#TEST-00548) · [TEST-00549](nachweismatrix.md#TEST-00549) · [TEST-00550](nachweismatrix.md#TEST-00550) · [TEST-00551](nachweismatrix.md#TEST-00551) · [TEST-00552](nachweismatrix.md#TEST-00552) · [TEST-00553](nachweismatrix.md#TEST-00553) · [TEST-00554](nachweismatrix.md#TEST-00554) · [TEST-00555](nachweismatrix.md#TEST-00555) · [TEST-00556](nachweismatrix.md#TEST-00556) · [TEST-00557](nachweismatrix.md#TEST-00557) · [TEST-00558](nachweismatrix.md#TEST-00558) · [TEST-00559](nachweismatrix.md#TEST-00559)
+
+<a id="REQ-PLN-0008"></a>
+
+## REQ-PLN-0008 · Fortlaufende passive Neuplanung
+
+[REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [`hourly_weather`](../../../custom_components/thermotwin/observe_forecast.py#L16) · [`ForecastArchive._as_of`](../../../custom_components/thermotwin/observe_forecast.py#L160) · [`ForecastArchive._as_of_many`](../../../custom_components/thermotwin/observe_forecast.py#L149) · [`LiveObserver.async_room_forecast`](../../../custom_components/thermotwin/observe_live.py#L319) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L669) · [`ThermoTwinRoomForecastCard.renderShadowJoint`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L869) · [`ThermoTwinRoomForecastCard.renderRollingZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1083) · [`formats`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L500) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L137) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L936) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L798) · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L740) · [`projection`](../../../custom_components/thermotwin/room_rolling.py#L15) · [`response_hours`](../../../custom_components/thermotwin/room_shadow.py#L28) · [`rolling_plan`](../../../custom_components/thermotwin/room_rolling.py#L40) · [`_zone`](../../../custom_components/thermotwin/room_joint_plan.py#L64) · [`slab_balance`](../../../custom_components/thermotwin/room_thermal.py#L72) · [`heat_plan`](../../../custom_components/thermotwin/room_heat_plan.py#L117) · [`joint_plan`](../../../custom_components/thermotwin/room_joint_plan.py#L186)
+
+- direkt · [TEST-00560](nachweismatrix.md#TEST-00560) · [TEST-00561](nachweismatrix.md#TEST-00561) · [TEST-00562](nachweismatrix.md#TEST-00562) · [TEST-00563](nachweismatrix.md#TEST-00563) · [TEST-00564](nachweismatrix.md#TEST-00564) · [TEST-00565](nachweismatrix.md#TEST-00565) · [TEST-00566](nachweismatrix.md#TEST-00566) · [TEST-00567](nachweismatrix.md#TEST-00567) · [TEST-00568](nachweismatrix.md#TEST-00568) · [TEST-00569](nachweismatrix.md#TEST-00569) · [TEST-00570](nachweismatrix.md#TEST-00570) · [TEST-00571](nachweismatrix.md#TEST-00571) · [TEST-00572](nachweismatrix.md#TEST-00572) · [TEST-00573](nachweismatrix.md#TEST-00573) · [TEST-00574](nachweismatrix.md#TEST-00574)
+
+<a id="REQ-PLN-0009"></a>
+
+## REQ-PLN-0009 · Stabile passive Neuplanung
+
+[REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L137) · [`_shadow_stability`](../../../custom_components/thermotwin/room_profile.py#L108) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L936) · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L740) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L311) · [`LiveObserver.async_room_forecast`](../../../custom_components/thermotwin/observe_live.py#L319) · [`LiveObserver.async_stop`](../../../custom_components/thermotwin/observe_live.py#L617) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L669) · [`ThermoTwinRoomForecastCard.renderShadowJoint`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L869) · [`ThermoTwinRoomForecastCard.renderStability`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L969) · [`_stroke`](../../../custom_components/thermotwin/room_stability.py#L20) · [`_observed`](../../../custom_components/thermotwin/room_stability.py#L41) · [`_inputs`](../../../custom_components/thermotwin/room_stability.py#L69) · [`_Schedule._required`](../../../custom_components/thermotwin/room_stability.py#L142) · [`_Schedule.reserve`](../../../custom_components/thermotwin/room_stability.py#L182) · [`_Schedule.build`](../../../custom_components/thermotwin/room_stability.py#L241) · [`_Schedule.interruptions`](../../../custom_components/thermotwin/room_stability.py#L276) · [`_Schedule._travel`](../../../custom_components/thermotwin/room_stability.py#L164) · [`_Schedule.summary`](../../../custom_components/thermotwin/room_stability.py#L282) · [`_slots`](../../../custom_components/thermotwin/room_stability.py#L112) · [`_acceptable`](../../../custom_components/thermotwin/room_stability.py#L291) · [`_valve_runs`](../../../custom_components/thermotwin/room_stability.py#L121) · [`_age`](../../../custom_components/thermotwin/room_stability.py#L30)
+
+- direkt · [TEST-00575](nachweismatrix.md#TEST-00575) · [TEST-00576](nachweismatrix.md#TEST-00576) · [TEST-00577](nachweismatrix.md#TEST-00577) · [TEST-00578](nachweismatrix.md#TEST-00578) · [TEST-00579](nachweismatrix.md#TEST-00579) · [TEST-00580](nachweismatrix.md#TEST-00580) · [TEST-00581](nachweismatrix.md#TEST-00581) · [TEST-00582](nachweismatrix.md#TEST-00582) · [TEST-00583](nachweismatrix.md#TEST-00583) · [TEST-00584](nachweismatrix.md#TEST-00584) · [TEST-00585](nachweismatrix.md#TEST-00585) · [TEST-00586](nachweismatrix.md#TEST-00586) · [TEST-00587](nachweismatrix.md#TEST-00587) · [TEST-00588](nachweismatrix.md#TEST-00588) · [TEST-00589](nachweismatrix.md#TEST-00589) · [TEST-00590](nachweismatrix.md#TEST-00590) · [TEST-00591](nachweismatrix.md#TEST-00591) · [TEST-00592](nachweismatrix.md#TEST-00592)
+
+<a id="REQ-PLN-0010"></a>
+
+## REQ-PLN-0010 · Erholung nach einer Lüftung
+
+[REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [`_shadow_stability`](../../../custom_components/thermotwin/room_profile.py#L108) · [`_ventilation_recovery`](../../../custom_components/thermotwin/room_forecast.py#L716) · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L740) · [`instantaneous_response`](../../../custom_components/thermotwin/room_shadow.py#L62) · [`_point_baseline`](../../../custom_components/thermotwin/room_recovery.py#L43) · [`recovery_target`](../../../custom_components/thermotwin/room_recovery.py#L56) · [`Recovery.gap`](../../../custom_components/thermotwin/room_recovery.py#L24) · [`Recovery.report`](../../../custom_components/thermotwin/room_recovery.py#L34) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L311) · [`_Schedule._recover`](../../../custom_components/thermotwin/room_stability.py#L228) · [`_Schedule.mean_until`](../../../custom_components/thermotwin/room_stability.py#L220) · [`_acceptable`](../../../custom_components/thermotwin/room_stability.py#L291) · [`ThermoTwinRoomForecastCard.renderStabilityRecovery`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1007)
+
+- direkt · [TEST-00575](nachweismatrix.md#TEST-00575) · [TEST-00576](nachweismatrix.md#TEST-00576) · [TEST-00580](nachweismatrix.md#TEST-00580) · [TEST-00581](nachweismatrix.md#TEST-00581) · [TEST-00593](nachweismatrix.md#TEST-00593) · [TEST-00594](nachweismatrix.md#TEST-00594) · [TEST-00595](nachweismatrix.md#TEST-00595) · [TEST-00596](nachweismatrix.md#TEST-00596) · [TEST-00597](nachweismatrix.md#TEST-00597) · [TEST-00598](nachweismatrix.md#TEST-00598)
+
+<a id="REQ-PLN-0011"></a>
+
+## REQ-PLN-0011 · Bodenwärme vor erwarteter Lüftung
+
+[REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [`reserves`](../../../custom_components/thermotwin/room_reserve.py#L37) · [`_storage_effect`](../../../custom_components/thermotwin/room_reserve.py#L23) · [`_advance`](../../../custom_components/thermotwin/room_reserve.py#L84) · [`advance`](../../../custom_components/thermotwin/room_reserve.py#L119) · [`no_lost_reserve`](../../../custom_components/thermotwin/room_reserve.py#L110) · [`_before`](../../../custom_components/thermotwin/room_reserve.py#L103) · [`summarize`](../../../custom_components/thermotwin/room_reserve.py#L160) · [`_point_baseline`](../../../custom_components/thermotwin/room_recovery.py#L43) · [`recovery_target`](../../../custom_components/thermotwin/room_recovery.py#L56) · [`_shadow_stability`](../../../custom_components/thermotwin/room_profile.py#L108) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L311) · [`_acceptable`](../../../custom_components/thermotwin/room_stability.py#L291) · [`_Schedule.build`](../../../custom_components/thermotwin/room_stability.py#L241) · [`ThermoTwinRoomForecastCard.renderStabilityFloor`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1054)
+
+- direkt · [TEST-00599](nachweismatrix.md#TEST-00599) · [TEST-00602](nachweismatrix.md#TEST-00602) · [TEST-00603](nachweismatrix.md#TEST-00603) · [TEST-00604](nachweismatrix.md#TEST-00604) · [TEST-00605](nachweismatrix.md#TEST-00605) · [TEST-00606](nachweismatrix.md#TEST-00606)
+
+<a id="REQ-PLN-0012"></a>
+
+## REQ-PLN-0012 · Pumpenvergleich über eine Stunde
+
+[REQ-PLN-0012](gesamt.md#REQ-PLN-0012) · [`stabilize`](../../../custom_components/thermotwin/room_hour.py#L62) · [`_score`](../../../custom_components/thermotwin/room_hour.py#L11) · [`_options`](../../../custom_components/thermotwin/room_hour.py#L18) · [`_shadow_stability`](../../../custom_components/thermotwin/room_profile.py#L108) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L311) · [`_acceptable`](../../../custom_components/thermotwin/room_stability.py#L291) · [`_Schedule.build`](../../../custom_components/thermotwin/room_stability.py#L241) · [`ThermoTwinRoomForecastCard.renderStabilityHour`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1022)
+
+- direkt · [TEST-00599](nachweismatrix.md#TEST-00599) · [TEST-00600](nachweismatrix.md#TEST-00600) · [TEST-00601](nachweismatrix.md#TEST-00601) · [TEST-00605](nachweismatrix.md#TEST-00605) · [TEST-00606](nachweismatrix.md#TEST-00606)
+
+<a id="REQ-PLN-0013"></a>
+
+## REQ-PLN-0013 · Manuelles Lüften nach Fensterkontakt
+
+[REQ-PLN-0013](gesamt.md#REQ-PLN-0013) · [`manual_shift`](../../../custom_components/thermotwin/room_reserve.py#L143) · [`reserves`](../../../custom_components/thermotwin/room_reserve.py#L37) · [`advance`](../../../custom_components/thermotwin/room_reserve.py#L119) · [`_advance`](../../../custom_components/thermotwin/room_reserve.py#L84) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L311) · [`_inputs`](../../../custom_components/thermotwin/room_stability.py#L69) · [`_shadow_stability`](../../../custom_components/thermotwin/room_profile.py#L108) · [`recovery_target`](../../../custom_components/thermotwin/room_recovery.py#L56) · [`ThermoTwinRoomForecastCard.renderStability`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L969) · [`ThermoTwinRoomForecastCard.renderStabilityFloor`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1054)
+
+- direkt · [TEST-00605](nachweismatrix.md#TEST-00605) · [TEST-00606](nachweismatrix.md#TEST-00606) · [TEST-00607](nachweismatrix.md#TEST-00607) · [TEST-00608](nachweismatrix.md#TEST-00608) · [TEST-00609](nachweismatrix.md#TEST-00609) · [TEST-00610](nachweismatrix.md#TEST-00610)
+
+<a id="SCH-01"></a>
+
+## SCH-01 · Wiederverwendbare Raumprogramme
+
+[SCH-01](gesamt.md#SCH-01) · [`ThermoTwinPanel.programs`](../../../custom_components/thermotwin/frontend/heating-panel.js#L2782) · [`Program`](../../../custom_components/thermotwin/configuration.py#L67)
+
+- direkt · [TEST-00013](nachweismatrix.md#TEST-00013) · [TEST-00020](nachweismatrix.md#TEST-00020) · [TEST-00063](nachweismatrix.md#TEST-00063) · [TEST-00065](nachweismatrix.md#TEST-00065) · [TEST-00429](nachweismatrix.md#TEST-00429)
+
+<a id="SCH-02"></a>
+
+## SCH-02 · Schema eines Programmpunkts
+
+[SCH-02](gesamt.md#SCH-02) · [`ProgramPoint`](../../../custom_components/thermotwin/configuration.py#L53) · [`Configuration.validate`](../../../custom_components/thermotwin/configuration.py#L142) · [`Band`](../../../custom_components/thermotwin/targets.py#L25)
+
+- direkt · [TEST-00059](nachweismatrix.md#TEST-00059)
+
+<a id="SCH-03"></a>
+
+## SCH-03 · Validierung der Programmpunkte
+
+[SCH-03](gesamt.md#SCH-03) · [`ProgramPoint`](../../../custom_components/thermotwin/configuration.py#L53) · [`Configuration.validate`](../../../custom_components/thermotwin/configuration.py#L142) · [`Band`](../../../custom_components/thermotwin/targets.py#L25)
+
+Keine eigene Prüfkante.
+
+<a id="SCH-04"></a>
+
+## SCH-04 · Zyklischer Wochenplan
+
+[SCH-04](gesamt.md#SCH-04) · [`TargetResolver.base`](../../../custom_components/thermotwin/targets.py#L233) · [`TargetResolver.changes`](../../../custom_components/thermotwin/targets.py#L245)
+
+- direkt · [TEST-00430](nachweismatrix.md#TEST-00430)
+
+<a id="SCH-05"></a>
+
+## SCH-05 · Vorheizen und Nominalfrist
+
+[SCH-05](gesamt.md#SCH-05) · [`comfort_score`](../../../custom_components/thermotwin/planner_objective.py#L114)
+
+- direkt · [TEST-00281](nachweismatrix.md#TEST-00281)
+
+<a id="SCH-06"></a>
+
+## SCH-06 · Sofortige Zielaktualisierung
+
+[SCH-06](gesamt.md#SCH-06) · [`SimulationRuntime.async_configure`](../../../custom_components/thermotwin/runtime.py#L253)
+
+- direkt · [TEST-00429](nachweismatrix.md#TEST-00429)
+
+<a id="SCH-07"></a>
+
+## SCH-07 · Wochenvorschau und atomare Speicherung
+
+[SCH-07](gesamt.md#SCH-07) · [`ThermoTwinPanel.week`](../../../custom_components/thermotwin/frontend/heating-panel.js#L2661)
+
+- direkt · [TEST-00001](nachweismatrix.md#TEST-00001) · [TEST-00019](nachweismatrix.md#TEST-00019) · [TEST-00020](nachweismatrix.md#TEST-00020) · [TEST-00021](nachweismatrix.md#TEST-00021) · [TEST-00056](nachweismatrix.md#TEST-00056) · [TEST-00067](nachweismatrix.md#TEST-00067)
+- thematisch · [TEST-00018](nachweismatrix.md#TEST-00018)
+
+<a id="TIM-01"></a>
+
+## TIM-01 · Zeitzone und UTC-Zeitpunkte
+
+[TIM-01](gesamt.md#TIM-01) · [`TargetResolver.base`](../../../custom_components/thermotwin/targets.py#L233) · [`TargetResolver.changes`](../../../custom_components/thermotwin/targets.py#L245)
+
+- direkt · [TEST-00041](nachweismatrix.md#TEST-00041) · [TEST-00067](nachweismatrix.md#TEST-00067) · [TEST-00430](nachweismatrix.md#TEST-00430)
+
+<a id="TIM-02"></a>
+
+## TIM-02 · Zeitumstellung im Wochenplan
+
+[TIM-02](gesamt.md#TIM-02) · [`TargetResolver.base`](../../../custom_components/thermotwin/targets.py#L233) · [`TargetResolver.changes`](../../../custom_components/thermotwin/targets.py#L245)
+
+- direkt · [TEST-00049](nachweismatrix.md#TEST-00049) · [TEST-00056](nachweismatrix.md#TEST-00056) · [TEST-00208](nachweismatrix.md#TEST-00208) · [TEST-00348](nachweismatrix.md#TEST-00348) · [TEST-00430](nachweismatrix.md#TEST-00430)
+
+<a id="OVR-01"></a>
+
+## OVR-01 · Zeitlich begrenzte Raum-Ausnahmen
+
+[OVR-01](gesamt.md#OVR-01) · [`Override`](../../../custom_components/thermotwin/configuration.py#L91) · [`OverrideTarget`](../../../custom_components/thermotwin/configuration.py#L74)
+
+Keine eigene Prüfkante.
+
+<a id="OVR-02"></a>
+
+## OVR-02 · Vorrangfolge wirksamer Ziele
+
+[OVR-02](gesamt.md#OVR-02) · [`TargetResolver.resolve`](../../../custom_components/thermotwin/targets.py#L290) · [`prepare_overrides`](../../../custom_components/thermotwin/targets.py#L150)
+
+Keine eigene Prüfkante.
+
+<a id="OVR-03"></a>
+
+## OVR-03 · Konkurrierende Ausnahmen
+
+[OVR-03](gesamt.md#OVR-03) · [`TargetResolver.resolve`](../../../custom_components/thermotwin/targets.py#L290) · [`prepare_overrides`](../../../custom_components/thermotwin/targets.py#L150)
+
+- direkt · [TEST-00050](nachweismatrix.md#TEST-00050) · [TEST-00052](nachweismatrix.md#TEST-00052)
+
+<a id="OVR-04"></a>
+
+## OVR-04 · Persistente Ausnahmen
+
+[OVR-04](gesamt.md#OVR-04) · [`TargetResolver.resolve`](../../../custom_components/thermotwin/targets.py#L290) · [`prepare_overrides`](../../../custom_components/thermotwin/targets.py#L150)
+
+- direkt · [TEST-00050](nachweismatrix.md#TEST-00050) · [TEST-00066](nachweismatrix.md#TEST-00066) · [TEST-00144](nachweismatrix.md#TEST-00144) · [TEST-00258](nachweismatrix.md#TEST-00258)
+
+<a id="OCC-01"></a>
+
+## OCC-01 · Opt-in für Präsenzabsenkung
+
+[OCC-01](gesamt.md#OCC-01) · Kein Symbol zugeordnet
+
+Keine eigene Prüfkante.
+
+<a id="OCC-02"></a>
+
+## OCC-02 · Unerwartete Rückkehr
+
+[OCC-02](gesamt.md#OCC-02) · Kein Symbol zugeordnet
+
+Keine eigene Prüfkante.
+
+<a id="AIR-01"></a>
+
+## AIR-01 · Empfehlung und tatsächliche Öffnung
+
+[AIR-01](gesamt.md#AIR-01) · [`AirAssist`](../../../custom_components/thermotwin/anticipation_air.py#L139) · [`PlanningAssistance.observe`](../../../custom_components/thermotwin/anticipation_runtime.py#L334) · [`PlanningAssistance.report`](../../../custom_components/thermotwin/anticipation_runtime.py#L437) · [`AirAssist.acknowledge`](../../../custom_components/thermotwin/anticipation_air.py#L236) · [`ventilation_budget`](../../../custom_components/thermotwin/anticipation_budget.py#L76)
+
+- direkt · [TEST-00254](nachweismatrix.md#TEST-00254) · [TEST-00255](nachweismatrix.md#TEST-00255) · [TEST-00519](nachweismatrix.md#TEST-00519)
+
+<a id="AIR-02"></a>
+
+## AIR-02 · Kanalabhängige Luftqualitätshinweise
+
+[AIR-02](gesamt.md#AIR-02) · [`AirAssist`](../../../custom_components/thermotwin/anticipation_air.py#L139)
+
+- direkt · [TEST-00250](nachweismatrix.md#TEST-00250)
+
+<a id="AIR-03"></a>
+
+## AIR-03 · Vergleich des Feuchtegehalts
+
+[AIR-03](gesamt.md#AIR-03) · [`absolute_humidity`](../../../custom_components/thermotwin/anticipation_air.py#L52)
+
+- direkt · [TEST-00250](nachweismatrix.md#TEST-00250)
+
+<a id="AIR-04"></a>
+
+## AIR-04 · Referenz auf Kurzlüftungsregeln
+
+[AIR-04](gesamt.md#AIR-04) · [`WindowState.set_contact`](../../../custom_components/thermotwin/fallback_windows.py#L64) · [`WindowState.advance`](../../../custom_components/thermotwin/fallback_windows.py#L89)
+
+Keine eigene Prüfkante.
+
+<a id="AIR-05"></a>
+
+## AIR-05 · Referenz auf Langlüftungsregeln
+
+[AIR-05](gesamt.md#AIR-05) · [`RoomFallback.evaluate`](../../../custom_components/thermotwin/fallback.py#L112)
+
+Keine eigene Prüfkante.
+
+<a id="AIR-06"></a>
+
+## AIR-06 · Referenz auf die Lüftungserholung
+
+[AIR-06](gesamt.md#AIR-06) · [`WindowState.set_contact`](../../../custom_components/thermotwin/fallback_windows.py#L64) · [`WindowState.advance`](../../../custom_components/thermotwin/fallback_windows.py#L89)
+
+Keine eigene Prüfkante.
+
+<a id="AIR-07"></a>
+
+## AIR-07 · Voraussetzungen quantitativer Luftwechselmodelle
+
+[AIR-07](gesamt.md#AIR-07) · [`AirNetwork`](../../../custom_components/thermotwin/thermal_air.py#L145) · [`RoomVolume`](../../../custom_components/thermotwin/thermal_air.py#L29) · [`ThermalModel._network`](../../../custom_components/thermotwin/thermal_model.py#L590) · [`ThermalModel._tracer_balance`](../../../custom_components/thermotwin/thermal_model.py#L778)
+
+- direkt · [TEST-00511](nachweismatrix.md#TEST-00511)
+
+<a id="AIR-08"></a>
+
+## AIR-08 · Aussagegrenzen von Luftqualitätssensoren
+
+[AIR-08](gesamt.md#AIR-08) · [`AirAssist`](../../../custom_components/thermotwin/anticipation_air.py#L139)
+
+- direkt · [TEST-00250](nachweismatrix.md#TEST-00250)
+
+<a id="AIR-09"></a>
+
+## AIR-09 · Gültigkeit und Ruhezeiten von Hinweisen
+
+[AIR-09](gesamt.md#AIR-09) · [`AirAssist`](../../../custom_components/thermotwin/anticipation_air.py#L139)
+
+- direkt · [TEST-00251](nachweismatrix.md#TEST-00251)
+
+<a id="COM-01"></a>
+
+## COM-01 · Einheitliche Ableitung des Komfortbands
+
+[COM-01](gesamt.md#COM-01) · [`ProgramPoint`](../../../custom_components/thermotwin/configuration.py#L53) · [`Configuration.validate`](../../../custom_components/thermotwin/configuration.py#L142) · [`Band`](../../../custom_components/thermotwin/targets.py#L25)
+
+- direkt · [TEST-00067](nachweismatrix.md#TEST-00067)
+
+<a id="COM-02"></a>
+
+## COM-02 · Verbindliche Nominalfrist nach Komfortanstieg
+
+[COM-02](gesamt.md#COM-02) · [`comfort_score`](../../../custom_components/thermotwin/planner_objective.py#L114)
+
+- direkt · [TEST-00048](nachweismatrix.md#TEST-00048) · [TEST-00052](nachweismatrix.md#TEST-00052) · [TEST-00157](nachweismatrix.md#TEST-00157) · [TEST-00192](nachweismatrix.md#TEST-00192) · [TEST-00275](nachweismatrix.md#TEST-00275) · [TEST-00281](nachweismatrix.md#TEST-00281) · [TEST-00282](nachweismatrix.md#TEST-00282) · [TEST-00419](nachweismatrix.md#TEST-00419)
+
+<a id="COM-03"></a>
+
+## COM-03 · Obergrenze einschließlich Nachwärme
+
+[COM-03](gesamt.md#COM-03) · [`upper_violations`](../../../custom_components/thermotwin/planner_objective.py#L21) · [`unresolved_afterheat`](../../../custom_components/thermotwin/planner_objective.py#L81)
+
+- direkt · [TEST-00047](nachweismatrix.md#TEST-00047) · [TEST-00055](nachweismatrix.md#TEST-00055) · [TEST-00127](nachweismatrix.md#TEST-00127) · [TEST-00141](nachweismatrix.md#TEST-00141) · [TEST-00142](nachweismatrix.md#TEST-00142) · [TEST-00205](nachweismatrix.md#TEST-00205) · [TEST-00206](nachweismatrix.md#TEST-00206) · [TEST-00267](nachweismatrix.md#TEST-00267) · [TEST-00268](nachweismatrix.md#TEST-00268) · [TEST-00277](nachweismatrix.md#TEST-00277) · [TEST-00425](nachweismatrix.md#TEST-00425)
+
+<a id="COM-04"></a>
+
+## COM-04 · Aufgelöste Partyziele
+
+[COM-04](gesamt.md#COM-04) · [`TargetResolver.resolve`](../../../custom_components/thermotwin/targets.py#L290) · [`prepare_overrides`](../../../custom_components/thermotwin/targets.py#L150)
+
+- direkt · [TEST-00050](nachweismatrix.md#TEST-00050) · [TEST-00051](nachweismatrix.md#TEST-00051)
+
+<a id="COM-05"></a>
+
+## COM-05 · Vorausschauendes Auslaufen
+
+[COM-05](gesamt.md#COM-05) · [`storage`](../../../custom_components/thermotwin/planner_objective.py#L188)
+
+- direkt · [TEST-00192](nachweismatrix.md#TEST-00192)
+- thematisch · [TEST-00053](nachweismatrix.md#TEST-00053)
+
+<a id="COM-06"></a>
+
+## COM-06 · Grenzsprung und Migration absoluter Bänder
+
+[COM-06](gesamt.md#COM-06) · [`TargetResolver.resolve`](../../../custom_components/thermotwin/targets.py#L290) · [`prepare_overrides`](../../../custom_components/thermotwin/targets.py#L150)
+
+Keine eigene Prüfkante.
+
+<a id="REQ-COM-0100"></a>
+
+## REQ-COM-0100 · Rechtsseitiger Programm- und Ausnahmewechsel
+
+[REQ-COM-0100](gesamt.md#REQ-COM-0100) · [`TargetResolver.resolve`](../../../custom_components/thermotwin/targets.py#L290) · [`prepare_overrides`](../../../custom_components/thermotwin/targets.py#L150)
+
+- direkt · [TEST-00050](nachweismatrix.md#TEST-00050) · [TEST-00058](nachweismatrix.md#TEST-00058) · [TEST-00195](nachweismatrix.md#TEST-00195) · [TEST-00430](nachweismatrix.md#TEST-00430)
+
+<a id="REQ-COM-0101"></a>
+
+## REQ-COM-0101 · Passiver Übergang bei widersprüchlichen Grenzen
+
+[REQ-COM-0101](gesamt.md#REQ-COM-0101) · [`TargetResolver.resolve`](../../../custom_components/thermotwin/targets.py#L290) · [`prepare_overrides`](../../../custom_components/thermotwin/targets.py#L150)
+
+- direkt · [TEST-00277](nachweismatrix.md#TEST-00277)
+- thematisch · [TEST-00053](nachweismatrix.md#TEST-00053)
+
+<a id="REQ-COM-0102"></a>
+
+## REQ-COM-0102 · Atomare Migration absoluter Komfortgrenzen
+
+[REQ-COM-0102](gesamt.md#REQ-COM-0102) · [`Configuration.from_dict`](../../../custom_components/thermotwin/configuration.py#L121) · [`_absolute_band`](../../../custom_components/thermotwin/configuration.py#L303)
+
+- direkt · [TEST-00057](nachweismatrix.md#TEST-00057)
+
+<a id="VNT-01"></a>
+
+## VNT-01 · Raumweise Fensterepisode
+
+[VNT-01](gesamt.md#VNT-01) · [`WindowState.set_contact`](../../../custom_components/thermotwin/fallback_windows.py#L64) · [`WindowState.advance`](../../../custom_components/thermotwin/fallback_windows.py#L89)
+
+- direkt · [TEST-00132](nachweismatrix.md#TEST-00132) · [TEST-00133](nachweismatrix.md#TEST-00133) · [TEST-00420](nachweismatrix.md#TEST-00420) · [TEST-00421](nachweismatrix.md#TEST-00421) · [TEST-00422](nachweismatrix.md#TEST-00422)
+
+<a id="VNT-02"></a>
+
+## VNT-02 · Schattenverlauf bei Kurzlüftung
+
+[VNT-02](gesamt.md#VNT-02) · [`RoomFallback.evaluate`](../../../custom_components/thermotwin/fallback.py#L112)
+
+Keine eigene Prüfkante.
+
+<a id="REQ-COM-0103"></a>
+
+## REQ-COM-0103 · Heizanforderung ohne Kurzlüftungseinfluss
+
+[REQ-COM-0103](gesamt.md#REQ-COM-0103) · [`RoomFallback.evaluate`](../../../custom_components/thermotwin/fallback.py#L112) · [`ventilation_inputs`](../../../custom_components/thermotwin/planner_ventilation.py#L11)
+
+- direkt · [TEST-00138](nachweismatrix.md#TEST-00138) · [TEST-00278](nachweismatrix.md#TEST-00278) · [TEST-00279](nachweismatrix.md#TEST-00279) · [TEST-00280](nachweismatrix.md#TEST-00280) · [TEST-00424](nachweismatrix.md#TEST-00424) · [TEST-00425](nachweismatrix.md#TEST-00425)
+
+<a id="REQ-COM-0104"></a>
+
+## REQ-COM-0104 · Schattenverlauf im Raumgraphen
+
+[REQ-COM-0104](gesamt.md#REQ-COM-0104) · [`ventilation_inputs`](../../../custom_components/thermotwin/planner_ventilation.py#L11) · [`Timeline._without_openings`](../../../custom_components/thermotwin/planner_timeline.py#L135)
+
+- direkt · [TEST-00138](nachweismatrix.md#TEST-00138) · [TEST-00202](nachweismatrix.md#TEST-00202) · [TEST-00278](nachweismatrix.md#TEST-00278) · [TEST-00424](nachweismatrix.md#TEST-00424) · [TEST-00425](nachweismatrix.md#TEST-00425)
+
+<a id="REQ-COM-0105"></a>
+
+## REQ-COM-0105 · Kurzlüftungsbehandlung im lokalen Fallback
+
+[REQ-COM-0105](gesamt.md#REQ-COM-0105) · [`RoomFallback.evaluate`](../../../custom_components/thermotwin/fallback.py#L112)
+
+- direkt · [TEST-00139](nachweismatrix.md#TEST-00139) · [TEST-00140](nachweismatrix.md#TEST-00140) · [TEST-00141](nachweismatrix.md#TEST-00141)
+
+<a id="VNT-03"></a>
+
+## VNT-03 · Entprellter Übergang bei Schließung
+
+[VNT-03](gesamt.md#VNT-03) · [`WindowState.set_contact`](../../../custom_components/thermotwin/fallback_windows.py#L64) · [`WindowState.advance`](../../../custom_components/thermotwin/fallback_windows.py#L89)
+
+Keine eigene Prüfkante.
+
+<a id="REQ-COM-0106"></a>
+
+## REQ-COM-0106 · Schließentprellung an der letzten Flanke
+
+[REQ-COM-0106](gesamt.md#REQ-COM-0106) · [`WindowState.set_contact`](../../../custom_components/thermotwin/fallback_windows.py#L64) · [`WindowState.advance`](../../../custom_components/thermotwin/fallback_windows.py#L89)
+
+- direkt · [TEST-00132](nachweismatrix.md#TEST-00132) · [TEST-00134](nachweismatrix.md#TEST-00134) · [TEST-00135](nachweismatrix.md#TEST-00135) · [TEST-00255](nachweismatrix.md#TEST-00255) · [TEST-00420](nachweismatrix.md#TEST-00420) · [TEST-00421](nachweismatrix.md#TEST-00421) · [TEST-00422](nachweismatrix.md#TEST-00422) · [TEST-00423](nachweismatrix.md#TEST-00423)
+
+<a id="REQ-COM-0107"></a>
+
+## REQ-COM-0107 · Neustart und unsichere Fensterhistorie
+
+[REQ-COM-0107](gesamt.md#REQ-COM-0107) · [`WindowState.restore`](../../../custom_components/thermotwin/fallback_windows.py#L137) · [`WindowState.has_unknown_contact`](../../../custom_components/thermotwin/fallback_windows.py#L49)
+
+- direkt · [TEST-00014](nachweismatrix.md#TEST-00014) · [TEST-00015](nachweismatrix.md#TEST-00015) · [TEST-00132](nachweismatrix.md#TEST-00132) · [TEST-00136](nachweismatrix.md#TEST-00136) · [TEST-00137](nachweismatrix.md#TEST-00137) · [TEST-00146](nachweismatrix.md#TEST-00146) · [TEST-00420](nachweismatrix.md#TEST-00420) · [TEST-00421](nachweismatrix.md#TEST-00421) · [TEST-00422](nachweismatrix.md#TEST-00422) · [TEST-00427](nachweismatrix.md#TEST-00427)
+
+<a id="REQ-COM-0108"></a>
+
+## REQ-COM-0108 · Konfigurierbare Entprellzeiten
+
+[REQ-COM-0108](gesamt.md#REQ-COM-0108) · [`WindowState.advance`](../../../custom_components/thermotwin/fallback_windows.py#L89) · [`_Contact.advance`](../../../custom_components/thermotwin/fallback_windows.py#L21)
+
+- direkt · [TEST-00132](nachweismatrix.md#TEST-00132) · [TEST-00420](nachweismatrix.md#TEST-00420)
+
+<a id="VNT-04"></a>
+
+## VNT-04 · Relative Absenkung bei Langlüftung
+
+[VNT-04](gesamt.md#VNT-04) · [`RoomFallback.evaluate`](../../../custom_components/thermotwin/fallback.py#L112)
+
+- direkt · [TEST-00085](nachweismatrix.md#TEST-00085) · [TEST-00138](nachweismatrix.md#TEST-00138) · [TEST-00144](nachweismatrix.md#TEST-00144) · [TEST-00279](nachweismatrix.md#TEST-00279) · [TEST-00422](nachweismatrix.md#TEST-00422) · [TEST-00424](nachweismatrix.md#TEST-00424)
+
+<a id="VNT-05"></a>
+
+## VNT-05 · Begrenzte Erholung nach Lüftung
+
+[VNT-05](gesamt.md#VNT-05) · [`RoomFallback.evaluate`](../../../custom_components/thermotwin/fallback.py#L112)
+
+- direkt · [TEST-00144](nachweismatrix.md#TEST-00144) · [TEST-00193](nachweismatrix.md#TEST-00193)
+
+<a id="VNT-06"></a>
+
+## VNT-06 · Vollständige Lüftungsauswertung
+
+[VNT-06](gesamt.md#VNT-06) · [`RegimeHistory`](../../../custom_components/thermotwin/fallback_reporting.py#L9)
+
+- direkt · [TEST-00147](nachweismatrix.md#TEST-00147) · [TEST-00148](nachweismatrix.md#TEST-00148) · [TEST-00202](nachweismatrix.md#TEST-00202)
+
+<a id="DAT-01"></a>
+
+## DAT-01 · Normierte Messereignisse
+
+[DAT-01](gesamt.md#DAT-01) · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L473) · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L650)
+
+- CI · [CHECK-0004](nachweismatrix.md#CHECK-0004)
+
+<a id="REQ-DAT-0100"></a>
+
+## REQ-DAT-0100 · Normalisiertes Ereignisschema
+
+[REQ-DAT-0100](gesamt.md#REQ-DAT-0100) · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L473) · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L650)
+
+- direkt · [TEST-00092](nachweismatrix.md#TEST-00092) · [TEST-00334](nachweismatrix.md#TEST-00334) · [TEST-00336](nachweismatrix.md#TEST-00336) · [TEST-00339](nachweismatrix.md#TEST-00339) · [TEST-00341](nachweismatrix.md#TEST-00341) · [TEST-00344](nachweismatrix.md#TEST-00344)
+
+<a id="REQ-DAT-0101"></a>
+
+## REQ-DAT-0101 · Unveränderte Rohmessung
+
+[REQ-DAT-0101](gesamt.md#REQ-DAT-0101) · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L473) · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L650)
+
+- direkt · [TEST-00339](nachweismatrix.md#TEST-00339) · [TEST-00341](nachweismatrix.md#TEST-00341) · [TEST-00346](nachweismatrix.md#TEST-00346)
+
+<a id="REQ-DAT-0102"></a>
+
+## REQ-DAT-0102 · Einheiten und Messart je Messgröße
+
+[REQ-DAT-0102](gesamt.md#REQ-DAT-0102) · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L473) · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L650)
+
+- direkt · [TEST-00027](nachweismatrix.md#TEST-00027) · [TEST-00333](nachweismatrix.md#TEST-00333) · [TEST-00377](nachweismatrix.md#TEST-00377) · [TEST-00409](nachweismatrix.md#TEST-00409)
+
+<a id="DAT-02"></a>
+
+## DAT-02 · Unbekannte Werte und ruhende Kontakte
+
+[DAT-02](gesamt.md#DAT-02) · [`build_quality_report`](../../../custom_components/thermotwin/observe_quality.py#L1068)
+
+- direkt · [TEST-00028](nachweismatrix.md#TEST-00028) · [TEST-00031](nachweismatrix.md#TEST-00031) · [TEST-00032](nachweismatrix.md#TEST-00032) · [TEST-00036](nachweismatrix.md#TEST-00036) · [TEST-00044](nachweismatrix.md#TEST-00044) · [TEST-00070](nachweismatrix.md#TEST-00070) · [TEST-00136](nachweismatrix.md#TEST-00136) · [TEST-00209](nachweismatrix.md#TEST-00209) · [TEST-00318](nachweismatrix.md#TEST-00318) · [TEST-00319](nachweismatrix.md#TEST-00319) · [TEST-00335](nachweismatrix.md#TEST-00335) · [TEST-00346](nachweismatrix.md#TEST-00346) · [TEST-00383](nachweismatrix.md#TEST-00383) · [TEST-00384](nachweismatrix.md#TEST-00384) · [TEST-00385](nachweismatrix.md#TEST-00385) · [TEST-00387](nachweismatrix.md#TEST-00387) · [TEST-00390](nachweismatrix.md#TEST-00390) · [TEST-00393](nachweismatrix.md#TEST-00393) · [TEST-00408](nachweismatrix.md#TEST-00408)
+
+<a id="DAT-03"></a>
+
+## DAT-03 · Frischebewertung und Ausfallzeit
+
+[DAT-03](gesamt.md#DAT-03) · [`build_quality_report`](../../../custom_components/thermotwin/observe_quality.py#L1068)
+
+- direkt · [TEST-00001](nachweismatrix.md#TEST-00001) · [TEST-00322](nachweismatrix.md#TEST-00322) · [TEST-00330](nachweismatrix.md#TEST-00330) · [TEST-00336](nachweismatrix.md#TEST-00336) · [TEST-00338](nachweismatrix.md#TEST-00338) · [TEST-00352](nachweismatrix.md#TEST-00352) · [TEST-00355](nachweismatrix.md#TEST-00355) · [TEST-00392](nachweismatrix.md#TEST-00392)
+
+<a id="DAT-04"></a>
+
+## DAT-04 · Robuste Temperaturfusion
+
+[DAT-04](gesamt.md#DAT-04) · [`fuse_temperatures`](../../../custom_components/thermotwin/observe_quality.py#L872)
+
+- direkt · [TEST-00323](nachweismatrix.md#TEST-00323)
+
+<a id="HIS-01"></a>
+
+## HIS-01 · Automatische Historieninventur
+
+[HIS-01](gesamt.md#HIS-01) · [`ObserveStore.record_inventory`](../../../custom_components/thermotwin/observe_store.py#L639) · [`import_history`](../../../scripts/history_import.py#L157)
+
+- direkt · [TEST-00351](nachweismatrix.md#TEST-00351)
+
+<a id="HIS-02"></a>
+
+## HIS-02 · Fortsetzbarer Historienadapter
+
+[HIS-02](gesamt.md#HIS-02) · [`ObserveStore.record_inventory`](../../../custom_components/thermotwin/observe_store.py#L639) · [`import_history`](../../../scripts/history_import.py#L157)
+
+- direkt · [TEST-00028](nachweismatrix.md#TEST-00028) · [TEST-00345](nachweismatrix.md#TEST-00345) · [TEST-00346](nachweismatrix.md#TEST-00346) · [TEST-00349](nachweismatrix.md#TEST-00349) · [TEST-00351](nachweismatrix.md#TEST-00351)
+- thematisch · [TEST-00034](nachweismatrix.md#TEST-00034)
+
+<a id="HIS-03"></a>
+
+## HIS-03 · Datenabdeckung und Historienbefund
+
+[HIS-03](gesamt.md#HIS-03) · [`build_quality_report`](../../../custom_components/thermotwin/observe_quality.py#L1068)
+
+- direkt · [TEST-00321](nachweismatrix.md#TEST-00321) · [TEST-00325](nachweismatrix.md#TEST-00325) · [TEST-00338](nachweismatrix.md#TEST-00338)
+
+<a id="HIS-04"></a>
+
+## HIS-04 · Wiederholbarer ereignistreuer Import
+
+[HIS-04](gesamt.md#HIS-04) · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L473) · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L650)
+
+- direkt · [TEST-00028](nachweismatrix.md#TEST-00028) · [TEST-00035](nachweismatrix.md#TEST-00035) · [TEST-00037](nachweismatrix.md#TEST-00037) · [TEST-00040](nachweismatrix.md#TEST-00040) · [TEST-00041](nachweismatrix.md#TEST-00041) · [TEST-00043](nachweismatrix.md#TEST-00043) · [TEST-00324](nachweismatrix.md#TEST-00324) · [TEST-00339](nachweismatrix.md#TEST-00339) · [TEST-00340](nachweismatrix.md#TEST-00340) · [TEST-00341](nachweismatrix.md#TEST-00341) · [TEST-00345](nachweismatrix.md#TEST-00345)
+
+<a id="HIS-05"></a>
+
+## HIS-05 · Minutenintervalle und Schaltlaufzeiten
+
+[HIS-05](gesamt.md#HIS-05) · [`ObserveStore.raw_event`](../../../custom_components/thermotwin/observe_store.py#L611)
+
+- direkt · [TEST-00069](nachweismatrix.md#TEST-00069) · [TEST-00256](nachweismatrix.md#TEST-00256) · [TEST-00318](nachweismatrix.md#TEST-00318) · [TEST-00319](nachweismatrix.md#TEST-00319) · [TEST-00320](nachweismatrix.md#TEST-00320) · [TEST-00321](nachweismatrix.md#TEST-00321) · [TEST-00324](nachweismatrix.md#TEST-00324) · [TEST-00332](nachweismatrix.md#TEST-00332) · [TEST-00383](nachweismatrix.md#TEST-00383)
+
+<a id="HIS-06"></a>
+
+## HIS-06 · Vorzustand und Interpolationsgrenzen
+
+[HIS-06](gesamt.md#HIS-06) · [`ObserveStore.report_inputs`](../../../custom_components/thermotwin/observe_store.py#L753)
+
+- CI · [CHECK-0004](nachweismatrix.md#CHECK-0004)
+- direkt · [TEST-00029](nachweismatrix.md#TEST-00029) · [TEST-00030](nachweismatrix.md#TEST-00030) · [TEST-00031](nachweismatrix.md#TEST-00031) · [TEST-00035](nachweismatrix.md#TEST-00035) · [TEST-00036](nachweismatrix.md#TEST-00036) · [TEST-00038](nachweismatrix.md#TEST-00038) · [TEST-00039](nachweismatrix.md#TEST-00039) · [TEST-00044](nachweismatrix.md#TEST-00044) · [TEST-00166](nachweismatrix.md#TEST-00166) · [TEST-00167](nachweismatrix.md#TEST-00167) · [TEST-00315](nachweismatrix.md#TEST-00315) · [TEST-00316](nachweismatrix.md#TEST-00316) · [TEST-00322](nachweismatrix.md#TEST-00322) · [TEST-00328](nachweismatrix.md#TEST-00328) · [TEST-00331](nachweismatrix.md#TEST-00331) · [TEST-00335](nachweismatrix.md#TEST-00335) · [TEST-00342](nachweismatrix.md#TEST-00342) · [TEST-00345](nachweismatrix.md#TEST-00345) · [TEST-00351](nachweismatrix.md#TEST-00351) · [TEST-00387](nachweismatrix.md#TEST-00387)
+- thematisch · [TEST-00033](nachweismatrix.md#TEST-00033)
+
+<a id="HIS-07"></a>
+
+## HIS-07 · Zeitgerechte Wetterdaten für Rücktests
+
+[HIS-07](gesamt.md#HIS-07) · [`ForecastArchive.as_of`](../../../custom_components/thermotwin/observe_forecast.py#L141)
+
+- direkt · [TEST-00074](nachweismatrix.md#TEST-00074) · [TEST-00164](nachweismatrix.md#TEST-00164) · [TEST-00213](nachweismatrix.md#TEST-00213) · [TEST-00327](nachweismatrix.md#TEST-00327)
+
+<a id="HIS-08"></a>
+
+## HIS-08 · Datenlieferung und gebundene Voraussetzungen
+
+[HIS-08](gesamt.md#HIS-08) · [`export_report`](../../../scripts/observe_report.py#L118)
+
+- direkt · [TEST-00329](nachweismatrix.md#TEST-00329)
+
+<a id="MOD-01"></a>
+
+## MOD-01 · Raum-, Boden- und Speicherzustände
+
+[MOD-01](gesamt.md#MOD-01) · [`ThermalState`](../../../custom_components/thermotwin/thermal_model.py#L191) · [`FloorThermal`](../../../custom_components/thermotwin/thermal_model.py#L87) · [`slab_balance`](../../../custom_components/thermotwin/room_thermal.py#L72) · [`storage_features`](../../../custom_components/thermotwin/room_thermal.py#L94) · [`thermal_features`](../../../custom_components/thermotwin/room_thermal.py#L106)
+
+- direkt · [TEST-00172](nachweismatrix.md#TEST-00172)
+- thematisch · [TEST-00516](nachweismatrix.md#TEST-00516)
+
+<a id="MOD-02"></a>
+
+## MOD-02 · Bauliche und luftgetragene Kopplung
+
+[MOD-02](gesamt.md#MOD-02) · [`RoomLink`](../../../custom_components/thermotwin/thermal_air.py#L61) · [`resolve_network`](../../../custom_components/thermotwin/thermal_air.py#L155) · [`ThermalModel._network`](../../../custom_components/thermotwin/thermal_model.py#L590)
+
+- direkt · [TEST-00505](nachweismatrix.md#TEST-00505)
+
+<a id="MOD-03"></a>
+
+## MOD-03 · Getrennte thermische Randbedingungen
+
+[MOD-03](gesamt.md#MOD-03) · [`ThermalBoundary`](../../../custom_components/thermotwin/thermal_model.py#L101)
+
+- direkt · [TEST-00173](nachweismatrix.md#TEST-00173)
+
+<a id="MOD-04"></a>
+
+## MOD-04 · Gemeinsamer Zustand gekoppelter Kreise
+
+[MOD-04](gesamt.md#MOD-04) · [`ThermalState`](../../../custom_components/thermotwin/thermal_model.py#L191) · [`FloorThermal`](../../../custom_components/thermotwin/thermal_model.py#L87) · [`default_model`](../../../custom_components/thermotwin/thermal_model.py#L1011) · [`ThermalModel._water_load`](../../../custom_components/thermotwin/thermal_model.py#L811)
+
+- direkt · [TEST-00506](nachweismatrix.md#TEST-00506)
+
+<a id="MOD-05"></a>
+
+## MOD-05 · Solare Wärmegewinne
+
+[MOD-05](gesamt.md#MOD-05) · [`SolarGain`](../../../custom_components/thermotwin/thermal_model.py#L45)
+
+- direkt · [TEST-00173](nachweismatrix.md#TEST-00173)
+
+<a id="PHY-01"></a>
+
+## PHY-01 · Passive Wärmebilanz
+
+[PHY-01](gesamt.md#PHY-01) · [`ThermalModel.advance`](../../../custom_components/thermotwin/thermal_model.py#L841)
+
+- direkt · [TEST-00170](nachweismatrix.md#TEST-00170) · [TEST-00173](nachweismatrix.md#TEST-00173)
+
+<a id="PHY-02"></a>
+
+## PHY-02 · Stabile ereignisgetriebene Integration
+
+[PHY-02](gesamt.md#PHY-02) · [`LinearBalance`](../../../custom_components/thermotwin/thermal_solver.py#L41)
+
+- direkt · [TEST-00170](nachweismatrix.md#TEST-00170) · [TEST-00171](nachweismatrix.md#TEST-00171)
+
+<a id="PHY-03"></a>
+
+## PHY-03 · Zustands- und Beobachtungsmodell
+
+[PHY-03](gesamt.md#PHY-03) · [`ThermalModel.advance`](../../../custom_components/thermotwin/thermal_model.py#L841) · [`ThermalModel.observation`](../../../custom_components/thermotwin/thermal_model.py#L580)
+
+- direkt · [TEST-00507](nachweismatrix.md#TEST-00507)
+
+<a id="PHY-04"></a>
+
+## PHY-04 · Unbekannter absoluter Energiemaßstab
+
+[PHY-04](gesamt.md#PHY-04) · [`EnergyCalibration`](../../../custom_components/thermotwin/thermal_model.py#L276) · [`floor_input_proxy`](../../../custom_components/thermotwin/energy.py#L15)
+
+- direkt · [TEST-00172](nachweismatrix.md#TEST-00172)
+
+<a id="WAT-01"></a>
+
+## WAT-01 · Mechanische Ventilöffnung
+
+[WAT-01](gesamt.md#WAT-01) · [`Sequencer.step`](../../../custom_components/thermotwin/actuation.py#L1320) · [`HeatingCircuit`](../../../custom_components/thermotwin/thermal_water.py#L30)
+
+- direkt · [TEST-00174](nachweismatrix.md#TEST-00174)
+
+<a id="WAT-02"></a>
+
+## WAT-02 · Wärmeübergang mit und ohne Durchflussmessung
+
+[WAT-02](gesamt.md#WAT-02) · [`HeatingCircuit`](../../../custom_components/thermotwin/thermal_water.py#L30) · [`allocate_flows`](../../../custom_components/thermotwin/thermal_water.py#L109)
+
+- direkt · [TEST-00171](nachweismatrix.md#TEST-00171) · [TEST-00174](nachweismatrix.md#TEST-00174) · [TEST-00292](nachweismatrix.md#TEST-00292)
+- thematisch · [TEST-00176](nachweismatrix.md#TEST-00176)
+
+<a id="WAT-03"></a>
+
+## WAT-03 · Verteilung der Kreiswärme
+
+[WAT-03](gesamt.md#WAT-03) · [`HeatingCircuit`](../../../custom_components/thermotwin/thermal_water.py#L30) · [`allocate_flows`](../../../custom_components/thermotwin/thermal_water.py#L109)
+
+- direkt · [TEST-00171](nachweismatrix.md#TEST-00171) · [TEST-00174](nachweismatrix.md#TEST-00174)
+
+<a id="WAT-04"></a>
+
+## WAT-04 · Rücklauf bei Pumpenstillstand
+
+[WAT-04](gesamt.md#WAT-04) · [`PipeSensor`](../../../custom_components/thermotwin/thermal_water.py#L13) · [`pipe_step`](../../../custom_components/thermotwin/thermal_water.py#L148) · [`NaturalCirculation`](../../../custom_components/thermotwin/thermal_water.py#L91) · [`ThermalModel._network`](../../../custom_components/thermotwin/thermal_model.py#L590)
+
+- direkt · [TEST-00508](nachweismatrix.md#TEST-00508)
+
+<a id="WAT-05"></a>
+
+## WAT-05 · Beobachtungsmodell für Anlegefühler
+
+[WAT-05](gesamt.md#WAT-05) · [`PipeSensor`](../../../custom_components/thermotwin/thermal_water.py#L13) · [`pipe_step`](../../../custom_components/thermotwin/thermal_water.py#L148)
+
+- direkt · [TEST-00175](nachweismatrix.md#TEST-00175)
+
+<a id="WAT-06"></a>
+
+## WAT-06 · Manueller Sollwert und Vorlaufmessung
+
+[WAT-06](gesamt.md#WAT-06) · [`ThermalDisturbances`](../../../custom_components/thermotwin/thermal_model.py#L121) · [`ThermalModel._network`](../../../custom_components/thermotwin/thermal_model.py#L590) · [`ThermalModel.advance`](../../../custom_components/thermotwin/thermal_model.py#L841)
+
+- direkt · [TEST-00003](nachweismatrix.md#TEST-00003) · [TEST-00162](nachweismatrix.md#TEST-00162) · [TEST-00175](nachweismatrix.md#TEST-00175) · [TEST-00199](nachweismatrix.md#TEST-00199) · [TEST-00292](nachweismatrix.md#TEST-00292) · [TEST-00509](nachweismatrix.md#TEST-00509)
+- extern · [CHECK-0017](nachweismatrix.md#CHECK-0017)
+
+<a id="IDN-01"></a>
+
+## IDN-01 · Identifizierbarkeit von Parametergruppen
+
+[IDN-01](gesamt.md#IDN-01) · [`fit_group_effects`](../../../custom_components/thermotwin/model_identification.py#L217)
+
+- direkt · [TEST-00158](nachweismatrix.md#TEST-00158) · [TEST-00160](nachweismatrix.md#TEST-00160) · [TEST-00215](nachweismatrix.md#TEST-00215) · [TEST-00224](nachweismatrix.md#TEST-00224)
+
+<a id="IDN-02"></a>
+
+## IDN-02 · Begründete Modellverfeinerung
+
+[IDN-02](gesamt.md#IDN-02) · [`compare_model_structure`](../../../custom_components/thermotwin/model_identification.py#L450)
+
+- direkt · [TEST-00227](nachweismatrix.md#TEST-00227)
+
+<a id="IDN-03"></a>
+
+## IDN-03 · Nachvollziehbare und fixierbare Prioren
+
+[IDN-03](gesamt.md#IDN-03) · [`resolve_priors`](../../../custom_components/thermotwin/model_identification.py#L36)
+
+- direkt · [TEST-00159](nachweismatrix.md#TEST-00159)
+
+<a id="IDN-04"></a>
+
+## IDN-04 · Unterscheidung von Mess- und Strukturänderungen
+
+[IDN-04](gesamt.md#IDN-04) · [`ThermalObserver._diagnose`](../../../custom_components/thermotwin/model_observer.py#L274)
+
+- direkt · [TEST-00162](nachweismatrix.md#TEST-00162)
+
+<a id="IDN-05"></a>
+
+## IDN-05 · Ausgewiesener Gültigkeitsbereich
+
+[IDN-05](gesamt.md#IDN-05) · [`thermal_operating_range`](../../../custom_components/thermotwin/model_identification.py#L390) · [`operating_support`](../../../custom_components/thermotwin/model_identification.py#L411) · [`screen_thermal_scenarios`](../../../custom_components/thermotwin/model_identification.py#L437) · [`synthetic_identification_report`](../../../custom_components/thermotwin/model_identification.py#L513)
+
+- direkt · [TEST-00518](nachweismatrix.md#TEST-00518)
+
+<a id="MAT-01"></a>
+
+## MAT-01 · Raumgraph mit bekannten und unbekannten Beziehungen
+
+[MAT-01](gesamt.md#MAT-01) · [`RoomLink`](../../../custom_components/thermotwin/thermal_air.py#L61) · [`resolve_network`](../../../custom_components/thermotwin/thermal_air.py#L155)
+
+- direkt · [TEST-00370](nachweismatrix.md#TEST-00370)
+
+<a id="MAT-02"></a>
+
+## MAT-02 · Wärmeleitung und Luftmassenbilanz
+
+[MAT-02](gesamt.md#MAT-02) · [`LinearBalance`](../../../custom_components/thermotwin/thermal_solver.py#L41)
+
+- direkt · [TEST-00178](nachweismatrix.md#TEST-00178) · [TEST-00179](nachweismatrix.md#TEST-00179) · [TEST-00180](nachweismatrix.md#TEST-00180) · [TEST-00191](nachweismatrix.md#TEST-00191)
+
+<a id="MAT-03"></a>
+
+## MAT-03 · Wärme- und CO₂-Transport
+
+[MAT-03](gesamt.md#MAT-03) · [`AirNetwork`](../../../custom_components/thermotwin/thermal_air.py#L145)
+
+- direkt · [TEST-00178](nachweismatrix.md#TEST-00178) · [TEST-00179](nachweismatrix.md#TEST-00179)
+
+<a id="MAT-04"></a>
+
+## MAT-04 · Volumen und Gültigkeit der Luftwechselrechnung
+
+[MAT-04](gesamt.md#MAT-04) · [`RoomVolume.from_geometry`](../../../custom_components/thermotwin/thermal_air.py#L35)
+
+- direkt · [TEST-00003](nachweismatrix.md#TEST-00003) · [TEST-00181](nachweismatrix.md#TEST-00181) · [TEST-00183](nachweismatrix.md#TEST-00183) · [TEST-00188](nachweismatrix.md#TEST-00188)
+
+<a id="MAT-05"></a>
+
+## MAT-05 · Türstellung und optionale Luftzone
+
+[MAT-05](gesamt.md#MAT-05) · [`RoomLink`](../../../custom_components/thermotwin/thermal_air.py#L61) · [`resolve_network`](../../../custom_components/thermotwin/thermal_air.py#L155)
+
+- direkt · [TEST-00181](nachweismatrix.md#TEST-00181) · [TEST-00188](nachweismatrix.md#TEST-00188)
+
+<a id="MAT-06"></a>
+
+## MAT-06 · Voraussetzungen für Querlüftung
+
+[MAT-06](gesamt.md#MAT-06) · [`reachable`](../../../custom_components/thermotwin/thermal_air.py#L216)
+
+- direkt · [TEST-00179](nachweismatrix.md#TEST-00179) · [TEST-00182](nachweismatrix.md#TEST-00182) · [TEST-00183](nachweismatrix.md#TEST-00183) · [TEST-00191](nachweismatrix.md#TEST-00191)
+
+<a id="SET-01"></a>
+
+## SET-01 · Geführte Anlagenzuordnung
+
+[SET-01](gesamt.md#SET-01) · [`SimulationConfigFlow.async_step_user`](../../../custom_components/thermotwin/config_flow.py#L48) · [`ThermoTwinPanel.topology`](../../../custom_components/thermotwin/frontend/heating-panel.js#L2894)
+
+Keine eigene Prüfkante.
+
+<a id="SET-02"></a>
+
+## SET-02 · Installierbares Konfigurationsprofil
+
+[SET-02](gesamt.md#SET-02) · [`synthetic_profile`](../../../custom_components/thermotwin/profiles.py#L308)
+
+Keine eigene Prüfkante.
+
+<a id="SET-03"></a>
+
+## SET-03 · Aktorfreier Erstfit
+
+[SET-03](gesamt.md#SET-03) · [`LiveObserver.async_start`](../../../custom_components/thermotwin/observe_live.py#L101) · [`replay_observer`](../../../custom_components/thermotwin/model_observer_replay.py#L270)
+
+- direkt · [TEST-00196](nachweismatrix.md#TEST-00196) · [TEST-00201](nachweismatrix.md#TEST-00201) · [TEST-00326](nachweismatrix.md#TEST-00326)
+
+<a id="SET-04"></a>
+
+## SET-04 · Geführter Aktortest
+
+[SET-04](gesamt.md#SET-04) · [`Sequencer.qualify`](../../../custom_components/thermotwin/actuation.py#L1402)
+
+- direkt · [TEST-00002](nachweismatrix.md#TEST-00002) · [TEST-00106](nachweismatrix.md#TEST-00106)
+
+<a id="SET-05"></a>
+
+## SET-05 · Begrenzter Lernversuchsmodus
+
+[SET-05](gesamt.md#SET-05) · [`LearningTrial.start`](../../../custom_components/thermotwin/model_trial.py#L131) · [`LearningTrial.check`](../../../custom_components/thermotwin/model_trial.py#L166)
+
+- CI · [CHECK-0006](nachweismatrix.md#CHECK-0006)
+- direkt · [TEST-00003](nachweismatrix.md#TEST-00003) · [TEST-00076](nachweismatrix.md#TEST-00076) · [TEST-00077](nachweismatrix.md#TEST-00077) · [TEST-00197](nachweismatrix.md#TEST-00197) · [TEST-00198](nachweismatrix.md#TEST-00198) · [TEST-00205](nachweismatrix.md#TEST-00205) · [TEST-00206](nachweismatrix.md#TEST-00206) · [TEST-00228](nachweismatrix.md#TEST-00228) · [TEST-00229](nachweismatrix.md#TEST-00229)
+
+<a id="SET-06"></a>
+
+## SET-06 · Identifizierbare Heizversuche
+
+[SET-06](gesamt.md#SET-06) · [`LearningTrial.start`](../../../custom_components/thermotwin/model_trial.py#L131) · [`LearningTrial.check`](../../../custom_components/thermotwin/model_trial.py#L166)
+
+- direkt · [TEST-00199](nachweismatrix.md#TEST-00199) · [TEST-00200](nachweismatrix.md#TEST-00200) · [TEST-00203](nachweismatrix.md#TEST-00203) · [TEST-00204](nachweismatrix.md#TEST-00204) · [TEST-00207](nachweismatrix.md#TEST-00207)
+
+<a id="SET-07"></a>
+
+## SET-07 · Dokumentierte Übergabe an die aktive Steuerung
+
+[SET-07](gesamt.md#SET-07) · [`handover_checks`](../../../scripts/pilot_report.py#L108) · [`evaluate_site`](../../../scripts/pilot_report.py#L157) · [`prepare_handover`](../../../custom_components/thermotwin/virtual_handover.py#L59) · [`verify_bindings`](../../../custom_components/thermotwin/virtual_handover.py#L7) · [`outage_trial`](../../../custom_components/thermotwin/virtual_handover.py#L41) · [`Simulation.control_action`](../../../custom_components/thermotwin/simulation.py#L485)
+
+- CI · [CHECK-0009](nachweismatrix.md#CHECK-0009)
+- direkt · [TEST-00124](nachweismatrix.md#TEST-00124) · [TEST-00298](nachweismatrix.md#TEST-00298) · [TEST-00300](nachweismatrix.md#TEST-00300) · [TEST-00301](nachweismatrix.md#TEST-00301) · [TEST-00478](nachweismatrix.md#TEST-00478) · [TEST-00501](nachweismatrix.md#TEST-00501) · [TEST-00502](nachweismatrix.md#TEST-00502)
+- extern · [CHECK-0016](nachweismatrix.md#CHECK-0016)
+
+<a id="API-01"></a>
+
+## API-01 · Versionierte lokale JSON-API
+
+[API-01](gesamt.md#API-01) · [`PlanningView`](../../../custom_components/thermotwin/planning_api.py#L117) · [`request_header`](../../../custom_components/thermotwin/compute/protocol.py#L56)
+
+Keine eigene Prüfkante.
+
+<a id="REQ-OPS-0100"></a>
+
+## REQ-OPS-0100 · Version, Anfrageidentität und Werteformat
+
+[REQ-OPS-0100](gesamt.md#REQ-OPS-0100) · [`PlanningView.handle`](../../../custom_components/thermotwin/planning_api.py#L127) · [`request_header`](../../../custom_components/thermotwin/compute/protocol.py#L56)
+
+- direkt · [TEST-00092](nachweismatrix.md#TEST-00092)
+
+<a id="REQ-OPS-0101"></a>
+
+## REQ-OPS-0101 · Dienststatus und Beobachtungsannahme
+
+[REQ-OPS-0101](gesamt.md#REQ-OPS-0101) · [`ComputeHandler.do_GET`](../../../custom_components/thermotwin/compute/server.py#L134) · [`ComputeHandler.do_POST`](../../../custom_components/thermotwin/compute/server.py#L154) · [`PlanningService.import_events`](../../../custom_components/thermotwin/planner_service.py#L92)
+
+- direkt · [TEST-00092](nachweismatrix.md#TEST-00092)
+
+<a id="REQ-OPS-0102"></a>
+
+## REQ-OPS-0102 · Konfiguration und Plananfrage
+
+[REQ-OPS-0102](gesamt.md#REQ-OPS-0102) · [`PlanningView.handle`](../../../custom_components/thermotwin/planning_api.py#L127) · [`ComputeHandler.do_POST`](../../../custom_components/thermotwin/compute/server.py#L154)
+
+- direkt · [TEST-00092](nachweismatrix.md#TEST-00092)
+
+<a id="REQ-OPS-0103"></a>
+
+## REQ-OPS-0103 · Trainingsaufträge und Modellwechsel
+
+[REQ-OPS-0103](gesamt.md#REQ-OPS-0103) · [`training_job`](../../../custom_components/thermotwin/planning_api.py#L23) · [`ComputeServer.run_job`](../../../custom_components/thermotwin/compute/server.py#L54) · [`LearningRegistry.promote`](../../../custom_components/thermotwin/learning_registry.py#L390)
+
+Keine eigene Prüfkante.
+
+<a id="API-02"></a>
+
+## API-02 · Vollständiger und zeitgültiger Plan
+
+[API-02](gesamt.md#API-02) · [`PlannerResult`](../../../custom_components/thermotwin/planner_types.py#L70) · [`Sequencer.submit_plan`](../../../custom_components/thermotwin/actuation.py#L950)
+
+Keine eigene Prüfkante.
+
+<a id="API-03"></a>
+
+## API-03 · Aktorabsichten auf logischen IDs
+
+[API-03](gesamt.md#API-03) · [`PlannerResult`](../../../custom_components/thermotwin/planner_types.py#L70) · [`Sequencer.submit_plan`](../../../custom_components/thermotwin/actuation.py#L950)
+
+- direkt · [TEST-00266](nachweismatrix.md#TEST-00266)
+
+<a id="API-04"></a>
+
+## API-04 · Authentifizierter Dienst und geheime Zugangsdaten
+
+[API-04](gesamt.md#API-04) · [`ComputeHandler._authorize`](../../../custom_components/thermotwin/compute/server.py#L120)
+
+- CI · [CHECK-0013](nachweismatrix.md#CHECK-0013)
+- direkt · [TEST-00092](nachweismatrix.md#TEST-00092)
+
+<a id="API-05"></a>
+
+## API-05 · Versionskonflikte und Auftragsabbruch
+
+[API-05](gesamt.md#API-05) · [`SimulationRuntime.async_configure`](../../../custom_components/thermotwin/runtime.py#L253)
+
+- direkt · [TEST-00092](nachweismatrix.md#TEST-00092) · [TEST-00218](nachweismatrix.md#TEST-00218) · [TEST-00248](nachweismatrix.md#TEST-00248) · [TEST-00249](nachweismatrix.md#TEST-00249)
+
+<a id="UI-01"></a>
+
+## UI-01 · Einrichtung über Home Assistant
+
+[UI-01](gesamt.md#UI-01) · [`SimulationConfigFlow.async_step_user`](../../../custom_components/thermotwin/config_flow.py#L48) · [`ThermoTwinPanel.topology`](../../../custom_components/thermotwin/frontend/heating-panel.js#L2894)
+
+- CI · [CHECK-0002](nachweismatrix.md#CHECK-0002)
+- direkt · [TEST-00064](nachweismatrix.md#TEST-00064)
+- manuell · [CHECK-0014](nachweismatrix.md#CHECK-0014)
+
+<a id="UI-02"></a>
+
+## UI-02 · Entitäten und Aktionen
+
+[UI-02](gesamt.md#UI-02) · [`VirtualProgram`](../../../custom_components/thermotwin/select.py#L44) · [`VirtualPumpMode`](../../../custom_components/thermotwin/select.py#L88)
+
+- direkt · [TEST-00065](nachweismatrix.md#TEST-00065)
+
+<a id="UI-03"></a>
+
+## UI-03 · Verhalten der Bedienaktionen
+
+[UI-03](gesamt.md#UI-03) · [`Override`](../../../custom_components/thermotwin/configuration.py#L91) · [`OverrideTarget`](../../../custom_components/thermotwin/configuration.py#L74)
+
+Keine eigene Prüfkante.
+
+<a id="REQ-OPS-0104"></a>
+
+## REQ-OPS-0104 · Bedienaktion für Ausnahmen
+
+[REQ-OPS-0104](gesamt.md#REQ-OPS-0104) · [`ThermoTwinPanel.overrides`](../../../custom_components/thermotwin/frontend/heating-panel.js#L3052) · [`ThermoTwinPanel.overrideCard`](../../../custom_components/thermotwin/frontend/heating-panel.js#L3074)
+
+- direkt · [TEST-00020](nachweismatrix.md#TEST-00020)
+
+<a id="REQ-OPS-0105"></a>
+
+## REQ-OPS-0105 · Dokumentation des manuellen Vorlaufs
+
+[REQ-OPS-0105](gesamt.md#REQ-OPS-0105) · [`Simulation.model_action`](../../../custom_components/thermotwin/simulation.py#L629) · [`ThermoTwinPanel.modelView`](../../../custom_components/thermotwin/frontend/heating-panel.js#L2060)
+
+- direkt · [TEST-00003](nachweismatrix.md#TEST-00003)
+
+<a id="REQ-OPS-0106"></a>
+
+## REQ-OPS-0106 · Training ohne Heizversuch
+
+[REQ-OPS-0106](gesamt.md#REQ-OPS-0106) · [`ThermoTwinPanel.learningView`](../../../custom_components/thermotwin/frontend/heating-panel.js#L2262) · [`training_job`](../../../custom_components/thermotwin/planning_api.py#L23)
+
+Keine eigene Prüfkante.
+
+<a id="REQ-OPS-0107"></a>
+
+## REQ-OPS-0107 · Anzeige und Änderung von Profilen
+
+[REQ-OPS-0107](gesamt.md#REQ-OPS-0107) · [`ThermoTwinPanel.controllerProfile`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1734) · [`ThermoTwinPanel.controllerSafetyProfile`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1792)
+
+- direkt · [TEST-00022](nachweismatrix.md#TEST-00022)
+
+<a id="UI-04"></a>
+
+## UI-04 · Begründung von Heizentscheidungen
+
+[UI-04](gesamt.md#UI-04) · [`outlook`](../../../custom_components/thermotwin/planner_objective.py#L289) · [`ThermoTwinPanel.planningView`](../../../custom_components/thermotwin/frontend/heating-panel.js#L926)
+
+- direkt · [TEST-00282](nachweismatrix.md#TEST-00282)
+
+<a id="UI-05"></a>
+
+## UI-05 · Unterscheidbare Datenarten
+
+[UI-05](gesamt.md#UI-05) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L750)
+
+- CI · [CHECK-0021](nachweismatrix.md#CHECK-0021)
+- direkt · [TEST-00024](nachweismatrix.md#TEST-00024) · [TEST-00026](nachweismatrix.md#TEST-00026)
+- thematisch · [TEST-00515](nachweismatrix.md#TEST-00515)
+
+<a id="UI-06"></a>
+
+## UI-06 · Änderungsrevisionen und Sicherheitsgrenzen
+
+[UI-06](gesamt.md#UI-06) · [`SimulationRuntime.async_configure`](../../../custom_components/thermotwin/runtime.py#L253) · [`Simulation.record_change`](../../../custom_components/thermotwin/simulation.py#L300)
+
+- direkt · [TEST-00003](nachweismatrix.md#TEST-00003) · [TEST-00004](nachweismatrix.md#TEST-00004) · [TEST-00020](nachweismatrix.md#TEST-00020) · [TEST-00021](nachweismatrix.md#TEST-00021) · [TEST-00022](nachweismatrix.md#TEST-00022) · [TEST-00063](nachweismatrix.md#TEST-00063) · [TEST-00078](nachweismatrix.md#TEST-00078) · [TEST-00259](nachweismatrix.md#TEST-00259) · [TEST-00260](nachweismatrix.md#TEST-00260) · [TEST-00310](nachweismatrix.md#TEST-00310)
+- thematisch · [TEST-00023](nachweismatrix.md#TEST-00023)
+
+<a id="NFR-01"></a>
+
+## NFR-01 · Laufzeitbudget der Referenzplanung
+
+[NFR-01](gesamt.md#NFR-01) · [`benchmark`](../../../scripts/benchmark_compute.py#L239)
+
+- direkt · [TEST-00270](nachweismatrix.md#TEST-00270) · [TEST-00288](nachweismatrix.md#TEST-00288)
+- manuell · [CHECK-0018](nachweismatrix.md#CHECK-0018)
+- thematisch · [TEST-00291](nachweismatrix.md#TEST-00291)
+
+<a id="NFR-03"></a>
+
+## NFR-03 · Begrenzte Datenaufbewahrung
+
+[NFR-03](gesamt.md#NFR-03) · [`Retention`](../../../custom_components/thermotwin/project_data.py#L51) · [`maintain`](../../../custom_components/thermotwin/project_maintenance.py#L37)
+
+- direkt · [TEST-00097](nachweismatrix.md#TEST-00097) · [TEST-00148](nachweismatrix.md#TEST-00148) · [TEST-00239](nachweismatrix.md#TEST-00239) · [TEST-00242](nachweismatrix.md#TEST-00242) · [TEST-00289](nachweismatrix.md#TEST-00289) · [TEST-00295](nachweismatrix.md#TEST-00295) · [TEST-00308](nachweismatrix.md#TEST-00308) · [TEST-00309](nachweismatrix.md#TEST-00309) · [TEST-00310](nachweismatrix.md#TEST-00310) · [TEST-00311](nachweismatrix.md#TEST-00311)
+
+<a id="NFR-04"></a>
+
+## NFR-04 · Lokale Datenhaltung und bereinigte Exporte
+
+[NFR-04](gesamt.md#NFR-04) · [`async_get_config_entry_diagnostics`](../../../custom_components/thermotwin/diagnostics.py#L15) · [`ProjectData.delete`](../../../custom_components/thermotwin/project_data.py#L287) · [`diagnostics`](../../../custom_components/thermotwin/project_maintenance.py#L55) · [`async_remove_entry`](../../../custom_components/thermotwin/__init__.py#L153) · [`PlanningAssistance.event`](../../../custom_components/thermotwin/anticipation_runtime.py#L129) · [`PlanningState.ingest`](../../../custom_components/thermotwin/planning_state.py#L68)
+
+- CI · [CHECK-0001](nachweismatrix.md#CHECK-0001)
+- direkt · [TEST-00037](nachweismatrix.md#TEST-00037) · [TEST-00287](nachweismatrix.md#TEST-00287) · [TEST-00295](nachweismatrix.md#TEST-00295) · [TEST-00296](nachweismatrix.md#TEST-00296) · [TEST-00302](nachweismatrix.md#TEST-00302) · [TEST-00309](nachweismatrix.md#TEST-00309) · [TEST-00329](nachweismatrix.md#TEST-00329) · [TEST-00337](nachweismatrix.md#TEST-00337) · [TEST-00350](nachweismatrix.md#TEST-00350) · [TEST-00378](nachweismatrix.md#TEST-00378) · [TEST-00480](nachweismatrix.md#TEST-00480) · [TEST-00484](nachweismatrix.md#TEST-00484)
+- manuell · [CHECK-0019](nachweismatrix.md#CHECK-0019)
+- thematisch · [TEST-00034](nachweismatrix.md#TEST-00034)
+
+<a id="NFR-05"></a>
+
+## NFR-05 · Konsistente Sicherung und Migration
+
+[NFR-05](gesamt.md#NFR-05) · [`backup`](../../../custom_components/thermotwin/project_backup.py#L248) · [`restore`](../../../custom_components/thermotwin/project_backup.py#L349) · [`SimulationCheckpoint.async_remove`](../../../custom_components/thermotwin/runtime.py#L149) · [`async_remove_entry`](../../../custom_components/thermotwin/__init__.py#L153) · [`_validate_observe_data`](../../../custom_components/thermotwin/project_backup.py#L203) · [`ProjectData.require_observe_candidate`](../../../custom_components/thermotwin/project_data.py#L218) · [`ProjectData.acquire`](../../../custom_components/thermotwin/project_data.py#L140)
+
+- direkt · [TEST-00012](nachweismatrix.md#TEST-00012) · [TEST-00015](nachweismatrix.md#TEST-00015) · [TEST-00016](nachweismatrix.md#TEST-00016) · [TEST-00040](nachweismatrix.md#TEST-00040) · [TEST-00057](nachweismatrix.md#TEST-00057) · [TEST-00058](nachweismatrix.md#TEST-00058) · [TEST-00062](nachweismatrix.md#TEST-00062) · [TEST-00079](nachweismatrix.md#TEST-00079) · [TEST-00086](nachweismatrix.md#TEST-00086) · [TEST-00087](nachweismatrix.md#TEST-00087) · [TEST-00128](nachweismatrix.md#TEST-00128) · [TEST-00131](nachweismatrix.md#TEST-00131) · [TEST-00146](nachweismatrix.md#TEST-00146) · [TEST-00156](nachweismatrix.md#TEST-00156) · [TEST-00190](nachweismatrix.md#TEST-00190) · [TEST-00238](nachweismatrix.md#TEST-00238) · [TEST-00243](nachweismatrix.md#TEST-00243) · [TEST-00244](nachweismatrix.md#TEST-00244) · [TEST-00257](nachweismatrix.md#TEST-00257) · [TEST-00258](nachweismatrix.md#TEST-00258) · [TEST-00260](nachweismatrix.md#TEST-00260) · [TEST-00293](nachweismatrix.md#TEST-00293) · [TEST-00302](nachweismatrix.md#TEST-00302) · [TEST-00303](nachweismatrix.md#TEST-00303) · [TEST-00304](nachweismatrix.md#TEST-00304) · [TEST-00305](nachweismatrix.md#TEST-00305) · [TEST-00306](nachweismatrix.md#TEST-00306) · [TEST-00307](nachweismatrix.md#TEST-00307) · [TEST-00308](nachweismatrix.md#TEST-00308) · [TEST-00313](nachweismatrix.md#TEST-00313) · [TEST-00314](nachweismatrix.md#TEST-00314) · [TEST-00317](nachweismatrix.md#TEST-00317) · [TEST-00340](nachweismatrix.md#TEST-00340) · [TEST-00343](nachweismatrix.md#TEST-00343) · [TEST-00344](nachweismatrix.md#TEST-00344) · [TEST-00402](nachweismatrix.md#TEST-00402) · [TEST-00480](nachweismatrix.md#TEST-00480) · [TEST-00481](nachweismatrix.md#TEST-00481) · [TEST-00485](nachweismatrix.md#TEST-00485) · [TEST-00486](nachweismatrix.md#TEST-00486) · [TEST-00487](nachweismatrix.md#TEST-00487)
+- manuell · [CHECK-0015](nachweismatrix.md#CHECK-0015) · [CHECK-0019](nachweismatrix.md#CHECK-0019)
+- thematisch · [TEST-00042](nachweismatrix.md#TEST-00042) · [TEST-00068](nachweismatrix.md#TEST-00068) · [TEST-00297](nachweismatrix.md#TEST-00297) · [TEST-00431](nachweismatrix.md#TEST-00431) · [TEST-00432](nachweismatrix.md#TEST-00432) · [TEST-00433](nachweismatrix.md#TEST-00433) · [TEST-00434](nachweismatrix.md#TEST-00434) · [TEST-00435](nachweismatrix.md#TEST-00435) · [TEST-00513](nachweismatrix.md#TEST-00513)
+
+<a id="NFR-06"></a>
+
+## NFR-06 · Reproduzierbare Lieferung und Kompatibilität
+
+[NFR-06](gesamt.md#NFR-06) · [`bundle`](../../../scripts/release_bundle.py#L17)
+
+- CI · [CHECK-0002](nachweismatrix.md#CHECK-0002) · [CHECK-0010](nachweismatrix.md#CHECK-0010)
+- direkt · [TEST-00293](nachweismatrix.md#TEST-00293) · [TEST-00294](nachweismatrix.md#TEST-00294)
+
+<a id="NFR-07"></a>
+
+## NFR-07 · Übersetzbarkeit und Lizenznachweise
+
+[NFR-07](gesamt.md#NFR-07) · [`ThermoTwinPanel.t`](../../../custom_components/thermotwin/frontend/heating-panel.js#L667)
+
+- CI · [CHECK-0021](nachweismatrix.md#CHECK-0021)
+
+<a id="EST-01"></a>
+
+## EST-01 · Zyklische und ereignisgesteuerte Schätzung
+
+[EST-01](gesamt.md#EST-01) · [`ThermalObserver.update`](../../../custom_components/thermotwin/model_observer.py#L127)
+
+- direkt · [TEST-00166](nachweismatrix.md#TEST-00166)
+
+<a id="EST-02"></a>
+
+## EST-02 · Robuste Schätzung trotz Lüftung und Lücken
+
+[EST-02](gesamt.md#EST-02) · [`ThermalObserver.update`](../../../custom_components/thermotwin/model_observer.py#L127)
+
+- direkt · [TEST-00161](nachweismatrix.md#TEST-00161)
+
+<a id="EST-03"></a>
+
+## EST-03 · Initialisierung thermischer Speicher
+
+[EST-03](gesamt.md#EST-03) · [`ThermalObserver.update`](../../../custom_components/thermotwin/model_observer.py#L127)
+
+- direkt · [TEST-00161](nachweismatrix.md#TEST-00161) · [TEST-00167](nachweismatrix.md#TEST-00167)
+
+<a id="EST-04"></a>
+
+## EST-04 · Versionierte Mehrhorizontprognose
+
+[EST-04](gesamt.md#EST-04) · [`ModelForecast`](../../../custom_components/thermotwin/model_archive.py#L20) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L342) · [`validate_v2`](../../../custom_components/thermotwin/room_profile.py#L166) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L45) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L798) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L936) · [`ObserveStore.initialize_room_forecasts`](../../../custom_components/thermotwin/observe_store.py#L294) · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L325) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L750) · [`ThermoTwinRoomForecastCard.renderHistory`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1264) · [`ThermoTwinRoomForecastCard.renderLegacy`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1277)
+
+- CI · [CHECK-0006](nachweismatrix.md#CHECK-0006)
+- direkt · [TEST-00003](nachweismatrix.md#TEST-00003) · [TEST-00076](nachweismatrix.md#TEST-00076) · [TEST-00088](nachweismatrix.md#TEST-00088) · [TEST-00089](nachweismatrix.md#TEST-00089) · [TEST-00090](nachweismatrix.md#TEST-00090) · [TEST-00091](nachweismatrix.md#TEST-00091) · [TEST-00163](nachweismatrix.md#TEST-00163) · [TEST-00164](nachweismatrix.md#TEST-00164) · [TEST-00166](nachweismatrix.md#TEST-00166) · [TEST-00168](nachweismatrix.md#TEST-00168) · [TEST-00184](nachweismatrix.md#TEST-00184) · [TEST-00201](nachweismatrix.md#TEST-00201)
+- thematisch · [TEST-00512](nachweismatrix.md#TEST-00512) · [TEST-00513](nachweismatrix.md#TEST-00513) · [TEST-00514](nachweismatrix.md#TEST-00514) · [TEST-00515](nachweismatrix.md#TEST-00515)
+
+<a id="EST-05"></a>
+
+## EST-05 · Zusammensetzung der Unsicherheitsbänder
+
+[EST-05](gesamt.md#EST-05) · [`calibrate_bands`](../../../custom_components/thermotwin/model_archive.py#L208)
+
+- direkt · [TEST-00163](nachweismatrix.md#TEST-00163) · [TEST-00165](nachweismatrix.md#TEST-00165) · [TEST-00168](nachweismatrix.md#TEST-00168) · [TEST-00177](nachweismatrix.md#TEST-00177) · [TEST-00195](nachweismatrix.md#TEST-00195) · [TEST-00211](nachweismatrix.md#TEST-00211) · [TEST-00276](nachweismatrix.md#TEST-00276)
+
+<a id="EST-06"></a>
+
+## EST-06 · Temperaturfehler nach Raum und Regime
+
+[EST-06](gesamt.md#EST-06) · [`forecast_metrics`](../../../custom_components/thermotwin/model_archive.py#L239)
+
+- direkt · [TEST-00165](nachweismatrix.md#TEST-00165) · [TEST-00169](nachweismatrix.md#TEST-00169) · [TEST-00216](nachweismatrix.md#TEST-00216) · [TEST-00222](nachweismatrix.md#TEST-00222)
+
+<a id="EST-07"></a>
+
+## EST-07 · Prognostizierte Komfortzeiten
+
+[EST-07](gesamt.md#EST-07) · [`outlook`](../../../custom_components/thermotwin/planner_objective.py#L289) · [`ThermoTwinPanel.planningView`](../../../custom_components/thermotwin/frontend/heating-panel.js#L926)
+
+- direkt · [TEST-00192](nachweismatrix.md#TEST-00192) · [TEST-00193](nachweismatrix.md#TEST-00193) · [TEST-00194](nachweismatrix.md#TEST-00194)
+
+<a id="LRN-01"></a>
+
+## LRN-01 · Getrennter Kandidatenstand
+
+[LRN-01](gesamt.md#LRN-01) · [`fit_candidate`](../../../custom_components/thermotwin/learning_evaluation.py#L188) · [`fit_parameters`](../../../custom_components/thermotwin/learning_evaluation_fit.py#L101)
+
+- direkt · [TEST-00080](nachweismatrix.md#TEST-00080)
+
+<a id="LRN-02"></a>
+
+## LRN-02 · Physikalisch beschränkter Parameterschätzer
+
+[LRN-02](gesamt.md#LRN-02) · [`fit_candidate`](../../../custom_components/thermotwin/learning_evaluation.py#L188) · [`fit_parameters`](../../../custom_components/thermotwin/learning_evaluation_fit.py#L101) · [`_starting_points`](../../../custom_components/thermotwin/learning_evaluation_fit.py#L20) · [`_bounded_optimize`](../../../custom_components/thermotwin/learning_evaluation_fit.py#L65)
+
+- direkt · [TEST-00517](nachweismatrix.md#TEST-00517)
+
+<a id="LRN-03"></a>
+
+## LRN-03 · Begrenzter Trainingsrhythmus
+
+[LRN-03](gesamt.md#LRN-03) · [`LearningRegistry.reserve_fit`](../../../custom_components/thermotwin/learning_registry.py#L202)
+
+- direkt · [TEST-00230](nachweismatrix.md#TEST-00230) · [TEST-00232](nachweismatrix.md#TEST-00232) · [TEST-00241](nachweismatrix.md#TEST-00241) · [TEST-00245](nachweismatrix.md#TEST-00245)
+- thematisch · [TEST-00246](nachweismatrix.md#TEST-00246) · [TEST-00247](nachweismatrix.md#TEST-00247)
+
+<a id="LRN-04"></a>
+
+## LRN-04 · Chronologisch saubere Modellprüfung
+
+[LRN-04](gesamt.md#LRN-04) · [`assessment_windows`](../../../custom_components/thermotwin/learning_evaluation_replay.py#L172) · [`evaluate_candidate`](../../../custom_components/thermotwin/learning_evaluation.py#L349)
+
+- direkt · [TEST-00158](nachweismatrix.md#TEST-00158) · [TEST-00209](nachweismatrix.md#TEST-00209) · [TEST-00212](nachweismatrix.md#TEST-00212) · [TEST-00213](nachweismatrix.md#TEST-00213) · [TEST-00214](nachweismatrix.md#TEST-00214) · [TEST-00216](nachweismatrix.md#TEST-00216) · [TEST-00219](nachweismatrix.md#TEST-00219) · [TEST-00224](nachweismatrix.md#TEST-00224) · [TEST-00227](nachweismatrix.md#TEST-00227) · [TEST-00233](nachweismatrix.md#TEST-00233) · [TEST-00241](nachweismatrix.md#TEST-00241) · [TEST-00245](nachweismatrix.md#TEST-00245) · [TEST-00286](nachweismatrix.md#TEST-00286) · [TEST-00311](nachweismatrix.md#TEST-00311) · [TEST-00312](nachweismatrix.md#TEST-00312) · [TEST-00313](nachweismatrix.md#TEST-00313) · [TEST-00314](nachweismatrix.md#TEST-00314)
+
+<a id="LRN-05"></a>
+
+## LRN-05 · Kandidatenvergleich und Baselines
+
+[LRN-05](gesamt.md#LRN-05) · [`assessment_windows`](../../../custom_components/thermotwin/learning_evaluation_replay.py#L172) · [`evaluate_candidate`](../../../custom_components/thermotwin/learning_evaluation.py#L349)
+
+- direkt · [TEST-00215](nachweismatrix.md#TEST-00215) · [TEST-00217](nachweismatrix.md#TEST-00217) · [TEST-00221](nachweismatrix.md#TEST-00221) · [TEST-00227](nachweismatrix.md#TEST-00227) · [TEST-00233](nachweismatrix.md#TEST-00233) · [TEST-00242](nachweismatrix.md#TEST-00242) · [TEST-00243](nachweismatrix.md#TEST-00243) · [TEST-00244](nachweismatrix.md#TEST-00244)
+
+<a id="LRN-06"></a>
+
+## LRN-06 · Qualitätsgate der Modellübernahme
+
+[LRN-06](gesamt.md#LRN-06) · [`LearningRegistry.promote`](../../../custom_components/thermotwin/learning_registry.py#L390)
+
+- CI · [CHECK-0007](nachweismatrix.md#CHECK-0007)
+
+<a id="REQ-PLN-0100"></a>
+
+## REQ-PLN-0100 · Kriterien für automatische Modellübernahme
+
+[REQ-PLN-0100](gesamt.md#REQ-PLN-0100) · [`LearningRegistry.promote`](../../../custom_components/thermotwin/learning_registry.py#L390)
+
+- direkt · [TEST-00004](nachweismatrix.md#TEST-00004) · [TEST-00221](nachweismatrix.md#TEST-00221) · [TEST-00223](nachweismatrix.md#TEST-00223) · [TEST-00225](nachweismatrix.md#TEST-00225) · [TEST-00231](nachweismatrix.md#TEST-00231) · [TEST-00232](nachweismatrix.md#TEST-00232) · [TEST-00234](nachweismatrix.md#TEST-00234) · [TEST-00236](nachweismatrix.md#TEST-00236)
+
+<a id="REQ-PLN-0101"></a>
+
+## REQ-PLN-0101 · Mindestumfang der Modellprüfung
+
+[REQ-PLN-0101](gesamt.md#REQ-PLN-0101) · [`LearningRegistry.promote`](../../../custom_components/thermotwin/learning_registry.py#L390)
+
+- direkt · [TEST-00216](nachweismatrix.md#TEST-00216) · [TEST-00217](nachweismatrix.md#TEST-00217) · [TEST-00220](nachweismatrix.md#TEST-00220)
+
+<a id="REQ-PLN-0102"></a>
+
+## REQ-PLN-0102 · Grenzwerte für prädiktive Modellfreigabe
+
+[REQ-PLN-0102](gesamt.md#REQ-PLN-0102) · [`LearningRegistry.promote`](../../../custom_components/thermotwin/learning_registry.py#L390)
+
+- direkt · [TEST-00223](nachweismatrix.md#TEST-00223)
+
+<a id="LRN-07"></a>
+
+## LRN-07 · Driftreaktion und Modellrollback
+
+[LRN-07](gesamt.md#LRN-07) · [`drift_failures`](../../../custom_components/thermotwin/learning_registry_evidence.py#L219) · [`LearningRegistry.rollback`](../../../custom_components/thermotwin/learning_registry.py#L410)
+
+- direkt · [TEST-00211](nachweismatrix.md#TEST-00211) · [TEST-00228](nachweismatrix.md#TEST-00228) · [TEST-00229](nachweismatrix.md#TEST-00229) · [TEST-00235](nachweismatrix.md#TEST-00235) · [TEST-00237](nachweismatrix.md#TEST-00237)
+
+<a id="LRN-08"></a>
+
+## LRN-08 · Reproduzierbare Modellstände
+
+[LRN-08](gesamt.md#LRN-08) · [`LearningManifest`](../../../custom_components/thermotwin/learning_data.py#L263)
+
+- direkt · [TEST-00004](nachweismatrix.md#TEST-00004) · [TEST-00078](nachweismatrix.md#TEST-00078) · [TEST-00079](nachweismatrix.md#TEST-00079) · [TEST-00187](nachweismatrix.md#TEST-00187) · [TEST-00189](nachweismatrix.md#TEST-00189) · [TEST-00210](nachweismatrix.md#TEST-00210) · [TEST-00212](nachweismatrix.md#TEST-00212) · [TEST-00215](nachweismatrix.md#TEST-00215) · [TEST-00226](nachweismatrix.md#TEST-00226) · [TEST-00235](nachweismatrix.md#TEST-00235) · [TEST-00238](nachweismatrix.md#TEST-00238) · [TEST-00240](nachweismatrix.md#TEST-00240)
+
+<a id="MPC-01"></a>
+
+## MPC-01 · Planungshorizont und feine Simulation
+
+[MPC-01](gesamt.md#MPC-01) · [`PlannerInput`](../../../custom_components/thermotwin/planner_types.py#L40) · [`plan_heat`](../../../custom_components/thermotwin/planner.py#L261)
+
+- direkt · [TEST-00269](nachweismatrix.md#TEST-00269)
+
+<a id="MPC-02"></a>
+
+## MPC-02 · Frist- und Ereignisplanung
+
+[MPC-02](gesamt.md#MPC-02) · [`PlanningService.schedule`](../../../custom_components/thermotwin/planner_service.py#L180)
+
+- direkt · [TEST-00093](nachweismatrix.md#TEST-00093)
+
+<a id="MPC-03"></a>
+
+## MPC-03 · Lexikografische Planungsprioritäten
+
+[MPC-03](gesamt.md#MPC-03) · [`evaluate`](../../../custom_components/thermotwin/planner_objective.py#L227) · [`comfort_score`](../../../custom_components/thermotwin/planner_objective.py#L114)
+
+Keine eigene Prüfkante.
+
+<a id="MPC-04"></a>
+
+## MPC-04 · Einseitiger Komfortschlupf
+
+[MPC-04](gesamt.md#MPC-04) · [`evaluate`](../../../custom_components/thermotwin/planner_objective.py#L227) · [`comfort_score`](../../../custom_components/thermotwin/planner_objective.py#L114)
+
+- direkt · [TEST-00267](nachweismatrix.md#TEST-00267)
+
+<a id="MPC-05"></a>
+
+## MPC-05 · Nominalhalten und Ende höherer Abschnitte
+
+[MPC-05](gesamt.md#MPC-05) · [`comfort_score`](../../../custom_components/thermotwin/planner_objective.py#L114)
+
+Keine eigene Prüfkante.
+
+<a id="MPC-06"></a>
+
+## MPC-06 · Restwärme am Planungshorizont
+
+[MPC-06](gesamt.md#MPC-06) · [`storage`](../../../custom_components/thermotwin/planner_objective.py#L188)
+
+Keine eigene Prüfkante.
+
+<a id="MPC-07"></a>
+
+## MPC-07 · Robuste Obergrenzenprüfung
+
+[MPC-07](gesamt.md#MPC-07) · [`upper_violations`](../../../custom_components/thermotwin/planner_objective.py#L21) · [`unresolved_afterheat`](../../../custom_components/thermotwin/planner_objective.py#L81)
+
+- direkt · [TEST-00276](nachweismatrix.md#TEST-00276)
+
+<a id="MPC-08"></a>
+
+## MPC-08 · Manueller Vorlauf und begründete Hinweise
+
+[MPC-08](gesamt.md#MPC-08) · [`PlannerInput`](../../../custom_components/thermotwin/planner_types.py#L40) · [`plan_heat`](../../../custom_components/thermotwin/planner.py#L261)
+
+- direkt · [TEST-00282](nachweismatrix.md#TEST-00282)
+
+<a id="OPT-01"></a>
+
+## OPT-01 · Zulässiger Plan bei Zeitlimit
+
+[OPT-01](gesamt.md#OPT-01) · [`plan_heat`](../../../custom_components/thermotwin/planner.py#L261)
+
+- direkt · [TEST-00270](nachweismatrix.md#TEST-00270)
+
+<a id="OPT-02"></a>
+
+## OPT-02 · Begrenzte Kandidatensuche
+
+[OPT-02](gesamt.md#OPT-02) · [`plan_heat`](../../../custom_components/thermotwin/planner.py#L261)
+
+- direkt · [TEST-00271](nachweismatrix.md#TEST-00271) · [TEST-00273](nachweismatrix.md#TEST-00273)
+
+<a id="OPT-03"></a>
+
+## OPT-03 · Nachsimulation binärer Befehle
+
+[OPT-03](gesamt.md#OPT-03) · [`replay`](../../../custom_components/thermotwin/planner_physics.py#L168) · [`simulate`](../../../custom_components/thermotwin/planner_physics.py#L319)
+
+- direkt · [TEST-00266](nachweismatrix.md#TEST-00266) · [TEST-00283](nachweismatrix.md#TEST-00283)
+
+<a id="OPT-04"></a>
+
+## OPT-04 · Nachvollziehbare Solverausführung
+
+[OPT-04](gesamt.md#OPT-04) · Kein Symbol zugeordnet
+
+Keine eigene Prüfkante.
+
+<a id="OPT-05"></a>
+
+## OPT-05 · Kurzfristig ausführbare Sequenz
+
+[OPT-05](gesamt.md#OPT-05) · [`plan_heat`](../../../custom_components/thermotwin/planner.py#L261)
+
+- CI · [CHECK-0008](nachweismatrix.md#CHECK-0008)
+- direkt · [TEST-00266](nachweismatrix.md#TEST-00266) · [TEST-00274](nachweismatrix.md#TEST-00274)
+- thematisch · [TEST-00272](nachweismatrix.md#TEST-00272)
+
+<a id="OPT-06"></a>
+
+## OPT-06 · Deterministische Auswahl bei Gleichstand
+
+[OPT-06](gesamt.md#OPT-06) · [`plan_heat`](../../../custom_components/thermotwin/planner.py#L261)
+
+- direkt · [TEST-00273](nachweismatrix.md#TEST-00273)
+
+<a id="OPT-07"></a>
+
+## OPT-07 · Unabhängige lokale Pumpentimer
+
+[OPT-07](gesamt.md#OPT-07) · [`run_worker`](../../../custom_components/thermotwin/compute/process.py#L12) · [`Sequencer.step`](../../../custom_components/thermotwin/actuation.py#L1320)
+
+Keine eigene Prüfkante.
+
+<a id="ENE-01"></a>
+
+## ENE-01 · Messgrenzen und Energiekennzeichnung
+
+[ENE-01](gesamt.md#ENE-01) · [`energy_report`](../../../custom_components/thermotwin/energy.py#L310)
+
+- direkt · [TEST-00071](nachweismatrix.md#TEST-00071) · [TEST-00261](nachweismatrix.md#TEST-00261) · [TEST-00265](nachweismatrix.md#TEST-00265)
+
+<a id="ENE-02"></a>
+
+## ENE-02 · Manuelle Zählerstände und Rücksetzungen
+
+[ENE-02](gesamt.md#ENE-02) · [`MeterJournal`](../../../custom_components/thermotwin/observe_meter.py#L18)
+
+- direkt · [TEST-00001](nachweismatrix.md#TEST-00001) · [TEST-00071](nachweismatrix.md#TEST-00071) · [TEST-00073](nachweismatrix.md#TEST-00073)
+- thematisch · [TEST-00033](nachweismatrix.md#TEST-00033)
+
+<a id="ENE-03"></a>
+
+## ENE-03 · Kalibrierung auf gleicher Messgrenze
+
+[ENE-03](gesamt.md#ENE-03) · [`energy_report`](../../../custom_components/thermotwin/energy.py#L310)
+
+- direkt · [TEST-00261](nachweismatrix.md#TEST-00261) · [TEST-00264](nachweismatrix.md#TEST-00264) · [TEST-00392](nachweismatrix.md#TEST-00392)
+
+<a id="ENE-04"></a>
+
+## ENE-04 · Primär- und Sekundärmessung
+
+[ENE-04](gesamt.md#ENE-04) · [`evaluate_site`](../../../scripts/pilot_report.py#L157) · [`ThermalControls`](../../../custom_components/thermotwin/thermal_water.py#L60) · [`energy_report`](../../../custom_components/thermotwin/energy.py#L310) · [`_installation`](../../../custom_components/thermotwin/energy.py#L156)
+
+- direkt · [TEST-00262](nachweismatrix.md#TEST-00262) · [TEST-00510](nachweismatrix.md#TEST-00510)
+- extern · [CHECK-0017](nachweismatrix.md#CHECK-0017)
+
+<a id="ENE-05"></a>
+
+## ENE-05 · Benannter Wärmeeintrags-Proxy
+
+[ENE-05](gesamt.md#ENE-05) · [`EnergyCalibration`](../../../custom_components/thermotwin/thermal_model.py#L276) · [`floor_input_proxy`](../../../custom_components/thermotwin/energy.py#L15)
+
+- direkt · [TEST-00262](nachweismatrix.md#TEST-00262) · [TEST-00265](nachweismatrix.md#TEST-00265)
+
+<a id="ENE-06"></a>
+
+## ENE-06 · Getrennte elektrische Pumpenenergie
+
+[ENE-06](gesamt.md#ENE-06) · [`energy_report`](../../../custom_components/thermotwin/energy.py#L310)
+
+Keine eigene Prüfkante.
+
+<a id="ENE-07"></a>
+
+## ENE-07 · Vergleich realer Einsparungen
+
+[ENE-07](gesamt.md#ENE-07) · [`evaluate_site`](../../../scripts/pilot_report.py#L157)
+
+- direkt · [TEST-00263](nachweismatrix.md#TEST-00263)
+
+<a id="ENE-08"></a>
+
+## ENE-08 · Energiebericht mit Unsicherheit
+
+[ENE-08](gesamt.md#ENE-08) · [`energy_report`](../../../custom_components/thermotwin/energy.py#L310)
+
+- direkt · [TEST-00262](nachweismatrix.md#TEST-00262) · [TEST-00263](nachweismatrix.md#TEST-00263) · [TEST-00299](nachweismatrix.md#TEST-00299)
+
+<a id="ANT-01"></a>
+
+## ANT-01 · Prognose gemeinsamer Fensterereignisse
+
+[ANT-01](gesamt.md#ANT-01) · [`learn_ventilation`](../../../custom_components/thermotwin/anticipation.py#L269)
+
+- direkt · [TEST-00252](nachweismatrix.md#TEST-00252) · [TEST-00255](nachweismatrix.md#TEST-00255)
+
+<a id="ANT-02"></a>
+
+## ANT-02 · Mindestdaten und kalibrierte Kandidaten
+
+[ANT-02](gesamt.md#ANT-02) · [`learn_ventilation`](../../../custom_components/thermotwin/anticipation.py#L269)
+
+- direkt · [TEST-00252](nachweismatrix.md#TEST-00252)
+
+<a id="ANT-03"></a>
+
+## ANT-03 · Chronologische Güteprüfung und Drift
+
+[ANT-03](gesamt.md#ANT-03) · [`learn_ventilation`](../../../custom_components/thermotwin/anticipation.py#L269)
+
+- direkt · [TEST-00252](nachweismatrix.md#TEST-00252) · [TEST-00253](nachweismatrix.md#TEST-00253)
+
+<a id="ANT-04"></a>
+
+## ANT-04 · Obergrenze vorgezogener Wärme
+
+[ANT-04](gesamt.md#ANT-04) · [`ventilation_budget`](../../../custom_components/thermotwin/anticipation_budget.py#L76) · [`predict_ventilation`](../../../custom_components/thermotwin/room_ventilation.py#L117)
+
+- direkt · [TEST-00254](nachweismatrix.md#TEST-00254) · [TEST-00410](nachweismatrix.md#TEST-00410)
+
+<a id="ANT-05"></a>
+
+## ANT-05 · Obergrenze auch ohne Lüftung
+
+[ANT-05](gesamt.md#ANT-05) · [`choose_anticipation`](../../../custom_components/thermotwin/planner_anticipation.py#L57)
+
+Keine eigene Prüfkante.
+
+<a id="ANT-06"></a>
+
+## ANT-06 · Raumübergreifende Ereignisse und Nutzerkontrolle
+
+[ANT-06](gesamt.md#ANT-06) · [`ventilation_inputs`](../../../custom_components/thermotwin/planner_ventilation.py#L11)
+
+- direkt · [TEST-00182](nachweismatrix.md#TEST-00182) · [TEST-00254](nachweismatrix.md#TEST-00254)
+
+<a id="SAFE-01"></a>
+
+## SAFE-01 · Erforderliches Sicherheitsprofil
+
+[SAFE-01](gesamt.md#SAFE-01) · [`validate_safety_profile`](../../../custom_components/thermotwin/safety_module.py#L34) · [`assess_safety`](../../../custom_components/thermotwin/safety_module.py#L54)
+
+- direkt · [TEST-00149](nachweismatrix.md#TEST-00149) · [TEST-00150](nachweismatrix.md#TEST-00150) · [TEST-00151](nachweismatrix.md#TEST-00151) · [TEST-00301](nachweismatrix.md#TEST-00301) · [TEST-00470](nachweismatrix.md#TEST-00470)
+- extern · [CHECK-0016](nachweismatrix.md#CHECK-0016)
+
+<a id="SAFE-02"></a>
+
+## SAFE-02 · Vorrang physischer Grenzen
+
+[SAFE-02](gesamt.md#SAFE-02) · [`assess_safety`](../../../custom_components/thermotwin/safety_module.py#L54) · [`LocalControl.evaluate`](../../../custom_components/thermotwin/local_control.py#L248)
+
+- direkt · [TEST-00123](nachweismatrix.md#TEST-00123)
+- thematisch · [TEST-00176](nachweismatrix.md#TEST-00176)
+
+<a id="SAFE-03"></a>
+
+## SAFE-03 · Belaggrenze und qualifizierter Vorlauf
+
+[SAFE-03](gesamt.md#SAFE-03) · [`assess_safety`](../../../custom_components/thermotwin/safety_module.py#L54) · [`LocalControl.evaluate`](../../../custom_components/thermotwin/local_control.py#L248)
+
+- direkt · [TEST-00152](nachweismatrix.md#TEST-00152)
+
+<a id="SAFE-04"></a>
+
+## SAFE-04 · Abschaltung und Verriegelung
+
+[SAFE-04](gesamt.md#SAFE-04) · [`assess_safety`](../../../custom_components/thermotwin/safety_module.py#L54) · [`LocalControl.evaluate`](../../../custom_components/thermotwin/local_control.py#L248)
+
+- CI · [CHECK-0005](nachweismatrix.md#CHECK-0005)
+
+<a id="REQ-SAFE-0100"></a>
+
+## REQ-SAFE-0100 · Unmittelbarer Abschaltauftrag
+
+[REQ-SAFE-0100](gesamt.md#REQ-SAFE-0100) · [`Sequencer._stop`](../../../custom_components/thermotwin/actuation.py#L562) · [`assess_safety`](../../../custom_components/thermotwin/safety_module.py#L54)
+
+- direkt · [TEST-00082](nachweismatrix.md#TEST-00082) · [TEST-00102](nachweismatrix.md#TEST-00102) · [TEST-00119](nachweismatrix.md#TEST-00119) · [TEST-00150](nachweismatrix.md#TEST-00150) · [TEST-00155](nachweismatrix.md#TEST-00155) · [TEST-00479](nachweismatrix.md#TEST-00479)
+
+<a id="REQ-SAFE-0101"></a>
+
+## REQ-SAFE-0101 · Verriegelung und Wiederfreigabe
+
+[REQ-SAFE-0101](gesamt.md#REQ-SAFE-0101) · [`Sequencer.set_fault`](../../../custom_components/thermotwin/actuation.py#L590) · [`LocalControl.evaluate`](../../../custom_components/thermotwin/local_control.py#L248)
+
+- direkt · [TEST-00002](nachweismatrix.md#TEST-00002) · [TEST-00086](nachweismatrix.md#TEST-00086) · [TEST-00102](nachweismatrix.md#TEST-00102) · [TEST-00119](nachweismatrix.md#TEST-00119) · [TEST-00129](nachweismatrix.md#TEST-00129) · [TEST-00155](nachweismatrix.md#TEST-00155)
+
+<a id="SAFE-05"></a>
+
+## SAFE-05 · Ausfall kritischer Messungen
+
+[SAFE-05](gesamt.md#SAFE-05) · [`assess_safety`](../../../custom_components/thermotwin/safety_module.py#L54) · [`LocalControl.evaluate`](../../../custom_components/thermotwin/local_control.py#L248)
+
+- direkt · [TEST-00083](nachweismatrix.md#TEST-00083) · [TEST-00153](nachweismatrix.md#TEST-00153) · [TEST-00154](nachweismatrix.md#TEST-00154) · [TEST-00155](nachweismatrix.md#TEST-00155) · [TEST-00156](nachweismatrix.md#TEST-00156)
+
+<a id="SAFE-06"></a>
+
+## SAFE-06 · Frostschutz innerhalb der Verriegelungen
+
+[SAFE-06](gesamt.md#SAFE-06) · [`Sequencer._warn_frost`](../../../custom_components/thermotwin/actuation.py#L1314)
+
+- direkt · [TEST-00123](nachweismatrix.md#TEST-00123)
+
+<a id="SAFE-07"></a>
+
+## SAFE-07 · Durchfluss bis zum bestätigten Pumpenstillstand
+
+[SAFE-07](gesamt.md#SAFE-07) · [`Sequencer._stop`](../../../custom_components/thermotwin/actuation.py#L562) · [`Sequencer.confirmed_off`](../../../custom_components/thermotwin/actuation.py#L273) · [`Sequencer.request_standstill`](../../../custom_components/thermotwin/actuation.py#L696) · [`ThermoTwinPanel.updateController`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1840)
+
+- direkt · [TEST-00084](nachweismatrix.md#TEST-00084) · [TEST-00102](nachweismatrix.md#TEST-00102) · [TEST-00112](nachweismatrix.md#TEST-00112) · [TEST-00471](nachweismatrix.md#TEST-00471) · [TEST-00494](nachweismatrix.md#TEST-00494) · [TEST-00503](nachweismatrix.md#TEST-00503)
+- extern · [CHECK-0016](nachweismatrix.md#CHECK-0016)
+
+<a id="SAFE-08"></a>
+
+## SAFE-08 · Ausfallstrategie für unbeaufsichtigte interne PWM
+
+[SAFE-08](gesamt.md#SAFE-08) · [`LocalControl.probe_watchdog`](../../../custom_components/thermotwin/local_control.py#L295) · [`Sequencer.simulate_controller_outage`](../../../custom_components/thermotwin/actuation.py#L812) · [`VirtualActuatorAdapter.watchdog_cut`](../../../custom_components/thermotwin/actuation_adapter.py#L220)
+
+- direkt · [TEST-00002](nachweismatrix.md#TEST-00002) · [TEST-00111](nachweismatrix.md#TEST-00111) · [TEST-00124](nachweismatrix.md#TEST-00124) · [TEST-00298](nachweismatrix.md#TEST-00298) · [TEST-00472](nachweismatrix.md#TEST-00472) · [TEST-00473](nachweismatrix.md#TEST-00473)
+- extern · [CHECK-0016](nachweismatrix.md#CHECK-0016)
+
+<a id="RUN-01"></a>
+
+## RUN-01 · Sicherer Neustart der Ablaufsteuerung
+
+[RUN-01](gesamt.md#RUN-01) · [`Sequencer.reconcile`](../../../custom_components/thermotwin/actuation.py#L625) · [`Sequencer.restore`](../../../custom_components/thermotwin/actuation.py#L1640) · [`Sequencer._choose`](../../../custom_components/thermotwin/actuation.py#L1036)
+
+- CI · [CHECK-0005](nachweismatrix.md#CHECK-0005)
+- direkt · [TEST-00101](nachweismatrix.md#TEST-00101) · [TEST-00111](nachweismatrix.md#TEST-00111) · [TEST-00198](nachweismatrix.md#TEST-00198) · [TEST-00427](nachweismatrix.md#TEST-00427) · [TEST-00474](nachweismatrix.md#TEST-00474) · [TEST-00494](nachweismatrix.md#TEST-00494)
+- manuell · [CHECK-0015](nachweismatrix.md#CHECK-0015)
+
+<a id="RUN-02"></a>
+
+## RUN-02 · Annahmefrist und Ausführungslease
+
+[RUN-02](gesamt.md#RUN-02) · [`Sequencer._plan_deadline`](../../../custom_components/thermotwin/actuation.py#L1015)
+
+- direkt · [TEST-00100](nachweismatrix.md#TEST-00100) · [TEST-00117](nachweismatrix.md#TEST-00117) · [TEST-00119](nachweismatrix.md#TEST-00119) · [TEST-00284](nachweismatrix.md#TEST-00284)
+
+<a id="RUN-03"></a>
+
+## RUN-03 · Begrenzte Nominalregelung bei Rückfall
+
+[RUN-03](gesamt.md#RUN-03) · [`RoomFallback.evaluate`](../../../custom_components/thermotwin/fallback.py#L112)
+
+- direkt · [TEST-00115](nachweismatrix.md#TEST-00115) · [TEST-00139](nachweismatrix.md#TEST-00139) · [TEST-00140](nachweismatrix.md#TEST-00140) · [TEST-00142](nachweismatrix.md#TEST-00142) · [TEST-00143](nachweismatrix.md#TEST-00143) · [TEST-00157](nachweismatrix.md#TEST-00157)
+
+<a id="RUN-04"></a>
+
+## RUN-04 · Rückfall bei fehlender Raumtemperatur
+
+[RUN-04](gesamt.md#RUN-04) · [`RoomFallback.evaluate`](../../../custom_components/thermotwin/fallback.py#L112)
+
+- direkt · [TEST-00142](nachweismatrix.md#TEST-00142) · [TEST-00143](nachweismatrix.md#TEST-00143)
+
+<a id="RUN-05"></a>
+
+## RUN-05 · Teilweiser Ausfall optionaler Eingänge
+
+[RUN-05](gesamt.md#RUN-05) · [`ThermalObserver._eligible_weather`](../../../custom_components/thermotwin/model_observer.py#L436)
+
+- direkt · [TEST-00145](nachweismatrix.md#TEST-00145) · [TEST-00404](nachweismatrix.md#TEST-00404)
+
+<a id="RUN-06"></a>
+
+## RUN-06 · Protokollierte Zustandsübergänge
+
+[RUN-06](gesamt.md#RUN-06) · [`Sequencer.snapshot`](../../../custom_components/thermotwin/actuation.py#L1537)
+
+Keine eigene Prüfkante.
+
+<a id="REQ-SAFE-0102"></a>
+
+## REQ-SAFE-0102 · Protokollierte Zustandsübergänge
+
+[REQ-SAFE-0102](gesamt.md#REQ-SAFE-0102) · [`Sequencer._change_state`](../../../custom_components/thermotwin/actuation.py#L331) · [`Sequencer.snapshot`](../../../custom_components/thermotwin/actuation.py#L1537) · [`Sequencer.set_fault`](../../../custom_components/thermotwin/actuation.py#L590) · [`Sequencer._start`](../../../custom_components/thermotwin/actuation.py#L1216) · [`Sequencer._record_reconcile`](../../../custom_components/thermotwin/actuation.py#L618)
+
+- direkt · [TEST-00081](nachweismatrix.md#TEST-00081) · [TEST-00129](nachweismatrix.md#TEST-00129) · [TEST-00149](nachweismatrix.md#TEST-00149) · [TEST-00475](nachweismatrix.md#TEST-00475) · [TEST-00488](nachweismatrix.md#TEST-00488)
+
+<a id="REQ-SAFE-0103"></a>
+
+## REQ-SAFE-0103 · Semantik der Betriebszustände
+
+[REQ-SAFE-0103](gesamt.md#REQ-SAFE-0103) · [`Sequencer.operating_state`](../../../custom_components/thermotwin/actuation.py#L277) · [`Sequencer.set_operating_state`](../../../custom_components/thermotwin/actuation.py#L667)
+
+- direkt · [TEST-00081](nachweismatrix.md#TEST-00081) · [TEST-00113](nachweismatrix.md#TEST-00113) · [TEST-00122](nachweismatrix.md#TEST-00122) · [TEST-00149](nachweismatrix.md#TEST-00149) · [TEST-00284](nachweismatrix.md#TEST-00284)
+
+<a id="NFR-02"></a>
+
+## NFR-02 · Reaktion unter Nebenlast
+
+[NFR-02](gesamt.md#NFR-02) · [`project_job`](../../../custom_components/thermotwin/project_data.py#L33) · [`run_worker`](../../../custom_components/thermotwin/compute/process.py#L12) · [`SimulationRuntime._priority_trip`](../../../custom_components/thermotwin/runtime.py#L456) · [`VirtualActuatorAdapter.request`](../../../custom_components/thermotwin/actuation_adapter.py#L90) · [`fit_candidate`](../../../custom_components/thermotwin/learning_evaluation.py#L188) · [`import_history`](../../../scripts/history_import.py#L157)
+
+- direkt · [TEST-00077](nachweismatrix.md#TEST-00077) · [TEST-00080](nachweismatrix.md#TEST-00080) · [TEST-00082](nachweismatrix.md#TEST-00082) · [TEST-00093](nachweismatrix.md#TEST-00093) · [TEST-00380](nachweismatrix.md#TEST-00380) · [TEST-00479](nachweismatrix.md#TEST-00479)
+- manuell · [CHECK-0018](nachweismatrix.md#CHECK-0018)
+- thematisch · [TEST-00291](nachweismatrix.md#TEST-00291)
+
+<a id="NFR-08"></a>
+
+## NFR-08 · Getrennte Simulation und Realausführung
+
+[NFR-08](gesamt.md#NFR-08) · Kein Symbol zugeordnet
+
+- CI · [CHECK-0020](nachweismatrix.md#CHECK-0020)
+- direkt · [TEST-00013](nachweismatrix.md#TEST-00013) · [TEST-00045](nachweismatrix.md#TEST-00045) · [TEST-00121](nachweismatrix.md#TEST-00121) · [TEST-00298](nachweismatrix.md#TEST-00298) · [TEST-00426](nachweismatrix.md#TEST-00426) · [TEST-00428](nachweismatrix.md#TEST-00428)
+- thematisch · [TEST-00017](nachweismatrix.md#TEST-00017)
+
+<a id="SYS-01"></a>
+
+## SYS-01 · Anlagenneutrale Konfiguration
+
+[SYS-01](gesamt.md#SYS-01) · [`Profile`](../../../custom_components/thermotwin/profiles.py#L124) · [`Pump`](../../../custom_components/thermotwin/profiles.py#L115)
+
+Keine eigene Prüfkante.
+
+<a id="REQ-SYS-0100"></a>
+
+## REQ-SYS-0100 · Konfiguration statt fest eingebauter Anlagenstruktur
+
+[REQ-SYS-0100](gesamt.md#REQ-SYS-0100) · [`Profile`](../../../custom_components/thermotwin/profiles.py#L124) · [`Pump`](../../../custom_components/thermotwin/profiles.py#L115)
+
+- direkt · [TEST-00062](nachweismatrix.md#TEST-00062) · [TEST-00373](nachweismatrix.md#TEST-00373)
+- thematisch · [TEST-00360](nachweismatrix.md#TEST-00360) · [TEST-00361](nachweismatrix.md#TEST-00361)
+
+<a id="REQ-SYS-0101"></a>
+
+## REQ-SYS-0101 · Versionierte Gebäudeparameter
+
+[REQ-SYS-0101](gesamt.md#REQ-SYS-0101) · [`Profile.to_dict`](../../../custom_components/thermotwin/profiles.py#L136) · [`Profile.from_dict`](../../../custom_components/thermotwin/profiles.py#L140)
+
+- direkt · [TEST-00062](nachweismatrix.md#TEST-00062)
+
+<a id="SYS-02"></a>
+
+## SYS-02 · Eigenständige Pumpengruppe
+
+[SYS-02](gesamt.md#SYS-02) · [`Profile`](../../../custom_components/thermotwin/profiles.py#L124) · [`Pump`](../../../custom_components/thermotwin/profiles.py#L115)
+
+- CI · [CHECK-0003](nachweismatrix.md#CHECK-0003)
+
+<a id="SYS-03"></a>
+
+## SYS-03 · Unterstützte Wärmeabgabe
+
+[SYS-03](gesamt.md#SYS-03) · [`Profile`](../../../custom_components/thermotwin/profiles.py#L124) · [`Pump`](../../../custom_components/thermotwin/profiles.py#L115)
+
+- direkt · [TEST-00363](nachweismatrix.md#TEST-00363) · [TEST-00364](nachweismatrix.md#TEST-00364) · [TEST-00365](nachweismatrix.md#TEST-00365) · [TEST-00366](nachweismatrix.md#TEST-00366)
+
+<a id="SYS-04"></a>
+
+## SYS-04 · Referenzlast und Kapazitätsprüfung
+
+[SYS-04](gesamt.md#SYS-04) · [`Configuration.validate`](../../../custom_components/thermotwin/configuration.py#L142)
+
+- direkt · [TEST-00059](nachweismatrix.md#TEST-00059)
+- manuell · [CHECK-0018](nachweismatrix.md#CHECK-0018)
+
+<a id="SYS-05"></a>
+
+## SYS-05 · Thermische Mehrraumwirkung eines Kreises
+
+[SYS-05](gesamt.md#SYS-05) · [`PipeSegment`](../../../custom_components/thermotwin/profiles.py#L87) · [`Circuit`](../../../custom_components/thermotwin/profiles.py#L93)
+
+- direkt · [TEST-00019](nachweismatrix.md#TEST-00019) · [TEST-00054](nachweismatrix.md#TEST-00054)
+
+<a id="SYS-06"></a>
+
+## SYS-06 · Temperaturmessung pro Regelzone
+
+[SYS-06](gesamt.md#SYS-06) · [`RoomFallback.evaluate`](../../../custom_components/thermotwin/fallback.py#L112)
+
+- direkt · [TEST-00054](nachweismatrix.md#TEST-00054)
+
+<a id="ARC-01"></a>
+
+## ARC-01 · Getrennter Modellkern und Rechendienst
+
+[ARC-01](gesamt.md#ARC-01) · [`ComputeServer`](../../../custom_components/thermotwin/compute/server.py#L20) · [`run_worker`](../../../custom_components/thermotwin/compute/process.py#L12) · [`stage`](../../../scripts/stage_compute_app.py#L10)
+
+- CI · [CHECK-0011](nachweismatrix.md#CHECK-0011) · [CHECK-0012](nachweismatrix.md#CHECK-0012) · [CHECK-0022](nachweismatrix.md#CHECK-0022)
+- direkt · [TEST-00285](nachweismatrix.md#TEST-00285) · [TEST-00286](nachweismatrix.md#TEST-00286) · [TEST-00287](nachweismatrix.md#TEST-00287) · [TEST-00288](nachweismatrix.md#TEST-00288)
+
+<a id="ARC-02"></a>
+
+## ARC-02 · Exklusive Befehlsausgabe und Planprüfung
+
+[ARC-02](gesamt.md#ARC-02) · [`VirtualActuatorAdapter.claim`](../../../custom_components/thermotwin/actuation_adapter.py#L60) · [`Sequencer.submit_plan`](../../../custom_components/thermotwin/actuation.py#L950)
+
+Keine eigene Prüfkante.
+
+<a id="REQ-SYS-0102"></a>
+
+## REQ-SYS-0102 · Aktorbefehle nur aus der Integration
+
+[REQ-SYS-0102](gesamt.md#REQ-SYS-0102) · [`VirtualActuatorAdapter.claim`](../../../custom_components/thermotwin/actuation_adapter.py#L60) · [`Sequencer.submit_plan`](../../../custom_components/thermotwin/actuation.py#L950)
+
+- direkt · [TEST-00266](nachweismatrix.md#TEST-00266) · [TEST-00285](nachweismatrix.md#TEST-00285)
+
+<a id="REQ-SYS-0103"></a>
+
+## REQ-SYS-0103 · Validierung jedes Stellplans
+
+[REQ-SYS-0103](gesamt.md#REQ-SYS-0103) · [`Sequencer.submit_plan`](../../../custom_components/thermotwin/actuation.py#L950) · [`_Plan.parse`](../../../custom_components/thermotwin/actuation.py#L128)
+
+- direkt · [TEST-00087](nachweismatrix.md#TEST-00087) · [TEST-00100](nachweismatrix.md#TEST-00100) · [TEST-00269](nachweismatrix.md#TEST-00269) · [TEST-00284](nachweismatrix.md#TEST-00284)
+
+<a id="ARC-03"></a>
+
+## ARC-03 · Ablösung der bisherigen Steuerung
+
+[ARC-03](gesamt.md#ARC-03) · [`handover_checks`](../../../scripts/pilot_report.py#L108) · [`Simulation.control_action`](../../../custom_components/thermotwin/simulation.py#L485) · [`Sequencer._choose`](../../../custom_components/thermotwin/actuation.py#L1036)
+
+- direkt · [TEST-00124](nachweismatrix.md#TEST-00124) · [TEST-00476](nachweismatrix.md#TEST-00476)
+- extern · [CHECK-0016](nachweismatrix.md#CHECK-0016)
+
+<a id="ARC-04"></a>
+
+## ARC-04 · Geprüfte und exklusive Übernahme
+
+[ARC-04](gesamt.md#ARC-04) · [`handover_checks`](../../../scripts/pilot_report.py#L108) · [`VirtualActuatorAdapter.claim`](../../../custom_components/thermotwin/actuation_adapter.py#L60) · [`Sequencer.qualify`](../../../custom_components/thermotwin/actuation.py#L1402) · [`Sequencer.set_operating_state`](../../../custom_components/thermotwin/actuation.py#L667) · [`ActuatorRegistry.claim`](../../../custom_components/thermotwin/actuator_registry.py#L21) · [`async_setup_entry`](../../../custom_components/thermotwin/__init__.py#L30)
+
+- direkt · [TEST-00081](nachweismatrix.md#TEST-00081) · [TEST-00103](nachweismatrix.md#TEST-00103) · [TEST-00120](nachweismatrix.md#TEST-00120) · [TEST-00125](nachweismatrix.md#TEST-00125) · [TEST-00257](nachweismatrix.md#TEST-00257) · [TEST-00259](nachweismatrix.md#TEST-00259) · [TEST-00302](nachweismatrix.md#TEST-00302) · [TEST-00477](nachweismatrix.md#TEST-00477) · [TEST-00498](nachweismatrix.md#TEST-00498) · [TEST-00499](nachweismatrix.md#TEST-00499) · [TEST-00500](nachweismatrix.md#TEST-00500)
+- extern · [CHECK-0016](nachweismatrix.md#CHECK-0016)
+
+<a id="ARC-05"></a>
+
+## ARC-05 · Konkurrierende Stellwertänderungen
+
+[ARC-05](gesamt.md#ARC-05) · [`Sequencer.report_external_change`](../../../custom_components/thermotwin/actuation.py#L774)
+
+- direkt · [TEST-00103](nachweismatrix.md#TEST-00103)
+
+<a id="ARC-06"></a>
+
+## ARC-06 · Autarker Betrieb mit lokalem Dienst
+
+[ARC-06](gesamt.md#ARC-06) · [`execute`](../../../custom_components/thermotwin/compute/client.py#L70) · [`execute`](../../../custom_components/thermotwin/compute/operations.py#L19)
+
+- CI · [CHECK-0013](nachweismatrix.md#CHECK-0013)
+- direkt · [TEST-00288](nachweismatrix.md#TEST-00288)
+- thematisch · [TEST-00290](nachweismatrix.md#TEST-00290)
+
+<a id="CFG-01"></a>
+
+## CFG-01 · Stabile IDs und Referenzen
+
+[CFG-01](gesamt.md#CFG-01) · [`Configuration.from_dict`](../../../custom_components/thermotwin/configuration.py#L121) · [`LiveObserver._renamed`](../../../custom_components/thermotwin/observe_live.py#L358)
+
+Keine eigene Prüfkante.
+
+<a id="REQ-SYS-0104"></a>
+
+## REQ-SYS-0104 · Identität bei Umbenennung
+
+[REQ-SYS-0104](gesamt.md#REQ-SYS-0104) · [`Configuration.from_dict`](../../../custom_components/thermotwin/configuration.py#L121) · [`LiveObserver._renamed`](../../../custom_components/thermotwin/observe_live.py#L358)
+
+- direkt · [TEST-00046](nachweismatrix.md#TEST-00046) · [TEST-00072](nachweismatrix.md#TEST-00072) · [TEST-00075](nachweismatrix.md#TEST-00075) · [TEST-00189](nachweismatrix.md#TEST-00189) · [TEST-00347](nachweismatrix.md#TEST-00347) · [TEST-00399](nachweismatrix.md#TEST-00399)
+
+<a id="REQ-SYS-0105"></a>
+
+## REQ-SYS-0105 · Validierte Referenzen und Aktorzuordnungen
+
+[REQ-SYS-0105](gesamt.md#REQ-SYS-0105) · [`Configuration.validate`](../../../custom_components/thermotwin/configuration.py#L142) · [`Profile.validate`](../../../custom_components/thermotwin/profiles.py#L156)
+
+- direkt · [TEST-00054](nachweismatrix.md#TEST-00054) · [TEST-00367](nachweismatrix.md#TEST-00367) · [TEST-00368](nachweismatrix.md#TEST-00368) · [TEST-00369](nachweismatrix.md#TEST-00369) · [TEST-00370](nachweismatrix.md#TEST-00370) · [TEST-00371](nachweismatrix.md#TEST-00371)
+
+<a id="REQ-SYS-0106"></a>
+
+## REQ-SYS-0106 · Topologieobjekte und Pflichtbeziehungen
+
+[REQ-SYS-0106](gesamt.md#REQ-SYS-0106) · [`Configuration.from_dict`](../../../custom_components/thermotwin/configuration.py#L121) · [`Profile.validate`](../../../custom_components/thermotwin/profiles.py#L156)
+
+- direkt · [TEST-00019](nachweismatrix.md#TEST-00019) · [TEST-00054](nachweismatrix.md#TEST-00054)
+
+<a id="REQ-SYS-0107"></a>
+
+## REQ-SYS-0107 · Hydraulik und Sensorbindungen im Schema
+
+[REQ-SYS-0107](gesamt.md#REQ-SYS-0107) · [`Profile.from_dict`](../../../custom_components/thermotwin/profiles.py#L140) · [`Profile.validate`](../../../custom_components/thermotwin/profiles.py#L156)
+
+- direkt · [TEST-00363](nachweismatrix.md#TEST-00363)
+
+<a id="CFG-02"></a>
+
+## CFG-02 · Gemeinsam geschaltete Heizkreise
+
+[CFG-02](gesamt.md#CFG-02) · [`ValveGroup`](../../../custom_components/thermotwin/profiles.py#L105) · [`CircuitSettings`](../../../custom_components/thermotwin/configuration.py#L43)
+
+- direkt · [TEST-00019](nachweismatrix.md#TEST-00019) · [TEST-00046](nachweismatrix.md#TEST-00046) · [TEST-00064](nachweismatrix.md#TEST-00064) · [TEST-00362](nachweismatrix.md#TEST-00362) · [TEST-00363](nachweismatrix.md#TEST-00363) · [TEST-00368](nachweismatrix.md#TEST-00368) · [TEST-00371](nachweismatrix.md#TEST-00371)
+
+<a id="CFG-03"></a>
+
+## CFG-03 · Rohrsensoren und gemeinsame Messquelle
+
+[CFG-03](gesamt.md#CFG-03) · [`Sensor`](../../../custom_components/thermotwin/profiles.py#L72) · [`Circuit`](../../../custom_components/thermotwin/profiles.py#L93)
+
+- direkt · [TEST-00363](nachweismatrix.md#TEST-00363)
+
+<a id="CFG-04"></a>
+
+## CFG-04 · Metadaten unsicherer Bauparameter
+
+[CFG-04](gesamt.md#CFG-04) · [`Parameter`](../../../custom_components/thermotwin/profiles.py#L10)
+
+- direkt · [TEST-00188](nachweismatrix.md#TEST-00188) · [TEST-00363](nachweismatrix.md#TEST-00363) · [TEST-00372](nachweismatrix.md#TEST-00372)
+
+<a id="CFG-05"></a>
+
+## CFG-05 · Komfortzielkonflikte gemeinsamer Zonen
+
+[CFG-05](gesamt.md#CFG-05) · [`Zone`](../../../custom_components/thermotwin/profiles.py#L45) · [`ZoneSettings`](../../../custom_components/thermotwin/configuration.py#L22)
+
+- direkt · [TEST-00047](nachweismatrix.md#TEST-00047) · [TEST-00363](nachweismatrix.md#TEST-00363)
+
+<a id="PAR-01"></a>
+
+## PAR-01 · Typisierte und versionierte Parameterprofile
+
+[PAR-01](gesamt.md#PAR-01) · [`import_configuration`](../../../custom_components/thermotwin/planning_configuration.py#L197)
+
+Keine eigene Prüfkante.
+
+<a id="DEF-01"></a>
+
+## DEF-01 · Parameterherkunft und Wertevorrang
+
+[DEF-01](gesamt.md#DEF-01) · [`resolve_priors`](../../../custom_components/thermotwin/model_identification.py#L36)
+
+- direkt · [TEST-00159](nachweismatrix.md#TEST-00159)
+
+<a id="DEF-02"></a>
+
+## DEF-02 · Gekennzeichnete Ventilersatzwerte
+
+[DEF-02](gesamt.md#DEF-02) · [`ValveProfile`](../../../custom_components/thermotwin/actuation_profiles.py#L184)
+
+- direkt · [TEST-00106](nachweismatrix.md#TEST-00106)
+
+<a id="DEF-03"></a>
+
+## DEF-03 · Ventilphysik unabhängig vom Startaufschub
+
+[DEF-03](gesamt.md#DEF-03) · [`ValveProfile`](../../../custom_components/thermotwin/actuation_profiles.py#L184)
+
+- direkt · [TEST-00098](nachweismatrix.md#TEST-00098)
+
+<a id="DEF-04"></a>
+
+## DEF-04 · Funktionsbezogene Behandlung fehlender Parameter
+
+[DEF-04](gesamt.md#DEF-04) · [`modeled_input`](../../../custom_components/thermotwin/energy.py#L60)
+
+- direkt · [TEST-00145](nachweismatrix.md#TEST-00145) · [TEST-00265](nachweismatrix.md#TEST-00265) · [TEST-00404](nachweismatrix.md#TEST-00404)
+
+<a id="DEF-05"></a>
+
+## DEF-05 · Wertebereiche und explizite Null
+
+[DEF-05](gesamt.md#DEF-05) · [`Configuration.validate`](../../../custom_components/thermotwin/configuration.py#L142)
+
+- direkt · [TEST-00022](nachweismatrix.md#TEST-00022) · [TEST-00114](nachweismatrix.md#TEST-00114) · [TEST-00190](nachweismatrix.md#TEST-00190) · [TEST-00210](nachweismatrix.md#TEST-00210) · [TEST-00372](nachweismatrix.md#TEST-00372) · [TEST-00375](nachweismatrix.md#TEST-00375) · [TEST-00376](nachweismatrix.md#TEST-00376) · [TEST-00397](nachweismatrix.md#TEST-00397) · [TEST-00417](nachweismatrix.md#TEST-00417)
+- thematisch · [TEST-00374](nachweismatrix.md#TEST-00374)
+
+<a id="DEF-06"></a>
+
+## DEF-06 · Atomare und revisionsfähige Profile
+
+[DEF-06](gesamt.md#DEF-06) · [`PlanningService.change`](../../../custom_components/thermotwin/planner_service.py#L76)
+
+- direkt · [TEST-00014](nachweismatrix.md#TEST-00014) · [TEST-00114](nachweismatrix.md#TEST-00114) · [TEST-00133](nachweismatrix.md#TEST-00133) · [TEST-00186](nachweismatrix.md#TEST-00186)
+
+<a id="ADR-0001"></a>
+
+## ADR-0001 · Betriebsarten getrennt starten
+
+[ADR-0001](gesamt.md#ADR-0001) · [`async_setup_entry`](../../../custom_components/thermotwin/__init__.py#L30) · [`Sequencer.submit_plan`](../../../custom_components/thermotwin/actuation.py#L950) · [`_Plan.parse`](../../../custom_components/thermotwin/actuation.py#L128) · [`VirtualActuatorAdapter.claim`](../../../custom_components/thermotwin/actuation_adapter.py#L60) · [`replay_observer`](../../../custom_components/thermotwin/model_observer_replay.py#L270) · [`LiveObserver.async_start`](../../../custom_components/thermotwin/observe_live.py#L101) · [`handle_message`](../../../custom_components/thermotwin/panel.py#L125)
+
+- direkt · [TEST-00005](nachweismatrix.md#TEST-00005) · [TEST-00008](nachweismatrix.md#TEST-00008) · [TEST-00009](nachweismatrix.md#TEST-00009) · [TEST-00012](nachweismatrix.md#TEST-00012) · [TEST-00069](nachweismatrix.md#TEST-00069) · [TEST-00087](nachweismatrix.md#TEST-00087) · [TEST-00100](nachweismatrix.md#TEST-00100) · [TEST-00113](nachweismatrix.md#TEST-00113) · [TEST-00196](nachweismatrix.md#TEST-00196) · [TEST-00201](nachweismatrix.md#TEST-00201) · [TEST-00266](nachweismatrix.md#TEST-00266) · [TEST-00269](nachweismatrix.md#TEST-00269) · [TEST-00284](nachweismatrix.md#TEST-00284) · [TEST-00285](nachweismatrix.md#TEST-00285) · [TEST-00326](nachweismatrix.md#TEST-00326) · [TEST-00358](nachweismatrix.md#TEST-00358)
+- thematisch · [TEST-00010](nachweismatrix.md#TEST-00010) · [TEST-00011](nachweismatrix.md#TEST-00011)
+
+<a id="ADR-0002"></a>
+
+## ADR-0002 · Recorder-Nachweis je Messbindung
+
+[ADR-0002](gesamt.md#ADR-0002) · [`LiveObserver._check_recorder_storage`](../../../custom_components/thermotwin/observe_live.py#L262) · [`LiveObserver._sample`](../../../custom_components/thermotwin/observe_live.py#L494) · [`LiveBuffer.append`](../../../custom_components/thermotwin/observe_live_buffer.py#L30) · [`RecorderHistory.async_probe`](../../../custom_components/thermotwin/recorder_history.py#L117) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L157) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L342)
+
+- direkt · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00356](nachweismatrix.md#TEST-00356) · [TEST-00357](nachweismatrix.md#TEST-00357) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00359](nachweismatrix.md#TEST-00359) · [TEST-00381](nachweismatrix.md#TEST-00381)
+- thematisch · [TEST-00379](nachweismatrix.md#TEST-00379) · [TEST-00386](nachweismatrix.md#TEST-00386)
+
+<a id="ADR-0003"></a>
+
+## ADR-0003 · Prognose und Bestätigung trennen
+
+[ADR-0003](gesamt.md#ADR-0003) · [`ThermoTwinRoomForecastCard.renderHistory`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1264) · [`ThermoTwinRoomForecastCard.renderLegacy`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1277) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L750) · [`ModelForecast`](../../../custom_components/thermotwin/model_archive.py#L20) · [`ObserveStore.initialize_room_forecasts`](../../../custom_components/thermotwin/observe_store.py#L294) · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L325) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L157) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L798) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L936) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L342) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L45) · [`validate_v2`](../../../custom_components/thermotwin/room_profile.py#L166)
+
+- CI · [CHECK-0006](nachweismatrix.md#CHECK-0006) · [CHECK-0021](nachweismatrix.md#CHECK-0021)
+- direkt · [TEST-00003](nachweismatrix.md#TEST-00003) · [TEST-00024](nachweismatrix.md#TEST-00024) · [TEST-00026](nachweismatrix.md#TEST-00026) · [TEST-00076](nachweismatrix.md#TEST-00076) · [TEST-00088](nachweismatrix.md#TEST-00088) · [TEST-00089](nachweismatrix.md#TEST-00089) · [TEST-00090](nachweismatrix.md#TEST-00090) · [TEST-00091](nachweismatrix.md#TEST-00091) · [TEST-00163](nachweismatrix.md#TEST-00163) · [TEST-00164](nachweismatrix.md#TEST-00164) · [TEST-00166](nachweismatrix.md#TEST-00166) · [TEST-00168](nachweismatrix.md#TEST-00168) · [TEST-00184](nachweismatrix.md#TEST-00184) · [TEST-00201](nachweismatrix.md#TEST-00201) · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00356](nachweismatrix.md#TEST-00356) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00382](nachweismatrix.md#TEST-00382) · [TEST-00385](nachweismatrix.md#TEST-00385) · [TEST-00394](nachweismatrix.md#TEST-00394) · [TEST-00395](nachweismatrix.md#TEST-00395) · [TEST-00398](nachweismatrix.md#TEST-00398) · [TEST-00399](nachweismatrix.md#TEST-00399) · [TEST-00400](nachweismatrix.md#TEST-00400) · [TEST-00401](nachweismatrix.md#TEST-00401)
+- thematisch · [TEST-00386](nachweismatrix.md#TEST-00386) · [TEST-00388](nachweismatrix.md#TEST-00388) · [TEST-00391](nachweismatrix.md#TEST-00391) · [TEST-00396](nachweismatrix.md#TEST-00396) · [TEST-00405](nachweismatrix.md#TEST-00405) · [TEST-00406](nachweismatrix.md#TEST-00406) · [TEST-00512](nachweismatrix.md#TEST-00512) · [TEST-00513](nachweismatrix.md#TEST-00513) · [TEST-00514](nachweismatrix.md#TEST-00514) · [TEST-00515](nachweismatrix.md#TEST-00515)
+
+<a id="ADR-0004"></a>
+
+## ADR-0004 · Bedingte Lüftungsverluste
+
+[ADR-0004](gesamt.md#ADR-0004) · [`ventilation_budget`](../../../custom_components/thermotwin/anticipation_budget.py#L76) · [`predict_ventilation`](../../../custom_components/thermotwin/room_ventilation.py#L117)
+
+- direkt · [TEST-00009](nachweismatrix.md#TEST-00009) · [TEST-00026](nachweismatrix.md#TEST-00026) · [TEST-00254](nachweismatrix.md#TEST-00254) · [TEST-00353](nachweismatrix.md#TEST-00353) · [TEST-00389](nachweismatrix.md#TEST-00389) · [TEST-00401](nachweismatrix.md#TEST-00401) · [TEST-00403](nachweismatrix.md#TEST-00403) · [TEST-00410](nachweismatrix.md#TEST-00410) · [TEST-00411](nachweismatrix.md#TEST-00411) · [TEST-00412](nachweismatrix.md#TEST-00412) · [TEST-00413](nachweismatrix.md#TEST-00413) · [TEST-00414](nachweismatrix.md#TEST-00414) · [TEST-00415](nachweismatrix.md#TEST-00415) · [TEST-00416](nachweismatrix.md#TEST-00416) · [TEST-00418](nachweismatrix.md#TEST-00418)
+- thematisch · [TEST-00513](nachweismatrix.md#TEST-00513)
+
+<a id="ADR-0005"></a>
+
+## ADR-0005 · Versionsgebundene Ressourcen
+
+[ADR-0005](gesamt.md#ADR-0005) · [`SimulationConfigFlow.async_step_user`](../../../custom_components/thermotwin/config_flow.py#L48) · [`ThermoTwinPanel.topology`](../../../custom_components/thermotwin/frontend/heating-panel.js#L2894) · [`HeatingPanel.async_register`](../../../custom_components/thermotwin/panel.py#L38)
+
+- CI · [CHECK-0002](nachweismatrix.md#CHECK-0002)
+- direkt · [TEST-00025](nachweismatrix.md#TEST-00025) · [TEST-00061](nachweismatrix.md#TEST-00061) · [TEST-00064](nachweismatrix.md#TEST-00064)
+- manuell · [CHECK-0014](nachweismatrix.md#CHECK-0014)
+
+<a id="ADR-0006"></a>
+
+## ADR-0006 · Lokale Ablaufverantwortung
+
+[ADR-0006](gesamt.md#ADR-0006) · [`Sequencer.step`](../../../custom_components/thermotwin/actuation.py#L1320) · [`Sequencer.submit_plan`](../../../custom_components/thermotwin/actuation.py#L950) · [`_Plan.parse`](../../../custom_components/thermotwin/actuation.py#L128) · [`VirtualActuatorAdapter.claim`](../../../custom_components/thermotwin/actuation_adapter.py#L60) · [`execute`](../../../custom_components/thermotwin/compute/client.py#L70) · [`execute`](../../../custom_components/thermotwin/compute/operations.py#L19) · [`run_worker`](../../../custom_components/thermotwin/compute/process.py#L12) · [`ComputeHandler._authorize`](../../../custom_components/thermotwin/compute/server.py#L120) · [`ComputeServer`](../../../custom_components/thermotwin/compute/server.py#L20) · [`stage`](../../../scripts/stage_compute_app.py#L10)
+
+- CI · [CHECK-0011](nachweismatrix.md#CHECK-0011) · [CHECK-0012](nachweismatrix.md#CHECK-0012) · [CHECK-0013](nachweismatrix.md#CHECK-0013) · [CHECK-0022](nachweismatrix.md#CHECK-0022)
+- direkt · [TEST-00087](nachweismatrix.md#TEST-00087) · [TEST-00092](nachweismatrix.md#TEST-00092) · [TEST-00100](nachweismatrix.md#TEST-00100) · [TEST-00266](nachweismatrix.md#TEST-00266) · [TEST-00269](nachweismatrix.md#TEST-00269) · [TEST-00284](nachweismatrix.md#TEST-00284) · [TEST-00285](nachweismatrix.md#TEST-00285) · [TEST-00286](nachweismatrix.md#TEST-00286) · [TEST-00287](nachweismatrix.md#TEST-00287) · [TEST-00288](nachweismatrix.md#TEST-00288)
+- thematisch · [TEST-00290](nachweismatrix.md#TEST-00290)
+
+<a id="ADR-0007"></a>
+
+## ADR-0007 · Komfortband relativ speichern
+
+[ADR-0007](gesamt.md#ADR-0007) · [`Configuration.validate`](../../../custom_components/thermotwin/configuration.py#L142) · [`ProgramPoint`](../../../custom_components/thermotwin/configuration.py#L53) · [`Band`](../../../custom_components/thermotwin/targets.py#L25)
+
+- direkt · [TEST-00059](nachweismatrix.md#TEST-00059) · [TEST-00067](nachweismatrix.md#TEST-00067)
+
+<a id="ADR-0008"></a>
+
+## ADR-0008 · Virtuelle Freigabe und Anlagenverantwortung
+
+[ADR-0008](gesamt.md#ADR-0008) · [`async_setup_entry`](../../../custom_components/thermotwin/__init__.py#L30) · [`Sequencer.qualify`](../../../custom_components/thermotwin/actuation.py#L1402) · [`Sequencer.set_operating_state`](../../../custom_components/thermotwin/actuation.py#L667) · [`Sequencer.simulate_controller_outage`](../../../custom_components/thermotwin/actuation.py#L812) · [`VirtualActuatorAdapter.claim`](../../../custom_components/thermotwin/actuation_adapter.py#L60) · [`VirtualActuatorAdapter.watchdog_cut`](../../../custom_components/thermotwin/actuation_adapter.py#L220) · [`ActuatorRegistry.claim`](../../../custom_components/thermotwin/actuator_registry.py#L21) · [`LocalControl.probe_watchdog`](../../../custom_components/thermotwin/local_control.py#L295) · [`assess_safety`](../../../custom_components/thermotwin/safety_module.py#L54) · [`validate_safety_profile`](../../../custom_components/thermotwin/safety_module.py#L34) · [`Simulation.control_action`](../../../custom_components/thermotwin/simulation.py#L485) · [`outage_trial`](../../../custom_components/thermotwin/virtual_handover.py#L41) · [`prepare_handover`](../../../custom_components/thermotwin/virtual_handover.py#L59) · [`verify_bindings`](../../../custom_components/thermotwin/virtual_handover.py#L7) · [`evaluate_site`](../../../scripts/pilot_report.py#L157) · [`handover_checks`](../../../scripts/pilot_report.py#L108)
+
+- CI · [CHECK-0009](nachweismatrix.md#CHECK-0009)
+- direkt · [TEST-00002](nachweismatrix.md#TEST-00002) · [TEST-00081](nachweismatrix.md#TEST-00081) · [TEST-00103](nachweismatrix.md#TEST-00103) · [TEST-00111](nachweismatrix.md#TEST-00111) · [TEST-00120](nachweismatrix.md#TEST-00120) · [TEST-00124](nachweismatrix.md#TEST-00124) · [TEST-00125](nachweismatrix.md#TEST-00125) · [TEST-00149](nachweismatrix.md#TEST-00149) · [TEST-00150](nachweismatrix.md#TEST-00150) · [TEST-00151](nachweismatrix.md#TEST-00151) · [TEST-00257](nachweismatrix.md#TEST-00257) · [TEST-00259](nachweismatrix.md#TEST-00259) · [TEST-00298](nachweismatrix.md#TEST-00298) · [TEST-00300](nachweismatrix.md#TEST-00300) · [TEST-00301](nachweismatrix.md#TEST-00301) · [TEST-00302](nachweismatrix.md#TEST-00302) · [TEST-00470](nachweismatrix.md#TEST-00470) · [TEST-00472](nachweismatrix.md#TEST-00472) · [TEST-00473](nachweismatrix.md#TEST-00473) · [TEST-00477](nachweismatrix.md#TEST-00477) · [TEST-00478](nachweismatrix.md#TEST-00478) · [TEST-00498](nachweismatrix.md#TEST-00498) · [TEST-00499](nachweismatrix.md#TEST-00499) · [TEST-00500](nachweismatrix.md#TEST-00500) · [TEST-00501](nachweismatrix.md#TEST-00501) · [TEST-00502](nachweismatrix.md#TEST-00502)
+- extern · [CHECK-0016](nachweismatrix.md#CHECK-0016)
+
+<a id="tests"></a>
+
+## Tests
+
+<a id="TEST-00001"></a>
+
+### TEST-00001 · e2e_heating_ha.mjs
+
+direkt · [`real HA frontend saves weekly comfort, observes virtual data and records heat readings`](../../../tests/e2e_heating_ha.mjs#L45)
+
+Das HA-Frontend speichert 21 °C und zeigt an sieben Programmtagen das effektive Band. In passiver Beobachtung kann die Ausfallgrenze ergänzt werden. Aus zwei Zählerständen berechnet der Dialog 2,35 kWh samt Unsicherheit und erhält den Wochenentwurf.
+
+Prüfbezug · [SCH-07](gesamt.md#SCH-07) · [DAT-03](gesamt.md#DAT-03) · [ENE-02](gesamt.md#ENE-02)
+
+Verwandt · [TEST-00020](nachweismatrix.md#TEST-00020) · [TEST-00085](nachweismatrix.md#TEST-00085)
+
+<a id="TEST-00002"></a>
+
+### TEST-00002 · e2e_heating_ha.mjs
+
+direkt · [`real HA frontend commissions and exercises the virtual actuator controller`](../../../tests/e2e_heating_ha.mjs#L181)
+
+Die geführte virtuelle Inbetriebnahme zeigt qualifiziertes Pumpen-Aus, Watchdog-Test und Interlock mit geprüfter Entriegelung. Ein gültiger Vorlagenplan wird angenommen und die Periode 2700 s bleibt nach erneutem Laden erhalten.
+
+Prüfbezug · [SET-04](gesamt.md#SET-04) · [SAFE-08](gesamt.md#SAFE-08) · [PMP-01](gesamt.md#PMP-01) · [REQ-SAFE-0101](gesamt.md#REQ-SAFE-0101)
+
+Verwandt · [TEST-00022](nachweismatrix.md#TEST-00022)
+
+<a id="TEST-00003"></a>
+
+### TEST-00003 · e2e_heating_ha.mjs
+
+direkt · [`real HA frontend applies a thermal site profile, archives forecasts and cancels an active M3 trial`](../../../tests/e2e_heating_ha.mjs#L287)
+
+Das HA-Frontend übernimmt Fläche und Höhe, zeigt vorläufige Prognose und getrennten gemessenen Vorlauf. Ein konkurrierend gespeicherter Vorlaufsollwert blockiert das alte Formular. Der Bewohnerabbruch stoppt die Pumpe trotz verspäteter Identifikationsantwort.
+
+Prüfbezug · [MAT-04](gesamt.md#MAT-04) · [EST-04](gesamt.md#EST-04) · [SET-05](gesamt.md#SET-05) · [WAT-06](gesamt.md#WAT-06) · [UI-06](gesamt.md#UI-06) · [REQ-OPS-0105](gesamt.md#REQ-OPS-0105)
+
+<a id="TEST-00004"></a>
+
+### TEST-00004 · e2e_heating_ha.mjs
+
+direkt · [`real HA frontend gates virtual model learning and persists generation settings across clients`](../../../tests/e2e_heating_ha.mjs#L425)
+
+Ein unbekannter Kandidat wird abgewiesen. Lernparameter und Generation bleiben über zwei Clients und Neustart erhalten, Unberechtigte sind gesperrt, Freigabe und Rücknahme wechseln die aktive Modellkennung.
+
+Prüfbezug · [LRN-08](gesamt.md#LRN-08) · [UI-06](gesamt.md#UI-06) · [REQ-PLN-0100](gesamt.md#REQ-PLN-0100)
+
+Verwandt · [TEST-00078](nachweismatrix.md#TEST-00078)
+
+<a id="TEST-00005"></a>
+
+### TEST-00005 · e2e_heating_ha.mjs
+
+direkt · [`real HA frontend opens OBSERVE after HA reconfigures the existing simulation`](../../../tests/e2e_heating_ha.mjs#L611)
+
+Nach HA-Rekonfiguration fehlen im passiven Panel Wochenprogramm und Simulation, und ein direkter Steuerbefehl liefert observe_only.
+
+Prüfbezug · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001)
+
+Verwandt · [TEST-00008](nachweismatrix.md#TEST-00008) · [TEST-00012](nachweismatrix.md#TEST-00012)
+
+<a id="TEST-00006"></a>
+
+### TEST-00006 · test_ha_demo.py
+
+infrastruktur · [`DemoHTTPTest.test_native_frontend_remains_serving_after_trial_window`](../../../tests/test_ha_demo.py#L38)
+
+Nach Ablauf des Startfensters bleiben HTTP-Host und Port gespeichert, und die Anmeldeseite liefert 200 samt Benutzerschritt.
+
+Prüfbezug · —
+
+<a id="TEST-00007"></a>
+
+### TEST-00007 · test_ha_demo.py
+
+infrastruktur · [`DemoHTTPTest.test_occupied_port_aborts_before_http_startup`](../../../tests/test_ha_demo.py#L62)
+
+Ein belegter Port verhindert den Demo-HTTP-Start, ohne Komponente, offenen Konfigurationsentwurf oder Rücksetzfrist zu hinterlassen.
+
+Prüfbezug · —
+
+<a id="TEST-00008"></a>
+
+### TEST-00008 · test_ha_integration.py
+
+direkt · [`HeatingSimulationHATest.test_fresh_observe_entry_has_no_virtual_endpoints`](../../../tests/test_ha_integration.py#L93)
+
+Ein neuer OBSERVE-Eintrag hat weder Geräte noch Entitäten, verweigert unberechtigte Zugriffe, liefert initial leere passive Auswertung und ruft keinen HA-Dienst auf.
+
+Prüfbezug · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001)
+
+Verwandt · [TEST-00005](nachweismatrix.md#TEST-00005) · [TEST-00009](nachweismatrix.md#TEST-00009) · [TEST-00012](nachweismatrix.md#TEST-00012)
+
+<a id="TEST-00009"></a>
+
+### TEST-00009 · test_ha_integration.py
+
+direkt · [`HeatingSimulationHATest.test_observe_v2_profile_reload_has_no_service_calls`](../../../tests/test_ha_integration.py#L125)
+
+Ein OBSERVE-v2-Profil und sein Messschlüssel bleiben beim Neuladen erhalten. 1601 ppm ergeben Lüftungsstatus fällig mit 226,8 Wh. Es erfolgen keine Dienstaufrufe.
+
+Prüfbezug · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001) · [REQ-PLN-0002](gesamt.md#REQ-PLN-0002) · [REQ-PLN-0004](gesamt.md#REQ-PLN-0004)
+
+Verwandt · [TEST-00008](nachweismatrix.md#TEST-00008) · [TEST-00026](nachweismatrix.md#TEST-00026)
+
+<a id="TEST-00010"></a>
+
+### TEST-00010 · test_ha_integration.py
+
+thematisch · [`HeatingSimulationHATest.test_failed_unload_keeps_legacy_mode`](../../../tests/test_ha_integration.py#L161)
+
+Wenn das Entladen scheitert, bleibt die alte Moduskonfiguration leer. Erst der erfolgreiche erneute Versuch speichert observe.
+
+Prüfbezug · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001)
+
+Verwandt · [TEST-00012](nachweismatrix.md#TEST-00012)
+
+<a id="TEST-00011"></a>
+
+### TEST-00011 · test_ha_integration.py
+
+thematisch · [`HeatingSimulationHATest.test_observe_keeps_device_with_another_identifier`](../../../tests/test_ha_integration.py#L185)
+
+Beim Wechsel zu OBSERVE wird ein gemeinsam identifiziertes HA-Gerät unter seinem fremden Identifikator erhalten, während die virtuellen Entitäten entfernt werden.
+
+Prüfbezug · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001)
+
+Verwandt · [TEST-00012](nachweismatrix.md#TEST-00012)
+
+<a id="TEST-00012"></a>
+
+### TEST-00012 · test_ha_integration.py
+
+direkt · [`HeatingSimulationHATest.test_switch_legacy_entry_to_passive_observation`](../../../tests/test_ha_integration.py#L200)
+
+Der Wechsel entfernt Demo-Endpunkte, erhält eine fremde Messentität, deren Bindung und Zählerablesungen und weist Simulationsaktionen im neuen Modus ab.
+
+Prüfbezug · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001) · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00005](nachweismatrix.md#TEST-00005) · [TEST-00008](nachweismatrix.md#TEST-00008) · [TEST-00010](nachweismatrix.md#TEST-00010) · [TEST-00011](nachweismatrix.md#TEST-00011) · [TEST-00069](nachweismatrix.md#TEST-00069)
+
+<a id="TEST-00013"></a>
+
+### TEST-00013 · test_ha_integration.py
+
+direkt · [`HeatingSimulationHATest.test_config_flow_and_manual_cycle_use_only_virtual_entities`](../../../tests/test_ha_integration.py#L274)
+
+Die manuelle Demo bedient nur virtuelle Entitäten. Pumpe, Ventilbefehl, wirksamer Durchfluss und Nachwärme wechseln getrennt. Die Programmauswahl wirkt pro Raum und ein zweiter Eintrag wird abgelehnt.
+
+Prüfbezug · [NFR-08](gesamt.md#NFR-08) · [ACT-05](gesamt.md#ACT-05) · [SCH-01](gesamt.md#SCH-01)
+
+<a id="TEST-00014"></a>
+
+### TEST-00014 · test_ha_integration.py
+
+direkt · [`HeatingSimulationHATest.test_reload_and_restart_keep_window_and_end_inflight_pulse`](../../../tests/test_ha_integration.py#L332)
+
+Neuladen erhält den laufenden virtuellen Impuls. Beim Neustart bleiben Impulskennung und Fensterentprellung erhalten, die Pumpe endet aus und der Fensterzustand geht in Erholung über.
+
+Prüfbezug · [DEF-06](gesamt.md#DEF-06) · [REQ-COM-0107](gesamt.md#REQ-COM-0107)
+
+Verwandt · [TEST-00015](nachweismatrix.md#TEST-00015) · [TEST-00427](nachweismatrix.md#TEST-00427)
+
+<a id="TEST-00015"></a>
+
+### TEST-00015 · test_ha_integration.py
+
+direkt · [`HeatingSimulationHATest.test_last_durable_checkpoint_preserves_new_pulse_without_shutdown`](../../../tests/test_ha_integration.py#L376)
+
+Der letzte dauerhafte Zwischenstand enthält auch ohne Shutdown den neuen Impuls und das offene Kurzlüftungsfenster. Neustart beendet den Impuls mit Grund restart bei gleicher Kennung.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [REQ-COM-0107](gesamt.md#REQ-COM-0107)
+
+Verwandt · [TEST-00014](nachweismatrix.md#TEST-00014) · [TEST-00016](nachweismatrix.md#TEST-00016) · [TEST-00427](nachweismatrix.md#TEST-00427)
+
+<a id="TEST-00016"></a>
+
+### TEST-00016 · test_ha_integration.py
+
+direkt · [`HeatingSimulationHATest.test_failed_atomic_write_leaves_entities_and_checkpoint_unchanged`](../../../tests/test_ha_integration.py#L415)
+
+Zwei erzwungene Schreibfehler lassen den letzten dauerhaften Stand und alle geprüften sichtbaren Zustände unverändert.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00015](nachweismatrix.md#TEST-00015) · [TEST-00068](nachweismatrix.md#TEST-00068)
+
+<a id="TEST-00017"></a>
+
+### TEST-00017 · test_ha_integration.py
+
+thematisch · [`HeatingSimulationHATest.test_automatic_timer_stops_on_unload_and_resumes_once`](../../../tests/test_ha_integration.py#L432)
+
+Beim Entladen stoppt die alte Simulationsuhr, und das erneute Setup aktiviert genau einen Fortschritt von einer Minute pro Takt.
+
+Prüfbezug · [NFR-08](gesamt.md#NFR-08)
+
+<a id="TEST-00018"></a>
+
+### TEST-00018 · test_heating_panel.mjs
+
+thematisch · [`admin opens OBSERVE without losing an edited weekly program`](../../../tests/test_heating_panel.mjs#L151)
+
+Beim Wechsel in den OBSERVE-Tab und zurück bleibt der ungespeicherte Nominalwert 21 °C im Wocheneditor erhalten.
+
+Prüfbezug · [SCH-07](gesamt.md#SCH-07)
+
+Verwandt · [TEST-00020](nachweismatrix.md#TEST-00020)
+
+<a id="TEST-00019"></a>
+
+### TEST-00019 · test_heating_panel.mjs
+
+direkt · [`admin edits topology, shares a virtual valve, advances and previews`](../../../tests/test_heating_panel.mjs#L164)
+
+Der Editor speichert in Revision 2 eine zusätzliche Raum-ID, gemeinsame Ventilgruppe, getrennte Kreis- und Raumbindungen an die Zone, den physischen Rohrweg und fremde Konfigurationsfelder.
+
+Prüfbezug · [SYS-05](gesamt.md#SYS-05) · [CFG-02](gesamt.md#CFG-02) · [SCH-07](gesamt.md#SCH-07) · [REQ-SYS-0106](gesamt.md#REQ-SYS-0106)
+
+Verwandt · [TEST-00054](nachweismatrix.md#TEST-00054) · [TEST-00062](nachweismatrix.md#TEST-00062) · [TEST-00064](nachweismatrix.md#TEST-00064)
+
+<a id="TEST-00020"></a>
+
+### TEST-00020 · test_heating_panel.mjs
+
+direkt · [`resident reviews shared program changes, retains edits through ticks and sees conflicts`](../../../tests/test_heating_panel.mjs#L214)
+
+Der Editor bewahrt Entwurf und Fokus bei Aktualisierungen, sendet einen raumbezogenen Aufschlag mit Zeitzone und sperrt das Speichern bis zur Konfliktauflösung.
+
+Prüfbezug · [SCH-01](gesamt.md#SCH-01) · [SCH-07](gesamt.md#SCH-07) · [UI-06](gesamt.md#UI-06) · [REQ-OPS-0104](gesamt.md#REQ-OPS-0104)
+
+Verwandt · [TEST-00001](nachweismatrix.md#TEST-00001) · [TEST-00018](nachweismatrix.md#TEST-00018) · [TEST-00021](nachweismatrix.md#TEST-00021) · [TEST-00063](nachweismatrix.md#TEST-00063)
+
+<a id="TEST-00021"></a>
+
+### TEST-00021 · test_heating_panel.mjs
+
+direkt · [`reader sees setpoints and can preview without editing or advancing`](../../../tests/test_heating_panel.mjs#L257)
+
+Leseberechtigte können sieben Tage ansehen und für ein gewähltes Programm eine Vorschau abfragen. Programmname, Zeitsteuerung und OBSERVE-Verwaltung sind nicht editierbar.
+
+Prüfbezug · [SCH-07](gesamt.md#SCH-07) · [UI-06](gesamt.md#UI-06)
+
+Verwandt · [TEST-00020](nachweismatrix.md#TEST-00020)
+
+<a id="TEST-00022"></a>
+
+### TEST-00022 · test_heating_panel.mjs
+
+direkt · [`admin commissions virtual actuation and sends revisioned settings and contact signals`](../../../tests/test_heating_panel.mjs#L290)
+
+Der Admin sendet Aktionen mit API-Version und Revision samt Periode 2700 s, Vorlaufgrenze 41 °C, offener Nullwert-Totzeit, unbekanntem Kontakt und befristetem manuellem Auftrag.
+
+Prüfbezug · [DEF-05](gesamt.md#DEF-05) · [PMP-01](gesamt.md#PMP-01) · [UI-06](gesamt.md#UI-06) · [REQ-OPS-0107](gesamt.md#REQ-OPS-0107)
+
+Verwandt · [TEST-00002](nachweismatrix.md#TEST-00002) · [TEST-00023](nachweismatrix.md#TEST-00023)
+
+<a id="TEST-00023"></a>
+
+### TEST-00023 · test_heating_panel.mjs
+
+thematisch · [`non-admin has no actuator testing tab`](../../../tests/test_heating_panel.mjs#L339)
+
+Ein Nicht-Admin erhält keinen Reiter für Aktortests.
+
+Prüfbezug · [UI-06](gesamt.md#UI-06)
+
+Verwandt · [TEST-00022](nachweismatrix.md#TEST-00022)
+
+<a id="TEST-00024"></a>
+
+### TEST-00024 · test_heating_panel.mjs
+
+direkt · [`Room forecast card aligns issued forecasts with observed target hours`](../../../tests/test_heating_panel.mjs#L346)
+
+Die Raumkarte stellt drei Werte am passenden Zielzeitpunkt gegenüber, nutzt den Prognoseendpunkt und vermeidet redundante gleichzeitige Abrufe.
+
+Prüfbezug · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [UI-05](gesamt.md#UI-05)
+
+Verwandt · [TEST-00026](nachweismatrix.md#TEST-00026)
+
+<a id="TEST-00025"></a>
+
+### TEST-00025 · test_heating_panel.mjs
+
+direkt · [`versioned frontend loads the current card and planning module with a warm legacy HTTP cache`](../../../tests/test_heating_panel.mjs#L409)
+
+Auch bei warmem Altcache lädt der Browser Karte und Planungsmodul nur aus der aktuellen versionierten Adresse, registriert die Karte einmal und zeigt die fünf Zonen fehlerfrei.
+
+Prüfbezug · [REQ-OPS-0001](gesamt.md#REQ-OPS-0001)
+
+Verwandt · [TEST-00061](nachweismatrix.md#TEST-00061)
+
+<a id="TEST-00026"></a>
+
+### TEST-00026 · test_heating_panel.mjs
+
+direkt · [`OBSERVE v2 separates sensor identities and shows issued forecasts, measured errors and airing estimates`](../../../tests/test_heating_panel.mjs#L557)
+
+OBSERVE trennt Sensorzuordnungen pro Zone, zeigt Ausfall statt Fremdmesswert und unterscheidet die doppelte Herbststunde. Die Karte zeigt die 1- und 3-h-Prognosen samt Istwerten und absoluten Fehlern von 0,30 und 0,15 K sowie den erwarteten Lüftungsverlust mit Band.
+
+Prüfbezug · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-PLN-0004](gesamt.md#REQ-PLN-0004) · [UI-05](gesamt.md#UI-05)
+
+Verwandt · [TEST-00009](nachweismatrix.md#TEST-00009) · [TEST-00024](nachweismatrix.md#TEST-00024) · [TEST-00027](nachweismatrix.md#TEST-00027) · [TEST-00515](nachweismatrix.md#TEST-00515)
+
+<a id="TEST-00027"></a>
+
+### TEST-00027 · test_heating_panel.mjs
+
+direkt · [`OBSERVE signal bindings offer CO₂ and power with their units`](../../../tests/test_heating_panel.mjs#L1505)
+
+Die Bindungsoberfläche bietet CO₂ in ppm und Leistung in W an, sendet beide mit dem gewählten Signaltyp und zeigt den Recorder-Speicherort auch ohne Prognoseprofil.
+
+Prüfbezug · [REQ-DAT-0102](gesamt.md#REQ-DAT-0102)
+
+Verwandt · [TEST-00026](nachweismatrix.md#TEST-00026)
+
+<a id="TEST-00028"></a>
+
+### TEST-00028 · test_history_csv.py
+
+direkt · [`HistoryCsvTest.test_explicit_interval_deduplication_and_availability`](../../../tests/test_history_csv.py#L57)
+
+Der CSV-Import dedupliziert mehrfach angelieferte Flanken, trennt Status und Verfügbarkeit im Intervall, verwirft nicht zugeordnete Entitäten und bleibt bei umsortierten Eingaben identisch.
+
+Prüfbezug · [HIS-02](gesamt.md#HIS-02) · [HIS-04](gesamt.md#HIS-04) · [DAT-02](gesamt.md#DAT-02)
+
+Verwandt · [TEST-00035](nachweismatrix.md#TEST-00035) · [TEST-00036](nachweismatrix.md#TEST-00036)
+
+<a id="TEST-00029"></a>
+
+### TEST-00029 · test_history_csv.py
+
+direkt · [`HistoryCsvTest.test_start_value_coinciding_with_transition_does_not_replace_it`](../../../tests/test_history_csv.py#L71)
+
+Ein Abfrageanfangswert am Zeitpunkt einer belegten Flanke bestätigt die Flanke und ersetzt sie nicht.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06)
+
+Verwandt · [TEST-00030](nachweismatrix.md#TEST-00030) · [TEST-00039](nachweismatrix.md#TEST-00039)
+
+<a id="TEST-00030"></a>
+
+### TEST-00030 · test_history_csv.py
+
+direkt · [`HistoryCsvTest.test_exact_start_without_prior_is_uncertain_context`](../../../tests/test_history_csv.py#L80)
+
+Ein CSV-Wert genau am Start ist ohne belegten Vorzustand nur Randkontext und erzeugt weder Flanke noch erste Beobachtung.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06)
+
+Verwandt · [TEST-00029](nachweismatrix.md#TEST-00029) · [TEST-00039](nachweismatrix.md#TEST-00039)
+
+<a id="TEST-00031"></a>
+
+### TEST-00031 · test_history_csv.py
+
+direkt · [`HistoryCsvTest.test_conflicting_coincident_boundary_is_indeterminate`](../../../tests/test_history_csv.py#L95)
+
+Widersprüchliche Zustände am selben Randzeitpunkt werden als unbestimmt mit beiden Belegen gespeichert und liefern weder Flanke noch numerischen Vergleichspunkt.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06) · [DAT-02](gesamt.md#DAT-02)
+
+Verwandt · [TEST-00043](nachweismatrix.md#TEST-00043)
+
+<a id="TEST-00032"></a>
+
+### TEST-00032 · test_history_csv.py
+
+direkt · [`HistoryCsvTest.test_empty_state_is_preserved_as_missing`](../../../tests/test_history_csv.py#L123)
+
+Die leere CSV-Zelle bleibt als fehlender Wert erhalten und erzeugt Verfügbarkeitswechsel statt einer Zustandsflanke.
+
+Prüfbezug · [DAT-02](gesamt.md#DAT-02)
+
+Verwandt · [TEST-00044](nachweismatrix.md#TEST-00044) · [TEST-00346](nachweismatrix.md#TEST-00346)
+
+<a id="TEST-00033"></a>
+
+### TEST-00033 · test_history_csv.py
+
+thematisch · [`HistoryCsvTest.test_manual_match_uses_offset_tolerance_and_only_prior_commands`](../../../tests/test_history_csv.py#L137)
+
+Der Vergleich findet die numerische Beobachtung 10 s neben der Ablesung und verwendet beim Aktorzustand ausschließlich den zuletzt zeitlich vorausgegangenen Kontext.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06) · [ENE-02](gesamt.md#ENE-02)
+
+<a id="TEST-00034"></a>
+
+### TEST-00034 · test_history_csv.py
+
+thematisch · [`HistoryCsvTest.test_cli_writes_private_output_and_preserves_input`](../../../tests/test_history_csv.py#L150)
+
+Der CSV-Aufruf erzeugt eine Datei mit Modus 0600 und verweigert das Überschreiben des unveränderten Originals.
+
+Prüfbezug · [NFR-04](gesamt.md#NFR-04) · [HIS-02](gesamt.md#HIS-02)
+
+Verwandt · [TEST-00037](nachweismatrix.md#TEST-00037) · [TEST-00042](nachweismatrix.md#TEST-00042)
+
+<a id="TEST-00035"></a>
+
+### TEST-00035 · test_history_import.py
+
+direkt · [`HistoryImportTest.test_midnight_flanks_are_unique_and_the_logical_interval_is_half_open`](../../../tests/test_history_import.py#L80)
+
+Überlappende Tagesblöcke führen Mitternachtsflanken einmal mit beiden Herkunftsnachweisen, erfassen den Vorzustand und zählen Ereignisse am Ende außerhalb des halboffenen Intervalls.
+
+Prüfbezug · [HIS-04](gesamt.md#HIS-04) · [HIS-06](gesamt.md#HIS-06)
+
+Verwandt · [TEST-00028](nachweismatrix.md#TEST-00028) · [TEST-00345](nachweismatrix.md#TEST-00345)
+
+<a id="TEST-00036"></a>
+
+### TEST-00036 · test_history_import.py
+
+direkt · [`HistoryImportTest.test_attributes_availability_missing_and_unchanged_contact_are_distinct`](../../../tests/test_history_import.py#L94)
+
+Attribut- und Verfügbarkeitsänderungen sind unterscheidbar. Der belegte unveränderte Kontakt bleibt als Vorzustand erhalten, ein erst später beobachtetes Signal erhält keinen erfundenen Vorzustand.
+
+Prüfbezug · [DAT-02](gesamt.md#DAT-02) · [HIS-06](gesamt.md#HIS-06)
+
+Verwandt · [TEST-00028](nachweismatrix.md#TEST-00028)
+
+<a id="TEST-00037"></a>
+
+### TEST-00037 · test_history_import.py
+
+direkt · [`HistoryImportTest.test_raw_export_reordering_and_repeated_blocks_produce_identical_private_bytes`](../../../tests/test_history_import.py#L109)
+
+Umsortierte und wiederholte Tagesblöcke ergeben byteidentische private Ausgaben mit Dateimodus 0600.
+
+Prüfbezug · [HIS-04](gesamt.md#HIS-04) · [NFR-04](gesamt.md#NFR-04)
+
+Verwandt · [TEST-00034](nachweismatrix.md#TEST-00034) · [TEST-00040](nachweismatrix.md#TEST-00040)
+
+<a id="TEST-00038"></a>
+
+### TEST-00038 · test_history_import.py
+
+direkt · [`HistoryImportTest.test_inner_query_start_can_anchor_a_later_observed_state_change`](../../../tests/test_history_import.py#L122)
+
+Ein innerer Abfragestart kann die spätere Flanke belegen. Widersprüchlicher Kontaktkontext erzeugt keine Flanke und wird separat protokolliert.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06)
+
+Verwandt · [TEST-00039](nachweismatrix.md#TEST-00039)
+
+<a id="TEST-00039"></a>
+
+### TEST-00039 · test_history_import.py
+
+direkt · [`HistoryImportTest.test_exact_start_boundary_can_prove_the_state_before_a_real_flank`](../../../tests/test_history_import.py#L139)
+
+Der bestätigte Vorzustand am linken Rand bleibt für die echte Schaltflanke verwendbar und hält die nachfolgende Attributänderung getrennt.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06)
+
+Verwandt · [TEST-00029](nachweismatrix.md#TEST-00029) · [TEST-00030](nachweismatrix.md#TEST-00030) · [TEST-00038](nachweismatrix.md#TEST-00038)
+
+<a id="TEST-00040"></a>
+
+### TEST-00040 · test_history_import.py
+
+direkt · [`HistoryImportTest.test_partial_run_preserves_last_good_output_and_can_be_retried`](../../../tests/test_history_import.py#L160)
+
+Ein abgebrochener Import erhält das letzte vollständige Ergebnis bytegenau. Ein erneuter vollständiger Lauf stellt dieselben Bytes her.
+
+Prüfbezug · [HIS-04](gesamt.md#HIS-04) · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00037](nachweismatrix.md#TEST-00037) · [TEST-00345](nachweismatrix.md#TEST-00345)
+
+<a id="TEST-00041"></a>
+
+### TEST-00041 · test_history_import.py
+
+direkt · [`HistoryImportTest.test_refuses_touching_blocks_and_non_utc_interval`](../../../tests/test_history_import.py#L174)
+
+Nicht überlappende Abfrageblöcke und nicht in UTC angegebene Intervallgrenzen werden abgewiesen.
+
+Prüfbezug · [HIS-04](gesamt.md#HIS-04) · [TIM-01](gesamt.md#TIM-01)
+
+<a id="TEST-00042"></a>
+
+### TEST-00042 · test_history_import.py
+
+thematisch · [`HistoryImportTest.test_refuses_to_replace_raw_input`](../../../tests/test_history_import.py#L185)
+
+Der Rohimport verweigert den eigenen Eingabepfad als Ausgabe und erhält die Eingabebytes.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00034](nachweismatrix.md#TEST-00034)
+
+<a id="TEST-00043"></a>
+
+### TEST-00043 · test_history_import.py
+
+direkt · [`HistoryImportTest.test_refuses_conflicting_observations`](../../../tests/test_history_import.py#L191)
+
+Ein Rohimport mit widersprüchlichen Beobachtungen wird als fehlerhaft abgewiesen.
+
+Prüfbezug · [HIS-04](gesamt.md#HIS-04)
+
+Verwandt · [TEST-00031](nachweismatrix.md#TEST-00031)
+
+<a id="TEST-00044"></a>
+
+### TEST-00044 · test_history_import.py
+
+direkt · [`HistoryImportTest.test_removed_entity_state_is_missing_and_never_a_physical_flank`](../../../tests/test_history_import.py#L199)
+
+Eine vom Recorder entfernte Entität wird als fehlend erkannt, ohne dass Entfernung und Rückkehr eine physische Schaltflanke darstellen.
+
+Prüfbezug · [DAT-02](gesamt.md#DAT-02) · [HIS-06](gesamt.md#HIS-06)
+
+Verwandt · [TEST-00032](nachweismatrix.md#TEST-00032)
+
+<a id="TEST-00045"></a>
+
+### TEST-00045 · test_m1_core.py
+
+direkt · [`test_default_snapshots_preview_and_json_replay_agree`](../../../tests/test_m1_core.py#L31)
+
+Virtueller Zwischenstand und Vorschau liefern dieselben Messgrößen. Serialisierter und erneut geladener Zustand ergibt zur gleichen Zeit die identische Momentaufnahme.
+
+Prüfbezug · [NFR-08](gesamt.md#NFR-08)
+
+Verwandt · [TEST-00426](nachweismatrix.md#TEST-00426)
+
+<a id="TEST-00046"></a>
+
+### TEST-00046 · test_m1_core.py
+
+direkt · [`test_configure_keeps_temperatures_and_group_travel_under_stable_ids`](../../../tests/test_m1_core.py#L42)
+
+Die Umbenennung erhält Temperatur und Ventilweg unter stabilen IDs. Gemeinsam geschaltete Kreise behalten denselben Befehl, Öffnungsgrad und wirksamen Durchfluss.
+
+Prüfbezug · [REQ-SYS-0104](gesamt.md#REQ-SYS-0104) · [CFG-02](gesamt.md#CFG-02)
+
+Verwandt · [TEST-00047](nachweismatrix.md#TEST-00047)
+
+<a id="TEST-00047"></a>
+
+### TEST-00047 · test_m1_core.py
+
+direkt · [`test_shared_valve_is_blocked_by_every_served_room_upper_limit`](../../../tests/test_m1_core.py#L63)
+
+Die gemeinsame Ventilgruppe bleibt bei erreichter Obergrenze eines versorgten Raums aus und erhält erst nach zulässigen Zielwerten Befehl und Durchfluss.
+
+Prüfbezug · [CFG-05](gesamt.md#CFG-05) · [COM-03](gesamt.md#COM-03)
+
+Verwandt · [TEST-00046](nachweismatrix.md#TEST-00046) · [TEST-00055](nachweismatrix.md#TEST-00055)
+
+<a id="TEST-00048"></a>
+
+### TEST-00048 · test_m1_core.py
+
+direkt · [`test_late_edit_and_copy_keep_nominal_deadline_through_restart`](../../../tests/test_m1_core.py#L77)
+
+Nach einem späten Programmwechsel bleiben Komfortepisode und alte Erholungsfrist bis einschließlich Neustart bestehen. Der folgende Abschnitt erhält seine eigene Frist.
+
+Prüfbezug · [COM-02](gesamt.md#COM-02)
+
+Verwandt · [TEST-00052](nachweismatrix.md#TEST-00052)
+
+<a id="TEST-00049"></a>
+
+### TEST-00049 · test_m1_core.py
+
+direkt · [`test_civil_gap_and_fold_follow_contiguous_week_points`](../../../tests/test_m1_core.py#L99)
+
+Übersprungene und wiederholte zivile Zeitpunkte lösen das korrekte Wochenband aus. Die berechneten Fristen erhalten den jeweils gültigen UTC-Versatz.
+
+Prüfbezug · [TIM-02](gesamt.md#TIM-02)
+
+Verwandt · [TEST-00056](nachweismatrix.md#TEST-00056) · [TEST-00430](nachweismatrix.md#TEST-00430)
+
+<a id="TEST-00050"></a>
+
+### TEST-00050 · test_m1_core.py
+
+direkt · [`test_party_values_freeze_and_priority_and_revision_only_select_winner`](../../../tests/test_m1_core.py#L124)
+
+Bei gleichrangiger Überlappung gewinnt die jüngste Revision. Der Partyaufschlag bleibt ab Aktivierung fixiert, endet halboffen und ist über Neustart reproduzierbar.
+
+Prüfbezug · [OVR-03](gesamt.md#OVR-03) · [OVR-04](gesamt.md#OVR-04) · [COM-04](gesamt.md#COM-04) · [REQ-COM-0100](gesamt.md#REQ-COM-0100)
+
+Verwandt · [TEST-00051](nachweismatrix.md#TEST-00051) · [TEST-00066](nachweismatrix.md#TEST-00066)
+
+<a id="TEST-00051"></a>
+
+### TEST-00051 · test_m1_core.py
+
+direkt · [`test_future_party_inherits_the_program_at_its_activation`](../../../tests/test_m1_core.py#L151)
+
+Eine geplante Party erbt den bei ihrer Aktivierung gültigen Basiswert und die Offsets, wodurch Vorschau und Ausführung zum selben Zielband gelangen.
+
+Prüfbezug · [COM-04](gesamt.md#COM-04)
+
+Verwandt · [TEST-00050](nachweismatrix.md#TEST-00050) · [TEST-00052](nachweismatrix.md#TEST-00052)
+
+<a id="TEST-00052"></a>
+
+### TEST-00052 · test_m1_core.py
+
+direkt · [`test_hidden_override_changes_diagnostics_without_restarting_long_winner`](../../../tests/test_m1_core.py#L172)
+
+Verdrängte Ausnahmen erscheinen in der Diagnose, ohne Start, Ende oder Erholungsfrist der weiterhin führenden Ausnahme zu ändern.
+
+Prüfbezug · [OVR-03](gesamt.md#OVR-03) · [COM-02](gesamt.md#COM-02)
+
+Verwandt · [TEST-00048](nachweismatrix.md#TEST-00048) · [TEST-00051](nachweismatrix.md#TEST-00051) · [TEST-00053](nachweismatrix.md#TEST-00053)
+
+<a id="TEST-00053"></a>
+
+### TEST-00053 · test_m1_core.py
+
+thematisch · [`test_next_lower_after_long_override_does_not_depend_on_preview_order`](../../../tests/test_m1_core.py#L190)
+
+Die nächste Absenkung einer langen Ausnahme und ihr Grenzkonflikt sind unabhängig von der Reihenfolge der Vorschauanfragen.
+
+Prüfbezug · [COM-05](gesamt.md#COM-05) · [REQ-COM-0101](gesamt.md#REQ-COM-0101)
+
+Verwandt · [TEST-00052](nachweismatrix.md#TEST-00052)
+
+<a id="TEST-00054"></a>
+
+### TEST-00054 · test_m1_core.py
+
+direkt · [`test_zones_separate_primary_room_regulated_members_and_physical_path`](../../../tests/test_m1_core.py#L216)
+
+Kreis, Primärraum, Komfortzone und durchlaufener Bereich bleiben getrennt gespeichert. Fehlende Temperatur sperrt nur den betroffenen Weg. Ungültige Topologie lässt den vorherigen Stand intakt.
+
+Prüfbezug · [SYS-05](gesamt.md#SYS-05) · [SYS-06](gesamt.md#SYS-06) · [REQ-SYS-0105](gesamt.md#REQ-SYS-0105) · [REQ-SYS-0106](gesamt.md#REQ-SYS-0106)
+
+Verwandt · [TEST-00019](nachweismatrix.md#TEST-00019) · [TEST-00055](nachweismatrix.md#TEST-00055)
+
+<a id="TEST-00055"></a>
+
+### TEST-00055 · test_m1_core.py
+
+direkt · [`test_pump_waits_for_a_blocked_physical_path_while_other_valve_remains_open`](../../../tests/test_m1_core.py#L255)
+
+Bei noch offenem gesperrtem Rohrweg hält die Pumpe mit gleichbleibender Impulskennung an, bis das betroffene Ventil vollständig geschlossen und der andere Weg freigegeben ist.
+
+Prüfbezug · [COM-03](gesamt.md#COM-03)
+
+Verwandt · [TEST-00047](nachweismatrix.md#TEST-00047) · [TEST-00054](nachweismatrix.md#TEST-00054)
+
+<a id="TEST-00056"></a>
+
+### TEST-00056 · test_m1_core.py
+
+direkt · [`test_week_preview_returns_actual_dst_and_override_intervals`](../../../tests/test_m1_core.py#L298)
+
+Die siebentägige Vorschau verarbeitet beide Herbststunden mit unterschiedlichen Segmenten und aktiviert in der Frühjahrslücke den letzten übersprungenen Programmpunkt um 03:00 Uhr.
+
+Prüfbezug · [TIM-02](gesamt.md#TIM-02) · [SCH-07](gesamt.md#SCH-07)
+
+Verwandt · [TEST-00049](nachweismatrix.md#TEST-00049) · [TEST-00067](nachweismatrix.md#TEST-00067)
+
+<a id="TEST-00057"></a>
+
+### TEST-00057 · test_m1_core.py
+
+direkt · [`test_migration_and_invalid_schemas_are_atomic`](../../../tests/test_m1_core.py#L328)
+
+Schema 1 migriert die absoluten Grenzen auf 19,5 und 20,3 °C im relativen Schema. Negative Offsets und ungültige Schemata lassen den bisherigen Zustand vollständig erhalten.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [REQ-COM-0102](gesamt.md#REQ-COM-0102)
+
+Verwandt · [TEST-00058](nachweismatrix.md#TEST-00058)
+
+<a id="TEST-00058"></a>
+
+### TEST-00058 · test_m1_core.py
+
+direkt · [`test_legacy_m0_checkpoint_migrates`](../../../tests/test_m1_core.py#L361)
+
+Ein alter Demo-Checkpoint ergibt den aktuellen Export und bewahrt den rechtsseitigen Wechsel des Nachbarraums von 20 auf 18,5 °C um 22:00 Uhr.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [REQ-COM-0100](gesamt.md#REQ-COM-0100)
+
+Verwandt · [TEST-00057](nachweismatrix.md#TEST-00057)
+
+<a id="TEST-00059"></a>
+
+### TEST-00059 · test_m1_core.py
+
+direkt · [`test_references_and_weekly_points_scale_beyond_fixture_size`](../../../tests/test_m1_core.py#L382)
+
+Die Simulation verarbeitet 30 Räume, 60 Kreise und 10.000 Wochenpunkte ohne Kürzung.
+
+Prüfbezug · [SYS-04](gesamt.md#SYS-04) · [SCH-02](gesamt.md#SCH-02)
+
+<a id="TEST-00060"></a>
+
+### TEST-00060 · test_m1_ha.py
+
+infrastruktur · [`HeatingEditorTest.test_frontend_can_load_onboarding_preferences_and_services`](../../../tests/test_m1_ha.py#L97)
+
+Der native Client erhält den abgeschlossenen Onboardingstatus, Präferenzen sowie die erwarteten Button- und Aufgabenlisten-Dienste.
+
+Prüfbezug · —
+
+<a id="TEST-00061"></a>
+
+### TEST-00061 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_frontend_advertises_manifest_versioned_assets_and_serves_legacy_aliases`](../../../tests/test_m1_ha.py#L115)
+
+HA veröffentlicht versionierte Einstiegsadressen, lädt die Karte aus demselben Versionspfad und liefert unter den alten Aliasadressen identische JavaScript-Bytes.
+
+Prüfbezug · [REQ-OPS-0001](gesamt.md#REQ-OPS-0001)
+
+Verwandt · [TEST-00025](nachweismatrix.md#TEST-00025)
+
+<a id="TEST-00062"></a>
+
+### TEST-00062 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_saved_third_room_controls_two_circuits_and_survives_restart`](../../../tests/test_m1_ha.py#L136)
+
+Der frei benannte dritte Raum mit zwei Kreisen erhält das Band 21,2/22/22,4 °C. Beide Kreise liefern Durchfluss. Neustart erhält Konfiguration, Revision und Sensor-ID bei gestoppter Pumpe.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [REQ-SYS-0100](gesamt.md#REQ-SYS-0100) · [REQ-SYS-0101](gesamt.md#REQ-SYS-0101)
+
+Verwandt · [TEST-00019](nachweismatrix.md#TEST-00019) · [TEST-00064](nachweismatrix.md#TEST-00064)
+
+<a id="TEST-00063"></a>
+
+### TEST-00063 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_resident_permissions_and_invalid_drafts`](../../../tests/test_m1_ha.py#L220)
+
+Die API unterscheidet Bewohnerrechte von Administratorrechten, lässt berechtigte Programmauswahl zu und weist nicht berechtigte oder ungültige Entwürfe ab.
+
+Prüfbezug · [UI-06](gesamt.md#UI-06) · [SCH-01](gesamt.md#SCH-01)
+
+Verwandt · [TEST-00020](nachweismatrix.md#TEST-00020)
+
+<a id="TEST-00064"></a>
+
+### TEST-00064 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_native_options_create_room_and_shared_circuit`](../../../tests/test_m1_ha.py#L245)
+
+Der native Optionsdialog legt einen Raum mit gebundenem Kreis und anschließend einen weiteren Kreis derselben Ventilgruppe an.
+
+Prüfbezug · [UI-01](gesamt.md#UI-01) · [CFG-02](gesamt.md#CFG-02)
+
+Verwandt · [TEST-00019](nachweismatrix.md#TEST-00019) · [TEST-00062](nachweismatrix.md#TEST-00062)
+
+<a id="TEST-00065"></a>
+
+### TEST-00065 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_device_controls_follow_room_and_program_removal`](../../../tests/test_m1_ha.py#L273)
+
+Die Programmentität übernimmt beim Löschen eine gültige Alternative. Ein entfernter Raum hinterlässt seinen Fensterschalter als nicht verfügbar.
+
+Prüfbezug · [UI-02](gesamt.md#UI-02) · [SCH-01](gesamt.md#SCH-01)
+
+<a id="TEST-00066"></a>
+
+### TEST-00066 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_reset_button_preserves_activated_party_and_revision_poll`](../../../tests/test_m1_ha.py#L301)
+
+Eine aktive Party mit 21 °C bleibt nach Simulationsreset wirksam. Abfrage derselben Revision verzichtet auf erneute Konfigurationsübertragung.
+
+Prüfbezug · [OVR-04](gesamt.md#OVR-04)
+
+Verwandt · [TEST-00050](nachweismatrix.md#TEST-00050)
+
+<a id="TEST-00067"></a>
+
+### TEST-00067 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_week_uses_local_days_and_effective_segments`](../../../tests/test_m1_ha.py#L330)
+
+Die Wochen-API gibt sieben lokale Kalendertage mit abgeleitetem Band 19,5/20/20,3 °C und sichtbarer Erholungsfrist aus.
+
+Prüfbezug · [SCH-07](gesamt.md#SCH-07) · [COM-01](gesamt.md#COM-01) · [TIM-01](gesamt.md#TIM-01)
+
+Verwandt · [TEST-00056](nachweismatrix.md#TEST-00056)
+
+<a id="TEST-00068"></a>
+
+### TEST-00068 · test_m1_ha.py
+
+thematisch · [`HeatingEditorTest.test_invalid_reset_reference_leaves_original_checkpoint_on_disk`](../../../tests/test_m1_ha.py#L346)
+
+Ein ungültiger Reset-Verweis führt zum Lesefehler und verändert die auf Datenträger liegenden Checkpoint-Bytes nicht.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00016](nachweismatrix.md#TEST-00016)
+
+<a id="TEST-00069"></a>
+
+### TEST-00069 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_observe_receives_virtual_pump_and_never_dispatches_a_service`](../../../tests/test_m1_ha.py#L363)
+
+Passive Beobachtung erfasst virtuelle Pumpenflanken, importiert gültige Analogwerte in Minutenintervalle, weist einen ungültigen Import ab und löst keinen Aktordienst aus.
+
+Prüfbezug · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001) · [HIS-05](gesamt.md#HIS-05)
+
+Verwandt · [TEST-00012](nachweismatrix.md#TEST-00012)
+
+<a id="TEST-00070"></a>
+
+### TEST-00070 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_observe_bindings_permissions_and_restart`](../../../tests/test_m1_ha.py#L435)
+
+Eine bestätigte lokale Bindung erfasst unavailable und den echten Messwert null getrennt. Deaktivierte Bindungen erzeugen nach Neustart keine neuen Ereignisse.
+
+Prüfbezug · [DAT-02](gesamt.md#DAT-02)
+
+Verwandt · [TEST-00072](nachweismatrix.md#TEST-00072)
+
+<a id="TEST-00071"></a>
+
+### TEST-00071 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_observe_journal_breaks_at_meter_replacement`](../../../tests/test_m1_ha.py#L481)
+
+Zählerwechsel und unklare Ablesung unterbrechen die Verbrauchsdifferenz. Gültige Intervalle bleiben mit ihrer Unsicherheit und nach Neuladen unverändert verfügbar.
+
+Prüfbezug · [ENE-01](gesamt.md#ENE-01) · [ENE-02](gesamt.md#ENE-02)
+
+Verwandt · [TEST-00073](nachweismatrix.md#TEST-00073)
+
+<a id="TEST-00072"></a>
+
+### TEST-00072 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_observe_keeps_registry_identity_over_a_roundtrip_rename`](../../../tests/test_m1_ha.py#L517)
+
+Die Entitätsbindung folgt einer Hin- und Rückumbenennung anhand ihrer Registrierung und bewahrt die früheren IDs als Aliasse.
+
+Prüfbezug · [REQ-SYS-0104](gesamt.md#REQ-SYS-0104)
+
+Verwandt · [TEST-00070](nachweismatrix.md#TEST-00070) · [TEST-00075](nachweismatrix.md#TEST-00075) · [TEST-00347](nachweismatrix.md#TEST-00347)
+
+<a id="TEST-00073"></a>
+
+### TEST-00073 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_observe_conflicting_meter_anchors_require_explicit_selection`](../../../tests/test_m1_ha.py#L533)
+
+Widersprüchliche Zähleranker sperren beide Nachbarintervalle, bis die explizite Auswahl wieder 1 und 19 kWh ergibt.
+
+Prüfbezug · [ENE-02](gesamt.md#ENE-02)
+
+Verwandt · [TEST-00071](nachweismatrix.md#TEST-00071)
+
+<a id="TEST-00074"></a>
+
+### TEST-00074 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_observe_hourly_weather_with_reload_and_invalid_delivery`](../../../tests/test_m1_ha.py#L555)
+
+Stündliche Wetterprognosen ohne Ausgabezeit erhalten den Empfangszeitbezug. Ungültige Punkte zählen als abgelehnt und die gültige aktualisierte Fassung bleibt abrufbar.
+
+Prüfbezug · [HIS-07](gesamt.md#HIS-07)
+
+Verwandt · [TEST-00164](nachweismatrix.md#TEST-00164)
+
+<a id="TEST-00075"></a>
+
+### TEST-00075 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_observe_promotes_renamed_import_candidate_once`](../../../tests/test_m1_ha.py#L619)
+
+Eine bestätigte Übernahme der importierten Bindung führt einmalig zu Version 2 und behält die frühere Entitäts-ID, ohne fremde Herkunft zu ändern.
+
+Prüfbezug · [REQ-SYS-0104](gesamt.md#REQ-SYS-0104)
+
+Verwandt · [TEST-00072](nachweismatrix.md#TEST-00072)
+
+<a id="TEST-00076"></a>
+
+### TEST-00076 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m4_passive_model_forecast_archive_and_resident_cancel`](../../../tests/test_m1_ha.py#L648)
+
+Sechs Horizonte dokumentieren Datenstand und Vorlaufrevision getrennt. Eine Bewohnerstornierung beendet den laufenden Versuch und bleibt mit Archiv und deaktivierter Freigabe über Reload erhalten.
+
+Prüfbezug · [EST-04](gesamt.md#EST-04) · [SET-05](gesamt.md#SET-05)
+
+Verwandt · [TEST-00164](nachweismatrix.md#TEST-00164) · [TEST-00198](nachweismatrix.md#TEST-00198)
+
+<a id="TEST-00077"></a>
+
+### TEST-00077 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m4_cancel_preempts_blocked_advance_and_prevents_replay`](../../../tests/test_m1_ha.py#L683)
+
+Die Stornierung stoppt die Pumpe auch bei blockierter Fortschreibung sofort. Die verspätete Operation kann den Versuch nicht fortsetzen.
+
+Prüfbezug · [SET-05](gesamt.md#SET-05) · [NFR-02](gesamt.md#NFR-02)
+
+Verwandt · [TEST-00082](nachweismatrix.md#TEST-00082)
+
+<a id="TEST-00078"></a>
+
+### TEST-00078 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m5_learning_websocket_roles_generation_and_restart`](../../../tests/test_m1_ha.py#L721)
+
+Die Lern-API startet ohne Proben auf dem Basismodell, meldet fehlende Historie und übernimmt gültige Einstellungen als neue Generation und Basis mit revisionsfähigem Entscheidungsprotokoll.
+
+Prüfbezug · [LRN-08](gesamt.md#LRN-08) · [UI-06](gesamt.md#UI-06)
+
+Verwandt · [TEST-00004](nachweismatrix.md#TEST-00004)
+
+<a id="TEST-00079"></a>
+
+### TEST-00079 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m5_checkpoint_replays_unacknowledged_outbox_across_generations`](../../../tests/test_m1_ha.py#L792)
+
+Bei nicht erreichbarem Lernjournal bleiben ausstehende Daten generationsübergreifend ohne Verlust vorgemerkt. Ein Sicherheitsstopp bleibt möglich. Nach Wiederherstellung sind die Stichprobenzahlen korrekt und die Datei privat.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [LRN-08](gesamt.md#LRN-08)
+
+Verwandt · [TEST-00239](nachweismatrix.md#TEST-00239)
+
+<a id="TEST-00080"></a>
+
+### TEST-00080 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m5_worker_does_not_block_m3_trip_or_admin_cancellation`](../../../tests/test_m1_ha.py#L862)
+
+Ein laufender Lernjob blockiert weder Pumpenstopp noch Stornierung. Die abgebrochene Anpassung veröffentlicht keinen Kandidaten und ändert das aktive Modell nicht.
+
+Prüfbezug · [NFR-02](gesamt.md#NFR-02) · [LRN-01](gesamt.md#LRN-01)
+
+Verwandt · [TEST-00082](nachweismatrix.md#TEST-00082)
+
+<a id="TEST-00081"></a>
+
+### TEST-00081 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m3_virtual_commission_control_and_restart`](../../../tests/test_m1_ha.py#L954)
+
+Erfolgreiche virtuelle Qualifikation ermöglicht Fallback und einen geplanten Impuls. Eine Störung schaltet aus, übersteht Neustart und wird erst nach Rücksetzung verlassen.
+
+Prüfbezug · [ARC-04](gesamt.md#ARC-04) · [REQ-SAFE-0102](gesamt.md#REQ-SAFE-0102) · [REQ-SAFE-0103](gesamt.md#REQ-SAFE-0103)
+
+Verwandt · [TEST-00475](nachweismatrix.md#TEST-00475)
+
+<a id="TEST-00082"></a>
+
+### TEST-00082 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m3_priority_stop_during_blocked_checkpoint`](../../../tests/test_m1_ha.py#L1007)
+
+Ein Vorlaufalarm setzt sich bei blockiertem Checkpoint binnen zwei Sekunden durch und bleibt als Aus-Marker nachgewiesen. Der überholte Fortschritt wird verworfen.
+
+Prüfbezug · [NFR-02](gesamt.md#NFR-02) · [REQ-SAFE-0100](gesamt.md#REQ-SAFE-0100)
+
+Verwandt · [TEST-00077](nachweismatrix.md#TEST-00077) · [TEST-00080](nachweismatrix.md#TEST-00080) · [TEST-00093](nachweismatrix.md#TEST-00093) · [TEST-00479](nachweismatrix.md#TEST-00479)
+
+<a id="TEST-00083"></a>
+
+### TEST-00083 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m3_independent_backup_sensor_trip_through_ha`](../../../tests/test_m1_ha.py#L1055)
+
+Der qualifizierte unabhängige Ersatzsensor übernimmt den Vorlaufkanal und löst bei Übertemperatur den verriegelten Pumpenstopp aus, auch nach Neustart sichtbar.
+
+Prüfbezug · [SAFE-05](gesamt.md#SAFE-05)
+
+Verwandt · [TEST-00153](nachweismatrix.md#TEST-00153) · [TEST-00155](nachweismatrix.md#TEST-00155)
+
+<a id="TEST-00084"></a>
+
+### TEST-00084 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m3_unload_waits_for_confirmed_stop`](../../../tests/test_m1_ha.py#L1084)
+
+Entladen scheitert, solange Pumpen-Aus nicht bestätigt ist, und hält den Ventilweg offen. Nach bestätigter Abschaltung kann das Gerät entladen werden.
+
+Prüfbezug · [SAFE-07](gesamt.md#SAFE-07)
+
+Verwandt · [TEST-00102](nachweismatrix.md#TEST-00102) · [TEST-00112](nachweismatrix.md#TEST-00112) · [TEST-00471](nachweismatrix.md#TEST-00471)
+
+<a id="TEST-00085"></a>
+
+### TEST-00085 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m3_windows_reach_effective_targets_and_observe`](../../../tests/test_m1_ha.py#L1113)
+
+Langlüftung senkt den Nominalwert um 2 K. Der OBSERVE-Bericht enthält synthetische Herkunft und löst keinen Aktordienst aus.
+
+Prüfbezug · [VNT-04](gesamt.md#VNT-04)
+
+Verwandt · [TEST-00001](nachweismatrix.md#TEST-00001)
+
+<a id="TEST-00086"></a>
+
+### TEST-00086 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m3_overlapping_safety_events_persist_during_trip_marker_cleanup`](../../../tests/test_m1_ha.py#L1133)
+
+Hardware-Interlock und Oberflächenübertemperatur bleiben beide im dauerhaften Stand, wenn ein weiterer Alarm beim Bereinigen des Abschaltmarkers eintrifft.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [REQ-SAFE-0101](gesamt.md#REQ-SAFE-0101)
+
+Verwandt · [TEST-00129](nachweismatrix.md#TEST-00129)
+
+<a id="TEST-00087"></a>
+
+### TEST-00087 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m3_timed_out_plan_never_replaces_operating_checkpoint`](../../../tests/test_m1_ha.py#L1172)
+
+Ein zeitlich gescheiterter Plan ersetzt weder den aktiven Laufzustand noch den gespeicherten Ablauf.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [REQ-SYS-0103](gesamt.md#REQ-SYS-0103)
+
+Verwandt · [TEST-00100](nachweismatrix.md#TEST-00100)
+
+<a id="TEST-00088"></a>
+
+### TEST-00088 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m4_model_publication_rejects_forecast_after_clock_advance`](../../../tests/test_m1_ha.py#L1214)
+
+Ein während der Prognose fortgeschriebener Uhrstand führt zum aktuellen Snapshot mit superseded und unterdrückt den älteren Prognosebericht.
+
+Prüfbezug · [EST-04](gesamt.md#EST-04)
+
+Verwandt · [TEST-00089](nachweismatrix.md#TEST-00089) · [TEST-00090](nachweismatrix.md#TEST-00090) · [TEST-00091](nachweismatrix.md#TEST-00091)
+
+<a id="TEST-00089"></a>
+
+### TEST-00089 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m4_model_publication_rejects_forecast_after_supply_change`](../../../tests/test_m1_ha.py#L1217)
+
+Ein neuer manueller Vorlauf während der Berechnung verdrängt den alten Prognosebericht. Die Antwort verweist auf den aktualisierten Veröffentlichungsstand.
+
+Prüfbezug · [EST-04](gesamt.md#EST-04)
+
+Verwandt · [TEST-00088](nachweismatrix.md#TEST-00088)
+
+<a id="TEST-00090"></a>
+
+### TEST-00090 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m4_model_publication_rejects_forecast_after_site_change`](../../../tests/test_m1_ha.py#L1220)
+
+Nach einer Profiländerung während des Prognoselaufs liefert die alte Anfrage superseded samt aktuellem Snapshot und keinen veralteten Bericht.
+
+Prüfbezug · [EST-04](gesamt.md#EST-04)
+
+Verwandt · [TEST-00088](nachweismatrix.md#TEST-00088)
+
+<a id="TEST-00091"></a>
+
+### TEST-00091 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m4_model_publication_rejects_forecast_after_plan_change`](../../../tests/test_m1_ha.py#L1223)
+
+Ein während des Prognoselaufs akzeptierter Ersatzplan verdrängt den alten Bericht. Die nächste Anfrage archiviert aktuelle Plan-ID, Vorlaufrevision und Ausgabezeit.
+
+Prüfbezug · [EST-04](gesamt.md#EST-04)
+
+Verwandt · [TEST-00088](nachweismatrix.md#TEST-00088)
+
+<a id="TEST-00092"></a>
+
+### TEST-00092 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m6_rest_protocol_services_and_persistent_observations`](../../../tests/test_m1_ha.py#L1327)
+
+HTTP authentifiziert und autorisiert den Zugriff, liefert strukturierte Fehler, dedupliziert identische CO₂-Ereignisse und weist die Wiederverwendung einer Ereignis-ID mit anderer Nutzlast ab.
+
+Prüfbezug · [API-04](gesamt.md#API-04) · [API-05](gesamt.md#API-05) · [REQ-DAT-0100](gesamt.md#REQ-DAT-0100) · [REQ-OPS-0100](gesamt.md#REQ-OPS-0100) · [REQ-OPS-0101](gesamt.md#REQ-OPS-0101) · [REQ-OPS-0102](gesamt.md#REQ-OPS-0102)
+
+<a id="TEST-00093"></a>
+
+### TEST-00093 · test_m1_ha.py
+
+direkt · [`HeatingEditorTest.test_m6_regular_replanning_and_safety_during_a_slow_plan`](../../../tests/test_m1_ha.py#L1429)
+
+Die Neuplanung läuft im 300-Sekunden-Takt und bei Eingabeänderung. Während einer langsamen Planung schaltet die Pumpe binnen zwei Sekunden sicher ab und der überholte Plan wird verworfen.
+
+Prüfbezug · [MPC-02](gesamt.md#MPC-02) · [NFR-02](gesamt.md#NFR-02)
+
+Verwandt · [TEST-00082](nachweismatrix.md#TEST-00082)
+
+<a id="TEST-00094"></a>
+
+### TEST-00094 · test_m3_actuation.py
+
+direkt · [`test_adapter_idempotency_retry_deadline_and_receipt_generation`](../../../tests/test_m3_actuation.py#L51)
+
+Doppelte Befehle ändern nichts, Quittung und elektrischer Zustand sind getrennt und alte oder abgelaufene Befehle werden verworfen. Wiederholungen enden spätestens nach drei Versuchen.
+
+Prüfbezug · [ACT-05](gesamt.md#ACT-05) · [ACT-06](gesamt.md#ACT-06)
+
+<a id="TEST-00095"></a>
+
+### TEST-00095 · test_m3_actuation.py
+
+direkt · [`test_modes_polarity_and_unqualified_mode`](../../../tests/test_m3_actuation.py#L77)
+
+EXTERNAL_DUTY schreibt 40 Prozent einmal und bildet NO/NC entgegengesetzt ab. Externe Phase und Laufzeit bleiben unbekannt. Unqualifizierte interne Endpunkte schreiben nicht.
+
+Prüfbezug · [ACT-01](gesamt.md#ACT-01) · [ACT-02](gesamt.md#ACT-02) · [ACT-04](gesamt.md#ACT-04) · [PMP-04](gesamt.md#PMP-04) · [REQ-ACT-0101](gesamt.md#REQ-ACT-0101) · [REQ-ACT-0102](gesamt.md#REQ-ACT-0102)
+
+<a id="TEST-00096"></a>
+
+### TEST-00096 · test_m3_actuation.py
+
+direkt · [`test_internal_period_scales_real_duration`](../../../tests/test_m3_actuation.py#L101)
+
+Bei 40 Prozent liegen die Schaltflanken unabhängig von der konfigurierten Periodenlänge exakt bei Start und 0,4 Perioden.
+
+Prüfbezug · [PWM-01](gesamt.md#PWM-01) · [PMP-01](gesamt.md#PMP-01) · [ACT-03](gesamt.md#ACT-03)
+
+Verwandt · [TEST-00097](nachweismatrix.md#TEST-00097) · [TEST-00448](nachweismatrix.md#TEST-00448)
+
+<a id="TEST-00097"></a>
+
+### TEST-00097 · test_m3_actuation.py
+
+direkt · [`test_two_hundred_periods_with_bounded_journal`](../../../tests/test_m3_actuation.py#L111)
+
+In 200 Perioden erzeugen 0 und 1 % keinen Start, 40 % erzeugen 200 Starts mit 48 s je abgeschlossener Periode. Bei 100 % gibt es einen Start und Dauerbetrieb bis OFF. Das Journal enthält höchstens 1024 Einträge.
+
+Prüfbezug · [PWM-01](gesamt.md#PWM-01) · [NFR-03](gesamt.md#NFR-03)
+
+Verwandt · [TEST-00096](nachweismatrix.md#TEST-00096)
+
+<a id="TEST-00098"></a>
+
+### TEST-00098 · test_m3_actuation.py
+
+direkt · [`test_start_strategy_does_not_change_physical_delay`](../../../tests/test_m3_actuation.py#L133)
+
+Die Strategiewahl verschiebt den Pumpenstart, aber bei noch geschlossenem Ventil bleiben Stellung und Durchfluss auch mit laufender Pumpe null.
+
+Prüfbezug · [PMP-03](gesamt.md#PMP-03) · [PMP-04](gesamt.md#PMP-04) · [DEF-03](gesamt.md#DEF-03)
+
+Verwandt · [TEST-00130](nachweismatrix.md#TEST-00130)
+
+<a id="TEST-00099"></a>
+
+### TEST-00099 · test_m3_actuation.py
+
+direkt · [`test_strict_flow_never_selects_warm_extra_group_and_weights_capacities`](../../../tests/test_m3_actuation.py#L146)
+
+Bei fehlendem Mindestdurchfluss startet die Pumpe nicht und ergänzt keinen zu warmen Kreis. Durchflussanteile folgen überprüften Kapazitätsverhältnissen.
+
+Prüfbezug · [HYD-03](gesamt.md#HYD-03) · [HYD-05](gesamt.md#HYD-05)
+
+Verwandt · [TEST-00126](nachweismatrix.md#TEST-00126)
+
+<a id="TEST-00100"></a>
+
+### TEST-00100 · test_m3_actuation.py
+
+direkt · [`test_lease_identity_expiry_and_fallback_shared_period`](../../../tests/test_m3_actuation.py#L165)
+
+Falsche Instanz, Konfiguration, Frist und unzulässige Gruppe werden abgelehnt. Nach Ablauf des akzeptierten Plans nutzt Fallback erst den nächsten gemeinsamen Periodenstart.
+
+Prüfbezug · [RUN-02](gesamt.md#RUN-02) · [REQ-SYS-0103](gesamt.md#REQ-SYS-0103)
+
+Verwandt · [TEST-00087](nachweismatrix.md#TEST-00087) · [TEST-00101](nachweismatrix.md#TEST-00101)
+
+<a id="TEST-00101"></a>
+
+### TEST-00101 · test_m3_actuation.py
+
+direkt · [`test_restart_clears_lease_and_preserves_simulated_motion_and_spent_slot`](../../../tests/test_m3_actuation.py#L183)
+
+Ein Neustart invalidiert die Ausführungsfreigabe und beendet den Pumpenimpuls, bewahrt aber Ventilbewegung und den verbrauchten Periodenslot.
+
+Prüfbezug · [RUN-01](gesamt.md#RUN-01) · [HYD-06](gesamt.md#HYD-06)
+
+Verwandt · [TEST-00100](nachweismatrix.md#TEST-00100) · [TEST-00121](nachweismatrix.md#TEST-00121) · [TEST-00427](nachweismatrix.md#TEST-00427) · [TEST-00474](nachweismatrix.md#TEST-00474) · [TEST-00476](nachweismatrix.md#TEST-00476)
+
+<a id="TEST-00102"></a>
+
+### TEST-00102 · test_m3_actuation.py
+
+direkt · [`test_latched_fault_stops_and_keeps_needed_path_until_off_feedback`](../../../tests/test_m3_actuation.py#L203)
+
+Der sofortige Aus-Befehl verriegelt bei Störung. Erst bestätigtes Pumpen-Aus erlaubt das Schließen des benötigten Ventilwegs.
+
+Prüfbezug · [SAFE-07](gesamt.md#SAFE-07) · [REQ-SAFE-0100](gesamt.md#REQ-SAFE-0100) · [REQ-SAFE-0101](gesamt.md#REQ-SAFE-0101)
+
+Verwandt · [TEST-00084](nachweismatrix.md#TEST-00084) · [TEST-00471](nachweismatrix.md#TEST-00471)
+
+<a id="TEST-00103"></a>
+
+### TEST-00103 · test_m3_actuation.py
+
+direkt · [`test_observe_exclusive_authority_and_three_external_conflicts`](../../../tests/test_m3_actuation.py#L226)
+
+Ein konkurrierender Eigentümer wird abgewiesen, OBSERVE bleibt ohne Befehle, und drei externe Konflikte verriegeln die Pumpe im Fehlerzustand.
+
+Prüfbezug · [ARC-04](gesamt.md#ARC-04) · [ARC-05](gesamt.md#ARC-05)
+
+Verwandt · [TEST-00113](nachweismatrix.md#TEST-00113) · [TEST-00477](nachweismatrix.md#TEST-00477)
+
+<a id="TEST-00104"></a>
+
+### TEST-00104 · test_m3_actuation.py
+
+direkt · [`test_clock_jump_keeps_period_and_invalidates_future_plan`](../../../tests/test_m3_actuation.py#L246)
+
+Ein großer Zeitsprung erhöht die Generation und verwirft den Zukunftsplan bei unveränderter Periodenbasis. Der nächste Start folgt der erhaltenen Periode.
+
+Prüfbezug · [TIM-03](gesamt.md#TIM-03)
+
+<a id="TEST-00105"></a>
+
+### TEST-00105 · test_m3_actuation.py
+
+direkt · [`test_period_change_waits_for_boundary_and_external_phase_stays_unknown`](../../../tests/test_m3_actuation.py#L264)
+
+Die interne Periodendauer wechselt erst an der sicheren Grenzstelle. Im externen Modus bleiben Phase und unbestätigte Periodenänderung als solche sichtbar.
+
+Prüfbezug · [REQ-ACT-0100](gesamt.md#REQ-ACT-0100) · [REQ-ACT-0101](gesamt.md#REQ-ACT-0101) · [ACT-03](gesamt.md#ACT-03)
+
+Verwandt · [TEST-00116](nachweismatrix.md#TEST-00116) · [TEST-00449](nachweismatrix.md#TEST-00449)
+
+<a id="TEST-00106"></a>
+
+### TEST-00106 · test_m3_actuation.py
+
+direkt · [`test_qualification_checks_actual_endpoint_trace_and_default_times`](../../../tests/test_m3_actuation.py#L283)
+
+Das stromlos offene Ventil erhält bei logisch 0 den elektrischen Wert 100 %. Die obere Bereitschaftszeit beträgt 540 s. Fehlende Pumpenquittung verhindert Qualifikation und Moduswechsel.
+
+Prüfbezug · [ACT-04](gesamt.md#ACT-04) · [DEF-02](gesamt.md#DEF-02) · [SET-04](gesamt.md#SET-04) · [ACT-07](gesamt.md#ACT-07)
+
+Verwandt · [TEST-00125](nachweismatrix.md#TEST-00125)
+
+<a id="TEST-00107"></a>
+
+### TEST-00107 · test_m3_actuation.py
+
+direkt · [`test_preopening_in_spent_period_remains_part_of_same_physical_sequence`](../../../tests/test_m3_actuation.py#L298)
+
+Voröffnung im schon verbrauchten Periodenslot bewegt das Ventil bei stehender Pumpe. Zum folgenden zulässigen Start bleibt der zugehörige Plan wirksam.
+
+Prüfbezug · [PWM-04](gesamt.md#PWM-04) · [PMP-05](gesamt.md#PMP-05)
+
+Verwandt · [TEST-00108](nachweismatrix.md#TEST-00108)
+
+<a id="TEST-00108"></a>
+
+### TEST-00108 · test_m3_actuation.py
+
+direkt · [`test_revised_preparation_preserves_unfinished_valve_motion`](../../../tests/test_m3_actuation.py#L313)
+
+Die Vorbereitungsrevision schließt den abgewählten Weg ab seiner tatsächlichen Teilöffnung und beginnt gleichzeitig die Bewegung des neu gewählten Ventils.
+
+Prüfbezug · [HYD-06](gesamt.md#HYD-06) · [PWM-03](gesamt.md#PWM-03)
+
+Verwandt · [TEST-00107](nachweismatrix.md#TEST-00107)
+
+<a id="TEST-00109"></a>
+
+### TEST-00109 · test_m3_actuation.py
+
+direkt · [`test_external_group_switch_confirms_off_before_next_group_start`](../../../tests/test_m3_actuation.py#L334)
+
+Der externe Gruppenwechsel fordert 40, 0 und erneut 40 Prozent an, öffnet den neuen Kreis aber erst nach bestätigtem Pumpen-Aus.
+
+Prüfbezug · [HYD-04](gesamt.md#HYD-04)
+
+<a id="TEST-00110"></a>
+
+### TEST-00110 · test_m3_actuation.py
+
+direkt · [`test_no_flow_limit_and_minimum_pause_prevent_unqualified_starts`](../../../tests/test_m3_actuation.py#L353)
+
+Beim Nullflusslimit stoppt der Impuls nach 12 s mit eindeutiger Ursache. Eine erforderliche Mindestpause verschiebt den Wiederanlauf auf die übernächste Periode.
+
+Prüfbezug · [PMP-02](gesamt.md#PMP-02) · [PWM-06](gesamt.md#PWM-06)
+
+Verwandt · [TEST-00464](nachweismatrix.md#TEST-00464)
+
+<a id="TEST-00111"></a>
+
+### TEST-00111 · test_m3_actuation.py
+
+direkt · [`test_independent_watchdog_and_explicit_reconciliation`](../../../tests/test_m3_actuation.py#L365)
+
+Der unabhängige virtuelle Watchdog beendet den Pumpenlauf bei Steuerungsausfall zur Frist ohne weiteren Softwarebefehl und verlangt expliziten Abgleich.
+
+Prüfbezug · [SAFE-08](gesamt.md#SAFE-08) · [RUN-01](gesamt.md#RUN-01)
+
+Verwandt · [TEST-00472](nachweismatrix.md#TEST-00472) · [TEST-00473](nachweismatrix.md#TEST-00473)
+
+<a id="TEST-00112"></a>
+
+### TEST-00112 · test_m3_actuation.py
+
+direkt · [`test_standstill_retries_after_failed_off_with_own_evidence`](../../../tests/test_m3_actuation.py#L379)
+
+Ein fehlgeschlagener Aus-Befehl gilt nicht als Standstill. Der spätere Wiederholungsversuch bestätigt Pumpen-Aus anhand eigener Rückmeldung.
+
+Prüfbezug · [SAFE-07](gesamt.md#SAFE-07)
+
+Verwandt · [TEST-00084](nachweismatrix.md#TEST-00084) · [TEST-00471](nachweismatrix.md#TEST-00471)
+
+<a id="TEST-00113"></a>
+
+### TEST-00113 · test_m3_actuation.py
+
+direkt · [`test_explicit_transition_to_observe_writes_nothing_and_preserves_latch`](../../../tests/test_m3_actuation.py#L397)
+
+Wechsel zu OBSERVE schreibt keine Aktoren und lässt die vorhandene Störung mit ihrem Frostwarnungsgrund verriegelt.
+
+Prüfbezug · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001) · [REQ-SAFE-0103](gesamt.md#REQ-SAFE-0103)
+
+Verwandt · [TEST-00103](nachweismatrix.md#TEST-00103)
+
+<a id="TEST-00114"></a>
+
+### TEST-00114 · test_m3_actuation.py
+
+direkt · [`test_invalid_profile_patch_leaves_accepted_active_profile_intact`](../../../tests/test_m3_actuation.py#L408)
+
+Nicht ausführbare Mindestpause und NaN-Duty werden abgewiesen, ohne akzeptiertes Profil oder ausstehende Profiländerung zu verändern.
+
+Prüfbezug · [DEF-05](gesamt.md#DEF-05) · [DEF-06](gesamt.md#DEF-06)
+
+<a id="TEST-00115"></a>
+
+### TEST-00115 · test_m3_actuation.py
+
+direkt · [`test_external_cap_is_checked_against_real_period_without_a_second_pwm`](../../../tests/test_m3_actuation.py#L418)
+
+Das externe Duty-Fallback nutzt die bestätigte reale Periodendauer ohne zweite PWM. Bei unbekannter Periodendauer wird die Freigabe wegen ungeprüfter Laufzeitgrenze verweigert.
+
+Prüfbezug · [ACT-02](gesamt.md#ACT-02) · [RUN-03](gesamt.md#RUN-03) · [REQ-ACT-0101](gesamt.md#REQ-ACT-0101)
+
+<a id="TEST-00116"></a>
+
+### TEST-00116 · test_m3_actuation.py
+
+direkt · [`test_continuous_internal_duty_preserves_one_flank_with_adapter_delay`](../../../tests/test_m3_actuation.py#L429)
+
+Bei 100 Prozent und unveränderter Gruppe bleibt trotz Adapterlatenz über die Periodengrenzen genau eine Einschaltflanke erhalten.
+
+Prüfbezug · [PWM-05](gesamt.md#PWM-05)
+
+Verwandt · [TEST-00105](nachweismatrix.md#TEST-00105) · [TEST-00117](nachweismatrix.md#TEST-00117)
+
+<a id="TEST-00117"></a>
+
+### TEST-00117 · test_m3_actuation.py
+
+direkt · [`test_adjacent_full_duty_control_plans_keep_one_physical_pulse`](../../../tests/test_m3_actuation.py#L437)
+
+Drei angrenzende Vollastpläne derselben Gruppe übergeben die Plan-ID innerhalb eines einzigen physischen Impulses und planen den lückenlosen Stopp zum Ende der letzten Freigabe.
+
+Prüfbezug · [PWM-05](gesamt.md#PWM-05) · [RUN-02](gesamt.md#RUN-02)
+
+Verwandt · [TEST-00116](nachweismatrix.md#TEST-00116) · [TEST-00118](nachweismatrix.md#TEST-00118) · [TEST-00119](nachweismatrix.md#TEST-00119)
+
+<a id="TEST-00118"></a>
+
+### TEST-00118 · test_m3_actuation.py
+
+direkt · [`test_control_handoff_cannot_skip_electrical_stop_point_or_change_groups`](../../../tests/test_m3_actuation.py#L459)
+
+Verspätete oder gruppenverschiedene Nachfolgepläne überspringen den durch Adapterlatenz vorgezogenen elektrischen Aus-Zeitpunkt nicht.
+
+Prüfbezug · [PWM-05](gesamt.md#PWM-05) · [HYD-02](gesamt.md#HYD-02)
+
+Verwandt · [TEST-00117](nachweismatrix.md#TEST-00117) · [TEST-00461](nachweismatrix.md#TEST-00461)
+
+<a id="TEST-00119"></a>
+
+### TEST-00119 · test_m3_actuation.py
+
+direkt · [`test_control_handoff_rejects_late_revision_but_yields_to_safety_stop`](../../../tests/test_m3_actuation.py#L474)
+
+Nach einer fest zugesagten Übergabe wird der verspätete Änderungsantrag abgewiesen. Der unabhängige Sicherheitsstopp schaltet dennoch sofort ab.
+
+Prüfbezug · [RUN-02](gesamt.md#RUN-02) · [REQ-SAFE-0100](gesamt.md#REQ-SAFE-0100) · [REQ-SAFE-0101](gesamt.md#REQ-SAFE-0101)
+
+Verwandt · [TEST-00117](nachweismatrix.md#TEST-00117)
+
+<a id="TEST-00120"></a>
+
+### TEST-00120 · test_m3_actuation.py
+
+direkt · [`test_uncommissioned_profile_cannot_write_after_stop_fault_or_restore`](../../../tests/test_m3_actuation.py#L491)
+
+Ein nicht in Betrieb genommenes Profil erzeugt nach Stopp, Fehler oder Wiederherstellung keine Aktorbefehle und hält die Störung fest.
+
+Prüfbezug · [ARC-04](gesamt.md#ARC-04)
+
+Verwandt · [TEST-00125](nachweismatrix.md#TEST-00125) · [TEST-00477](nachweismatrix.md#TEST-00477)
+
+<a id="TEST-00121"></a>
+
+### TEST-00121 · test_m3_actuation.py
+
+direkt · [`test_active_service_plan_is_exactly_replayable_after_json_round_trip`](../../../tests/test_m3_actuation.py#L501)
+
+Ein angenommener Dienstplan ergibt vor und nach einem JSON-Rundlauf dieselbe Momentaufnahme und denselben späteren Ablauf.
+
+Prüfbezug · [NFR-08](gesamt.md#NFR-08)
+
+Verwandt · [TEST-00101](nachweismatrix.md#TEST-00101)
+
+<a id="TEST-00122"></a>
+
+### TEST-00122 · test_m3_actuation.py
+
+direkt · [`test_manual_heat_obeys_requested_lease_and_cannot_restart_a_spent_slot`](../../../tests/test_m3_actuation.py#L513)
+
+Manuelles Heizen verlangt freigegebenen Modus, zulässige Gruppe und Mindestlaufzeit, endet an der angeforderten Frist und startet im verbrauchten Slot nicht erneut.
+
+Prüfbezug · [PWM-06](gesamt.md#PWM-06) · [REQ-SAFE-0103](gesamt.md#REQ-SAFE-0103)
+
+Verwandt · [TEST-00123](nachweismatrix.md#TEST-00123)
+
+<a id="TEST-00123"></a>
+
+### TEST-00123 · test_m3_actuation.py
+
+direkt · [`test_manual_heat_cannot_override_a_new_thermal_limit_even_with_frost`](../../../tests/test_m3_actuation.py#L533)
+
+Ein neuer Messgrenzverstoß erzwingt im manuellen Modus trotz Frostbedarf sofort Pumpen-Aus und dokumentiert die Sicherheitsursache.
+
+Prüfbezug · [SAFE-02](gesamt.md#SAFE-02) · [SAFE-06](gesamt.md#SAFE-06)
+
+Verwandt · [TEST-00122](nachweismatrix.md#TEST-00122)
+
+<a id="TEST-00124"></a>
+
+### TEST-00124 · test_m3_actuation.py
+
+direkt · [`test_active_legacy_controller_and_missing_watchdog_time_each_block_takeover`](../../../tests/test_m3_actuation.py#L552)
+
+Eine noch aktive Altsteuerung oder eine fehlende Watchdog-Frist verhindert jeweils die Übernahme und jeglichen Aktorbefehl.
+
+Prüfbezug · [ARC-03](gesamt.md#ARC-03) · [SAFE-08](gesamt.md#SAFE-08) · [SET-07](gesamt.md#SET-07)
+
+Verwandt · [TEST-00125](nachweismatrix.md#TEST-00125) · [TEST-00473](nachweismatrix.md#TEST-00473) · [TEST-00476](nachweismatrix.md#TEST-00476)
+
+<a id="TEST-00125"></a>
+
+### TEST-00125 · test_m3_actuation.py
+
+direkt · [`test_failed_commissioning_blocks_all_modes_until_a_new_successful_test`](../../../tests/test_m3_actuation.py#L564)
+
+Fehlgeschlagene Qualifikation sperrt alle aktiven Betriebsarten. Ein erneuter erfolgreicher Test gibt frei, eine spätere fehlgeschlagene Prüfung stoppt wieder.
+
+Prüfbezug · [ACT-04](gesamt.md#ACT-04) · [ARC-04](gesamt.md#ARC-04)
+
+Verwandt · [TEST-00106](nachweismatrix.md#TEST-00106) · [TEST-00120](nachweismatrix.md#TEST-00120) · [TEST-00124](nachweismatrix.md#TEST-00124) · [TEST-00477](nachweismatrix.md#TEST-00477)
+
+<a id="TEST-00126"></a>
+
+### TEST-00126 · test_m3_actuation.py
+
+direkt · [`test_strict_flow_uses_slowest_qualified_opening_bound_and_replays_it`](../../../tests/test_m3_actuation.py#L585)
+
+Die Pumpe wartet bis die konservative Ventilkapazitätsuntergrenze den Mindestwert erfüllt. Der Neustand enthält dieselben Schranken und der Öffnungsabbau bleibt nach Auslauf modelliert.
+
+Prüfbezug · [HYD-01](gesamt.md#HYD-01) · [PMP-04](gesamt.md#PMP-04)
+
+Verwandt · [TEST-00099](nachweismatrix.md#TEST-00099) · [TEST-00127](nachweismatrix.md#TEST-00127) · [TEST-00467](nachweismatrix.md#TEST-00467)
+
+<a id="TEST-00127"></a>
+
+### TEST-00127 · test_m3_actuation.py
+
+direkt · [`test_slow_closing_bound_blocks_heating_forbidden_old_group`](../../../tests/test_m3_actuation.py#L609)
+
+Ein verbotener alter Kreis blockiert neue Heizleistung bis zum konservativen Schließnachweis, auch bei kleinerer geschätzter Öffnung und nach Zustandsrundlauf.
+
+Prüfbezug · [HYD-06](gesamt.md#HYD-06) · [COM-03](gesamt.md#COM-03) · [PWM-03](gesamt.md#PWM-03)
+
+Verwandt · [TEST-00126](nachweismatrix.md#TEST-00126) · [TEST-00128](nachweismatrix.md#TEST-00128) · [TEST-00482](nachweismatrix.md#TEST-00482)
+
+<a id="TEST-00128"></a>
+
+### TEST-00128 · test_m3_actuation.py
+
+direkt · [`test_older_checkpoint_without_closing_bound_recovers_conservatively`](../../../tests/test_m3_actuation.py#L643)
+
+Ein alter Zwischenstand ohne obere Schließschranke bewahrt die bisherige Stellschätzung und setzt konservativ vollständige Öffnung als Obergrenze.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [PMP-04](gesamt.md#PMP-04)
+
+Verwandt · [TEST-00127](nachweismatrix.md#TEST-00127)
+
+<a id="TEST-00129"></a>
+
+### TEST-00129 · test_m3_actuation.py
+
+direkt · [`test_overlapping_fault_sources_survive_restart_independently`](../../../tests/test_m3_actuation.py#L654)
+
+Zwei unabhängige Störursachen überstehen den Neustart. Die Rücksetzung scheitert bis beide Quellen freigegeben sind.
+
+Prüfbezug · [REQ-SAFE-0101](gesamt.md#REQ-SAFE-0101) · [REQ-SAFE-0102](gesamt.md#REQ-SAFE-0102)
+
+Verwandt · [TEST-00086](nachweismatrix.md#TEST-00086) · [TEST-00475](nachweismatrix.md#TEST-00475) · [TEST-00488](nachweismatrix.md#TEST-00488)
+
+<a id="TEST-00130"></a>
+
+### TEST-00130 · test_m3_actuation.py
+
+direkt · [`test_plan_can_choose_adaptive_start_fraction_only_for_internal_adaptive_profile`](../../../tests/test_m3_actuation.py#L667)
+
+Adaptive Anteile erzeugen Starts bei 0, 18 und 35 s. Feste und externe Strategien lehnen den Parameter ab, ebenso einen booleschen Wert.
+
+Prüfbezug · [PMP-03](gesamt.md#PMP-03)
+
+Verwandt · [TEST-00098](nachweismatrix.md#TEST-00098) · [TEST-00131](nachweismatrix.md#TEST-00131)
+
+<a id="TEST-00131"></a>
+
+### TEST-00131 · test_m3_actuation.py
+
+direkt · [`test_adaptive_request_checkpoint_keeps_preparation_and_loads_legacy_fields`](../../../tests/test_m3_actuation.py#L687)
+
+Die laufende Vorbereitung mit adaptivem Startanteil übersteht einen exakten Zustandsrundlauf. Ältere Daten ohne Feld laden mit keinem vorbereiteten Anteil.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00130](nachweismatrix.md#TEST-00130)
+
+<a id="TEST-00132"></a>
+
+### TEST-00132 · test_m3_fallback.py
+
+direkt · [`test_at28_original_edges_threshold_and_reload_during_close_debounce`](../../../tests/test_m3_fallback.py#L26)
+
+Nach Öffnungsentprellung bleibt die ursprüngliche Flanke 100 erhalten. Ein Neustand mitten in der Schließentprellung behält den vorherigen Regimewechsel und berechnet die Erholungsfrist ab bestätigtem Schließen.
+
+Prüfbezug · [VNT-01](gesamt.md#VNT-01) · [REQ-COM-0106](gesamt.md#REQ-COM-0106) · [REQ-COM-0107](gesamt.md#REQ-COM-0107) · [REQ-COM-0108](gesamt.md#REQ-COM-0108)
+
+Verwandt · [TEST-00133](nachweismatrix.md#TEST-00133) · [TEST-00134](nachweismatrix.md#TEST-00134) · [TEST-00421](nachweismatrix.md#TEST-00421)
+
+<a id="TEST-00133"></a>
+
+### TEST-00133 · test_m3_fallback.py
+
+direkt · [`test_at28_overlapping_contacts_and_config_changes_keep_one_frozen_timer`](../../../tests/test_m3_fallback.py#L46)
+
+Weitere Kontakte behalten dieselbe Episode und deren eingefrorene 1200-s-Schwelle. Erst darüber wird die Lüftung lang. Eine neue Episode erhält den geänderten Schwellenwert.
+
+Prüfbezug · [VNT-01](gesamt.md#VNT-01) · [DEF-06](gesamt.md#DEF-06)
+
+Verwandt · [TEST-00132](nachweismatrix.md#TEST-00132) · [TEST-00134](nachweismatrix.md#TEST-00134)
+
+<a id="TEST-00134"></a>
+
+### TEST-00134 · test_m3_fallback.py
+
+direkt · [`test_at28_pending_last_close_blocks_escalation_and_reopen_retains_episode`](../../../tests/test_m3_fallback.py#L71)
+
+Ausstehendes Schließen unterdrückt die Eskalation. Wiederöffnen während der Entprellung setzt dieselbe Episode mit alter Startflanke fort.
+
+Prüfbezug · [REQ-COM-0106](gesamt.md#REQ-COM-0106)
+
+Verwandt · [TEST-00132](nachweismatrix.md#TEST-00132) · [TEST-00133](nachweismatrix.md#TEST-00133) · [TEST-00135](nachweismatrix.md#TEST-00135) · [TEST-00423](nachweismatrix.md#TEST-00423)
+
+<a id="TEST-00135"></a>
+
+### TEST-00135 · test_m3_fallback.py
+
+direkt · [`test_at28_overlapping_raw_open_does_not_close_episode_during_open_debounce`](../../../tests/test_m3_fallback.py#L84)
+
+Ein schon roh wieder offener überlappender Kontakt hält die Episode während seiner Öffnungsentprellung aufrecht und lässt sie mit der alten Startflanke lang werden.
+
+Prüfbezug · [REQ-COM-0106](gesamt.md#REQ-COM-0106)
+
+Verwandt · [TEST-00134](nachweismatrix.md#TEST-00134)
+
+<a id="TEST-00136"></a>
+
+### TEST-00136 · test_m3_fallback.py
+
+direkt · [`test_at29_unobserved_opening_is_unknown_after_restart_and_recovers_on_closed`](../../../tests/test_m3_fallback.py#L98)
+
+Eine beim Neustart nicht belegte Öffnung bleibt unbekannt und ohne Episode. Erst ein bestätigtes Schließen und eine spätere neue Flanke erlauben wieder Kurzlüftung.
+
+Prüfbezug · [DAT-02](gesamt.md#DAT-02) · [REQ-COM-0107](gesamt.md#REQ-COM-0107)
+
+Verwandt · [TEST-00137](nachweismatrix.md#TEST-00137)
+
+<a id="TEST-00137"></a>
+
+### TEST-00137 · test_m3_fallback.py
+
+direkt · [`test_at29_loss_of_last_known_contact_does_not_backdate_long_ventilation`](../../../tests/test_m3_fallback.py#L118)
+
+Der Verlust des letzten bekannten Kontakts wird unbekannt und startet die ursprüngliche Episode nicht rückwirkend neu. Bestätigtes Schließen geht in Erholung über.
+
+Prüfbezug · [REQ-COM-0107](gesamt.md#REQ-COM-0107)
+
+Verwandt · [TEST-00136](nachweismatrix.md#TEST-00136)
+
+<a id="TEST-00138"></a>
+
+### TEST-00138 · test_m3_fallback.py
+
+direkt · [`test_at28_counterfactual_preserves_independent_program_demand_in_coupled_rooms`](../../../tests/test_m3_fallback.py#L133)
+
+Die Abkühlung im Nachbarraum erzeugt keinen Zusatzbedarf. Ein unabhängiger Programmwechsel wirkt dennoch. Langlüftung senkt nur das Ziel des geöffneten Raums.
+
+Prüfbezug · [VNT-04](gesamt.md#VNT-04) · [REQ-COM-0103](gesamt.md#REQ-COM-0103) · [REQ-COM-0104](gesamt.md#REQ-COM-0104)
+
+Verwandt · [TEST-00139](nachweismatrix.md#TEST-00139) · [TEST-00424](nachweismatrix.md#TEST-00424)
+
+<a id="TEST-00139"></a>
+
+### TEST-00139 · test_m3_fallback.py
+
+direkt · [`test_at28_local_fallback_freezes_coupled_demand_through_reference_temperature_change`](../../../tests/test_m3_fallback.py#L156)
+
+Der Rückfall hält die Lüftungsreferenz über eine abfallende Temperatur fest und wird erst bei tatsächlicher Programmerhöhung wieder bedarfsaktiv.
+
+Prüfbezug · [RUN-03](gesamt.md#RUN-03) · [REQ-COM-0105](gesamt.md#REQ-COM-0105)
+
+Verwandt · [TEST-00138](nachweismatrix.md#TEST-00138) · [TEST-00140](nachweismatrix.md#TEST-00140) · [TEST-00141](nachweismatrix.md#TEST-00141)
+
+<a id="TEST-00140"></a>
+
+### TEST-00140 · test_m3_fallback.py
+
+direkt · [`test_at11_optimizer_loss_during_short_ventilation_restores_the_original_demand`](../../../tests/test_m3_fallback.py#L167)
+
+Nach Verlust des Optimierers rekonstruiert Fallback den ursprünglichen Kurzlüftungsbedarf aus der gehaltenen Referenz, statt den durch Abkühlung gestiegenen Bedarf zu übernehmen.
+
+Prüfbezug · [RUN-03](gesamt.md#RUN-03) · [REQ-COM-0105](gesamt.md#REQ-COM-0105)
+
+Verwandt · [TEST-00139](nachweismatrix.md#TEST-00139)
+
+<a id="TEST-00141"></a>
+
+### TEST-00141 · test_m3_fallback.py
+
+direkt · [`test_at11_missing_shadow_holds_request_and_uses_start_sample_for_program_change`](../../../tests/test_m3_fallback.py#L181)
+
+Ohne Schattenprognose bleibt der Bedarf aus der Startmessung für Programmwechsel verfügbar, während die tatsächlich gemessene Übertemperatur weiterhin sperrt.
+
+Prüfbezug · [COM-03](gesamt.md#COM-03) · [REQ-COM-0105](gesamt.md#REQ-COM-0105)
+
+Verwandt · [TEST-00139](nachweismatrix.md#TEST-00139)
+
+<a id="TEST-00142"></a>
+
+### TEST-00142 · test_m3_fallback.py
+
+direkt · [`test_at11_nominal_hysteresis_trend_coasting_and_missing_room_temperature`](../../../tests/test_m3_fallback.py#L199)
+
+Nominalhysterese hält zulässigen Bedarf, Nachwärmetrends und geplantes Auslaufen sperren ihn, und bei fehlender Raumtemperatur bleibt der Raum nicht freigegeben.
+
+Prüfbezug · [RUN-03](gesamt.md#RUN-03) · [RUN-04](gesamt.md#RUN-04) · [COM-03](gesamt.md#COM-03)
+
+Verwandt · [TEST-00143](nachweismatrix.md#TEST-00143) · [TEST-00157](nachweismatrix.md#TEST-00157)
+
+<a id="TEST-00143"></a>
+
+### TEST-00143 · test_m3_fallback.py
+
+direkt · [`test_at11_fallback_requires_valid_residual_heat_and_reports_bounded_pulse`](../../../tests/test_m3_fallback.py#L220)
+
+Ohne brauchbare Nachwärme oder Raumtemperatur ist kein Heizimpuls zulässig. Bei vollständigen Daten wird der Impuls auf 600 s begrenzt.
+
+Prüfbezug · [RUN-03](gesamt.md#RUN-03) · [RUN-04](gesamt.md#RUN-04)
+
+Verwandt · [TEST-00142](nachweismatrix.md#TEST-00142)
+
+<a id="TEST-00144"></a>
+
+### TEST-00144 · test_m3_fallback.py
+
+direkt · [`test_at29_party_ends_recovery_uses_current_band_and_real_stored_heat`](../../../tests/test_m3_fallback.py#L232)
+
+Langlüftung verwendet Absenkung bei unveränderten Offsets und Anlagengrenze. Erholung verwendet den regulären Plan nach dem Partyende, respektiert Nachwärme und meldet das Restdefizit danach.
+
+Prüfbezug · [VNT-04](gesamt.md#VNT-04) · [VNT-05](gesamt.md#VNT-05) · [OVR-04](gesamt.md#OVR-04)
+
+Verwandt · [TEST-00193](nachweismatrix.md#TEST-00193)
+
+<a id="TEST-00145"></a>
+
+### TEST-00145 · test_m3_fallback.py
+
+direkt · [`test_at34_deficits_are_independent_and_report_actual_substitutes`](../../../tests/test_m3_fallback.py#L257)
+
+Fehlendes Wetter führt zu unsicherer Persistenz und fehlender Pumpenstrom zu Laufzeitkosten. Luft-, Präsenz- und Energieeinschränkungen bleiben getrennt, empirisches Lernen bleibt ohne Rohrlänge verfügbar.
+
+Prüfbezug · [RUN-05](gesamt.md#RUN-05) · [DEF-04](gesamt.md#DEF-04)
+
+<a id="TEST-00146"></a>
+
+### TEST-00146 · test_m3_fallback.py
+
+direkt · [`test_legacy_window_migration_preserves_confirmed_episode_and_recovery_end`](../../../tests/test_m3_fallback.py#L273)
+
+Eine Altspeicherung bewahrt ursprüngliche bestätigte Öffnung und absolute Erholungsfrist.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [REQ-COM-0107](gesamt.md#REQ-COM-0107)
+
+<a id="TEST-00147"></a>
+
+### TEST-00147 · test_m3_fallback.py
+
+direkt · [`test_vnt06_elapsed_and_deficit_partition_counts_every_observed_second_once`](../../../tests/test_m3_fallback.py#L284)
+
+Die Lüftungsauswertung ordnet jede beobachtete Sekunde samt Mindestzieldefizit genau einem Regime zu und führt Öffnungs-, unbekannte und Schließflanken getrennt.
+
+Prüfbezug · [VNT-06](gesamt.md#VNT-06)
+
+Verwandt · [TEST-00148](nachweismatrix.md#TEST-00148)
+
+<a id="TEST-00148"></a>
+
+### TEST-00148 · test_m3_fallback.py
+
+direkt · [`test_vnt06_bounded_transition_and_edge_histories_retain_all_cumulative_time`](../../../tests/test_m3_fallback.py#L329)
+
+Beide Ereignislisten halten nur 48 Einträge. Die kumulierten Beobachtungs- und Defizitzeiten zählen weiterhin alle 99 Sekunden.
+
+Prüfbezug · [VNT-06](gesamt.md#VNT-06) · [NFR-03](gesamt.md#NFR-03)
+
+Verwandt · [TEST-00147](nachweismatrix.md#TEST-00147)
+
+<a id="TEST-00149"></a>
+
+### TEST-00149 · test_m3_safety.py
+
+direkt · [`test_safe01_missing_proof_stops_the_running_virtual_pump_and_survives_restart`](../../../tests/test_m3_safety.py#L39)
+
+Verlust jeweils eines Pflichtnachweises führt bei laufender Pumpe sofort zu bestätigtem Aus und verriegelter Störung. Nach Neustart ist zur Rücksetzung erneut ein gültiger Nachweis erforderlich.
+
+Prüfbezug · [SAFE-01](gesamt.md#SAFE-01) · [REQ-SAFE-0102](gesamt.md#REQ-SAFE-0102) · [REQ-SAFE-0103](gesamt.md#REQ-SAFE-0103)
+
+Verwandt · [TEST-00150](nachweismatrix.md#TEST-00150) · [TEST-00151](nachweismatrix.md#TEST-00151) · [TEST-00470](nachweismatrix.md#TEST-00470) · [TEST-00475](nachweismatrix.md#TEST-00475)
+
+<a id="TEST-00150"></a>
+
+### TEST-00150 · test_m3_safety.py
+
+direkt · [`test_safe01_an_unconfirmed_interlock_is_an_independent_urgent_fault`](../../../tests/test_m3_safety.py#L69)
+
+Ein unbestätigter Hardware-Interlock wird als eigener dringender Fehler erkannt und schaltet die Pumpe aus.
+
+Prüfbezug · [SAFE-01](gesamt.md#SAFE-01) · [REQ-SAFE-0100](gesamt.md#REQ-SAFE-0100)
+
+Verwandt · [TEST-00149](nachweismatrix.md#TEST-00149)
+
+<a id="TEST-00151"></a>
+
+### TEST-00151 · test_m3_safety.py
+
+direkt · [`test_safe01_watchdog_mechanism_is_required_for_external_duty_too`](../../../tests/test_m3_safety.py#L77)
+
+Auch im Duty-Betrieb führt eine unbelegte HA-Ausfallstrategie zu einer verriegelten Störung.
+
+Prüfbezug · [SAFE-01](gesamt.md#SAFE-01)
+
+Verwandt · [TEST-00149](nachweismatrix.md#TEST-00149) · [TEST-00470](nachweismatrix.md#TEST-00470)
+
+<a id="TEST-00152"></a>
+
+### TEST-00152 · test_m3_safety.py
+
+direkt · [`test_safe03_surface_without_sensor_requires_two_compatible_independent_proofs`](../../../tests/test_m3_safety.py#L86)
+
+Ohne Bodenfühler müssen abdeckende und unabhängige Vorlaufgrenze vorliegen und übereinstimmen. Mit beiden Nachweisen übernimmt die unabhängige Grenze die Überwachung.
+
+Prüfbezug · [SAFE-03](gesamt.md#SAFE-03)
+
+<a id="TEST-00153"></a>
+
+### TEST-00153 · test_m3_safety.py
+
+direkt · [`test_safe05_qualified_backup_keeps_heat_and_expires_at_its_own_timeout`](../../../tests/test_m3_safety.py#L107)
+
+Der qualifizierte Ersatzkanal hält die Wärmeversorgung bei Primärausfall. Seine eigene Alterungsfrist stoppt die Pumpe. Die Rückkehr des Primärkanals beendet die Verriegelung erst nach Quittierung.
+
+Prüfbezug · [SAFE-05](gesamt.md#SAFE-05)
+
+Verwandt · [TEST-00083](nachweismatrix.md#TEST-00083) · [TEST-00154](nachweismatrix.md#TEST-00154) · [TEST-00155](nachweismatrix.md#TEST-00155)
+
+<a id="TEST-00154"></a>
+
+### TEST-00154 · test_m3_safety.py
+
+direkt · [`test_safe05_each_backup_proof_required_and_primary_loss_grace_is_bounded`](../../../tests/test_m3_safety.py#L135)
+
+Jeder fehlende Ersatznachweis verhindert die Umschaltung. Der letzte Primärwert gilt nur bis zu seiner festen Ausfallfrist.
+
+Prüfbezug · [SAFE-05](gesamt.md#SAFE-05)
+
+Verwandt · [TEST-00153](nachweismatrix.md#TEST-00153)
+
+<a id="TEST-00155"></a>
+
+### TEST-00155 · test_m3_safety.py
+
+direkt · [`test_safe05_hot_primary_or_qualified_backup_is_urgent_and_cannot_be_masked`](../../../tests/test_m3_safety.py#L152)
+
+Heiße Primär- und qualifizierte Ersatzmessungen werden auch bei aktivem jeweils anderem Kanal als dringende Störursachen erkannt und über Neustart erhalten.
+
+Prüfbezug · [SAFE-05](gesamt.md#SAFE-05) · [REQ-SAFE-0100](gesamt.md#REQ-SAFE-0100) · [REQ-SAFE-0101](gesamt.md#REQ-SAFE-0101)
+
+Verwandt · [TEST-00083](nachweismatrix.md#TEST-00083) · [TEST-00153](nachweismatrix.md#TEST-00153)
+
+<a id="TEST-00156"></a>
+
+### TEST-00156 · test_m3_safety.py
+
+direkt · [`test_existing_m3_checkpoint_migrates_with_virtual_preset_and_no_backup_reading`](../../../tests/test_m3_safety.py#L173)
+
+Ein alter virtueller Checkpoint übernimmt den Nachweis der Pumpenausfallstellung und den Primärsensor, während ein früherer Ersatzwert leer bleibt.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [SAFE-05](gesamt.md#SAFE-05)
+
+<a id="TEST-00157"></a>
+
+### TEST-00157 · test_m3_safety.py
+
+direkt · [`test_run03_product_fallback_applies_configured_nominal_tolerance`](../../../tests/test_m3_safety.py#L191)
+
+Der Produktrückfall ändert den Heizbedarf entsprechend der konfigurierten nominalen Toleranz.
+
+Prüfbezug · [RUN-03](gesamt.md#RUN-03) · [COM-02](gesamt.md#COM-02)
+
+Verwandt · [TEST-00142](nachweismatrix.md#TEST-00142)
+
+<a id="TEST-00158"></a>
+
+### TEST-00158 · test_m4_identification.py
+
+direkt · [`test_m4_identification_two_separate_virtual_plants_and_structure`](../../../tests/test_m4_identification.py#L15)
+
+Der Fit rekonstruiert relative Multiplikatoren beider synthetischen Anlagen, prüft chronologisch getrennt und verbessert die unabhängige Validierung gegenüber der Referenz.
+
+Prüfbezug · [IDN-01](gesamt.md#IDN-01) · [LRN-04](gesamt.md#LRN-04)
+
+Verwandt · [TEST-00159](nachweismatrix.md#TEST-00159) · [TEST-00160](nachweismatrix.md#TEST-00160)
+
+<a id="TEST-00159"></a>
+
+### TEST-00159 · test_m4_identification.py
+
+direkt · [`test_m4_identification_prior_preserved_at_fit_against_conflicting_data`](../../../tests/test_m4_identification.py#L44)
+
+Fixierter Anwenderwert hat auch bei widersprüchlichen Trainingsdaten Vorrang vor anderen Priors und bleibt trotz sichtbarem Anpassungsfehler unverändert.
+
+Prüfbezug · [IDN-03](gesamt.md#IDN-03) · [DEF-01](gesamt.md#DEF-01)
+
+Verwandt · [TEST-00158](nachweismatrix.md#TEST-00158)
+
+<a id="TEST-00160"></a>
+
+### TEST-00160 · test_m4_identification.py
+
+direkt · [`test_m4_additive_aliases_have_no_individual_candidate_and_spare_axis_is_identified`](../../../tests/test_m4_identification.py#L61)
+
+Additiv abhängige Regressoren erhalten keinen Einzelkandidaten. Eine unabhängige Achse bleibt mit Multiplikator 0,7 schätzbar und ein festgesetzter Parameter löst die Mehrdeutigkeit der übrigen auf.
+
+Prüfbezug · [IDN-01](gesamt.md#IDN-01)
+
+Verwandt · [TEST-00158](nachweismatrix.md#TEST-00158)
+
+<a id="TEST-00161"></a>
+
+### TEST-00161 · test_m4_observer.py
+
+direkt · [`test_robust_measurement_noise_window_drop_and_missing_data`](../../../tests/test_m4_observer.py#L48)
+
+Kaltstart initialisiert Boden und Masse mit breiterem Band. Messrauschen verändert das Gewicht, ein verdächtiger Sprung bleibt als Rohwert gespeichert und eine plausible Fensterabkühlung bleibt verwertbar.
+
+Prüfbezug · [EST-02](gesamt.md#EST-02) · [EST-03](gesamt.md#EST-03)
+
+<a id="TEST-00162"></a>
+
+### TEST-00162 · test_m4_observer.py
+
+direkt · [`test_supply_common_jump_and_opposed_coupling_diagnostics`](../../../tests/test_m4_observer.py#L79)
+
+Ein gleichzeitiger Sprung wird als Vorlaufänderung und gemeinsame Störung erkannt. Entgegengesetzte Räume melden mögliche Kopplungsänderung im unbekannten Störregime.
+
+Prüfbezug · [IDN-04](gesamt.md#IDN-04) · [WAT-06](gesamt.md#WAT-06)
+
+<a id="TEST-00163"></a>
+
+### TEST-00163 · test_m4_observer.py
+
+direkt · [`test_causality_of_measurements_and_open_loop_plan_lease`](../../../tests/test_m4_observer.py#L91)
+
+Erst später bekannte Messungen und Pläne werden abgelehnt. Sechs Horizonte bewerten Wärme nur bis zur Planfrist und zeigen zunehmende Bandbreite.
+
+Prüfbezug · [EST-04](gesamt.md#EST-04) · [EST-05](gesamt.md#EST-05)
+
+Verwandt · [TEST-00164](nachweismatrix.md#TEST-00164) · [TEST-00168](nachweismatrix.md#TEST-00168)
+
+<a id="TEST-00164"></a>
+
+### TEST-00164 · test_m4_observer.py
+
+direkt · [`test_archive_repeated_issue_restart_and_weather_version`](../../../tests/test_m4_observer.py#L115)
+
+Das Wetterarchiv verwendet die bei Ausgabe bekannte Fassung. Identische Prognosen werden einmal geschrieben, spätere Ausgaben getrennt gehalten und bleiben nach Neustart selektierbar.
+
+Prüfbezug · [HIS-07](gesamt.md#HIS-07) · [EST-04](gesamt.md#EST-04)
+
+Verwandt · [TEST-00074](nachweismatrix.md#TEST-00074) · [TEST-00076](nachweismatrix.md#TEST-00076) · [TEST-00163](nachweismatrix.md#TEST-00163) · [TEST-00168](nachweismatrix.md#TEST-00168)
+
+<a id="TEST-00165"></a>
+
+### TEST-00165 · test_m4_observer.py
+
+direkt · [`test_calibration_exact_time_and_independent_verification`](../../../tests/test_m4_observer.py#L142)
+
+Exakt passende, unabhängige Zielmessungen ergeben kalibrierte 4-K-Halbbreite und 0,8 K MAE. Nicht belegte Horizonte bleiben vorläufig beziehungsweise ohne zulässige Istwerte.
+
+Prüfbezug · [EST-05](gesamt.md#EST-05) · [EST-06](gesamt.md#EST-06)
+
+Verwandt · [TEST-00169](nachweismatrix.md#TEST-00169)
+
+<a id="TEST-00166"></a>
+
+### TEST-00166 · test_m4_observer.py
+
+direkt · [`test_m2_replay_boundaries_provenance_receipt_and_weather`](../../../tests/test_m4_observer.py#L181)
+
+Replay startet mit belegter Vormessung, verarbeitet eine Fensterflanke sekundengenau, aktualisiert spätestens alle 60 s und verwendet nur bekannte Wetterdaten. Verspätete Zustellung wird ausgewiesen.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06) · [EST-01](gesamt.md#EST-01) · [EST-04](gesamt.md#EST-04)
+
+Verwandt · [TEST-00167](nachweismatrix.md#TEST-00167) · [TEST-00184](nachweismatrix.md#TEST-00184)
+
+<a id="TEST-00167"></a>
+
+### TEST-00167 · test_m4_observer.py
+
+direkt · [`test_m2_replay_versions_and_csv_are_distinct`](../../../tests/test_m4_observer.py#L217)
+
+Ein Replay mit unbestätigter Bindung beginnt ohne brauchbare Messung, übernimmt die bestätigte spätere Messung und hält eine retrospektive Initialisierung separat.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06) · [EST-03](gesamt.md#EST-03)
+
+Verwandt · [TEST-00166](nachweismatrix.md#TEST-00166)
+
+<a id="TEST-00168"></a>
+
+### TEST-00168 · test_m4_observer.py
+
+direkt · [`test_forecast_revision_and_known_at_prevent_mixing_models_and_calibration`](../../../tests/test_m4_observer.py#L237)
+
+Das Archiv trennt Modellrevisionen und Kenntniszeit, blendet noch unbekannte Versionen aus und ordnet Kalibrierung dem passenden Modell zu.
+
+Prüfbezug · [EST-04](gesamt.md#EST-04) · [EST-05](gesamt.md#EST-05)
+
+Verwandt · [TEST-00163](nachweismatrix.md#TEST-00163) · [TEST-00164](nachweismatrix.md#TEST-00164) · [TEST-00169](nachweismatrix.md#TEST-00169)
+
+<a id="TEST-00169"></a>
+
+### TEST-00169 · test_m4_observer.py
+
+direkt · [`test_band_regime_is_the_issue_time_class_even_when_the_actual_changes_regime`](../../../tests/test_m4_observer.py#L272)
+
+Bandauswertung und Fehler bleiben beim Kühlregime der Ausgabe, auch wenn zur Zielzeit ein anderes Regime gemessen wird.
+
+Prüfbezug · [EST-06](gesamt.md#EST-06)
+
+Verwandt · [TEST-00165](nachweismatrix.md#TEST-00165) · [TEST-00168](nachweismatrix.md#TEST-00168)
+
+<a id="TEST-00170"></a>
+
+### TEST-00170 · test_m4_physics.py
+
+direkt · [`test_at13_two_mass_analytic_reference_and_convergence`](../../../tests/test_m4_physics.py#L33)
+
+Die analytische Zweimassenreferenz erhält Energie und Temperaturgrenzen und nähert sich bei halbiertem Integrationsschritt mit erwarteter Konvergenz an.
+
+Prüfbezug · [PHY-01](gesamt.md#PHY-01) · [PHY-02](gesamt.md#PHY-02)
+
+Verwandt · [TEST-00171](nachweismatrix.md#TEST-00171)
+
+<a id="TEST-00171"></a>
+
+### TEST-00171 · test_m4_physics.py
+
+direkt · [`test_at13_at14_independent_hydronic_plant_with_heat_window_solar_and_pipe`](../../../tests/test_m4_physics.py#L69)
+
+Unabhängige thermisch-hydraulische Referenz und Modell stimmen bei Heiz-, Fenster- und Solarereignissen überein. Exakte Zeitschnitte und Aufteilung der Eintragsenergie bleiben bilanziert.
+
+Prüfbezug · [PHY-02](gesamt.md#PHY-02) · [WAT-02](gesamt.md#WAT-02) · [WAT-03](gesamt.md#WAT-03)
+
+Verwandt · [TEST-00170](nachweismatrix.md#TEST-00170)
+
+<a id="TEST-00172"></a>
+
+### TEST-00172 · test_m4_physics.py
+
+direkt · [`test_at13_separate_floors_joint_circuits_missing_scale_and_uncertainty`](../../../tests/test_m4_physics.py#L129)
+
+Bodenbereiche eines Raums reagieren getrennt und behalten bei Messkorrektur ihre Differenz. Ohne Energieskala werden weder Joule-Eintrag noch absoluter Bilanzrest ausgegeben.
+
+Prüfbezug · [MOD-01](gesamt.md#MOD-01) · [PHY-04](gesamt.md#PHY-04)
+
+<a id="TEST-00173"></a>
+
+### TEST-00173 · test_m4_physics.py
+
+direkt · [`test_at13_boundary_trajectories_solar_fallback_and_invalid_parameters`](../../../tests/test_m4_physics.py#L171)
+
+Gemessene Randtemperaturen und wärmerer Untergrund verändern Luft und Boden plausibel. Ersatzannahmen erhöhen Unsicherheit und ungültige thermische Parameter werden abgewiesen.
+
+Prüfbezug · [PHY-01](gesamt.md#PHY-01) · [MOD-03](gesamt.md#MOD-03) · [MOD-05](gesamt.md#MOD-05)
+
+<a id="TEST-00174"></a>
+
+### TEST-00174 · test_m4_physics.py
+
+direkt · [`test_at14_m3_mechanical_curve_heat_allocation_and_pump_stop`](../../../tests/test_m4_physics.py#L203)
+
+Die mechanische Öffnung folgt der Verzögerungs- und Trägheitsreferenz. Durchfluss teilt sich kapazitätsbegrenzt, der Vorlauf beeinflusst Wärmeeintrag und der Rohrpfad verteilt Wärme.
+
+Prüfbezug · [WAT-01](gesamt.md#WAT-01) · [WAT-02](gesamt.md#WAT-02) · [WAT-03](gesamt.md#WAT-03) · [PMP-04](gesamt.md#PMP-04)
+
+Verwandt · [TEST-00176](nachweismatrix.md#TEST-00176)
+
+<a id="TEST-00175"></a>
+
+### TEST-00175 · test_m4_physics.py
+
+direkt · [`test_at14_sensor_reference_supply_flags_and_ha_topology_restore`](../../../tests/test_m4_physics.py#L257)
+
+Rohrfühleroffset wird aus geeigneter Referenz mit Grenzen geschätzt. Falsche Referenz wird verworfen. Manueller und gemessener Vorlaufwechsel verlangen Neuplanung.
+
+Prüfbezug · [WAT-05](gesamt.md#WAT-05) · [WAT-06](gesamt.md#WAT-06)
+
+Verwandt · [TEST-00199](nachweismatrix.md#TEST-00199)
+
+<a id="TEST-00176"></a>
+
+### TEST-00176 · test_m4_physics.py
+
+thematisch · [`test_at14_combined_circuits_remain_bounded_at_a_fast_floor`](../../../tests/test_m4_physics.py#L294)
+
+Zusammengeschaltete Kreise begrenzen den Boden in der schnellen Referenz auf 35 °C und den dokumentierten Heizeffekt auf 5 K.
+
+Prüfbezug · [WAT-02](gesamt.md#WAT-02) · [SAFE-02](gesamt.md#SAFE-02)
+
+Verwandt · [TEST-00174](nachweismatrix.md#TEST-00174)
+
+<a id="TEST-00177"></a>
+
+### TEST-00177 · test_m4_physics.py
+
+direkt · [`test_at17_observer_open_loop_against_two_independent_plants`](../../../tests/test_m4_physics.py#L307)
+
+Die offene 30-Minuten-Prognose erreicht in zwei unabhängigen Referenzanlagen den Sollfehler und umfasst die jeweilige Wahrheit im Unsicherheitsband.
+
+Prüfbezug · [EST-05](gesamt.md#EST-05)
+
+<a id="TEST-00178"></a>
+
+### TEST-00178 · test_m4_physics_air.py
+
+direkt · [`test_at30_reciprocal_indoor_mixing_reuses_thermal_and_tracer_flows`](../../../tests/test_m4_physics_air.py#L21)
+
+Reziproker Luftaustausch nutzt dieselben Flüsse für Wärme, CO₂ und Feuchte, erhält die Gesamtmengen bis auf den Feuchteeintrag und schließt die Luftmassenbilanz.
+
+Prüfbezug · [MAT-02](gesamt.md#MAT-02) · [MAT-03](gesamt.md#MAT-03)
+
+Verwandt · [TEST-00179](nachweismatrix.md#TEST-00179) · [TEST-00180](nachweismatrix.md#TEST-00180)
+
+<a id="TEST-00179"></a>
+
+### TEST-00179 · test_m4_physics_air.py
+
+direkt · [`test_at30_directional_three_room_exterior_loop_and_invalid_balance`](../../../tests/test_m4_physics_air.py#L53)
+
+Der gerichtete Dreiraum-Außenloop reproduziert CO₂ und Temperaturreihenfolge ohne empirische Ersatzverluste. Unvollständige Luftmassenbilanz wird abgelehnt.
+
+Prüfbezug · [MAT-02](gesamt.md#MAT-02) · [MAT-03](gesamt.md#MAT-03) · [MAT-06](gesamt.md#MAT-06)
+
+Verwandt · [TEST-00178](nachweismatrix.md#TEST-00178) · [TEST-00191](nachweismatrix.md#TEST-00191)
+
+<a id="TEST-00180"></a>
+
+### TEST-00180 · test_m4_physics_air.py
+
+direkt · [`test_at30_wall_conduction_and_door_air_remain_distinct`](../../../tests/test_m4_physics_air.py#L91)
+
+Eine geschlossene Tür lässt reine Wandleitung ohne CO₂-Transport wirken. Die Öffnung erhöht Temperatur- und CO₂-Austausch, während der Wärmeinhalt bilanziert bleibt.
+
+Prüfbezug · [MAT-02](gesamt.md#MAT-02)
+
+Verwandt · [TEST-00178](nachweismatrix.md#TEST-00178)
+
+<a id="TEST-00181"></a>
+
+### TEST-00181 · test_m4_physics_air.py
+
+direkt · [`test_at31_geometry_grouped_subroom_limits_and_unknown_door`](../../../tests/test_m4_physics_air.py#L112)
+
+Zusammengefasste Räume behalten getrennte Sensoren, Obergrenzen und Kreise. Flächenbasierte Ersatzvolumina weisen sichtbare Standardhöhe und breite Unsicherheit aus.
+
+Prüfbezug · [MAT-04](gesamt.md#MAT-04) · [MAT-05](gesamt.md#MAT-05)
+
+Verwandt · [TEST-00188](nachweismatrix.md#TEST-00188)
+
+<a id="TEST-00182"></a>
+
+### TEST-00182 · test_m4_physics_air.py
+
+direkt · [`test_at31_empirical_connected_ventilation_counted_once_and_missing_forcing`](../../../tests/test_m4_physics_air.py#L161)
+
+Nur mögliche und bestätigte Querlüftung unterscheiden sich in der Diagnose. Der gemeinsame Verlust wird über die verbundene Luftstrecke einmal bilanziert.
+
+Prüfbezug · [MAT-06](gesamt.md#MAT-06) · [ANT-06](gesamt.md#ANT-06)
+
+Verwandt · [TEST-00183](nachweismatrix.md#TEST-00183)
+
+<a id="TEST-00183"></a>
+
+### TEST-00183 · test_m4_physics_air.py
+
+direkt · [`test_empirical_open_link_survives_geometry_until_actual_air_exchange_is_available`](../../../tests/test_m4_physics_air.py#L192)
+
+Raumgeometrie allein aktiviert keine quantitative Luftaustauschbilanz. Erst gemessener Austausch ersetzt den empirischen Wärmebeitrag und aktiviert CO₂- und Feuchtebilanz.
+
+Prüfbezug · [MAT-04](gesamt.md#MAT-04) · [MAT-06](gesamt.md#MAT-06)
+
+Verwandt · [TEST-00182](nachweismatrix.md#TEST-00182)
+
+<a id="TEST-00184"></a>
+
+### TEST-00184 · test_m4_point_in_time.py
+
+direkt · [`test_late_coverage_and_late_preroll_events_preserve_earlier_forecasts`](../../../tests/test_m4_point_in_time.py#L30)
+
+Später erfasste Abdeckung und später zugestellte Vorlaufereignisse verändern die bereits zum früheren Kenntnisstand erzeugten Prognosen nicht.
+
+Prüfbezug · [EST-04](gesamt.md#EST-04)
+
+Verwandt · [TEST-00166](nachweismatrix.md#TEST-00166)
+
+<a id="TEST-00185"></a>
+
+### TEST-00185 · test_m4_point_in_time.py
+
+direkt · [`test_unqualified_electrical_channel_does_not_establish_mechanical_flow`](../../../tests/test_m4_point_in_time.py#L50)
+
+Ein elektrisch beobachteter, aber unqualifizierter Kanal erzeugt ohne mechanischen Nachweis weder Wärmeprognose noch durchflusswirksamen Plan.
+
+Prüfbezug · [ACT-05](gesamt.md#ACT-05) · [PMP-04](gesamt.md#PMP-04)
+
+<a id="TEST-00186"></a>
+
+### TEST-00186 · test_m4_site.py
+
+direkt · [`test_empty_profile_preserves_the_default_version_and_state_exactly`](../../../tests/test_m4_site.py#L49)
+
+Ein leeres Standortprofil ergibt genau das versionierte Standardmodell und dessen Beschreibung. Listenprofile und boolesche Schema-Versionen werden abgewiesen.
+
+Prüfbezug · [DEF-06](gesamt.md#DEF-06)
+
+Verwandt · [TEST-00190](nachweismatrix.md#TEST-00190)
+
+<a id="TEST-00187"></a>
+
+### TEST-00187 · test_m4_site.py
+
+direkt · [`test_default_model_revision_tracks_graph_and_parameters`](../../../tests/test_m4_site.py#L62)
+
+Umgeordnetes Modell bleibt versionsgleich. Echte Graph- und Parameteränderungen erzeugen neue Revisionen. Zustandstransfer wird nur für kompatible Topologie zugelassen.
+
+Prüfbezug · [LRN-08](gesamt.md#LRN-08)
+
+Verwandt · [TEST-00189](nachweismatrix.md#TEST-00189)
+
+<a id="TEST-00188"></a>
+
+### TEST-00188 · test_m4_site.py
+
+direkt · [`test_site_geometry_preserves_m1_limits_and_reports_provenance`](../../../tests/test_m4_site.py#L84)
+
+Standortgeometrie wird ohne Eingabemutation übernommen und weist gemessenes Volumen und Höhenersatz mit Herkunft und Unsicherheit aus, während Sensoren, Maxima und Kreiszuordnung erhalten bleiben.
+
+Prüfbezug · [MAT-04](gesamt.md#MAT-04) · [MAT-05](gesamt.md#MAT-05) · [CFG-04](gesamt.md#CFG-04)
+
+Verwandt · [TEST-00181](nachweismatrix.md#TEST-00181)
+
+<a id="TEST-00189"></a>
+
+### TEST-00189 · test_m4_site.py
+
+direkt · [`test_revisions_ignore_names_schedules_and_order_but_capture_bindings_and_fit`](../../../tests/test_m4_site.py#L115)
+
+Umbenennung, Programmwechsel und Reihenfolge ändern keine Modellidentität. Geänderte Sensorbindung ändert Topologie, geänderter Fit nur Modellrevision.
+
+Prüfbezug · [LRN-08](gesamt.md#LRN-08) · [REQ-SYS-0104](gesamt.md#REQ-SYS-0104)
+
+Verwandt · [TEST-00187](nachweismatrix.md#TEST-00187)
+
+<a id="TEST-00190"></a>
+
+### TEST-00190 · test_m4_site.py
+
+direkt · [`test_bad_profiles_are_rejected_without_partially_applying`](../../../tests/test_m4_site.py#L173)
+
+Ungültige Standortwerte werden als Fehler gemeldet und hinterlassen keine teilweise Übernahme des ansonsten gültigen 61-m³-Volumens.
+
+Prüfbezug · [DEF-05](gesamt.md#DEF-05) · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00186](nachweismatrix.md#TEST-00186)
+
+<a id="TEST-00191"></a>
+
+### TEST-00191 · test_m4_site.py
+
+direkt · [`test_standalone_synthetic_scenario_is_mass_balanced_and_needs_forcing_and_volume`](../../../tests/test_m4_site.py#L202)
+
+Das synthetische Außenluftszenario schließt die Massenbilanz und unterscheidet Raumabkühlung. Fehlende Druckanregung, unbestätigte Türstrecke und unausgeglichene Luftpfade werden abgelehnt.
+
+Prüfbezug · [MAT-02](gesamt.md#MAT-02) · [MAT-06](gesamt.md#MAT-06)
+
+Verwandt · [TEST-00179](nachweismatrix.md#TEST-00179)
+
+<a id="TEST-00192"></a>
+
+### TEST-00192 · test_m4_timeline.py
+
+direkt · [`test_future_target_lift_setback_and_preheat_use_only_known_plan`](../../../tests/test_m4_timeline.py#L29)
+
+Die Vorschau verwendet 300-s-Schritte, zeigt Mindestband, nominale Frist und den aus bekanntem Plan abgeleiteten Vorheizbeginn und legt das Auslaufende an die nächste Absenkung.
+
+Prüfbezug · [EST-07](gesamt.md#EST-07) · [COM-02](gesamt.md#COM-02) · [COM-05](gesamt.md#COM-05)
+
+Verwandt · [TEST-00195](nachweismatrix.md#TEST-00195) · [TEST-00201](nachweismatrix.md#TEST-00201)
+
+<a id="TEST-00193"></a>
+
+### TEST-00193 · test_m4_timeline.py
+
+direkt · [`test_open_window_recovery_needs_confirmed_closure_and_retains_uncertainty`](../../../tests/test_m4_timeline.py#L72)
+
+Ohne bestätigtes Schließen bleibt die Erholung zeitlich offen. Danach verwendet die Projektion das aktuell gültige Mindestband und die gespeicherte Erholungsfrist.
+
+Prüfbezug · [VNT-05](gesamt.md#VNT-05) · [EST-07](gesamt.md#EST-07)
+
+Verwandt · [TEST-00144](nachweismatrix.md#TEST-00144)
+
+<a id="TEST-00194"></a>
+
+### TEST-00194 · test_m4_timeline.py
+
+direkt · [`test_delayed_peak_and_passive_phase_end_are_bracketed_on_grid`](../../../tests/test_m4_timeline.py#L95)
+
+Prognose meldet Nachwärmespitze und Ende der passiven Phase jeweils als aus dem diskreten Zeitraster belegte Intervalle.
+
+Prüfbezug · [EST-07](gesamt.md#EST-07)
+
+Verwandt · [TEST-00195](nachweismatrix.md#TEST-00195)
+
+<a id="TEST-00195"></a>
+
+### TEST-00195 · test_m4_timeline.py
+
+direkt · [`test_temperature_crossings_use_band_and_respect_exclusive_target_end`](../../../tests/test_m4_timeline.py#L109)
+
+Der frühestmögliche Zielübertritt wird anhand des Unsicherheitsbands erkannt. Eine erst am ausgeschlossenen Abschnittsende belegte Untergrenze zählt nicht.
+
+Prüfbezug · [EST-05](gesamt.md#EST-05) · [REQ-COM-0100](gesamt.md#REQ-COM-0100)
+
+Verwandt · [TEST-00192](nachweismatrix.md#TEST-00192) · [TEST-00194](nachweismatrix.md#TEST-00194)
+
+<a id="TEST-00196"></a>
+
+### TEST-00196 · test_m4_trial.py
+
+direkt · [`test_passive_model_and_forecasts_leave_the_m3_adapter_untouched`](../../../tests/test_m4_trial.py#L26)
+
+Passive Modellprognosen liefern sechs Horizonte ohne Adapteränderung. Ein nicht autorisierter Versuch wird vor jeder Aktion abgewiesen.
+
+Prüfbezug · [SET-03](gesamt.md#SET-03)
+
+Verwandt · [TEST-00197](nachweismatrix.md#TEST-00197) · [TEST-00201](nachweismatrix.md#TEST-00201)
+
+<a id="TEST-00197"></a>
+
+### TEST-00197 · test_m4_trial.py
+
+direkt · [`test_trial_checks_permissions_prior_to_dispatch`](../../../tests/test_m4_trial.py#L35)
+
+Ungültige Versuchsfreigaben scheitern vor Aktordispatch und verbrauchen keinen Versuchszähler.
+
+Prüfbezug · [SET-05](gesamt.md#SET-05)
+
+Verwandt · [TEST-00196](nachweismatrix.md#TEST-00196) · [TEST-00198](nachweismatrix.md#TEST-00198)
+
+<a id="TEST-00198"></a>
+
+### TEST-00198 · test_m4_trial.py
+
+direkt · [`test_repeated_start_cancel_day_limit_and_restart`](../../../tests/test_m4_trial.py#L52)
+
+Doppeltstart und ausgeschöpftes Tageslimit werden abgewiesen. Neustart stoppt die Pumpe, erhält den Zähler und Bewohnerabbruch deaktiviert die Freigabe mit Grund.
+
+Prüfbezug · [SET-05](gesamt.md#SET-05) · [RUN-01](gesamt.md#RUN-01)
+
+Verwandt · [TEST-00076](nachweismatrix.md#TEST-00076) · [TEST-00197](nachweismatrix.md#TEST-00197)
+
+<a id="TEST-00199"></a>
+
+### TEST-00199 · test_m4_trial.py
+
+direkt · [`test_trial_supply_changes_terminate_heating_and_schedule_new_forecast`](../../../tests/test_m4_trial.py#L74)
+
+Eine Änderung des Vorlaufs beendet den Heizversuch, stoppt die Pumpe und erhöht die Prognoserevision. Messwert und dokumentierter Sollwert bleiben unterscheidbar.
+
+Prüfbezug · [SET-06](gesamt.md#SET-06) · [WAT-06](gesamt.md#WAT-06)
+
+Verwandt · [TEST-00175](nachweismatrix.md#TEST-00175) · [TEST-00203](nachweismatrix.md#TEST-00203)
+
+<a id="TEST-00200"></a>
+
+### TEST-00200 · test_m4_trial.py
+
+direkt · [`test_trial_complete_heat_and_observe_real_cooling`](../../../tests/test_m4_trial.py#L88)
+
+Ein ausgeführter begrenzter Heizversuch geht bei ausgeschalteter Pumpe in die beobachtete Kühlphase und wird erst anschließend als abgeschlossen verbucht.
+
+Prüfbezug · [SET-06](gesamt.md#SET-06)
+
+Verwandt · [TEST-00204](nachweismatrix.md#TEST-00204)
+
+<a id="TEST-00201"></a>
+
+### TEST-00201 · test_m4_trial.py
+
+direkt · [`test_committed_plan_heats_forecast_then_expires_without_mutating_the_adapter`](../../../tests/test_m4_trial.py#L102)
+
+Der angenommene Plan erhöht die prognostizierte Temperatur bis zur Ablaufgrenze und liefert die Vorheizzeit, ohne den realen virtuellen Adapter zu ändern.
+
+Prüfbezug · [EST-04](gesamt.md#EST-04) · [SET-03](gesamt.md#SET-03)
+
+Verwandt · [TEST-00192](nachweismatrix.md#TEST-00192) · [TEST-00196](nachweismatrix.md#TEST-00196)
+
+<a id="TEST-00202"></a>
+
+### TEST-00202 · test_m4_trial.py
+
+direkt · [`test_new_connected_rooms_share_one_ventilation_reference_without_losing_raw_cooling`](../../../tests/test_m4_trial.py#L127)
+
+Offen verbundene Räume teilen eine einzige Kurzlüftungsreferenz, auch nach Wiederherstellung. Rohabkühlung bleibt erkennbar und einzeln geschlossene Kontakte werden weiter aufgelöst.
+
+Prüfbezug · [VNT-06](gesamt.md#VNT-06) · [REQ-COM-0104](gesamt.md#REQ-COM-0104)
+
+<a id="TEST-00203"></a>
+
+### TEST-00203 · test_m4_trial.py
+
+direkt · [`test_supply_must_settle_before_trial_even_across_a_site_change_and_restart`](../../../tests/test_m4_trial.py#L157)
+
+Vorlaufstabilisierung bis 1800 s blockiert den Versuch auch nach Standortänderung und Neustart ohne Verbrauch des Tagesbudgets.
+
+Prüfbezug · [SET-06](gesamt.md#SET-06)
+
+Verwandt · [TEST-00199](nachweismatrix.md#TEST-00199)
+
+<a id="TEST-00204"></a>
+
+### TEST-00204 · test_m4_trial.py
+
+direkt · [`test_disturbed_afterheat_is_invalidated_and_consumes_one_trial`](../../../tests/test_m4_trial.py#L179)
+
+Eine Störung während der Nachwärme macht den Versuch ungültig, behält den einzelnen verbrauchten Zähler über Neustart und erzeugt keinen erfolgreichen Abschluss.
+
+Prüfbezug · [SET-06](gesamt.md#SET-06)
+
+Verwandt · [TEST-00200](nachweismatrix.md#TEST-00200)
+
+<a id="TEST-00205"></a>
+
+### TEST-00205 · test_m4_trial.py
+
+direkt · [`test_connected_neighbor_requires_authorization_and_an_admissible_target`](../../../tests/test_m4_trial.py#L200)
+
+Ein thermisch gekoppelter Nachbar ohne Freigabe oder mit unzulässigem Komfortband verhindert die Ausführung und verbraucht keinen Versuch.
+
+Prüfbezug · [SET-05](gesamt.md#SET-05) · [COM-03](gesamt.md#COM-03)
+
+<a id="TEST-00206"></a>
+
+### TEST-00206 · test_m4_trial.py
+
+direkt · [`test_future_target_drop_during_afterheat_blocks_trial_before_any_pulse`](../../../tests/test_m4_trial.py#L215)
+
+Eine bekannte Zielabsenkung während der Nachwärme blockiert den Versuch vor Impuls und Budgetverbrauch.
+
+Prüfbezug · [SET-05](gesamt.md#SET-05) · [COM-03](gesamt.md#COM-03)
+
+<a id="TEST-00207"></a>
+
+### TEST-00207 · test_m4_trial.py
+
+direkt · [`test_initial_thermal_state_changes_pulse_and_observation_durations`](../../../tests/test_m4_trial.py#L229)
+
+Unterschiedliche thermische Ausgangszustände ergeben unterschiedliche Heiz- und Beobachtungszeiten.
+
+Prüfbezug · [SET-06](gesamt.md#SET-06)
+
+<a id="TEST-00208"></a>
+
+### TEST-00208 · test_m4_trial.py
+
+direkt · [`test_elapsed_window_includes_the_european_clock_change`](../../../tests/test_m4_trial.py#L241)
+
+Dasselbe zivile Versuchsfenster hat beim Sommer- und Winterzeitwechsel jeweils die korrekte tatsächlich verstrichene Dauer.
+
+Prüfbezug · [TIM-02](gesamt.md#TIM-02)
+
+<a id="TEST-00209"></a>
+
+### TEST-00209 · test_m5_capture.py
+
+direkt · [`test_second_same_time_sensor_change_retains_issue_and_records_actual_next_tick`](../../../tests/test_m5_capture.py#L18)
+
+Eine zweite Sensoränderung mit demselben Zeitpunkt überschreibt die ausgegebene Lernstichprobe nicht. Der fehlende Sensorwert erscheint erst im nächsten Ausgabetakt.
+
+Prüfbezug · [LRN-04](gesamt.md#LRN-04) · [DAT-02](gesamt.md#DAT-02)
+
+Verwandt · [TEST-00214](nachweismatrix.md#TEST-00214)
+
+<a id="TEST-00210"></a>
+
+### TEST-00210 · test_m5_capture.py
+
+direkt · [`test_actuator_profile_change_rebinds_generation_and_explicit_zero_survives_reload`](../../../tests/test_m5_capture.py#L32)
+
+Ein geändertes Aktorprofil beginnt eine neue Lerngeneration. Die ausdrücklich konfigurierte Öffnungstotzeit null bleibt nach Reload als Anwenderwert erhalten.
+
+Prüfbezug · [DEF-05](gesamt.md#DEF-05) · [LRN-08](gesamt.md#LRN-08)
+
+<a id="TEST-00211"></a>
+
+### TEST-00211 · test_m5_capture.py
+
+direkt · [`test_empirical_band_and_drift_preserve_physical_uncertainty`](../../../tests/test_m5_capture.py#L44)
+
+Empirische Bänder verkleinern die physikalische Unsicherheit nicht, und Drift verdoppelt die Bandbreite bei unveränderter Modellversion.
+
+Prüfbezug · [EST-05](gesamt.md#EST-05) · [LRN-07](gesamt.md#LRN-07)
+
+Verwandt · [TEST-00235](nachweismatrix.md#TEST-00235)
+
+<a id="TEST-00212"></a>
+
+### TEST-00212 · test_m5_evaluation.py
+
+direkt · [`test_manifest_and_sample_snapshot_are_immutable`](../../../tests/test_m5_evaluation.py#L47)
+
+Rohstichprobe und manifestierte Kontrollwerte sind unveränderlich. Die Kennung bleibt stabil und überlappende oder ungeordnet geteilte Datensätze werden abgewiesen.
+
+Prüfbezug · [LRN-04](gesamt.md#LRN-04) · [LRN-08](gesamt.md#LRN-08)
+
+<a id="TEST-00213"></a>
+
+### TEST-00213 · test_m5_evaluation.py
+
+direkt · [`test_future_plan_and_weather_cannot_change_an_issued_prediction`](../../../tests/test_m5_evaluation.py#L68)
+
+Ein erst nach Ausgabe bekannter Plan und spätere Wetterdaten ändern die Vorhersage nicht. Rechtzeitig bekannte Heizinformation verändert sie nachweislich.
+
+Prüfbezug · [LRN-04](gesamt.md#LRN-04) · [HIS-07](gesamt.md#HIS-07)
+
+Verwandt · [TEST-00214](nachweismatrix.md#TEST-00214) · [TEST-00219](nachweismatrix.md#TEST-00219)
+
+<a id="TEST-00214"></a>
+
+### TEST-00214 · test_m5_evaluation.py
+
+direkt · [`test_late_target_does_not_update_an_earlier_forecast_state`](../../../tests/test_m5_evaluation.py#L89)
+
+Ein spät eingehender Zielwert dient dem Istvergleich, korrigiert aber den für die frühere Prognose eingefrorenen Ausgangszustand nicht.
+
+Prüfbezug · [LRN-04](gesamt.md#LRN-04)
+
+Verwandt · [TEST-00209](nachweismatrix.md#TEST-00209) · [TEST-00213](nachweismatrix.md#TEST-00213)
+
+<a id="TEST-00215"></a>
+
+### TEST-00215 · test_m5_evaluation.py
+
+direkt · [`test_summer_cannot_reidentify_heating_and_good_evidence_is_sealed`](../../../tests/test_m5_evaluation.py#L109)
+
+Ohne Heizanregung bleibt der festgelegte Heizfaktor 1,3 unverändert und der Kandidat nicht freigabefähig. Kandidaten- und Bewertungskennung binden die jeweiligen Belege.
+
+Prüfbezug · [IDN-01](gesamt.md#IDN-01) · [LRN-05](gesamt.md#LRN-05) · [LRN-08](gesamt.md#LRN-08)
+
+Verwandt · [TEST-00226](nachweismatrix.md#TEST-00226)
+
+<a id="TEST-00216"></a>
+
+### TEST-00216 · test_m5_evaluation.py
+
+direkt · [`test_ventilation_stratum_and_coverage_are_model_independent`](../../../tests/test_m5_evaluation.py#L134)
+
+Lüftungsstratum und zeitliche Abdeckung hängen vom beobachteten Ziel ab. Fehlende Temperatur und unzureichende Abdeckung schließen Stichproben getrennt aus.
+
+Prüfbezug · [EST-06](gesamt.md#EST-06) · [LRN-04](gesamt.md#LRN-04) · [REQ-PLN-0101](gesamt.md#REQ-PLN-0101)
+
+Verwandt · [TEST-00220](nachweismatrix.md#TEST-00220)
+
+<a id="TEST-00217"></a>
+
+### TEST-00217 · test_m5_evaluation.py
+
+direkt · [`test_overlapping_24_hour_forecasts_share_one_independent_block`](../../../tests/test_m5_evaluation.py#L148)
+
+Vier überlappende 24-h-Prognosen repräsentieren nur einen unabhängigen Bewertungsblock. Die freigaberelevante Auswahl zählt daraus nur einen Zielpunkt.
+
+Prüfbezug · [LRN-05](gesamt.md#LRN-05) · [REQ-PLN-0101](gesamt.md#REQ-PLN-0101)
+
+<a id="TEST-00218"></a>
+
+### TEST-00218 · test_m5_evaluation.py
+
+direkt · [`test_cancelled_fit_and_evaluation_do_not_publish_evidence`](../../../tests/test_m5_evaluation.py#L163)
+
+Stornierte Anpassung und Bewertung brechen mit eindeutigem Grund ab und liefern keinen freigabefähigen Beleg.
+
+Prüfbezug · [API-05](gesamt.md#API-05)
+
+Verwandt · [TEST-00248](nachweismatrix.md#TEST-00248)
+
+<a id="TEST-00219"></a>
+
+### TEST-00219 · test_m5_evaluation.py
+
+direkt · [`test_later_revision_cannot_retract_an_already_issued_origin`](../../../tests/test_m5_evaluation.py#L178)
+
+Eine nach Ausgabe bekannte Revision zieht einen bereits bewertbaren Prognoseursprung nicht zurück und verändert dessen eingefrorene Temperatur nicht.
+
+Prüfbezug · [LRN-04](gesamt.md#LRN-04)
+
+Verwandt · [TEST-00213](nachweismatrix.md#TEST-00213)
+
+<a id="TEST-00220"></a>
+
+### TEST-00220 · test_m5_evaluation.py
+
+direkt · [`test_temperature_and_actuator_gaps_must_overlap_to_count_as_covered`](../../../tests/test_m5_evaluation.py#L192)
+
+Temperatur- und Aktorabdeckung zählen nur im gemeinsamen Zeitraum. Getrennte Lücken schließen die 24-h-Bewertung aus.
+
+Prüfbezug · [REQ-PLN-0101](gesamt.md#REQ-PLN-0101)
+
+Verwandt · [TEST-00216](nachweismatrix.md#TEST-00216)
+
+<a id="TEST-00221"></a>
+
+### TEST-00221 · test_m5_evaluation.py
+
+direkt · [`test_candidate_equal_to_the_active_kernel_cannot_qualify_by_tying`](../../../tests/test_m5_evaluation.py#L205)
+
+Ein dem aktiven Modell gleicher Kandidat scheitert an fehlender relevanter Verbesserung. Ergänzende Horizonte werden nur mit vorhandenen Zielmessungen ausgewiesen.
+
+Prüfbezug · [LRN-05](gesamt.md#LRN-05) · [REQ-PLN-0100](gesamt.md#REQ-PLN-0100)
+
+Verwandt · [TEST-00222](nachweismatrix.md#TEST-00222) · [TEST-00225](nachweismatrix.md#TEST-00225)
+
+<a id="TEST-00222"></a>
+
+### TEST-00222 · test_m5_evaluation.py
+
+direkt · [`test_supplementary_half_hour_is_available_when_punctual_target_is_recorded`](../../../tests/test_m5_evaluation.py#L221)
+
+Ein punktgenauer 30-Minuten-Istwert ermöglicht die Zusatzbewertung im Nachwärmeregime bei vollständiger Abdeckung.
+
+Prüfbezug · [EST-06](gesamt.md#EST-06)
+
+Verwandt · [TEST-00221](nachweismatrix.md#TEST-00221)
+
+<a id="TEST-00223"></a>
+
+### TEST-00223 · test_m5_evaluation.py
+
+direkt · [`test_regression_in_one_critical_room_cannot_be_hidden_by_the_other`](../../../tests/test_m5_evaluation.py#L235)
+
+Die Verschlechterung einer kritischen Nachbarzone sperrt alle vier geprüften Horizonte trotz starker Gesamtverbesserung gegenüber Referenz und aktivem Modell.
+
+Prüfbezug · [REQ-PLN-0100](gesamt.md#REQ-PLN-0100) · [REQ-PLN-0102](gesamt.md#REQ-PLN-0102)
+
+Verwandt · [TEST-00225](nachweismatrix.md#TEST-00225)
+
+<a id="TEST-00224"></a>
+
+### TEST-00224 · test_m5_evaluation.py
+
+direkt · [`test_heating_that_begins_at_the_target_does_not_excite_an_earlier_forecast`](../../../tests/test_m5_evaluation.py#L272)
+
+Heizbeginn exakt am 1-h-Ziel gilt nicht als frühere Wärmeanregung. Im längeren 3-h-Fenster erscheinen Heiz- und Kühlregime.
+
+Prüfbezug · [LRN-04](gesamt.md#LRN-04) · [IDN-01](gesamt.md#IDN-01)
+
+<a id="TEST-00225"></a>
+
+### TEST-00225 · test_m5_evaluation.py
+
+direkt · [`test_simpler_fit_requires_equivalence_and_passes_only_with_other_quality_gates`](../../../tests/test_m5_evaluation.py#L285)
+
+Ein einfacheres Modell kann bei Gleichwertigkeit freigegeben werden. Mehr Parameter oder eine relevante Verschlechterung lassen Gleichwertigkeit nicht genügen. Belastbarer Gewinn bleibt zulässig.
+
+Prüfbezug · [REQ-PLN-0100](gesamt.md#REQ-PLN-0100)
+
+Verwandt · [TEST-00221](nachweismatrix.md#TEST-00221) · [TEST-00223](nachweismatrix.md#TEST-00223) · [TEST-00227](nachweismatrix.md#TEST-00227)
+
+<a id="TEST-00226"></a>
+
+### TEST-00226 · test_m5_evaluation.py
+
+direkt · [`test_retained_last_approved_factor_still_counts_as_site_learned`](../../../tests/test_m5_evaluation.py#L325)
+
+Ein eingefrorener früher gelernter Faktor zählt weiterhin zur Standortkomplexität. Unbekannte Herkunft bleibt in Anzahl und Gruppen als unbekannt sichtbar.
+
+Prüfbezug · [LRN-08](gesamt.md#LRN-08)
+
+Verwandt · [TEST-00215](nachweismatrix.md#TEST-00215) · [TEST-00227](nachweismatrix.md#TEST-00227) · [TEST-00240](nachweismatrix.md#TEST-00240)
+
+<a id="TEST-00227"></a>
+
+### TEST-00227 · test_m5_evaluation.py
+
+direkt · [`test_selection_reduces_one_excited_learned_factor_and_freezes_the_result`](../../../tests/test_m5_evaluation.py#L343)
+
+Die Auswahl lässt einen Faktor auf den strukturellen Basiswert zurückfallen, hält den anderen bei 1,2 und friert Ergebnis samt Kalibrierung anhand ausschließlich der Selektionsdaten ein.
+
+Prüfbezug · [LRN-04](gesamt.md#LRN-04) · [LRN-05](gesamt.md#LRN-05) · [IDN-02](gesamt.md#IDN-02)
+
+Verwandt · [TEST-00225](nachweismatrix.md#TEST-00225) · [TEST-00226](nachweismatrix.md#TEST-00226)
+
+<a id="TEST-00228"></a>
+
+### TEST-00228 · test_m5_integration.py
+
+direkt · [`test_model_fallback_rejects_trial_before_dispatch`](../../../tests/test_m5_integration.py#L21)
+
+Ein Modell im Drift-Rückfall blockiert einen neuen Versuch vor Adapteränderung.
+
+Prüfbezug · [LRN-07](gesamt.md#LRN-07) · [SET-05](gesamt.md#SET-05)
+
+Verwandt · [TEST-00229](nachweismatrix.md#TEST-00229)
+
+<a id="TEST-00229"></a>
+
+### TEST-00229 · test_m5_integration.py
+
+direkt · [`test_observed_model_fallback_stops_already_running_trial`](../../../tests/test_m5_integration.py#L31)
+
+Ein eingetretener Modellrückfall beendet auch den laufenden Heizversuch, schaltet die Pumpe aus und dokumentiert den Stoppgrund.
+
+Prüfbezug · [LRN-07](gesamt.md#LRN-07) · [SET-05](gesamt.md#SET-05)
+
+Verwandt · [TEST-00228](nachweismatrix.md#TEST-00228)
+
+<a id="TEST-00230"></a>
+
+### TEST-00230 · test_m5_registry.py
+
+direkt · [`test_scheduler_honors_control_new_data_daily_frequency_and_topology_exception`](../../../tests/test_m5_registry.py#L98)
+
+Der Scheduler reserviert nur bei freier Regelung, Ressourcen und ausreichend neuen Daten, respektiert Tagesfristen und gestattet die definierte Ausnahme nach Topologieänderung.
+
+Prüfbezug · [LRN-03](gesamt.md#LRN-03)
+
+Verwandt · [TEST-00241](nachweismatrix.md#TEST-00241)
+
+<a id="TEST-00231"></a>
+
+### TEST-00231 · test_m5_registry.py
+
+direkt · [`test_bad_fits_do_not_change_active_factors_or_enter_shadow`](../../../tests/test_m5_registry.py#L124)
+
+Ungeeignete Fits ersetzen weder aktive Faktoren noch bilden sie einen Schattenkandidaten. Ihre Ablehnung wird explizit dokumentiert.
+
+Prüfbezug · [REQ-PLN-0100](gesamt.md#REQ-PLN-0100)
+
+Verwandt · [TEST-00232](nachweismatrix.md#TEST-00232) · [TEST-00233](nachweismatrix.md#TEST-00233)
+
+<a id="TEST-00232"></a>
+
+### TEST-00232 · test_m5_registry.py
+
+direkt · [`test_incremental_fit_closes_its_reservation_without_qualifying_a_candidate`](../../../tests/test_m5_registry.py#L134)
+
+Inkrementelles Lernen schließt seine Reservierung mit Fit-Kennung, kann aber keine modellfreigabefähige Prüfung anlegen oder dieselbe Reservierung nochmals abschließen.
+
+Prüfbezug · [LRN-03](gesamt.md#LRN-03) · [REQ-PLN-0100](gesamt.md#REQ-PLN-0100)
+
+Verwandt · [TEST-00231](nachweismatrix.md#TEST-00231)
+
+<a id="TEST-00233"></a>
+
+### TEST-00233 · test_m5_registry.py
+
+direkt · [`test_rehashed_report_from_wrong_model_or_data_cutoff_cannot_enter_shadow`](../../../tests/test_m5_registry.py#L156)
+
+Neue Belegkennung allein macht falschen Datenstichtag oder falsches aktives Modell nicht zulässig. Solche Bewertungen erreichen keine Schattenphase.
+
+Prüfbezug · [LRN-04](gesamt.md#LRN-04) · [LRN-05](gesamt.md#LRN-05)
+
+Verwandt · [TEST-00231](nachweismatrix.md#TEST-00231)
+
+<a id="TEST-00234"></a>
+
+### TEST-00234 · test_m5_registry.py
+
+direkt · [`test_shadow_requires_new_nonoverlapping_preissued_blocks_and_survives_checkpoint`](../../../tests/test_m5_registry.py#L173)
+
+Schattenprüfung verlangt vorab ausgegebene, nicht überlappende Blöcke mit eingefrorenem Unsicherheitsband und neuer Beobachtung. Ihr Fortschritt bleibt nach Checkpoint erhalten.
+
+Prüfbezug · [REQ-PLN-0100](gesamt.md#REQ-PLN-0100)
+
+Verwandt · [TEST-00236](nachweismatrix.md#TEST-00236)
+
+<a id="TEST-00235"></a>
+
+### TEST-00235 · test_m5_registry.py
+
+direkt · [`test_drift_widens_before_fallback_then_rolls_back_to_last_valid_version`](../../../tests/test_m5_registry.py#L204)
+
+Wiederholte Drift weitet zunächst das Band und führt später zu Fallback. Rücknahme auf die letzte geeignete Version räumt beides, die unqualifizierte Basis lässt Fallback aktiv.
+
+Prüfbezug · [LRN-07](gesamt.md#LRN-07) · [LRN-08](gesamt.md#LRN-08)
+
+Verwandt · [TEST-00211](nachweismatrix.md#TEST-00211) · [TEST-00237](nachweismatrix.md#TEST-00237)
+
+<a id="TEST-00236"></a>
+
+### TEST-00236 · test_m5_registry.py
+
+direkt · [`test_current_technical_fault_revokes_the_streak_even_after_seven_passed_days`](../../../tests/test_m5_registry.py#L223)
+
+Eine aktuelle technische Störung löscht auch sieben erfolgreiche Schattentage und verhindert die Freigabe.
+
+Prüfbezug · [REQ-PLN-0100](gesamt.md#REQ-PLN-0100)
+
+Verwandt · [TEST-00234](nachweismatrix.md#TEST-00234)
+
+<a id="TEST-00237"></a>
+
+### TEST-00237 · test_m5_registry.py
+
+direkt · [`test_one_outlier_in_three_overlapping_drift_windows_is_counted_once`](../../../tests/test_m5_registry.py#L239)
+
+Ein einzelner Ausreißer in drei überlappenden Driftfenstern zählt als genau eine Warnung und aktiviert weder breiteres Band noch Fallback.
+
+Prüfbezug · [LRN-07](gesamt.md#LRN-07)
+
+Verwandt · [TEST-00235](nachweismatrix.md#TEST-00235)
+
+<a id="TEST-00238"></a>
+
+### TEST-00238 · test_m5_registry.py
+
+direkt · [`test_history_preserves_eleven_approved_releases_and_incompatible_checkpoint_is_rejected`](../../../tests/test_m5_registry.py#L251)
+
+Elf freigegebene Versionen mit Bewertung und Schattenbelegen bleiben abrufbar. Ein Zwischenstand mit widersprüchlicher Freigabezeit wird abgelehnt.
+
+Prüfbezug · [LRN-08](gesamt.md#LRN-08) · [NFR-05](gesamt.md#NFR-05)
+
+<a id="TEST-00239"></a>
+
+### TEST-00239 · test_m5_service.py
+
+direkt · [`TestLearningService.test_outbox_capacity_keeps_oldest_unacknowledged_generation_and_reports_loss`](../../../tests/test_m5_service.py#L104)
+
+Bei vollem Lernpuffer bleibt die älteste unbestätigte Generation erhalten. Die Beschränkung meldet den Verlust der nicht unterzubringenden Stichprobe.
+
+Prüfbezug · [NFR-03](gesamt.md#NFR-03)
+
+Verwandt · [TEST-00079](nachweismatrix.md#TEST-00079)
+
+<a id="TEST-00240"></a>
+
+### TEST-00240 · test_m5_service.py
+
+direkt · [`TestLearningService.test_server_supplies_base_archived_and_unknown_parameter_provenance`](../../../tests/test_m5_service.py#L124)
+
+Der Server reicht Herkunft zuvor gelernter Parameter und jeweils passende Komplexität weiter, lehnt widersprüchliche Bewertungsangaben ab und verwendet das dokumentierte Kandidatenband.
+
+Prüfbezug · [LRN-08](gesamt.md#LRN-08)
+
+Verwandt · [TEST-00226](nachweismatrix.md#TEST-00226)
+
+<a id="TEST-00241"></a>
+
+### TEST-00241 · test_m5_service.py
+
+direkt · [`TestLearningService.test_daily_fit_and_new_end_test_require_fresh_disjoint_data`](../../../tests/test_m5_service.py#L188)
+
+Vollprüfung verwendet getrennte End- und Referenzdaten. Ohne neue unabhängige Rückhaltedaten wartet sie, während ein späterer Tagesfit inkrementell bleibt.
+
+Prüfbezug · [LRN-03](gesamt.md#LRN-03) · [LRN-04](gesamt.md#LRN-04)
+
+Verwandt · [TEST-00230](nachweismatrix.md#TEST-00230) · [TEST-00245](nachweismatrix.md#TEST-00245)
+
+<a id="TEST-00242"></a>
+
+### TEST-00242 · test_m5_service.py
+
+direkt · [`TestLearningService.test_retention_during_fit_discards_the_candidate_and_blocks_promotion`](../../../tests/test_m5_service.py#L228)
+
+Läuft die Referenz während eines Fits wegen Aufbewahrung aus, wird die Reservierung bereinigt, kein Kandidat veröffentlicht und auch eine spätere Freigabe verweigert.
+
+Prüfbezug · [NFR-03](gesamt.md#NFR-03) · [LRN-05](gesamt.md#LRN-05)
+
+Verwandt · [TEST-00243](nachweismatrix.md#TEST-00243) · [TEST-00311](nachweismatrix.md#TEST-00311)
+
+<a id="TEST-00243"></a>
+
+### TEST-00243 · test_m5_service.py
+
+direkt · [`TestLearningService.test_promotion_requires_original_reference_and_seals_intact_legacy_evidence`](../../../tests/test_m5_service.py#L263)
+
+Freigabe lehnt eine geänderte Referenz ab und schreibt erst bei intaktem Altbeleg einmal die gefrorene Referenzkennung.
+
+Prüfbezug · [LRN-05](gesamt.md#LRN-05) · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00242](nachweismatrix.md#TEST-00242) · [TEST-00244](nachweismatrix.md#TEST-00244) · [TEST-00312](nachweismatrix.md#TEST-00312)
+
+<a id="TEST-00244"></a>
+
+### TEST-00244 · test_m5_service.py
+
+direkt · [`TestLearningService.test_reference_publication_serializes_a_late_live_receipt`](../../../tests/test_m5_service.py#L295)
+
+Eine verspätete Live-Stichprobe wartet auf die laufende Referenzveröffentlichung. Ändert sie anschließend den Beleg, wird der alte Stand nicht zur Veröffentlichung zugelassen.
+
+Prüfbezug · [LRN-05](gesamt.md#LRN-05) · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00243](nachweismatrix.md#TEST-00243) · [TEST-00313](nachweismatrix.md#TEST-00313)
+
+<a id="TEST-00245"></a>
+
+### TEST-00245 · test_m5_service.py
+
+direkt · [`TestLearningService.test_daily_fit_waits_for_data_and_rejects_foreign_manifest`](../../../tests/test_m5_service.py#L337)
+
+Der Tagesfit wartet auf ausreichend neue Daten und weist ein Manifest zurück, dessen Historie nicht der reservierten Beleglage entspricht.
+
+Prüfbezug · [LRN-03](gesamt.md#LRN-03) · [LRN-04](gesamt.md#LRN-04)
+
+Verwandt · [TEST-00241](nachweismatrix.md#TEST-00241)
+
+<a id="TEST-00246"></a>
+
+### TEST-00246 · test_m5_service.py
+
+thematisch · [`TestLearningService.test_manual_fit_checks_empty_history_while_automatic_preflight_is_blocked`](../../../tests/test_m5_service.py#L358)
+
+Eine manuelle Prüfung meldet fehlende Historie trotz blockierter automatischer Vorprüfung, ohne den Fit zu starten.
+
+Prüfbezug · [LRN-03](gesamt.md#LRN-03)
+
+Verwandt · [TEST-00247](nachweismatrix.md#TEST-00247)
+
+<a id="TEST-00247"></a>
+
+### TEST-00247 · test_m5_service.py
+
+thematisch · [`TestLearningService.test_overlapping_eligible_probes_reserve_only_one_worker`](../../../tests/test_m5_service.py#L386)
+
+Überlappende geeignete Anfragen belegen nur einen Lernworker. Die zweite Anfrage erhält den belegten Zustand und nur ein Fit wird aufgerufen.
+
+Prüfbezug · [LRN-03](gesamt.md#LRN-03)
+
+Verwandt · [TEST-00246](nachweismatrix.md#TEST-00246) · [TEST-00248](nachweismatrix.md#TEST-00248) · [TEST-00249](nachweismatrix.md#TEST-00249)
+
+<a id="TEST-00248"></a>
+
+### TEST-00248 · test_m5_service.py
+
+direkt · [`TestLearningService.test_cancelled_fit_keeps_worker_slot_until_transport_exits`](../../../tests/test_m5_service.py#L426)
+
+Ein stornierter Fit hält den Workerplatz bis Transportende, verwirft danach Reservierung und Ergebnis und verhindert vorher einen konkurrierenden Start.
+
+Prüfbezug · [API-05](gesamt.md#API-05)
+
+Verwandt · [TEST-00218](nachweismatrix.md#TEST-00218) · [TEST-00247](nachweismatrix.md#TEST-00247)
+
+<a id="TEST-00249"></a>
+
+### TEST-00249 · test_m5_service.py
+
+direkt · [`TestLearningService.test_cancelled_reference_keeps_slot_and_retires_cleanly`](../../../tests/test_m5_service.py#L461)
+
+Ein stornierter Referenzlauf hält die Sperre während des auslaufenden Workers und räumt danach Benchmark und Sperre auf.
+
+Prüfbezug · [API-05](gesamt.md#API-05)
+
+Verwandt · [TEST-00247](nachweismatrix.md#TEST-00247)
+
+<a id="TEST-00250"></a>
+
+### TEST-00250 · test_m6_anticipation.py
+
+direkt · [`test_m6_air_hysteresis_dwell_humidity_and_independent_channels`](../../../tests/test_m6_anticipation.py#L27)
+
+CO₂ wartet eine Mindestdauer ab. Feuchtehinweise vergleichen absolute Feuchte. Unsichere PM-Außenlage und herstellerspezifischer VOC-Wert werden getrennt geführt.
+
+Prüfbezug · [AIR-02](gesamt.md#AIR-02) · [AIR-03](gesamt.md#AIR-03) · [AIR-08](gesamt.md#AIR-08)
+
+Verwandt · [TEST-00251](nachweismatrix.md#TEST-00251)
+
+<a id="TEST-00251"></a>
+
+### TEST-00251 · test_m6_anticipation.py
+
+direkt · [`test_m6_air_notification_cooldown_quiet_critical_feedback_and_end_of_short`](../../../tests/test_m6_anticipation.py#L63)
+
+Die Benachrichtigung berücksichtigt Ruhezeit, dokumentiert Rückmeldung, lässt reguläre Wiederholung nach 1800 s zu und behandelt kritische Schwellen und Kurzlüftungsende separat.
+
+Prüfbezug · [AIR-09](gesamt.md#AIR-09)
+
+Verwandt · [TEST-00250](nachweismatrix.md#TEST-00250)
+
+<a id="TEST-00252"></a>
+
+### TEST-00252 · test_m6_anticipation.py
+
+direkt · [`test_m6_qualifies_chronologically_and_does_not_count_advice_or_disjoint_history`](../../../tests/test_m6_anticipation.py#L100)
+
+Chronologische Validierung verbessert Brier-Score und Dauerfehler gegenüber der Baseline. Gemeinsame bestätigte Öffnungen bilden ein Szenario. Hinweise und deaktivierte Lern- oder Aktivoption zählen nicht als Ereignisse.
+
+Prüfbezug · [ANT-01](gesamt.md#ANT-01) · [ANT-02](gesamt.md#ANT-02) · [ANT-03](gesamt.md#ANT-03)
+
+Verwandt · [TEST-00253](nachweismatrix.md#TEST-00253)
+
+<a id="TEST-00253"></a>
+
+### TEST-00253 · test_m6_anticipation.py
+
+direkt · [`test_m6_missing_channels_and_drift_reduce_active_forecast_to_zero`](../../../tests/test_m6_anticipation.py#L127)
+
+Fehlende aktuelle Merkmale, unbekannte An- und Abwesenheit, veraltete Kontakte und Routinedrift verhindern einen aktiven Lüftungsvorgriff.
+
+Prüfbezug · [ANT-03](gesamt.md#ANT-03)
+
+Verwandt · [TEST-00252](nachweismatrix.md#TEST-00252)
+
+<a id="TEST-00254"></a>
+
+### TEST-00254 · test_m6_anticipation.py
+
+direkt · [`test_m6_joint_graph_budget_single_loss_and_calibrated_units`](../../../tests/test_m6_anticipation.py#L140)
+
+Der graphweite Verlust wird einmal gerechnet. Das Budget ist Wahrscheinlichkeit mal Verlust mal Vertrauen mal 0,2, bleibt bei Kurzlüftung null und erhält erst mit Kalibrierung kWh.
+
+Prüfbezug · [ANT-04](gesamt.md#ANT-04) · [ANT-06](gesamt.md#ANT-06) · [AIR-01](gesamt.md#AIR-01)
+
+Verwandt · [TEST-00519](nachweismatrix.md#TEST-00519)
+
+<a id="TEST-00255"></a>
+
+### TEST-00255 · test_m6_anticipation.py
+
+direkt · [`test_m6_runtime_uses_debounced_observed_openings_and_round_trips`](../../../tests/test_m6_anticipation.py#L180)
+
+Eine Bewohnerbestätigung lässt den Sensorstatus geschlossen. Nur die entprellte Öffnung erzeugt eine Episode. Bewohnerantwort und belegtes Zeitfenster bleiben getrennt über den JSON-Rundlauf erhalten.
+
+Prüfbezug · [ANT-01](gesamt.md#ANT-01) · [REQ-COM-0106](gesamt.md#REQ-COM-0106) · [AIR-01](gesamt.md#AIR-01)
+
+Verwandt · [TEST-00519](nachweismatrix.md#TEST-00519)
+
+<a id="TEST-00256"></a>
+
+### TEST-00256 · test_m6_anticipation.py
+
+direkt · [`test_m6_virtual_pump_runtime_integrates_real_flanks_between_minute_samples`](../../../tests/test_m6_anticipation.py#L226)
+
+Zwischen den Minutenpunkten werden echte virtuelle Pumpenflanken als 17 Sekunden Laufzeit mit synthetischer Herkunft integriert.
+
+Prüfbezug · [HIS-05](gesamt.md#HIS-05)
+
+<a id="TEST-00257"></a>
+
+### TEST-00257 · test_m6_configuration.py
+
+direkt · [`test_m6_full_portable_configuration_round_trip_without_qualified_runtime_state`](../../../tests/test_m6_configuration.py#L40)
+
+Portabler Konfigurationsexport übernimmt 2100-s-Periode und dokumentierte Lernwerte, aber keine Qualifikationsbelege oder laufenden Impulse. Vor Anwendung ist gesonderte Zustimmung erforderlich.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [ARC-04](gesamt.md#ARC-04)
+
+Verwandt · [TEST-00258](nachweismatrix.md#TEST-00258) · [TEST-00259](nachweismatrix.md#TEST-00259)
+
+<a id="TEST-00258"></a>
+
+### TEST-00258 · test_m6_configuration.py
+
+direkt · [`test_m6_archive_skips_active_source_overrides_and_retains_existing_destination_authority`](../../../tests/test_m6_configuration.py#L85)
+
+Der Import überspringt bereits aktive Quellausnahmen, bewahrt die laufende Zielausnahme unverändert und übernimmt die zukünftige Ausnahme.
+
+Prüfbezug · [OVR-04](gesamt.md#OVR-04) · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00257](nachweismatrix.md#TEST-00257)
+
+<a id="TEST-00259"></a>
+
+### TEST-00259 · test_m6_configuration.py
+
+direkt · [`test_m6_config_does_not_import_proofs_or_bypass_local_commissioning_and_logs_limits`](../../../tests/test_m6_configuration.py#L103)
+
+Der Konfigurationsimport verlangt lokale Inbetriebnahme, gesonderte Zustimmung und bestätigten Stillstand. Fremde Nachweise werden nicht übernommen und Anlagenlimits werden revisionsfähig protokolliert.
+
+Prüfbezug · [ARC-04](gesamt.md#ARC-04) · [UI-06](gesamt.md#UI-06)
+
+Verwandt · [TEST-00257](nachweismatrix.md#TEST-00257) · [TEST-00260](nachweismatrix.md#TEST-00260)
+
+<a id="TEST-00260"></a>
+
+### TEST-00260 · test_m6_configuration.py
+
+direkt · [`TestConfigurationApi.test_admin_export_invalid_atomic_import_and_conflicting_revisions`](../../../tests/test_m6_configuration.py#L137)
+
+Ungültige und konkurrierende Importe lassen den Export unverändert. Ein berechtigter gültiger Import ändert Programm und Standortprofil atomar mit den erwarteten Revisionsschritten ohne Aktordienste.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [UI-06](gesamt.md#UI-06)
+
+Verwandt · [TEST-00259](nachweismatrix.md#TEST-00259)
+
+<a id="TEST-00261"></a>
+
+### TEST-00261 · test_m6_energy.py
+
+direkt · [`test_m6_interval_calibration_stays_with_same_meter_boundary_and_contiguous_period`](../../../tests/test_m6_energy.py#L31)
+
+Die Kalibrierung verwendet einen durchgängigen Zählerabschnitt und liefert den Skalierungsfaktor 20/15 mit Unsicherheitsband. Wechsel und Prüffälle behalten unbekannte Energie.
+
+Prüfbezug · [ENE-01](gesamt.md#ENE-01) · [ENE-03](gesamt.md#ENE-03)
+
+Verwandt · [TEST-00264](nachweismatrix.md#TEST-00264)
+
+<a id="TEST-00262"></a>
+
+### TEST-00262 · test_m6_energy.py
+
+direkt · [`test_m6_meter_boundary_and_pump_origins`](../../../tests/test_m6_energy.py#L57)
+
+Unklare Wohnungsgrenze und fremde Verbraucher verhindern Einsparnachweis. Pumpenlaufzeit bleibt Sekundenwert ohne erfundene kWh, Komfortgradstunden und Datenlücke bleiben sichtbar.
+
+Prüfbezug · [ENE-04](gesamt.md#ENE-04) · [ENE-05](gesamt.md#ENE-05) · [ENE-08](gesamt.md#ENE-08)
+
+Verwandt · [TEST-00263](nachweismatrix.md#TEST-00263)
+
+<a id="TEST-00263"></a>
+
+### TEST-00263 · test_m6_energy.py
+
+direkt · [`test_m6_savings_requires_comparable_measured_multiday_blocks`](../../../tests/test_m6_energy.py#L91)
+
+Vergleichbare mehrtägige Messblöcke ergeben 16 kWh beziehungsweise 20 Prozent Einsparung samt Unsicherheit. Unpassende oder gemischte Herkunft verhindert den Messnachweis.
+
+Prüfbezug · [ENE-07](gesamt.md#ENE-07) · [ENE-08](gesamt.md#ENE-08)
+
+Verwandt · [TEST-00262](nachweismatrix.md#TEST-00262)
+
+<a id="TEST-00264"></a>
+
+### TEST-00264 · test_m6_energy.py
+
+direkt · [`test_m6_report_in_runtime_checks_identical_meter_boundary_and_origin`](../../../tests/test_m6_energy.py#L130)
+
+Der Laufzeitbericht kalibriert nur bei übereinstimmender Herkunft und Zählergrenze. Synthetische Modellschätzung bleibt gekennzeichnet und bei gemischter Herkunft fehlt die Skala.
+
+Prüfbezug · [ENE-03](gesamt.md#ENE-03)
+
+Verwandt · [TEST-00261](nachweismatrix.md#TEST-00261) · [TEST-00265](nachweismatrix.md#TEST-00265)
+
+<a id="TEST-00265"></a>
+
+### TEST-00265 · test_m6_energy.py
+
+direkt · [`test_m6_only_calibrated_diagnostics_emit_kwh`](../../../tests/test_m6_energy.py#L148)
+
+Unkalibrierte Wärmeausgabe bleibt eine Ersatzgröße. Erst Kalibrierung liefert Kreis-kWh samt Unsicherheit, und unvollständiges Intervall wird abgewiesen.
+
+Prüfbezug · [ENE-01](gesamt.md#ENE-01) · [ENE-05](gesamt.md#ENE-05) · [DEF-04](gesamt.md#DEF-04)
+
+Verwandt · [TEST-00264](nachweismatrix.md#TEST-00264)
+
+<a id="TEST-00266"></a>
+
+### TEST-00266 · test_m6_planner.py
+
+direkt · [`test_planner_executes_its_first_checked_command_and_retains_room_forecasts`](../../../tests/test_m6_planner.py#L46)
+
+Die erste geprüfte Sequenz liefert binäre Ventil- und Pumpenaktionen mit nachgewiesenen virtuellen Flanken und Raumprognosen, ohne den laufenden Adapterzustand zu verändern.
+
+Prüfbezug · [API-03](gesamt.md#API-03) · [OPT-03](gesamt.md#OPT-03) · [OPT-05](gesamt.md#OPT-05) · [PMP-05](gesamt.md#PMP-05) · [REQ-SYS-0102](gesamt.md#REQ-SYS-0102)
+
+Verwandt · [TEST-00271](nachweismatrix.md#TEST-00271) · [TEST-00273](nachweismatrix.md#TEST-00273)
+
+<a id="TEST-00267"></a>
+
+### TEST-00267 · test_m6_planner.py
+
+direkt · [`test_no_added_heat_baseline_explains_unavoidable_upper_limit`](../../../tests/test_m6_planner.py#L77)
+
+Die Planung trennt unvermeidbare passive Obergrenzenüberschreitung vom zusätzlichen Beitrag abgelehnter Heizkandidaten und nennt das validierte Zeitende.
+
+Prüfbezug · [MPC-04](gesamt.md#MPC-04) · [COM-03](gesamt.md#COM-03)
+
+Verwandt · [TEST-00268](nachweismatrix.md#TEST-00268) · [TEST-00277](nachweismatrix.md#TEST-00277)
+
+<a id="TEST-00268"></a>
+
+### TEST-00268 · test_m6_planner.py
+
+direkt · [`test_passive_return_does_not_merge_independent_upper_limit_episodes`](../../../tests/test_m6_planner.py#L91)
+
+Die passive Analyse trennt Rückkehr, Wechsel der Grenzvorgabe und noch offene Überschreitung als eigenständige Episoden mit separaten Zeitbereichen.
+
+Prüfbezug · [COM-03](gesamt.md#COM-03)
+
+Verwandt · [TEST-00267](nachweismatrix.md#TEST-00267)
+
+<a id="TEST-00269"></a>
+
+### TEST-00269 · test_m6_planner.py
+
+direkt · [`test_deadline_and_version_fail_closed`](../../../tests/test_m6_planner.py#L124)
+
+Zeitlimit, Abbruch oder veraltete Modellversion liefern keinen neuen Aktionsplan. Ein Horizont außerhalb 24 bis 72 Stunden wird abgewiesen.
+
+Prüfbezug · [MPC-01](gesamt.md#MPC-01) · [REQ-SYS-0103](gesamt.md#REQ-SYS-0103)
+
+Verwandt · [TEST-00270](nachweismatrix.md#TEST-00270)
+
+<a id="TEST-00270"></a>
+
+### TEST-00270 · test_m6_planner.py
+
+direkt · [`test_timeout_after_a_completed_evaluation_returns_the_checked_action`](../../../tests/test_m6_planner.py#L139)
+
+Tritt das Zeitlimit nach einer vollständigen Prüfung ein, bleibt die bereits validierte Nullwärmeaktion verfügbar und ist vom Sequencer annehmbar.
+
+Prüfbezug · [NFR-01](gesamt.md#NFR-01) · [OPT-01](gesamt.md#OPT-01)
+
+Verwandt · [TEST-00269](nachweismatrix.md#TEST-00269)
+
+<a id="TEST-00271"></a>
+
+### TEST-00271 · test_m6_planner.py
+
+direkt · [`test_demand_keeps_searching_after_only_a_passive_plan_is_checked`](../../../tests/test_m6_planner.py#L159)
+
+Bei vorhandenem Raumwärmebedarf beendet die Suche nach der geprüften Nullaktion nicht vorzeitig und findet einen zulässigen Impuls mit positiver Laufzeit.
+
+Prüfbezug · [OPT-02](gesamt.md#OPT-02)
+
+Verwandt · [TEST-00266](nachweismatrix.md#TEST-00266)
+
+<a id="TEST-00272"></a>
+
+### TEST-00272 · test_m6_planner.py
+
+thematisch · [`test_aggregate_m4_uses_coarser_thermal_projection_only`](../../../tests/test_m6_planner.py#L177)
+
+Eine gröbere thermische Projektion benötigt weniger als ein Drittel der Integrationsschritte bei unter 0,03 K Differenz in der geprüften Raumtemperatur.
+
+Prüfbezug · [OPT-05](gesamt.md#OPT-05)
+
+<a id="TEST-00273"></a>
+
+### TEST-00273 · test_m6_planner.py
+
+direkt · [`test_small_discrete_reference_search_agrees_and_is_repeatable`](../../../tests/test_m6_planner.py#L189)
+
+Die kleine Referenzsuche erzeugt wiederholbar denselben Plan und Kandidatensatz mit Nullgruppe, Einzelgruppe und Mindestimpuls und liefert mindestens die verglichene reale Laufzeit.
+
+Prüfbezug · [OPT-02](gesamt.md#OPT-02) · [OPT-06](gesamt.md#OPT-06)
+
+Verwandt · [TEST-00266](nachweismatrix.md#TEST-00266) · [TEST-00274](nachweismatrix.md#TEST-00274)
+
+<a id="TEST-00274"></a>
+
+### TEST-00274 · test_m6_planner.py
+
+direkt · [`test_reference_lattice_contains_bounded_followups_and_adaptive_strategies`](../../../tests/test_m6_planner.py#L215)
+
+Die vollständige diskrete Referenz umfasst mehr Kombinationen als die begrenzte Suche, einschließlich Voröffnung und Heizoption in der dritten Periode.
+
+Prüfbezug · [OPT-05](gesamt.md#OPT-05) · [PMP-05](gesamt.md#PMP-05)
+
+Verwandt · [TEST-00273](nachweismatrix.md#TEST-00273)
+
+<a id="TEST-00275"></a>
+
+### TEST-00275 · test_m6_planner.py
+
+direkt · [`test_actual_program_change_keeps_its_live_minimum_and_nominal_deadline`](../../../tests/test_m6_planner.py#L232)
+
+Ein live bestätigter Programmwechsel hält sofort den Mindestzielbeginn und die bestehende zweistündige Nominalfrist auch in der Planertimeline fest.
+
+Prüfbezug · [COM-02](gesamt.md#COM-02)
+
+Verwandt · [TEST-00281](nachweismatrix.md#TEST-00281)
+
+<a id="TEST-00276"></a>
+
+### TEST-00276 · test_m6_planner.py
+
+direkt · [`test_m4_diagnostic_allowance_and_storage_uncertainties_survive_snapshot`](../../../tests/test_m6_planner.py#L249)
+
+Boden-, Massen- und Luftunsicherheit gehen separat in die Projektion ein. Der gespeicherte raumspezifische Aufschlag bleibt auf dem Zeitpfad wirksam.
+
+Prüfbezug · [EST-05](gesamt.md#EST-05) · [MPC-07](gesamt.md#MPC-07)
+
+<a id="TEST-00277"></a>
+
+### TEST-00277 · test_m6_planner.py
+
+direkt · [`test_known_later_setback_is_checked_against_passive_continuation`](../../../tests/test_m6_planner.py#L267)
+
+Ein bekannter späterer Absenkzeitpunkt wird während der Nachwärme geprüft. Der Plan hält Nullwärme und erklärt Kandidatüberschreitungen anhand der späteren Grenze von 16,3 °C.
+
+Prüfbezug · [COM-03](gesamt.md#COM-03) · [REQ-COM-0101](gesamt.md#REQ-COM-0101)
+
+Verwandt · [TEST-00267](nachweismatrix.md#TEST-00267)
+
+<a id="TEST-00278"></a>
+
+### TEST-00278 · test_m6_planner.py
+
+direkt · [`test_short_ventilation_keeps_reference_demand_and_independent_group_available`](../../../tests/test_m6_planner.py#L293)
+
+Nach kurzer Lüftung bleibt der Schattenzustand nahe der Temperatur vor der Öffnung. Nur die betroffene Gruppe wird gesperrt. Unabhängige Gruppenwahl und Duty bleiben regulär.
+
+Prüfbezug · [REQ-COM-0103](gesamt.md#REQ-COM-0103) · [REQ-COM-0104](gesamt.md#REQ-COM-0104)
+
+Verwandt · [TEST-00279](nachweismatrix.md#TEST-00279) · [TEST-00280](nachweismatrix.md#TEST-00280)
+
+<a id="TEST-00279"></a>
+
+### TEST-00279 · test_m6_planner.py
+
+direkt · [`test_short_ventilation_preserves_confirmed_demand_then_uses_local_long_setback`](../../../tests/test_m6_planner.py#L321)
+
+Kurzlüftung erhält einen bereits vorhandenen Heizbedarf. Langlüftung senkt den lokalen Nominalwert um 2 K, während der andere Raum bei 21 °C bleibt.
+
+Prüfbezug · [VNT-04](gesamt.md#VNT-04) · [REQ-COM-0103](gesamt.md#REQ-COM-0103)
+
+Verwandt · [TEST-00278](nachweismatrix.md#TEST-00278)
+
+<a id="TEST-00280"></a>
+
+### TEST-00280 · test_m6_planner.py
+
+direkt · [`test_short_window_reevaluation_preserves_already_accepted_pending_pulse`](../../../tests/test_m6_planner.py#L341)
+
+Eine Neubewertung in Kurzlüftung ersetzt den bereits angenommenen wartenden Impuls nicht. Er beginnt zur gespeicherten Sekunde 600.
+
+Prüfbezug · [REQ-COM-0103](gesamt.md#REQ-COM-0103)
+
+Verwandt · [TEST-00278](nachweismatrix.md#TEST-00278)
+
+<a id="TEST-00281"></a>
+
+### TEST-00281 · test_m6_planner.py
+
+direkt · [`test_planner_preheats_before_a_known_program_increase`](../../../tests/test_m6_planner.py#L359)
+
+Der Plan beginnt bei bekanntem künftigem Komfortanstieg mit positivem Wärmeeintrag vor dem Umschaltzeitpunkt.
+
+Prüfbezug · [SCH-05](gesamt.md#SCH-05) · [COM-02](gesamt.md#COM-02)
+
+Verwandt · [TEST-00275](nachweismatrix.md#TEST-00275)
+
+<a id="TEST-00282"></a>
+
+### TEST-00282 · test_m6_planner.py
+
+direkt · [`test_too_cold_manual_supply_reports_comfort_slack_and_no_mixer`](../../../tests/test_m6_planner.py#L386)
+
+Zu kalter manueller Vorlauf ergibt keine Heizgruppe, meldet das Mindestkomfortdefizit und gibt einen prüfbaren Hinweis zu Vorlauf und Durchfluss.
+
+Prüfbezug · [COM-02](gesamt.md#COM-02) · [MPC-08](gesamt.md#MPC-08) · [UI-04](gesamt.md#UI-04)
+
+<a id="TEST-00283"></a>
+
+### TEST-00283 · test_m6_planner.py
+
+direkt · [`test_quantized_runtime_round_trips_into_m3_on_irregular_period`](../../../tests/test_m6_planner.py#L398)
+
+Die Rückrechnung der quantisierten Laufzeit aus dem Duty-Prozentwert ergibt bei ungerader Periodendauer genau die angeforderte Sekundenzahl.
+
+Prüfbezug · [PMP-01](gesamt.md#PMP-01) · [PWM-01](gesamt.md#PWM-01) · [OPT-03](gesamt.md#OPT-03)
+
+<a id="TEST-00284"></a>
+
+### TEST-00284 · test_m6_qualified.py
+
+direkt · [`QualifiedPlanTest.test_real_model_release_acceptance_lease_and_loss_of_planning_service`](../../../tests/test_m6_qualified.py#L47)
+
+Die Integrationskette verwirft veraltete Planstände aus RAM und Checkpoint, akzeptiert einen neu qualifizierten ausführbaren Plan und fällt bei Dienstausfall auf lokale Regelung zurück.
+
+Prüfbezug · [RUN-02](gesamt.md#RUN-02) · [REQ-SYS-0103](gesamt.md#REQ-SYS-0103) · [REQ-SAFE-0103](gesamt.md#REQ-SAFE-0103)
+
+Verwandt · [TEST-00288](nachweismatrix.md#TEST-00288)
+
+<a id="TEST-00285"></a>
+
+### TEST-00285 · test_m7_compute.py
+
+direkt · [`test_native_worker_restores_model_identity_and_delivers_checked_intent`](../../../tests/test_m7_compute.py#L48)
+
+Der native Worker rekonstruiert Modelltyp, Version und Sequenzzustand, liefert einen geprüften Plan mit positiver Laufzeit und lässt den Eingabeadapter unverändert.
+
+Prüfbezug · [ARC-01](gesamt.md#ARC-01) · [REQ-SYS-0102](gesamt.md#REQ-SYS-0102)
+
+Verwandt · [TEST-00286](nachweismatrix.md#TEST-00286)
+
+<a id="TEST-00286"></a>
+
+### TEST-00286 · test_m7_compute.py
+
+direkt · [`test_isolated_fit_snapshot_preserves_frozen_evidence_identity`](../../../tests/test_m7_compute.py#L65)
+
+Im isolierten Fit bleibt die eingefrorene Manifestkennung über Serialisierung erhalten und wird zusammen mit dem Inhalt im Beleg ausgegeben.
+
+Prüfbezug · [LRN-04](gesamt.md#LRN-04) · [ARC-01](gesamt.md#ARC-01)
+
+Verwandt · [TEST-00285](nachweismatrix.md#TEST-00285)
+
+<a id="TEST-00287"></a>
+
+### TEST-00287 · test_m7_compute.py
+
+direkt · [`test_ha_app_stage_excludes_integration_credentials_and_private_data`](../../../tests/test_m7_compute.py#L83)
+
+Das App-Staging enthält Dockerfile, Lizenz, Manifest und Worker-Server, aber keinen Integrationsclient, Laufzeitcode oder privaten Dokumentationsbaum.
+
+Prüfbezug · [ARC-01](gesamt.md#ARC-01) · [NFR-04](gesamt.md#NFR-04)
+
+Verwandt · [TEST-00294](nachweismatrix.md#TEST-00294)
+
+<a id="TEST-00288"></a>
+
+### TEST-00288 · test_m7_compute.py
+
+direkt · [`test_ha_http_worker_can_cancel_learning_and_keeps_plan_slot_separate`](../../../tests/test_m7_compute.py#L97)
+
+Planung und Lernjob verwenden getrennte Workerplätze. Lernstornierung und Planzeitlimit melden eigene Fehler, und bei Dienstausfall bleibt Fallback ohne übernehmbaren Plan.
+
+Prüfbezug · [ARC-01](gesamt.md#ARC-01) · [NFR-01](gesamt.md#NFR-01) · [ARC-06](gesamt.md#ARC-06)
+
+Verwandt · [TEST-00284](nachweismatrix.md#TEST-00284) · [TEST-00289](nachweismatrix.md#TEST-00289) · [TEST-00291](nachweismatrix.md#TEST-00291)
+
+<a id="TEST-00289"></a>
+
+### TEST-00289 · test_m7_compute.py
+
+direkt · [`test_running_fit_cancels_when_checkpoint_disk_runs_low`](../../../tests/test_m7_compute.py#L167)
+
+Sinkt der freie Speicher während des Fits unter die Grenze, meldet der Worker Ressourcenmangel und setzt das Abbruchsignal.
+
+Prüfbezug · [NFR-03](gesamt.md#NFR-03)
+
+Verwandt · [TEST-00288](nachweismatrix.md#TEST-00288)
+
+<a id="TEST-00290"></a>
+
+### TEST-00290 · test_m7_compute.py
+
+thematisch · [`test_unprovisioned_ha_defers_jobs_before_building_snapshots`](../../../tests/test_m7_compute.py#L189)
+
+Fehlt die lokale Rechendienstkonfiguration, melden die Jobs compute_unavailable, bevor ein Snapshot aufgebaut wird.
+
+Prüfbezug · [ARC-06](gesamt.md#ARC-06)
+
+<a id="TEST-00291"></a>
+
+### TEST-00291 · test_m7_compute.py
+
+thematisch · [`test_timed_out_prepare_keeps_slot_until_the_running_copy_finishes`](../../../tests/test_m7_compute.py#L201)
+
+Eine Snapshot-Vorbereitung nach Zeitablauf lässt ihren Workerplatz bis zur tatsächlichen Beendigung belegt. Ein weiterer Plan meldet compute_busy.
+
+Prüfbezug · [NFR-01](gesamt.md#NFR-01) · [NFR-02](gesamt.md#NFR-02)
+
+Verwandt · [TEST-00288](nachweismatrix.md#TEST-00288) · [TEST-00479](nachweismatrix.md#TEST-00479)
+
+<a id="TEST-00292"></a>
+
+### TEST-00292 · test_m7_compute.py
+
+direkt · [`test_thermal_water_optimization_preserves_states_and_diagnostics`](../../../tests/test_m7_compute.py#L227)
+
+Die Wasserpfad-Optimierung liefert dieselben Zustände und Diagnosen wie die Referenz, einschließlich null Wärmeeintrag im inaktiven Kreis und Neuplanungsgrund beim Vorlaufwechsel.
+
+Prüfbezug · [WAT-02](gesamt.md#WAT-02) · [WAT-06](gesamt.md#WAT-06)
+
+<a id="TEST-00293"></a>
+
+### TEST-00293 · test_m7_delivery.py
+
+direkt · [`test_clone_requires_stopped_complete_demo_and_installs_real_files`](../../../tests/test_m7_delivery.py#L34)
+
+Die Migration setzt eine vollständig gestoppte Demo voraus, installiert echte Komponentendateien und hält Anmeldedaten und Datenbankinhalt bei der internen Kopie byte- beziehungsweise wertgleich.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [NFR-06](gesamt.md#NFR-06)
+
+<a id="TEST-00294"></a>
+
+### TEST-00294 · test_m7_delivery.py
+
+direkt · [`test_deterministic_integration_package`](../../../tests/test_m7_delivery.py#L56)
+
+Zwei Builds erzeugen ein byteidentisches Integrationsarchiv mit Manifest, Frontend, Worker-Startpunkt und unveränderter Projektlizenz.
+
+Prüfbezug · [NFR-06](gesamt.md#NFR-06)
+
+Verwandt · [TEST-00287](nachweismatrix.md#TEST-00287)
+
+<a id="TEST-00295"></a>
+
+### TEST-00295 · test_m7_delivery.py
+
+direkt · [`test_mapped_import_does_not_inventory_the_house_or_store_other_csv_rows`](../../../tests/test_m7_delivery.py#L69)
+
+REST- und CSV-Import arbeiten nur mit zugeordneter Entität, erzeugen kein Wohnungsinventar und schreiben keine fremden Zeilen oder Geheimnisse in den Projektspeicher.
+
+Prüfbezug · [NFR-03](gesamt.md#NFR-03) · [NFR-04](gesamt.md#NFR-04)
+
+Verwandt · [TEST-00296](nachweismatrix.md#TEST-00296)
+
+<a id="TEST-00296"></a>
+
+### TEST-00296 · test_m7_delivery.py
+
+direkt · [`test_full_inventory_requires_a_separate_private_database`](../../../tests/test_m7_delivery.py#L94)
+
+Eine vollständige Inventur wird im Projektarchivpfad abgelehnt, bevor ihr Datenverzeichnis entsteht.
+
+Prüfbezug · [NFR-04](gesamt.md#NFR-04)
+
+Verwandt · [TEST-00295](nachweismatrix.md#TEST-00295)
+
+<a id="TEST-00297"></a>
+
+### TEST-00297 · test_m7_delivery.py
+
+thematisch · [`test_import_validates_report_destination_before_opening_journal`](../../../tests/test_m7_delivery.py#L102)
+
+Ein unzulässiger Berichts-Zielpfad wird vor Anlage des Journals erkannt und erhält die bestehende Zieldatei.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+<a id="TEST-00298"></a>
+
+### TEST-00298 · test_m7_pilot.py
+
+direkt · [`test_synthetic_pilot_uses_virtual_electrical_evidence_and_real_snapshot_gaps`](../../../tests/test_m7_pilot.py#L11)
+
+Der synthetische Pilot ist reproduzierbar, qualifiziert virtuelle Endpunkte und Watchdog anhand bestätigter Abschaltung und weist weder Standortübernahme noch gemessene Einsparung aus.
+
+Prüfbezug · [SET-07](gesamt.md#SET-07) · [SAFE-08](gesamt.md#SAFE-08) · [NFR-08](gesamt.md#NFR-08)
+
+Verwandt · [TEST-00300](nachweismatrix.md#TEST-00300) · [TEST-00472](nachweismatrix.md#TEST-00472) · [TEST-00478](nachweismatrix.md#TEST-00478)
+
+<a id="TEST-00299"></a>
+
+### TEST-00299 · test_m7_pilot.py
+
+direkt · [`test_comfort_integration_excludes_missing_and_overlong_intervals`](../../../tests/test_m7_pilot.py#L36)
+
+Komfortintegrale berücksichtigen nur abgedeckte Abschnitte mit überprüfbaren Messungen. Bei fehlender Abdeckung werden Unter- und Übertemperaturstunden nicht erfunden.
+
+Prüfbezug · [ENE-08](gesamt.md#ENE-08)
+
+<a id="TEST-00300"></a>
+
+### TEST-00300 · test_m7_pilot.py
+
+direkt · [`test_any_missing_set07_evidence_blocks_handover_documentation`](../../../tests/test_m7_pilot.py#L84)
+
+Jeder fehlende Übernahmenachweis verhindert sowohl vollständige Pilotdokumentation als auch die Standortfreigabe.
+
+Prüfbezug · [SET-07](gesamt.md#SET-07)
+
+Verwandt · [TEST-00298](nachweismatrix.md#TEST-00298) · [TEST-00301](nachweismatrix.md#TEST-00301) · [TEST-00478](nachweismatrix.md#TEST-00478)
+
+<a id="TEST-00301"></a>
+
+### TEST-00301 · test_m7_pilot.py
+
+direkt · [`test_partial_bindings_failed_outage_and_limit_attribution_are_blockers`](../../../tests/test_m7_pilot.py#L94)
+
+Raumabdeckung, vollständige nicht überlappende Gruppenbindungen, rechtzeitiger unabhängiger Ausfalltest und korrekt zugeordnete Grenzbelege werden getrennt geprüft.
+
+Prüfbezug · [SET-07](gesamt.md#SET-07) · [SAFE-01](gesamt.md#SAFE-01)
+
+Verwandt · [TEST-00300](nachweismatrix.md#TEST-00300) · [TEST-00478](nachweismatrix.md#TEST-00478)
+
+<a id="TEST-00302"></a>
+
+### TEST-00302 · test_m7_project_data.py
+
+direkt · [`test_project_round_trip_uses_exclusive_lease_and_restores_safe_state`](../../../tests/test_m7_project_data.py#L62)
+
+Die Projektsicherung verlangt eine exklusive Sperre, schreibt ein privates Archiv mit den erwarteten fünf Dateien und stellt Revision, Konfiguration, Modell und Lerngeneration im sicheren Standby wieder her. Die bestätigte Projektlöschung erhält die Recorder-Testdatei.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [ARC-04](gesamt.md#ARC-04) · [NFR-04](gesamt.md#NFR-04)
+
+Verwandt · [TEST-00303](nachweismatrix.md#TEST-00303) · [TEST-00304](nachweismatrix.md#TEST-00304) · [TEST-00480](nachweismatrix.md#TEST-00480) · [TEST-00481](nachweismatrix.md#TEST-00481)
+
+<a id="TEST-00303"></a>
+
+### TEST-00303 · test_m7_project_data.py
+
+direkt · [`test_corrupt_migration_preserves_source_and_never_activates_target`](../../../tests/test_m7_project_data.py#L103)
+
+Eine OBSERVE-Datenbank mit nicht unterstütztem Schema blockiert die Wiederherstellung, erhält Quellcheckpoint und Datenbankbytes und hinterlässt ein frisches Ziel ohne temporäre Dateien.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00302](nachweismatrix.md#TEST-00302) · [TEST-00307](nachweismatrix.md#TEST-00307) · [TEST-00481](nachweismatrix.md#TEST-00481) · [TEST-00487](nachweismatrix.md#TEST-00487)
+
+<a id="TEST-00304"></a>
+
+### TEST-00304 · test_m7_project_data.py
+
+direkt · [`test_interrupted_migration_discards_all_staged_files`](../../../tests/test_m7_project_data.py#L132)
+
+Eine während der Migration ausgelöste Unterbrechung verwirft alle gestaffelten Dateien und erhält den unveränderten Quellspeicher.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00302](nachweismatrix.md#TEST-00302) · [TEST-00481](nachweismatrix.md#TEST-00481)
+
+<a id="TEST-00305"></a>
+
+### TEST-00305 · test_m7_project_data.py
+
+direkt · [`test_legacy_forecast_rejections_gain_source_on_staged_restore`](../../../tests/test_m7_project_data.py#L157)
+
+Gestaffelte Wiederherstellung ergänzt das Herkunftsfeld alter Prognoseablehnungen ohne erfundenen Quellenwert. Die Originalstruktur bleibt unverändert.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+<a id="TEST-00306"></a>
+
+### TEST-00306 · test_m7_project_data.py
+
+direkt · [`test_offline_actions_refuse_legacy_ha_lock`](../../../tests/test_m7_project_data.py#L179)
+
+Eine aktive alte HA-Sperre verhindert sowohl Offline-Sicherung als auch Löschung und lässt den Checkpoint erhalten.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+<a id="TEST-00307"></a>
+
+### TEST-00307 · test_m7_project_data.py
+
+direkt · [`test_failed_normal_storage_setup_preserves_earlier_journal_and_checkpoint`](../../../tests/test_m7_project_data.py#L206)
+
+Ein Datenbankfehler bei normalem Setup lässt das frühere Journal und den Checkpoint bytegenau erhalten.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00303](nachweismatrix.md#TEST-00303)
+
+<a id="TEST-00308"></a>
+
+### TEST-00308 · test_m7_project_data.py
+
+direkt · [`test_confirmed_decision_retention_prunes_live_and_both_checkpoints_in_standby`](../../../tests/test_m7_project_data.py#L229)
+
+Eine bestätigte Reduktion der Entscheidungshistorie auf zehn Tage übernimmt im Standby genau eine Veröffentlichung und bereinigt beide dauerhaften Zustandsstände bei gleicher Revision.
+
+Prüfbezug · [NFR-03](gesamt.md#NFR-03) · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00310](nachweismatrix.md#TEST-00310)
+
+<a id="TEST-00309"></a>
+
+### TEST-00309 · test_m7_project_data.py
+
+direkt · [`test_diagnostics_discloses_only_fixed_projection_and_capacity`](../../../tests/test_m7_project_data.py#L269)
+
+Diagnose exportiert pseudonyme Raumkennungen und gezählte Bindungen, blendet Geheimnisse aus und zeigt Speichergröße und Standardaufbewahrung 365/90/730 Tage.
+
+Prüfbezug · [NFR-03](gesamt.md#NFR-03) · [NFR-04](gesamt.md#NFR-04)
+
+Verwandt · [TEST-00480](nachweismatrix.md#TEST-00480) · [TEST-00484](nachweismatrix.md#TEST-00484)
+
+<a id="TEST-00310"></a>
+
+### TEST-00310 · test_m7_project_data.py
+
+direkt · [`test_default_retention_and_policy_cas_at_simulated_cutoffs`](../../../tests/test_m7_project_data.py#L282)
+
+Die Aufbewahrung löscht abgelaufene Rohereignisse, bewahrt noch gültige Messungen und getrennte Qualitätsaggregate. Veraltete oder unbestätigte Richtlinienänderungen werden abgelehnt.
+
+Prüfbezug · [NFR-03](gesamt.md#NFR-03) · [UI-06](gesamt.md#UI-06)
+
+Verwandt · [TEST-00308](nachweismatrix.md#TEST-00308) · [TEST-00311](nachweismatrix.md#TEST-00311)
+
+<a id="TEST-00311"></a>
+
+### TEST-00311 · test_m7_project_data.py
+
+direkt · [`test_learning_reference_cannot_slide_after_retention_or_restore`](../../../tests/test_m7_project_data.py#L330)
+
+Wenn Aufbewahrung den Referenzanfang entfernt, bleibt die eingefrorene Kennung erhalten und das Manifest scheitert auch nach Neustart, statt auf jüngere Daten zu rutschen.
+
+Prüfbezug · [LRN-04](gesamt.md#LRN-04) · [NFR-03](gesamt.md#NFR-03)
+
+Verwandt · [TEST-00242](nachweismatrix.md#TEST-00242) · [TEST-00310](nachweismatrix.md#TEST-00310) · [TEST-00312](nachweismatrix.md#TEST-00312) · [TEST-00313](nachweismatrix.md#TEST-00313) · [TEST-00314](nachweismatrix.md#TEST-00314)
+
+<a id="TEST-00312"></a>
+
+### TEST-00312 · test_m7_project_data.py
+
+direkt · [`test_learning_rejects_late_evidence_changes_within_pinned_window`](../../../tests/test_m7_project_data.py#L375)
+
+Eine verspätete Stichprobe im eingefrorenen Referenzintervall macht den Beleg ungültig. Wiederholte Abfrage ohne neue Stichprobe hält vorher seine Kennung.
+
+Prüfbezug · [LRN-04](gesamt.md#LRN-04)
+
+Verwandt · [TEST-00243](nachweismatrix.md#TEST-00243) · [TEST-00311](nachweismatrix.md#TEST-00311)
+
+<a id="TEST-00313"></a>
+
+### TEST-00313 · test_m7_project_data.py
+
+direkt · [`test_learning_manifest_and_retention_are_serialized`](../../../tests/test_m7_project_data.py#L390)
+
+Parallele Manifestbildung und Aufbewahrung verwenden konsistente Zeitstände. Nach der Kürzung ist der ursprüngliche eingefrorene Anfang nicht mehr freigabefähig.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [LRN-04](gesamt.md#LRN-04)
+
+Verwandt · [TEST-00244](nachweismatrix.md#TEST-00244) · [TEST-00311](nachweismatrix.md#TEST-00311) · [TEST-00314](nachweismatrix.md#TEST-00314)
+
+<a id="TEST-00314"></a>
+
+### TEST-00314 · test_m7_project_data.py
+
+direkt · [`test_retention_rollback_keeps_evidence_and_unexpired_anchor_together`](../../../tests/test_m7_project_data.py#L426)
+
+Eine fehlgeschlagene Löschtransaktion erhält Referenzkennung und Rohbelege gemeinsam, sodass der eingefrorene Lauf weiter überprüfbar bleibt.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [LRN-04](gesamt.md#LRN-04)
+
+Verwandt · [TEST-00311](nachweismatrix.md#TEST-00311) · [TEST-00313](nachweismatrix.md#TEST-00313)
+
+<a id="TEST-00315"></a>
+
+### TEST-00315 · test_observe_forecast_reads.py
+
+direkt · [`test_short_report_uses_time_index_and_reads_coverage_once`](../../../tests/test_observe_forecast_reads.py#L47)
+
+Ein kurzer Bericht liest Ereignisfenster einmal per Zeitindex und lädt die Abdeckung einmal. Die notwendige Vormessung bleibt enthalten.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06)
+
+Verwandt · [TEST-00316](nachweismatrix.md#TEST-00316) · [TEST-00317](nachweismatrix.md#TEST-00317) · [TEST-00342](nachweismatrix.md#TEST-00342)
+
+<a id="TEST-00316"></a>
+
+### TEST-00316 · test_observe_forecast_reads.py
+
+direkt · [`test_forecast_prior_preserves_cutoff_receipts_ties_and_per_signal_coverage`](../../../tests/test_observe_forecast_reads.py#L64)
+
+Die Vormessungsabfrage erhält Gleichstände und verspätete Empfänge und beschränkt die belegte Abdeckung auf die jeweilige Bindung und den abgefragten Kenntnisstand.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06)
+
+Verwandt · [TEST-00315](nachweismatrix.md#TEST-00315)
+
+<a id="TEST-00317"></a>
+
+### TEST-00317 · test_observe_forecast_reads.py
+
+direkt · [`test_append_can_commit_while_report_decodes_its_snapshot`](../../../tests/test_observe_forecast_reads.py#L90)
+
+Ein gleichzeitiger Schreibvorgang kann während der Dekodierung abschließen. Der laufende Bericht sieht den alten konsistenten Stand, die nächste Abfrage beide Ereignisse.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00315](nachweismatrix.md#TEST-00315)
+
+<a id="TEST-00318"></a>
+
+### TEST-00318 · test_observe_quality.py
+
+direkt · [`test_exact_flanks_and_unchanged_contact_cross_window_boundaries`](../../../tests/test_observe_quality.py#L49)
+
+Sekundengenaue Flanken ergeben 21,000001 und 35 Sekunden Pumpenlauf in zwei Rastern. Ein nachweisbar unveränderter Kontakt bleibt mit voller Abdeckung geschlossen.
+
+Prüfbezug · [HIS-05](gesamt.md#HIS-05) · [DAT-02](gesamt.md#DAT-02)
+
+Verwandt · [TEST-00319](nachweismatrix.md#TEST-00319) · [TEST-00335](nachweismatrix.md#TEST-00335)
+
+<a id="TEST-00319"></a>
+
+### TEST-00319 · test_observe_quality.py
+
+direkt · [`test_binary_gap_and_snapshots_never_invent_a_switch_time`](../../../tests/test_observe_quality.py#L74)
+
+Nach belegten fünf Sekunden Pumpenlauf ergeben Lücke und bloßer Snapshot keine weitere bestätigte Laufzeit oder erfundene Flanke.
+
+Prüfbezug · [HIS-05](gesamt.md#HIS-05) · [DAT-02](gesamt.md#DAT-02)
+
+Verwandt · [TEST-00318](nachweismatrix.md#TEST-00318) · [TEST-00324](nachweismatrix.md#TEST-00324) · [TEST-00332](nachweismatrix.md#TEST-00332)
+
+<a id="TEST-00320"></a>
+
+### TEST-00320 · test_observe_quality.py
+
+direkt · [`test_csv_availability_and_duty_commands_do_not_prove_pump_runtime`](../../../tests/test_observe_quality.py#L94)
+
+Historische CSV-Verfügbarkeit und ein Duty-Befehl von 50 Prozent liefern keinen bestätigten Pumpenlauf. Der Sollwert bleibt separat numerisch erhalten.
+
+Prüfbezug · [HIS-05](gesamt.md#HIS-05) · [ACT-05](gesamt.md#ACT-05)
+
+Verwandt · [TEST-00334](nachweismatrix.md#TEST-00334)
+
+<a id="TEST-00321"></a>
+
+### TEST-00321 · test_observe_quality.py
+
+direkt · [`test_analog_values_weighted_and_report_rename_units_and_long_gap`](../../../tests/test_observe_quality.py#L108)
+
+Analoge Werte werden zeitgewichtet. Unvollständige Intervalle bleiben ohne Gesamtwert, während Umbenennung, fehlende Zeitabschnitte und Alterung separat erscheinen.
+
+Prüfbezug · [HIS-03](gesamt.md#HIS-03) · [HIS-05](gesamt.md#HIS-05)
+
+Verwandt · [TEST-00322](nachweismatrix.md#TEST-00322) · [TEST-00338](nachweismatrix.md#TEST-00338)
+
+<a id="TEST-00322"></a>
+
+### TEST-00322 · test_observe_quality.py
+
+direkt · [`test_optional_short_analog_interpolation_and_snapshot_age`](../../../tests/test_observe_quality.py#L142)
+
+Kurze analoge Interpolation liefert 21 °C als geschätzt. Nicht belegtes Snapshot-Alter wird beanstandet und eine fehlende kritische Maximalaltergrenze angezeigt.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06) · [DAT-03](gesamt.md#DAT-03)
+
+Verwandt · [TEST-00321](nachweismatrix.md#TEST-00321)
+
+<a id="TEST-00323"></a>
+
+### TEST-00323 · test_observe_quality.py
+
+direkt · [`test_fusion_keeps_reported_spread_and_never_blends_origins`](../../../tests/test_observe_quality.py#L158)
+
+Gewichtete Temperaturfusion verwirft den 26-°C-Ausreißer und berichtet dennoch die Gesamtstreuung. Beobachtete und synthetische Raumwerte bleiben getrennt.
+
+Prüfbezug · [DAT-04](gesamt.md#DAT-04)
+
+<a id="TEST-00324"></a>
+
+### TEST-00324 · test_observe_quality.py
+
+direkt · [`test_ambiguous_order_cannot_assert_an_edge_or_a_state`](../../../tests/test_observe_quality.py#L175)
+
+Bei mehrdeutiger Quellreihenfolge bleibt der Zeitraum ab der widersprüchlichen Flanke ohne bestätigten Zustand.
+
+Prüfbezug · [HIS-04](gesamt.md#HIS-04) · [HIS-05](gesamt.md#HIS-05)
+
+Verwandt · [TEST-00319](nachweismatrix.md#TEST-00319)
+
+<a id="TEST-00325"></a>
+
+### TEST-00325 · test_observe_quality.py
+
+direkt · [`test_pwm_hypothesis_uses_only_contiguous_confirmed_cycles`](../../../tests/test_observe_quality.py#L190)
+
+Die PWM-Vermutung von 60 s verwendet zwei zusammenhängend bestätigte Zyklen. Mit einer Lücke wird keine Periodenhypothese ausgegeben.
+
+Prüfbezug · [HIS-03](gesamt.md#HIS-03)
+
+<a id="TEST-00326"></a>
+
+### TEST-00326 · test_observe_quality.py
+
+direkt · [`test_two_simulated_heating_and_cooling_phases_do_not_qualify_as_observed`](../../../tests/test_observe_quality.py#L208)
+
+Zwei simulierte Heiz- und Kühlphasen bleiben synthetisch und erfüllen den Nachweis beobachteter Phasen nicht.
+
+Prüfbezug · [SET-03](gesamt.md#SET-03)
+
+<a id="TEST-00327"></a>
+
+### TEST-00327 · test_observe_quality.py
+
+direkt · [`test_forecasts_respect_issue_receipt_validity_and_synthetic_origin`](../../../tests/test_observe_quality.py#L231)
+
+Das Wetterarchiv dedupliziert identische Daten und berücksichtigt Ausgabe, Empfang, Zielgültigkeit sowie Herkunft. Eine Beobachtung kann nicht als Prognose eingefügt werden.
+
+Prüfbezug · [HIS-07](gesamt.md#HIS-07)
+
+<a id="TEST-00328"></a>
+
+### TEST-00328 · test_observe_quality.py
+
+direkt · [`test_certified_query_anchor_supports_only_the_logical_window`](../../../tests/test_observe_quality.py#L266)
+
+Ein zertifizierter Anfrageanker belegt die logische Stunde und einen bestätigten Ausschaltzeitpunkt, ohne den davor liegenden Zeitraum als Abdeckung auszugeben.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06)
+
+Verwandt · [TEST-00335](nachweismatrix.md#TEST-00335)
+
+<a id="TEST-00329"></a>
+
+### TEST-00329 · test_observe_quality.py
+
+direkt · [`test_export_from_store_pseudonymizes_and_shifts_matching_entities`](../../../tests/test_observe_quality.py#L282)
+
+Export pseudonymisiert Entitäten konsistent in Bericht und Zuordnung, verschiebt den Zeitbezug und verweigert ein bereits vorhandenes Zielverzeichnis.
+
+Prüfbezug · [NFR-04](gesamt.md#NFR-04) · [HIS-08](gesamt.md#HIS-08)
+
+<a id="TEST-00330"></a>
+
+### TEST-00330 · test_observe_quality.py
+
+direkt · [`test_reconnecting_with_an_old_temperature_does_not_refresh_it`](../../../tests/test_observe_quality.py#L313)
+
+Ein alter Temperaturwert beim Wiederverbinden behält sein tatsächliches Alter von 80 s und liefert nach der erlaubten Haltezeit keinen verwendbaren Minutenwert.
+
+Prüfbezug · [DAT-03](gesamt.md#DAT-03)
+
+Verwandt · [TEST-00331](nachweismatrix.md#TEST-00331) · [TEST-00355](nachweismatrix.md#TEST-00355)
+
+<a id="TEST-00331"></a>
+
+### TEST-00331 · test_observe_quality.py
+
+direkt · [`test_live_disconnect_gaps_do_not_extend_analog_holds_or_interpolate_across_sessions`](../../../tests/test_observe_quality.py#L325)
+
+Zwischen getrennten Live-Sitzungen wird der alte Wert weder gehalten noch interpoliert. Nur tatsächlich abgedeckte 30 Sekunden gehen in das Teilmittel ein.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06)
+
+Verwandt · [TEST-00330](nachweismatrix.md#TEST-00330)
+
+<a id="TEST-00332"></a>
+
+### TEST-00332 · test_observe_quality.py
+
+direkt · [`test_changed_reconnect_snapshot_retains_the_earlier_proven_run_time`](../../../tests/test_observe_quality.py#L340)
+
+Geänderter Wiederverbindungssnapshot erhält die vorher belegten 20 s Pumpenlauf, lässt 20 s unbelegt und erfindet keine Schaltzeit.
+
+Prüfbezug · [HIS-05](gesamt.md#HIS-05)
+
+Verwandt · [TEST-00319](nachweismatrix.md#TEST-00319)
+
+<a id="TEST-00333"></a>
+
+### TEST-00333 · test_observe_quality.py
+
+direkt · [`test_numeric_samples_require_a_unit_unless_explicitly_dimensionless`](../../../tests/test_observe_quality.py#L356)
+
+Numerische Messwerte ohne Einheit oder mit Einheitenkonflikt bleiben unbrauchbar. Ein ausdrücklich dimensionsloses Verhältnis darf mit Einheit 1 ausgewertet werden.
+
+Prüfbezug · [REQ-DAT-0102](gesamt.md#REQ-DAT-0102)
+
+<a id="TEST-00334"></a>
+
+### TEST-00334 · test_observe_quality.py
+
+direkt · [`test_mapping_revisions_do_not_turn_historical_commands_into_feedback`](../../../tests/test_observe_quality.py#L370)
+
+Nach Wechsel von Pumpenbefehl zu Rückmeldung bleibt Version 1 historisch Befehl. Unbestätigte Daten in Version 2 liefern keine beobachtete Rückmeldung.
+
+Prüfbezug · [ACT-05](gesamt.md#ACT-05) · [REQ-DAT-0100](gesamt.md#REQ-DAT-0100)
+
+Verwandt · [TEST-00320](nachweismatrix.md#TEST-00320) · [TEST-00343](nachweismatrix.md#TEST-00343)
+
+<a id="TEST-00335"></a>
+
+### TEST-00335 · test_observe_quality.py
+
+direkt · [`test_report_inputs_preserve_chunked_proof_since_the_real_prior_state`](../../../tests/test_observe_quality.py#L400)
+
+Nur lückenlose Abdeckung seit dem echten Vorzustand belegt volle Pumpenlaufzeit. Unterbrochene Abdeckung erzeugt keinen verwendbaren Laufzeitwert.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06) · [DAT-02](gesamt.md#DAT-02)
+
+Verwandt · [TEST-00318](nachweismatrix.md#TEST-00318) · [TEST-00328](nachweismatrix.md#TEST-00328) · [TEST-00342](nachweismatrix.md#TEST-00342)
+
+<a id="TEST-00336"></a>
+
+### TEST-00336 · test_observe_quality.py
+
+direkt · [`test_unverified_analog_value_has_presence_but_no_usable_coverage`](../../../tests/test_observe_quality.py#L420)
+
+Eine als verdächtig eingestufte Analogmessung zählt zur vorhandenen, aber nicht zur nutzbaren Abdeckung. Der Minutenwert bleibt ohne verwendbare Temperatur.
+
+Prüfbezug · [DAT-03](gesamt.md#DAT-03) · [REQ-DAT-0100](gesamt.md#REQ-DAT-0100)
+
+<a id="TEST-00337"></a>
+
+### TEST-00337 · test_observe_quality.py
+
+direkt · [`test_report_export_forecasts_only_include_selected_source_and_weather_bindings`](../../../tests/test_observe_quality.py#L435)
+
+Der Berichtsexport zählt nur archivierte Prognosepunkte der gewählten Quelle und Wetterbindung.
+
+Prüfbezug · [NFR-04](gesamt.md#NFR-04)
+
+<a id="TEST-00338"></a>
+
+### TEST-00338 · test_observe_quality.py
+
+direkt · [`test_coverage_denominator_spans_all_versions_and_freshness_uses_latest`](../../../tests/test_observe_quality.py#L462)
+
+Abdeckung verwendet den gesamten Zeitraum über Bindungsversionen hinweg. Die jüngste Messung ist frisch, obwohl 3540 Sekunden zuvor unbelegt sind.
+
+Prüfbezug · [HIS-03](gesamt.md#HIS-03) · [DAT-03](gesamt.md#DAT-03)
+
+Verwandt · [TEST-00321](nachweismatrix.md#TEST-00321)
+
+<a id="TEST-00339"></a>
+
+### TEST-00339 · test_observe_store.py
+
+direkt · [`test_store_keeps_order_raw_receipt_and_distinct_provenance`](../../../tests/test_observe_store.py#L41)
+
+Der Speicher erhält Rohwerte und beide Zeitstempel, sortiert gleichzeitige Ereignisse und dedupliziert identische Eingaben getrennt nach Beobachtungsherkunft.
+
+Prüfbezug · [HIS-04](gesamt.md#HIS-04) · [REQ-DAT-0100](gesamt.md#REQ-DAT-0100) · [REQ-DAT-0101](gesamt.md#REQ-DAT-0101)
+
+Verwandt · [TEST-00340](nachweismatrix.md#TEST-00340) · [TEST-00341](nachweismatrix.md#TEST-00341)
+
+<a id="TEST-00340"></a>
+
+### TEST-00340 · test_observe_store.py
+
+direkt · [`test_block_failure_and_concurrent_retry_are_atomic`](../../../tests/test_observe_store.py#L64)
+
+Ein fehlerhafter Importblock schreibt weder Ereignis noch Blockmarkierung. Vier parallele Wiederholungen erzeugen genau einen vollständigen Block samt Rohinhalt.
+
+Prüfbezug · [HIS-04](gesamt.md#HIS-04) · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00339](nachweismatrix.md#TEST-00339)
+
+<a id="TEST-00341"></a>
+
+### TEST-00341 · test_observe_store.py
+
+direkt · [`test_late_live_corroboration_keeps_original_and_previous_state`](../../../tests/test_observe_store.py#L83)
+
+Verspätete Live-Bestätigung ergänzt frühere Zustandsbelege mit eigener Empfangszeit, bewahrt Rohdaten und ursprüngliche Empfangszeit und markiert Widersprüche.
+
+Prüfbezug · [HIS-04](gesamt.md#HIS-04) · [REQ-DAT-0100](gesamt.md#REQ-DAT-0100) · [REQ-DAT-0101](gesamt.md#REQ-DAT-0101)
+
+Verwandt · [TEST-00339](nachweismatrix.md#TEST-00339)
+
+<a id="TEST-00342"></a>
+
+### TEST-00342 · test_observe_store.py
+
+direkt · [`test_report_inputs_include_coverage_back_to_the_prior_state`](../../../tests/test_observe_store.py#L105)
+
+Eine Berichtsabfrage umfasst die relevanten, auch vor der linken Grenze liegenden Abdeckungsabschnitte seit der letzten Vormessung.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06)
+
+Verwandt · [TEST-00315](nachweismatrix.md#TEST-00315) · [TEST-00335](nachweismatrix.md#TEST-00335)
+
+<a id="TEST-00343"></a>
+
+### TEST-00343 · test_observe_store.py
+
+direkt · [`test_mappings_retain_versions_and_reject_stale_imports_atomically`](../../../tests/test_observe_store.py#L125)
+
+Veraltete oder widersprüchliche Importrevisionen werden atomar abgewiesen. Versionierte Zuordnungen bleiben unter Autorität der laufenden OBSERVE-Bindung erhalten.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00334](nachweismatrix.md#TEST-00334) · [TEST-00344](nachweismatrix.md#TEST-00344) · [TEST-00347](nachweismatrix.md#TEST-00347)
+
+<a id="TEST-00344"></a>
+
+### TEST-00344 · test_observe_store.py
+
+direkt · [`test_legacy_migration_leaves_unavailable_versions_unverified`](../../../tests/test_observe_store.py#L155)
+
+Altdaten ohne vollständige Zuordnungshistorie bleiben als unbestätigt gekennzeichnet. Die Migration erfindet keine Versionszuordnung für nicht belegte Ereignisse.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [REQ-DAT-0100](gesamt.md#REQ-DAT-0100)
+
+Verwandt · [TEST-00343](nachweismatrix.md#TEST-00343)
+
+<a id="TEST-00345"></a>
+
+### TEST-00345 · test_observe_store.py
+
+direkt · [`test_rest_resumes_two_overlapping_day_blocks_and_keeps_real_midnight_updates`](../../../tests/test_observe_store.py#L199)
+
+Nach Abbruch des zweiten Tagesblocks setzt der REST-Import genau dort fort. Eine erneute Wiederholung überspringt beide Blöcke und erhält die echte Mitternachtsflanke.
+
+Prüfbezug · [HIS-02](gesamt.md#HIS-02) · [HIS-04](gesamt.md#HIS-04) · [HIS-06](gesamt.md#HIS-06)
+
+Verwandt · [TEST-00035](nachweismatrix.md#TEST-00035) · [TEST-00040](nachweismatrix.md#TEST-00040)
+
+<a id="TEST-00346"></a>
+
+### TEST-00346 · test_observe_store.py
+
+direkt · [`test_csv_original_remains_unverified_with_rename_and_missing_values`](../../../tests/test_observe_store.py#L227)
+
+Alternativer CSV-Import bewahrt unbekannte und leere Originalzustände, reale null und NaN getrennt, einschließlich Alias und unbestätigter Herkunft.
+
+Prüfbezug · [HIS-02](gesamt.md#HIS-02) · [DAT-02](gesamt.md#DAT-02) · [REQ-DAT-0101](gesamt.md#REQ-DAT-0101)
+
+Verwandt · [TEST-00032](nachweismatrix.md#TEST-00032)
+
+<a id="TEST-00347"></a>
+
+### TEST-00347 · test_observe_store.py
+
+direkt · [`test_stable_registry_id_and_returning_alias`](../../../tests/test_observe_store.py#L256)
+
+Die Registrierung bindet die Signal-ID an Quelle und stabilen Schlüssel, nicht an den aktuellen Entitätsnamen. Rückkehrende Aliasse werden korrekt aufgelöst, überlappende abgelehnt.
+
+Prüfbezug · [REQ-SYS-0104](gesamt.md#REQ-SYS-0104)
+
+Verwandt · [TEST-00072](nachweismatrix.md#TEST-00072) · [TEST-00343](nachweismatrix.md#TEST-00343)
+
+<a id="TEST-00348"></a>
+
+### TEST-00348 · test_observe_store.py
+
+direkt · [`test_calendar_page_has_real_duration_around_dst`](../../../tests/test_observe_store.py#L280)
+
+Zwei benachbarte zivile Tagesblöcke am Sommerzeitwechsel umfassen tatsächlich 23 und 24 Stunden.
+
+Prüfbezug · [TIM-02](gesamt.md#TIM-02)
+
+<a id="TEST-00349"></a>
+
+### TEST-00349 · test_observe_store.py
+
+direkt · [`test_rest_history_uses_documented_get_filters_and_omits_presence_flags`](../../../tests/test_observe_store.py#L285)
+
+Der HA-Historienabruf filtert die angegebenen Entitäten und Endzeit im dokumentierten GET-Pfad und fordert alle relevanten Zustandsänderungen an.
+
+Prüfbezug · [HIS-02](gesamt.md#HIS-02)
+
+Verwandt · [TEST-00351](nachweismatrix.md#TEST-00351)
+
+<a id="TEST-00350"></a>
+
+### TEST-00350 · test_observe_store.py
+
+direkt · [`test_home_assistant_clients_reject_credential_redirects`](../../../tests/test_observe_store.py#L296)
+
+Bei REST- und WebSocket-Umleitungen werden keine Anmeldedaten an das Ziel weitergeleitet und beide Zugriffe brechen mit Fehler ab.
+
+Prüfbezug · [NFR-04](gesamt.md#NFR-04)
+
+<a id="TEST-00351"></a>
+
+### TEST-00351 · test_observe_store.py
+
+direkt · [`test_real_home_assistant_history_and_inventory`](../../../tests/test_observe_store.py#L327)
+
+Echtes HA liefert Geräte- und Entitätsinventar mit Herkunftsnachweisen sowie getrennt einen Vormesswert, die echte Startflanke und die folgende reine Attributänderung.
+
+Prüfbezug · [HIS-01](gesamt.md#HIS-01) · [HIS-02](gesamt.md#HIS-02) · [HIS-06](gesamt.md#HIS-06)
+
+Verwandt · [TEST-00349](nachweismatrix.md#TEST-00349)
+
+<a id="TEST-00352"></a>
+
+### TEST-00352 · test_primary_forecast.py
+
+direkt · [`test_recorder_wins_over_a_live_carry_and_an_identical_report_refreshes_it`](../../../tests/test_primary_forecast.py#L12)
+
+Recorder-Rohwerte verdrängen einen älteren Live-Übertrag. Eine unveränderte spätere Meldung verlängert die bestätigte Haltezeit mit ausgewiesener Herkunft.
+
+Prüfbezug · [DAT-03](gesamt.md#DAT-03)
+
+Verwandt · [TEST-00383](nachweismatrix.md#TEST-00383)
+
+<a id="TEST-00353"></a>
+
+### TEST-00353 · test_primary_forecast.py
+
+direkt · [`test_recorder_co2_forms_a_trend_without_a_live_journal`](../../../tests/test_primary_forecast.py#L38)
+
+Frische Recorder-CO₂-Rohwerte können einen positiven Lüftungstrend ohne örtliches Journal belegen. Dieselbe letzte Konzentration ohne ausreichende Verlaufspunkte bleibt unbekannt.
+
+Prüfbezug · [REQ-PLN-0002](gesamt.md#REQ-PLN-0002)
+
+Verwandt · [TEST-00389](nachweismatrix.md#TEST-00389)
+
+<a id="TEST-00354"></a>
+
+### TEST-00354 · test_primary_forecast.py
+
+direkt · [`test_target_accepts_only_fresh_observations_of_the_issued_signal`](../../../tests/test_primary_forecast.py#L62)
+
+Die Zielstunde wird nur mit frischen Beobachtungen des bei Ausgabe verwendeten Signals abgerechnet. Eine fehlende belegte Öffnung bleibt unbekannt.
+
+Prüfbezug · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001)
+
+Verwandt · [TEST-00355](nachweismatrix.md#TEST-00355) · [TEST-00356](nachweismatrix.md#TEST-00356) · [TEST-00385](nachweismatrix.md#TEST-00385)
+
+<a id="TEST-00355"></a>
+
+### TEST-00355 · test_primary_forecast.py
+
+direkt · [`test_old_recorder_state_does_not_cross_a_signal_policy_boundary`](../../../tests/test_primary_forecast.py#L102)
+
+Der alte Recorder-Zustand bleibt nach Änderung der Signalpolitik nicht als aktueller Messwert verfügbar. Ein neuer gültiger Wert wird als 24 °C ausgewiesen.
+
+Prüfbezug · [DAT-03](gesamt.md#DAT-03)
+
+Verwandt · [TEST-00330](nachweismatrix.md#TEST-00330) · [TEST-00354](nachweismatrix.md#TEST-00354)
+
+<a id="TEST-00356"></a>
+
+### TEST-00356 · test_primary_forecast.py
+
+direkt · [`test_target_reads_historical_live_binding_after_deactivation`](../../../tests/test_primary_forecast.py#L117)
+
+Eine deaktivierte Live-Bindung bleibt für die historische Zielstunde der ausgegebenen Prognose korrekt auswertbar.
+
+Prüfbezug · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003)
+
+Verwandt · [TEST-00354](nachweismatrix.md#TEST-00354)
+
+<a id="TEST-00357"></a>
+
+### TEST-00357 · test_primary_storage.py
+
+direkt · [`test_buffer_limits_keep_quiet_signal_and_do_not_bridge_evicted_states`](../../../tests/test_primary_storage.py#L113)
+
+Der begrenzte Puffer bewahrt den ruhigen Sensor, verdrängt alte belebte Ereignisse ohne Lücken zu überbrücken und verwendet mitgespeicherte Einheiten und belegte Vorzustände ohne Rohattribute.
+
+Prüfbezug · [REQ-DAT-0002](gesamt.md#REQ-DAT-0002)
+
+Verwandt · [TEST-00358](nachweismatrix.md#TEST-00358)
+
+<a id="TEST-00358"></a>
+
+### TEST-00358 · test_primary_storage.py
+
+direkt · [`test_real_recorder_avoids_duplicate_writes_and_preserves_live_settlement`](../../../tests/test_primary_storage.py#L147)
+
+Echter Recorder verhindert redundante Journalzeilen, ausgeschlossene oder ausfallende Quellen fallen auf Journal zurück. Die Zielstunde rechnet trotzdem 21 °C und die bestätigte Öffnung ab, ohne HA-Dienst aufzurufen.
+
+Prüfbezug · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [REQ-DAT-0002](gesamt.md#REQ-DAT-0002) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001)
+
+Verwandt · [TEST-00357](nachweismatrix.md#TEST-00357) · [TEST-00359](nachweismatrix.md#TEST-00359)
+
+<a id="TEST-00359"></a>
+
+### TEST-00359 · test_primary_storage.py
+
+direkt · [`test_real_recorder_routes_59_measurements_across_profile_changes`](../../../tests/test_primary_storage.py#L280)
+
+Alle 59 Messbindungen schreiben anfangs Journal und wechseln nach Recorder-Nachweis unabhängig von fehlendem, altem oder v2-Profil. Der Modellabruf adressiert nur 52 benötigte Bindungen, übrige Messungen bleiben im Recorder belegbar.
+
+Prüfbezug · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [REQ-DAT-0002](gesamt.md#REQ-DAT-0002)
+
+Verwandt · [TEST-00358](nachweismatrix.md#TEST-00358)
+
+<a id="TEST-00360"></a>
+
+### TEST-00360 · test_profiles.py
+
+thematisch · [`ProfileTest.test_single_loop_round_trip`](../../../tests/test_profiles.py#L18)
+
+Das synthetische Einraumprofil enthält je einen Raum, Kreis und Ventilausgang und bleibt beim JSON-Rundlauf vollständig gleich.
+
+Prüfbezug · [REQ-SYS-0100](gesamt.md#REQ-SYS-0100)
+
+Verwandt · [TEST-00361](nachweismatrix.md#TEST-00361) · [TEST-00362](nachweismatrix.md#TEST-00362)
+
+<a id="TEST-00361"></a>
+
+### TEST-00361 · test_profiles.py
+
+thematisch · [`ProfileTest.test_open_rooms_round_trip`](../../../tests/test_profiles.py#L21)
+
+Das offene Zweiraumprofil enthält zwei Räume und Kreise mit getrennten Ventilgruppen und bleibt im JSON-Rundlauf gleich.
+
+Prüfbezug · [REQ-SYS-0100](gesamt.md#REQ-SYS-0100)
+
+Verwandt · [TEST-00360](nachweismatrix.md#TEST-00360)
+
+<a id="TEST-00362"></a>
+
+### TEST-00362 · test_profiles.py
+
+direkt · [`ProfileTest.test_shared_valve_round_trip`](../../../tests/test_profiles.py#L24)
+
+Das gekoppelte Profil erhält zwei Räume und Kreise unter einer einzigen Ventilgruppe beim vollständigen JSON-Rundlauf.
+
+Prüfbezug · [CFG-02](gesamt.md#CFG-02)
+
+Verwandt · [TEST-00360](nachweismatrix.md#TEST-00360) · [TEST-00363](nachweismatrix.md#TEST-00363)
+
+<a id="TEST-00363"></a>
+
+### TEST-00363 · test_profiles.py
+
+direkt · [`ProfileTest.test_shared_fixture_preserves_shared_bindings_unknowns_and_conflict`](../../../tests/test_profiles.py#L27)
+
+Das Profil bewahrt gemeinsamen Vorlauf und gemeinsames Ventil, unterscheidet Flächenheizung und Heizkörper und dokumentiert unbekannte Längen sowie den Komfortkonflikt mit Obergrenze 20,3 °C.
+
+Prüfbezug · [SYS-03](gesamt.md#SYS-03) · [CFG-02](gesamt.md#CFG-02) · [CFG-03](gesamt.md#CFG-03) · [CFG-04](gesamt.md#CFG-04) · [CFG-05](gesamt.md#CFG-05) · [REQ-SYS-0107](gesamt.md#REQ-SYS-0107)
+
+Verwandt · [TEST-00362](nachweismatrix.md#TEST-00362)
+
+<a id="TEST-00364"></a>
+
+### TEST-00364 · test_profiles.py
+
+direkt · [`ProfileTest.test_rejects_heat_source_as_pump`](../../../tests/test_profiles.py#L53)
+
+Der Profilparser weist einen Wärmeerzeuger als Pumpenausgang ab.
+
+Prüfbezug · [SYS-03](gesamt.md#SYS-03)
+
+Verwandt · [TEST-00365](nachweismatrix.md#TEST-00365) · [TEST-00366](nachweismatrix.md#TEST-00366)
+
+<a id="TEST-00365"></a>
+
+### TEST-00365 · test_profiles.py
+
+direkt · [`ProfileTest.test_rejects_motorized_window_as_valve`](../../../tests/test_profiles.py#L56)
+
+Der Profilparser akzeptiert motorische Fenster nicht als Ventilausgang.
+
+Prüfbezug · [SYS-03](gesamt.md#SYS-03)
+
+Verwandt · [TEST-00364](nachweismatrix.md#TEST-00364)
+
+<a id="TEST-00366"></a>
+
+### TEST-00366 · test_profiles.py
+
+direkt · [`ProfileTest.test_rejects_electric_heater_as_emitter`](../../../tests/test_profiles.py#L59)
+
+Der Profilparser weist einen elektrischen Heizkörper als wassergeführten Kreis-Emitter ab.
+
+Prüfbezug · [SYS-03](gesamt.md#SYS-03)
+
+Verwandt · [TEST-00364](nachweismatrix.md#TEST-00364)
+
+<a id="TEST-00367"></a>
+
+### TEST-00367 · test_profiles.py
+
+direkt · [`ProfileTest.test_rejects_duplicate_bindings_ids_and_zone_references`](../../../tests/test_profiles.py#L62)
+
+Doppelte Aktorausgänge, Kreis-IDs und Raumverweise innerhalb derselben Zone werden beim Einlesen mit konkreter Ursache abgewiesen.
+
+Prüfbezug · [REQ-SYS-0105](gesamt.md#REQ-SYS-0105)
+
+Verwandt · [TEST-00368](nachweismatrix.md#TEST-00368) · [TEST-00370](nachweismatrix.md#TEST-00370) · [TEST-00371](nachweismatrix.md#TEST-00371)
+
+<a id="TEST-00368"></a>
+
+### TEST-00368 · test_profiles.py
+
+direkt · [`ProfileTest.test_rejects_unknown_valve_group`](../../../tests/test_profiles.py#L87)
+
+Ein Heizkreis mit Referenz auf eine nicht vorhandene Ventilgruppe wird nicht eingelesen.
+
+Prüfbezug · [CFG-02](gesamt.md#CFG-02) · [REQ-SYS-0105](gesamt.md#REQ-SYS-0105)
+
+Verwandt · [TEST-00367](nachweismatrix.md#TEST-00367)
+
+<a id="TEST-00369"></a>
+
+### TEST-00369 · test_profiles.py
+
+direkt · [`ProfileTest.test_rejects_window_sensor_as_room_temperature_sensor`](../../../tests/test_profiles.py#L90)
+
+Ein binärer Fensterkontakt erfüllt die Raumtemperatur-Referenz nicht und wird als falscher Signaltyp abgelehnt.
+
+Prüfbezug · [REQ-SYS-0105](gesamt.md#REQ-SYS-0105)
+
+<a id="TEST-00370"></a>
+
+### TEST-00370 · test_profiles.py
+
+direkt · [`ProfileTest.test_rejects_room_link_to_unknown_room`](../../../tests/test_profiles.py#L93)
+
+Eine Raumkante zu einer nicht definierten Raum-ID wird beim Einlesen abgewiesen.
+
+Prüfbezug · [MAT-01](gesamt.md#MAT-01) · [REQ-SYS-0105](gesamt.md#REQ-SYS-0105)
+
+Verwandt · [TEST-00367](nachweismatrix.md#TEST-00367)
+
+<a id="TEST-00371"></a>
+
+### TEST-00371 · test_profiles.py
+
+direkt · [`ProfileTest.test_rejects_circuit_bound_to_a_different_pump_from_its_valve_group`](../../../tests/test_profiles.py#L96)
+
+Ein Kreis und seine gekoppelte Ventilgruppe dürfen nicht unterschiedlichen Pumpen zugeordnet sein.
+
+Prüfbezug · [CFG-02](gesamt.md#CFG-02) · [REQ-SYS-0105](gesamt.md#REQ-SYS-0105)
+
+Verwandt · [TEST-00367](nachweismatrix.md#TEST-00367)
+
+<a id="TEST-00372"></a>
+
+### TEST-00372 · test_profiles.py
+
+direkt · [`ProfileTest.test_known_parameter_must_fit_provenance_and_bounds`](../../../tests/test_profiles.py#L105)
+
+Eine Rohrlänge außerhalb der gespeicherten Unsicherheitsgrenzen oder ohne Status und Änderungsdatum wird abgewiesen.
+
+Prüfbezug · [CFG-04](gesamt.md#CFG-04) · [DEF-05](gesamt.md#DEF-05)
+
+<a id="TEST-00373"></a>
+
+### TEST-00373 · test_profiles.py
+
+direkt · [`ProfileTest.test_simulation_uses_the_open_rooms_profile`](../../../tests/test_profiles.py#L115)
+
+Die virtuelle Anlage lädt Profilkennung, beide Anfangstemperaturen, Zonenobergrenze und Impulsdauer aus dem offenen Zweiraumprofil.
+
+Prüfbezug · [REQ-SYS-0100](gesamt.md#REQ-SYS-0100)
+
+<a id="TEST-00374"></a>
+
+### TEST-00374 · test_profiles.py
+
+thematisch · [`ProfileTest.test_useful_opening_uncertainty_accepts_bound_below_full_travel`](../../../tests/test_profiles.py#L125)
+
+Die obere Unsicherheitsgrenze 0,999 für wirksame Ventilöffnung wird als gültig übernommen.
+
+Prüfbezug · [DEF-05](gesamt.md#DEF-05)
+
+Verwandt · [TEST-00375](nachweismatrix.md#TEST-00375) · [TEST-00376](nachweismatrix.md#TEST-00376)
+
+<a id="TEST-00375"></a>
+
+### TEST-00375 · test_profiles.py
+
+direkt · [`ProfileTest.test_useful_opening_uncertainty_rejects_full_travel`](../../../tests/test_profiles.py#L137)
+
+Eine Unsicherheitsobergrenze der wirksamen Öffnung von exakt vollem Ventilhub wird abgewiesen.
+
+Prüfbezug · [DEF-05](gesamt.md#DEF-05)
+
+Verwandt · [TEST-00374](nachweismatrix.md#TEST-00374)
+
+<a id="TEST-00376"></a>
+
+### TEST-00376 · test_profiles.py
+
+direkt · [`ProfileTest.test_useful_opening_uncertainty_rejects_bound_above_full_travel`](../../../tests/test_profiles.py#L140)
+
+Eine Unsicherheitsobergrenze oberhalb des vollständigen Ventilhubs wird abgewiesen.
+
+Prüfbezug · [DEF-05](gesamt.md#DEF-05)
+
+Verwandt · [TEST-00374](nachweismatrix.md#TEST-00374)
+
+<a id="TEST-00377"></a>
+
+### TEST-00377 · test_recorder_history.py
+
+direkt · [`test_reads_scoped_events_and_only_completed_temperature_means`](../../../tests/test_recorder_history.py#L70)
+
+Der Recorder liest nur angeforderte Entitäten, behält Rohwerte samt Einheit und Ausfallzustand und holt zugelassene abgeschlossene Stundenmittel nur für Temperaturbindungen.
+
+Prüfbezug · [REQ-DAT-0102](gesamt.md#REQ-DAT-0102)
+
+Verwandt · [TEST-00379](nachweismatrix.md#TEST-00379) · [TEST-00381](nachweismatrix.md#TEST-00381)
+
+<a id="TEST-00378"></a>
+
+### TEST-00378 · test_recorder_history.py
+
+direkt · [`test_unsuitable_statistics_and_private_errors_are_ignored`](../../../tests/test_recorder_history.py#L110)
+
+Ungeeignete Statistikdaten werden nicht als Temperaturquelle abgefragt. Private Inhalte aus Fehlerinformationen erscheinen nicht im Log.
+
+Prüfbezug · [NFR-04](gesamt.md#NFR-04)
+
+<a id="TEST-00379"></a>
+
+### TEST-00379 · test_recorder_history.py
+
+thematisch · [`test_cache_exact_cutoff_and_registry_change_during_query`](../../../tests/test_recorder_history.py#L130)
+
+Ungeeignete Profile und Bindungen lösen keine Abfrage aus. Passende Daten werden kurz zwischengespeichert, Stichtagsabfragen lesen exakt und eine zwischenzeitliche Registrierungsänderung entwertet das Resultat.
+
+Prüfbezug · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001)
+
+Verwandt · [TEST-00377](nachweismatrix.md#TEST-00377) · [TEST-00380](nachweismatrix.md#TEST-00380)
+
+<a id="TEST-00380"></a>
+
+### TEST-00380 · test_recorder_history.py
+
+direkt · [`test_query_timeout_does_not_queue_another_query`](../../../tests/test_recorder_history.py#L179)
+
+Nach Timeout bleibt die laufende Recorder-Abfrage kontrolliert bestehen. Erneute Anfragen warten ohne zweite Warteschlangenaufgabe mit leerem Resultat.
+
+Prüfbezug · [NFR-02](gesamt.md#NFR-02)
+
+Verwandt · [TEST-00379](nachweismatrix.md#TEST-00379)
+
+<a id="TEST-00381"></a>
+
+### TEST-00381 · test_recorder_history.py
+
+direkt · [`test_queries_real_recorder_in_isolated_home_assistant`](../../../tests/test_recorder_history.py#L204)
+
+Der echte Recorder liefert Rohverlauf und geprüfte Statistik für die registrierte Raumidentität. Unaufgezeichnete Sensoren, ausgetauschte Registrierungs-ID und Prognosebindung gelten nicht als Recorder-Livequelle.
+
+Prüfbezug · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001)
+
+Verwandt · [TEST-00377](nachweismatrix.md#TEST-00377)
+
+<a id="TEST-00382"></a>
+
+### TEST-00382 · test_recorder_merge.py
+
+direkt · [`test_recorder_recovers_unchanged_values_and_ignores_future_events`](../../../tests/test_recorder_merge.py#L67)
+
+Recorder-Haltewerte stellen belegte unveränderte Signale wieder her. Zukunftsereignisse bleiben bei Ausgabe wirkungslos. Die spätere frische Zielstunde wird minutengenau abgerechnet.
+
+Prüfbezug · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003)
+
+Verwandt · [TEST-00384](nachweismatrix.md#TEST-00384) · [TEST-00391](nachweismatrix.md#TEST-00391)
+
+<a id="TEST-00383"></a>
+
+### TEST-00383 · test_recorder_merge.py
+
+direkt · [`test_journal_overlay_does_not_duplicate_or_revive_conflicting_recorder_hold`](../../../tests/test_recorder_merge.py#L95)
+
+Live-Journal und Recorder bilden disjunkte Zeitabschnitte mit überprüftem gewichtetem Mittel. Widerspruch lässt weder Mittel noch aktuellen Wert zu.
+
+Prüfbezug · [DAT-02](gesamt.md#DAT-02) · [HIS-05](gesamt.md#HIS-05)
+
+Verwandt · [TEST-00352](nachweismatrix.md#TEST-00352) · [TEST-00387](nachweismatrix.md#TEST-00387)
+
+<a id="TEST-00384"></a>
+
+### TEST-00384 · test_recorder_merge.py
+
+direkt · [`test_an_explicit_contact_outage_requires_reduced_persistence`](../../../tests/test_recorder_merge.py#L115)
+
+Ein expliziter Kontaktausfall wird als Lücke geführt. Je nach gesicherter Ausgangslage entfällt die Ausgabe oder beide Horizonte werden als reduzierte Persistenz mit 20 °C ausgegeben.
+
+Prüfbezug · [DAT-02](gesamt.md#DAT-02)
+
+Verwandt · [TEST-00382](nachweismatrix.md#TEST-00382) · [TEST-00393](nachweismatrix.md#TEST-00393)
+
+<a id="TEST-00385"></a>
+
+### TEST-00385 · test_recorder_merge.py
+
+direkt · [`test_whole_temperature_means_are_estimates_and_never_fill_explicit_outages`](../../../tests/test_recorder_merge.py#L141)
+
+Abgeschlossene Recorder-Stundenmittel können eine Schätzung bereitstellen und bleiben als solche markiert. Ein ausdrücklich aufgezeichneter Ausfall sperrt diese Ersetzung.
+
+Prüfbezug · [DAT-02](gesamt.md#DAT-02) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001)
+
+Verwandt · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00388](nachweismatrix.md#TEST-00388)
+
+<a id="TEST-00386"></a>
+
+### TEST-00386 · test_recorder_merge.py
+
+thematisch · [`test_recorder_never_substitutes_unbound_signal_or_changes_schema_one`](../../../tests/test_recorder_merge.py#L169)
+
+Die Recorder-Zusammenführung ersetzt keine ungebundene Messquelle und erzeugt bei fehlenden Live-Daten keine neue Prognose im Altschema.
+
+Prüfbezug · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003)
+
+Verwandt · [TEST-00399](nachweismatrix.md#TEST-00399)
+
+<a id="TEST-00387"></a>
+
+### TEST-00387 · test_recorder_merge.py
+
+direkt · [`test_recorder_recovery_never_revives_the_pre_outage_journal_hold`](../../../tests/test_recorder_merge.py#L181)
+
+Ein nach Recorder-Ausfall belegter neuer Temperaturwert belebt den alten Journal-Haltewert nicht wieder. Die Zwischenlücke bleibt offen.
+
+Prüfbezug · [DAT-02](gesamt.md#DAT-02) · [HIS-06](gesamt.md#HIS-06)
+
+Verwandt · [TEST-00383](nachweismatrix.md#TEST-00383)
+
+<a id="TEST-00388"></a>
+
+### TEST-00388 · test_recorder_merge.py
+
+thematisch · [`test_a_mean_for_unused_fallback_does_not_change_forecast_quality`](../../../tests/test_recorder_merge.py#L196)
+
+Ein Recorder-Stundenmittel für eine nie verwendete Ersatzquelle taucht nicht als Qualitätsmerkmal der ausgegebenen Prognose auf.
+
+Prüfbezug · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003)
+
+Verwandt · [TEST-00385](nachweismatrix.md#TEST-00385)
+
+<a id="TEST-00389"></a>
+
+### TEST-00389 · test_recorder_merge.py
+
+direkt · [`test_recorder_cannot_extend_co2_sample_into_a_ventilation_trend`](../../../tests/test_recorder_merge.py#L204)
+
+Eine einzeln gemessene CO₂-Konzentration von 1400 ppm bleibt aktuell sichtbar, erzeugt ohne weitere Rohpunkte keinen Lüftungstrend.
+
+Prüfbezug · [REQ-PLN-0002](gesamt.md#REQ-PLN-0002)
+
+Verwandt · [TEST-00353](nachweismatrix.md#TEST-00353) · [TEST-00415](nachweismatrix.md#TEST-00415)
+
+<a id="TEST-00390"></a>
+
+### TEST-00390 · test_recorder_merge.py
+
+direkt · [`test_recorder_restores_contact_during_a_journal_capture_gap`](../../../tests/test_recorder_merge.py#L215)
+
+Recorder belegt während einer Journalpause den Kontaktzustand und seine Änderung auch über Journalwiederanlauf. Ein echter Ausfall innerhalb der Pause bleibt unbekannt.
+
+Prüfbezug · [DAT-02](gesamt.md#DAT-02)
+
+Verwandt · [TEST-00391](nachweismatrix.md#TEST-00391)
+
+<a id="TEST-00391"></a>
+
+### TEST-00391 · test_recorder_merge.py
+
+thematisch · [`test_recorder_contact_cannot_supply_the_live_opening_baseline`](../../../tests/test_recorder_merge.py#L235)
+
+Recorder-Kontakt allein gilt nicht als Live-Ausgangswert für die Öffnungswertung. Die spätere zulässig belegte 3-h-Öffnung wird dennoch positiv abgerechnet.
+
+Prüfbezug · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001)
+
+Verwandt · [TEST-00382](nachweismatrix.md#TEST-00382) · [TEST-00390](nachweismatrix.md#TEST-00390) · [TEST-00393](nachweismatrix.md#TEST-00393)
+
+<a id="TEST-00392"></a>
+
+### TEST-00392 · test_recorder_merge.py
+
+direkt · [`test_recorder_power_cannot_contribute_after_its_maximum_age`](../../../tests/test_recorder_merge.py#L252)
+
+Die Leistung von 2000 W gilt nur im nachgewiesenen frischen Intervall und liefert nach der zulässigen Höchstzeit kein Stundenmittel.
+
+Prüfbezug · [DAT-03](gesamt.md#DAT-03) · [ENE-03](gesamt.md#ENE-03)
+
+Verwandt · [TEST-00409](nachweismatrix.md#TEST-00409)
+
+<a id="TEST-00393"></a>
+
+### TEST-00393 · test_recorder_merge.py
+
+direkt · [`test_missing_contact_prevents_negative_outcome_but_allows_proven_opening`](../../../tests/test_recorder_merge.py#L263)
+
+Bei Kontaktlücke bleiben beide Prognosen reduziert. Der Istvergleich kann eine positiv belegte Öffnung melden, ohne aus der Lücke ein negatives Ergebnis zu erfinden.
+
+Prüfbezug · [DAT-02](gesamt.md#DAT-02)
+
+Verwandt · [TEST-00384](nachweismatrix.md#TEST-00384) · [TEST-00391](nachweismatrix.md#TEST-00391)
+
+<a id="TEST-00394"></a>
+
+### TEST-00394 · test_room_forecast.py
+
+direkt · [`test_forecast_saves_once_and_pairs_exact_target_hour_after_restart`](../../../tests/test_room_forecast.py#L64)
+
+Die 1- und 3-h-Ziele werden zur einmaligen Ausgabe mit 22,4 und 21,5 °C gespeichert. Nach Neustart wird der genaue Zielstundenschnitt einmal abgerechnet, fehlende spätere Istwerte bleiben leer.
+
+Prüfbezug · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003)
+
+Verwandt · [TEST-00395](nachweismatrix.md#TEST-00395) · [TEST-00398](nachweismatrix.md#TEST-00398) · [TEST-00400](nachweismatrix.md#TEST-00400) · [TEST-00401](nachweismatrix.md#TEST-00401)
+
+<a id="TEST-00395"></a>
+
+### TEST-00395 · test_room_forecast.py
+
+direkt · [`test_downtime_or_unknown_missing_hour_never_creates_backdated_forecast`](../../../tests/test_room_forecast.py#L92)
+
+Eine verpasste Ausgabe oder eine nicht abgedeckte Stunde erzeugt bei späterem Abruf keine rückwirkend datierte Prognose.
+
+Prüfbezug · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003)
+
+Verwandt · [TEST-00394](nachweismatrix.md#TEST-00394) · [TEST-00398](nachweismatrix.md#TEST-00398)
+
+<a id="TEST-00396"></a>
+
+### TEST-00396 · test_room_forecast.py
+
+thematisch · [`test_joint_heat_does_not_multiply_separate_hour_means`](../../../tests/test_room_forecast.py#L101)
+
+Getrennte Stundenmittel von Pumpenleistung und Ventilfreigabe ergeben keinen gemeinsamen Wärmeeintrag. Der berechnete Prognosewert berücksichtigt nur die kurze tatsächlich überlappende Zeit.
+
+Prüfbezug · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001)
+
+Verwandt · [TEST-00407](nachweismatrix.md#TEST-00407)
+
+<a id="TEST-00397"></a>
+
+### TEST-00397 · test_room_forecast.py
+
+direkt · [`test_profile_rejects_nonfinite_coefficients_and_wrong_roles`](../../../tests/test_room_forecast.py#L113)
+
+Das Prognoseprofil weist nicht endliche Modellkoeffizienten und Bindungen mit inkompatiblen Signalrollen ab.
+
+Prüfbezug · [DEF-05](gesamt.md#DEF-05)
+
+Verwandt · [TEST-00399](nachweismatrix.md#TEST-00399)
+
+<a id="TEST-00398"></a>
+
+### TEST-00398 · test_room_forecast.py
+
+direkt · [`test_expired_during_calculation_cannot_be_published`](../../../tests/test_room_forecast.py#L126)
+
+Ist das Ausgabefenster während der Berechnung abgelaufen, wird keine Prognosezeile gespeichert.
+
+Prüfbezug · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003)
+
+Verwandt · [TEST-00394](nachweismatrix.md#TEST-00394) · [TEST-00395](nachweismatrix.md#TEST-00395)
+
+<a id="TEST-00399"></a>
+
+### TEST-00399 · test_room_forecast.py
+
+direkt · [`test_profile_pins_signal_across_entity_rename_and_rejects_rebinding`](../../../tests/test_room_forecast.py#L133)
+
+Die Prognose behält nach Entitätsumbenennung die eingefrorene Signal-ID und denselben Temperaturwert. Eine mehrdeutige Neubindung wird abgelehnt.
+
+Prüfbezug · [REQ-SYS-0104](gesamt.md#REQ-SYS-0104) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003)
+
+Verwandt · [TEST-00386](nachweismatrix.md#TEST-00386) · [TEST-00397](nachweismatrix.md#TEST-00397)
+
+<a id="TEST-00400"></a>
+
+### TEST-00400 · test_room_forecast.py
+
+direkt · [`test_late_recovery_preserves_a_known_hour_mean`](../../../tests/test_room_forecast.py#L154)
+
+Ein bereits belegtes Zielstundenmittel von 23 °C bleibt bei verspäteter Wiederkehr erhalten. Die andere Zielstunde wird als abgerechnet ohne Istwert ausgewiesen.
+
+Prüfbezug · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003)
+
+Verwandt · [TEST-00394](nachweismatrix.md#TEST-00394)
+
+<a id="TEST-00401"></a>
+
+### TEST-00401 · test_room_thermal.py
+
+direkt · [`test_frozen_horizons_and_pinned_outcomes`](../../../tests/test_room_thermal.py#L74)
+
+Beide Horizonte erhalten dieselbe eingefrorene Revision und Messidentität. Nach Zielstunde ergänzen sich nur Istwerte und Status. CO₂-Schwelle und Lüftungsverlust ergeben 302,4 Wh bedingt und 151,2 Wh erwartet.
+
+Prüfbezug · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-PLN-0002](gesamt.md#REQ-PLN-0002) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [REQ-PLN-0004](gesamt.md#REQ-PLN-0004)
+
+Verwandt · [TEST-00394](nachweismatrix.md#TEST-00394) · [TEST-00402](nachweismatrix.md#TEST-00402) · [TEST-00410](nachweismatrix.md#TEST-00410) · [TEST-00513](nachweismatrix.md#TEST-00513)
+
+<a id="TEST-00402"></a>
+
+### TEST-00402 · test_room_thermal.py
+
+direkt · [`test_migration_of_legacy_ledger`](../../../tests/test_room_thermal.py#L106)
+
+Die Migration des älteren Prognoseledgers erhält sämtliche Zeilen und erfindet kein Öffnungsergebnis für alte Ausgaben.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00401](nachweismatrix.md#TEST-00401) · [TEST-00513](nachweismatrix.md#TEST-00513)
+
+<a id="TEST-00403"></a>
+
+### TEST-00403 · test_room_thermal.py
+
+direkt · [`test_co2_samples_after_gap_and_contact`](../../../tests/test_room_thermal.py#L121)
+
+Nach einer Lücke reicht der aktuelle CO₂-Wert von 1400 ppm nicht für die 3-h-Schätzung. Nach bestätigter Lüftung gilt der frühere CO₂-Wert nicht mehr als aktueller Erholungswert.
+
+Prüfbezug · [REQ-PLN-0002](gesamt.md#REQ-PLN-0002)
+
+Verwandt · [TEST-00413](nachweismatrix.md#TEST-00413) · [TEST-00415](nachweismatrix.md#TEST-00415)
+
+<a id="TEST-00404"></a>
+
+### TEST-00404 · test_room_thermal.py
+
+direkt · [`test_optional_source_failure_keeps_forecast_and_pin`](../../../tests/test_room_thermal.py#L134)
+
+Fehlende optionale Quellen bewahren beide Temperaturprognosen mit dokumentierten Ersatz- und Qualitätsgründen. Ohne CO₂ fehlt der erwartete Lüftungsverlust und eine fehlende Pflichtbindung wird abgelehnt.
+
+Prüfbezug · [RUN-05](gesamt.md#RUN-05) · [DEF-04](gesamt.md#DEF-04)
+
+<a id="TEST-00405"></a>
+
+### TEST-00405 · test_room_thermal.py
+
+thematisch · [`test_quiet_is_parallel_only`](../../../tests/test_room_thermal.py#L156)
+
+Der Ruhevergleich bleibt bei laufender Heizung ohne zulässigen eigenen Ruhefall leer.
+
+Prüfbezug · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001)
+
+Verwandt · [TEST-00406](nachweismatrix.md#TEST-00406)
+
+<a id="TEST-00406"></a>
+
+### TEST-00406 · test_room_thermal.py
+
+thematisch · [`test_passive_quiet_companion`](../../../tests/test_room_thermal.py#L165)
+
+Im Leerlauf erscheint der passive Vergleich von 20 °C parallel zur abweichenden aktiven Modellprognose.
+
+Prüfbezug · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001)
+
+Verwandt · [TEST-00405](nachweismatrix.md#TEST-00405)
+
+<a id="TEST-00407"></a>
+
+### TEST-00407 · test_room_thermal.py
+
+direkt · [`test_fractional_pump_shared_valves_and_settling`](../../../tests/test_room_thermal.py#L177)
+
+Teilpumpenlauf und gemeinsame Ventilanteile ergeben den erwarteten thermischen Eintrag aus Durchfluss und Spreizung. Die Nachwärmefolge enthält zwölf Schritte und gewichtet den geprüften Stützpunkt mit 0,5.
+
+Prüfbezug · [PMP-04](gesamt.md#PMP-04)
+
+Verwandt · [TEST-00396](nachweismatrix.md#TEST-00396)
+
+<a id="TEST-00408"></a>
+
+### TEST-00408 · test_room_thermal.py
+
+direkt · [`test_percent_window_contact_and_bounds`](../../../tests/test_room_thermal.py#L188)
+
+Ein geeigneter prozentualer Fensterwert wird als offen erkannt. Ungeeignete Angaben bleiben unbekannt und ein fehlerhaftes Profil wird abgelehnt.
+
+Prüfbezug · [DAT-02](gesamt.md#DAT-02)
+
+<a id="TEST-00409"></a>
+
+### TEST-00409 · test_room_thermal.py
+
+direkt · [`test_optional_power_preserves_unit_conflicts_and_converts_uniform_kw`](../../../tests/test_room_thermal.py#L203)
+
+Durchgehend in kW gemessene Leistung ergibt umgerechnet 300 W. Einheitenwechsel und unvollständiges Messintervall liefern keinen Mittelwert.
+
+Prüfbezug · [REQ-DAT-0102](gesamt.md#REQ-DAT-0102)
+
+Verwandt · [TEST-00392](nachweismatrix.md#TEST-00392)
+
+<a id="TEST-00410"></a>
+
+### TEST-00410 · test_room_ventilation.py
+
+direkt · [`test_current_threshold_uses_heat_capacity_and_probability_independently`](../../../tests/test_room_ventilation.py#L37)
+
+Erreichte CO₂-Schwelle ist sofort fällig. Bedingter Wärmeverlust folgt Luftwärmekapazität, Volumen und Temperaturdifferenz. Erwartungswert und Grenzen berücksichtigen die Öffnungswahrscheinlichkeit separat.
+
+Prüfbezug · [REQ-PLN-0002](gesamt.md#REQ-PLN-0002) · [REQ-PLN-0004](gesamt.md#REQ-PLN-0004) · [ANT-04](gesamt.md#ANT-04)
+
+Verwandt · [TEST-00401](nachweismatrix.md#TEST-00401) · [TEST-00411](nachweismatrix.md#TEST-00411) · [TEST-00416](nachweismatrix.md#TEST-00416)
+
+<a id="TEST-00411"></a>
+
+### TEST-00411 · test_room_ventilation.py
+
+direkt · [`test_supported_horizons_and_distinct_pooled_opening_source`](../../../tests/test_room_ventilation.py#L52)
+
+Der 1-h-Horizont bleibt unter der Schwelle, der 3-h-Horizont erwartet sie nach zwei Stunden. Zonenschätzung und gepoolte Öffnungswahrscheinlichkeit werden getrennt bezeichnet.
+
+Prüfbezug · [REQ-PLN-0002](gesamt.md#REQ-PLN-0002)
+
+Verwandt · [TEST-00410](nachweismatrix.md#TEST-00410) · [TEST-00412](nachweismatrix.md#TEST-00412) · [TEST-00414](nachweismatrix.md#TEST-00414)
+
+<a id="TEST-00412"></a>
+
+### TEST-00412 · test_room_ventilation.py
+
+direkt · [`test_reversal_and_single_spike_do_not_project_crossing`](../../../tests/test_room_ventilation.py#L62)
+
+Eine Trendwende und ein einzelner CO₂-Ausreißer ergeben keinen erwarteten Schwellenübertritt. Zwei zu weit auseinanderliegende Messpunkte lassen den Status unbestimmt.
+
+Prüfbezug · [REQ-PLN-0002](gesamt.md#REQ-PLN-0002)
+
+Verwandt · [TEST-00411](nachweismatrix.md#TEST-00411) · [TEST-00415](nachweismatrix.md#TEST-00415)
+
+<a id="TEST-00413"></a>
+
+### TEST-00413 · test_room_ventilation.py
+
+direkt · [`test_point_in_time_staleness_and_window_state`](../../../tests/test_room_ventilation.py#L68)
+
+Spätere und veraltete CO₂-Messungen werden ausgeschlossen. Eine frische Schwellenüberschreitung gilt nur bei nachweislich geschlossenem Fenster als fällig.
+
+Prüfbezug · [REQ-PLN-0002](gesamt.md#REQ-PLN-0002)
+
+Verwandt · [TEST-00403](nachweismatrix.md#TEST-00403) · [TEST-00414](nachweismatrix.md#TEST-00414)
+
+<a id="TEST-00414"></a>
+
+### TEST-00414 · test_room_ventilation.py
+
+direkt · [`test_latest_measurement_time_drives_threshold_without_backdating`](../../../tests/test_room_ventilation.py#L78)
+
+Die Schwellenprojektion rechnet ab der jüngsten Messzeit. Ein rechnerisch bereits vergangener erwarteter Übertritt wird auf den Ausgabezeitpunkt begrenzt.
+
+Prüfbezug · [REQ-PLN-0002](gesamt.md#REQ-PLN-0002)
+
+Verwandt · [TEST-00411](nachweismatrix.md#TEST-00411) · [TEST-00413](nachweismatrix.md#TEST-00413)
+
+<a id="TEST-00415"></a>
+
+### TEST-00415 · test_room_ventilation.py
+
+direkt · [`test_growth_does_not_span_a_long_gap_in_raw_reports`](../../../tests/test_room_ventilation.py#L88)
+
+Eine lange Unterbrechung der Rohmeldungen sperrt die Trendschätzung. Eine ausreichend dichte steigende Folge kann den Übertritt prognostizieren.
+
+Prüfbezug · [REQ-PLN-0002](gesamt.md#REQ-PLN-0002)
+
+Verwandt · [TEST-00389](nachweismatrix.md#TEST-00389) · [TEST-00403](nachweismatrix.md#TEST-00403) · [TEST-00412](nachweismatrix.md#TEST-00412)
+
+<a id="TEST-00416"></a>
+
+### TEST-00416 · test_room_ventilation.py
+
+direkt · [`test_missing_or_warm_weather_keeps_need_available`](../../../tests/test_room_ventilation.py#L93)
+
+Fehlendes Wetter oder Volumen sperrt nur die Verlustzahl, während der CO₂-Bedarf erkennbar bleibt. Warme Außenluft ergibt null erwarteten Lüftungswärmeverlust.
+
+Prüfbezug · [REQ-PLN-0002](gesamt.md#REQ-PLN-0002) · [REQ-PLN-0004](gesamt.md#REQ-PLN-0004)
+
+Verwandt · [TEST-00410](nachweismatrix.md#TEST-00410)
+
+<a id="TEST-00417"></a>
+
+### TEST-00417 · test_room_ventilation.py
+
+direkt · [`test_bad_fitted_parameters_are_rejected`](../../../tests/test_room_ventilation.py#L102)
+
+Ungültige oder nicht endliche Lüftungsparameter werden bei der Profilvalidierung abgewiesen.
+
+Prüfbezug · [DEF-05](gesamt.md#DEF-05)
+
+Verwandt · [TEST-00418](nachweismatrix.md#TEST-00418)
+
+<a id="TEST-00418"></a>
+
+### TEST-00418 · test_room_ventilation.py
+
+direkt · [`test_empty_fitted_parameters_are_idempotent`](../../../tests/test_room_ventilation.py#L114)
+
+Das leere Lüftungsprofil ist stabil validierbar und kann fälliges Lüften melden, ohne Herkunft, Wahrscheinlichkeit oder Wärmemenge zu erfinden.
+
+Prüfbezug · [REQ-PLN-0002](gesamt.md#REQ-PLN-0002) · [REQ-PLN-0004](gesamt.md#REQ-PLN-0004)
+
+Verwandt · [TEST-00417](nachweismatrix.md#TEST-00417)
+
+<a id="TEST-00419"></a>
+
+### TEST-00419 · test_simulation.py
+
+direkt · [`SimulationTest.test_synthetic_comfort_deadline_and_actuator_order`](../../../tests/test_simulation.py#L29)
+
+Start bei 19,5 °C mit laufender Pumpe und noch geschlossenem Ventil. Nach 900 s endet der Impuls bei offenem Ventil. 180 s später ist es geschlossen und die Temperatur gestiegen. Um 09 Uhr liegt die Temperatur zwischen 19,8 und 20,3 °C.
+
+Prüfbezug · [COM-02](gesamt.md#COM-02) · [PWM-01](gesamt.md#PWM-01) · [PMP-04](gesamt.md#PMP-04) · [REQ-ACT-0102](gesamt.md#REQ-ACT-0102) · [PWM-03](gesamt.md#PWM-03)
+
+Verwandt · [TEST-00426](nachweismatrix.md#TEST-00426)
+
+<a id="TEST-00420"></a>
+
+### TEST-00420 · test_simulation.py
+
+direkt · [`SimulationTest.test_window_close_one_second_before_threshold`](../../../tests/test_simulation.py#L95)
+
+Schließen nach 1199 Sekunden bleibt auch während neu geladener Entprellung Kurzlüftung. Nach Bestätigung beginnt Erholung bei regulär 20 °C.
+
+Prüfbezug · [VNT-01](gesamt.md#VNT-01) · [REQ-COM-0106](gesamt.md#REQ-COM-0106) · [REQ-COM-0107](gesamt.md#REQ-COM-0107) · [REQ-COM-0108](gesamt.md#REQ-COM-0108)
+
+Verwandt · [TEST-00421](nachweismatrix.md#TEST-00421) · [TEST-00422](nachweismatrix.md#TEST-00422)
+
+<a id="TEST-00421"></a>
+
+### TEST-00421 · test_simulation.py
+
+direkt · [`SimulationTest.test_window_close_at_exact_threshold`](../../../tests/test_simulation.py#L98)
+
+Schließen exakt nach 1200 Sekunden löst keine Langlüftung aus und geht erst nach bestätigter entprellter Schließung in Erholung über.
+
+Prüfbezug · [VNT-01](gesamt.md#VNT-01) · [REQ-COM-0106](gesamt.md#REQ-COM-0106) · [REQ-COM-0107](gesamt.md#REQ-COM-0107)
+
+Verwandt · [TEST-00132](nachweismatrix.md#TEST-00132) · [TEST-00420](nachweismatrix.md#TEST-00420) · [TEST-00422](nachweismatrix.md#TEST-00422)
+
+<a id="TEST-00422"></a>
+
+### TEST-00422 · test_simulation.py
+
+direkt · [`SimulationTest.test_window_close_one_second_after_threshold`](../../../tests/test_simulation.py#L101)
+
+Schließen nach 1201 Sekunden bewahrt zunächst Langlüftung mit Band 17,5–18,3 °C. Entprellung hält die Absenkung bis zur Erholung fest, der Nachbar bleibt unverändert.
+
+Prüfbezug · [VNT-01](gesamt.md#VNT-01) · [VNT-04](gesamt.md#VNT-04) · [REQ-COM-0106](gesamt.md#REQ-COM-0106) · [REQ-COM-0107](gesamt.md#REQ-COM-0107)
+
+Verwandt · [TEST-00420](nachweismatrix.md#TEST-00420) · [TEST-00421](nachweismatrix.md#TEST-00421)
+
+<a id="TEST-00423"></a>
+
+### TEST-00423 · test_simulation.py
+
+direkt · [`SimulationTest.test_debounce_reopen_retains_the_original_confirmed_edge`](../../../tests/test_simulation.py#L104)
+
+Eine zu kurze Erstöffnung bleibt unbestätigt. Wiederöffnung während Schließentprellung einer bestätigten Episode behält deren Startflanke und erreicht anschließend Langlüftung.
+
+Prüfbezug · [REQ-COM-0106](gesamt.md#REQ-COM-0106)
+
+Verwandt · [TEST-00134](nachweismatrix.md#TEST-00134)
+
+<a id="TEST-00424"></a>
+
+### TEST-00424 · test_simulation.py
+
+direkt · [`SimulationTest.test_coupled_air_cools_without_heating_boost_and_independent_need_operates`](../../../tests/test_simulation.py#L124)
+
+Ein gekoppelter Nachbar kühlt bei geöffnetem Fenster ohne Zusatzwärme ab, kann aber unabhängig heizen. Nur der Raum mit langer eigener Episode erhält die lokale Absenkung.
+
+Prüfbezug · [VNT-04](gesamt.md#VNT-04) · [REQ-COM-0103](gesamt.md#REQ-COM-0103) · [REQ-COM-0104](gesamt.md#REQ-COM-0104)
+
+Verwandt · [TEST-00138](nachweismatrix.md#TEST-00138) · [TEST-00425](nachweismatrix.md#TEST-00425)
+
+<a id="TEST-00425"></a>
+
+### TEST-00425 · test_simulation.py
+
+direkt · [`SimulationTest.test_short_ventilation_does_not_extend_neighbor_past_its_reference_upper_limit`](../../../tests/test_simulation.py#L146)
+
+Ein Referenzvergleich mit geschlossenem Fenster verhindert verlängertes Nachbarheizen durch Lüftungsabkühlung. Die Pumpe endet am vorgesehenen oberen Zielgrenzschutz.
+
+Prüfbezug · [COM-03](gesamt.md#COM-03) · [REQ-COM-0103](gesamt.md#REQ-COM-0103) · [REQ-COM-0104](gesamt.md#REQ-COM-0104)
+
+Verwandt · [TEST-00424](nachweismatrix.md#TEST-00424)
+
+<a id="TEST-00426"></a>
+
+### TEST-00426 · test_simulation.py
+
+direkt · [`SimulationTest.test_explicit_replay_restores_active_pulse_position_without_duplication`](../../../tests/test_simulation.py#L164)
+
+Explizites Replay stellt die Impulsposition bei 500 s exakt wieder her und ergibt dieselben Zustandsdaten und dieselbe nächste Impulskennung wie der ununterbrochene Lauf.
+
+Prüfbezug · [NFR-08](gesamt.md#NFR-08)
+
+Verwandt · [TEST-00045](nachweismatrix.md#TEST-00045) · [TEST-00419](nachweismatrix.md#TEST-00419) · [TEST-00427](nachweismatrix.md#TEST-00427)
+
+<a id="TEST-00427"></a>
+
+### TEST-00427 · test_simulation.py
+
+direkt · [`SimulationTest.test_restart_stops_an_active_pulse_without_repeating_the_spent_period`](../../../tests/test_simulation.py#L178)
+
+Produktionstypischer Neustart beendet den aktiven Impuls, bewahrt Fensterzeit und Thermik und startet erst im nächsten zulässigen Slot einen neuen Impuls.
+
+Prüfbezug · [RUN-01](gesamt.md#RUN-01) · [REQ-COM-0107](gesamt.md#REQ-COM-0107)
+
+Verwandt · [TEST-00014](nachweismatrix.md#TEST-00014) · [TEST-00015](nachweismatrix.md#TEST-00015) · [TEST-00101](nachweismatrix.md#TEST-00101) · [TEST-00426](nachweismatrix.md#TEST-00426) · [TEST-00474](nachweismatrix.md#TEST-00474)
+
+<a id="TEST-00428"></a>
+
+### TEST-00428 · test_simulation.py
+
+direkt · [`SimulationTest.test_shared_flow_and_results_are_independent_of_tick_size`](../../../tests/test_simulation.py#L201)
+
+Große und kleine virtuelle Zeitschritte ergeben denselben Export. Die zwei gleich kapazitierten Kreise teilen den begrenzten Durchfluss mit je 0,5.
+
+Prüfbezug · [NFR-08](gesamt.md#NFR-08)
+
+<a id="TEST-00429"></a>
+
+### TEST-00429 · test_simulation.py
+
+direkt · [`SimulationTest.test_program_can_be_selected_per_room`](../../../tests/test_simulation.py#L215)
+
+Ein abgesenktes Programm kann nur dem Nachbarraum zugeordnet werden und ändert dessen Ventilbedarf, während der Hauptraum bei 20 °C bleibt.
+
+Prüfbezug · [SCH-01](gesamt.md#SCH-01) · [SCH-06](gesamt.md#SCH-06)
+
+<a id="TEST-00430"></a>
+
+### TEST-00430 · test_simulation.py
+
+direkt · [`SimulationTest.test_target_boundary_and_weekend_in_local_civil_time`](../../../tests/test_simulation.py#L225)
+
+Der Wochenwechsel gilt zur lokalen bürgerlichen Zeit. Das Sonntagsprogramm hebt das Ziel rechtsseitig von 18,5 auf 20 °C und zeigt die Frist mit Sommerzeitversatz.
+
+Prüfbezug · [TIM-01](gesamt.md#TIM-01) · [TIM-02](gesamt.md#TIM-02) · [SCH-04](gesamt.md#SCH-04) · [REQ-COM-0100](gesamt.md#REQ-COM-0100)
+
+Verwandt · [TEST-00049](nachweismatrix.md#TEST-00049)
+
+<a id="TEST-00431"></a>
+
+### TEST-00431 · test_simulation.py
+
+thematisch · [`SimulationTest.test_rejects_malformed_persisted_actuators`](../../../tests/test_simulation.py#L236)
+
+Ein gespeicherter Impuls mit widersprüchlicher Laufzeit wird als fehlerhaft abgewiesen.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00432](nachweismatrix.md#TEST-00432) · [TEST-00433](nachweismatrix.md#TEST-00433) · [TEST-00434](nachweismatrix.md#TEST-00434) · [TEST-00435](nachweismatrix.md#TEST-00435)
+
+<a id="TEST-00432"></a>
+
+### TEST-00432 · test_simulation.py
+
+thematisch · [`SimulationTest.test_rejects_null_persisted_state`](../../../tests/test_simulation.py#L242)
+
+Ein nullwertiger Simulationsexport wird beim Wiederherstellen abgelehnt.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00431](nachweismatrix.md#TEST-00431)
+
+<a id="TEST-00433"></a>
+
+### TEST-00433 · test_simulation.py
+
+thematisch · [`SimulationTest.test_rejects_empty_persisted_state`](../../../tests/test_simulation.py#L246)
+
+Ein leeres Speicherobjekt wird nicht als gültiger Simulationszustand geladen.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00431](nachweismatrix.md#TEST-00431)
+
+<a id="TEST-00434"></a>
+
+### TEST-00434 · test_simulation.py
+
+thematisch · [`SimulationTest.test_rejects_boolean_persisted_state_version`](../../../tests/test_simulation.py#L250)
+
+Ein boolescher Wert wird nicht als gültige numerische Speicherversion akzeptiert.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00431](nachweismatrix.md#TEST-00431)
+
+<a id="TEST-00435"></a>
+
+### TEST-00435 · test_simulation.py
+
+thematisch · [`SimulationTest.test_rejects_future_persisted_state_version`](../../../tests/test_simulation.py#L254)
+
+Eine höhere unbekannte Speicherversion wird beim Wiederherstellen abgewiesen.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00431](nachweismatrix.md#TEST-00431)
+
+<a id="TEST-00448"></a>
+
+### TEST-00448 · test_p0_hydraulics.py
+
+direkt · [`test_act03_leased_37_percent_produces_only_binary_adapter_edges`](../../../tests/test_p0_hydraulics.py#L75)
+
+Ein übergebener Soll-DutyCycle von 37 % erzeugt bei der Standardperiode 1800 s und bei 1500 s exakt zwei binäre Pumpenflanken mit 666 s beziehungsweise 555 s Laufzeit.
+
+Prüfbezug · [ACT-03](gesamt.md#ACT-03)
+
+Verwandt · [TEST-00096](nachweismatrix.md#TEST-00096)
+
+<a id="TEST-00449"></a>
+
+### TEST-00449 · test_p0_hydraulics.py
+
+direkt · [`test_act03_period_update_waits_for_confirmed_stop_and_old_minimum_pause`](../../../tests/test_p0_hydraulics.py#L100)
+
+Die interne Periodenänderung von 120 s auf 90 s wartet bis zum elektrisch bestätigten Stopp an der Periodengrenze und hält die alten Mindestzeiten vor Wiederanlauf ein.
+
+Prüfbezug · [ACT-03](gesamt.md#ACT-03)
+
+Verwandt · [TEST-00105](nachweismatrix.md#TEST-00105) · [TEST-00450](nachweismatrix.md#TEST-00450)
+
+<a id="TEST-00450"></a>
+
+### TEST-00450 · test_p0_hydraulics.py
+
+direkt · [`test_act03_rejects_periods_incompatible_with_minimum_times`](../../../tests/test_p0_hydraulics.py#L127)
+
+Ungültige Sekundenwerte und zu kurze Perioden werden abgewiesen. Eine Periode genau in Höhe der Summe der Mindestzeiten ist zulässig.
+
+Prüfbezug · [ACT-03](gesamt.md#ACT-03)
+
+Verwandt · [TEST-00449](nachweismatrix.md#TEST-00449)
+
+<a id="TEST-00451"></a>
+
+### TEST-00451 · test_p0_hydraulics.py
+
+direkt · [`test_act07_virtual_installation_round_trips_supported_editable_profile_fields`](../../../tests/test_p0_hydraulics.py#L134)
+
+Ventiltotzeiten, Zeitkonstanten, Polarität, Mindesthaltezeit und Unsicherheit sowie Pumpenlatenz und Mindestzeiten sind im virtuellen Anlagenprofil konfigurierbar und nach Wiederherstellung lesbar.
+
+Prüfbezug · [ACT-07](gesamt.md#ACT-07)
+
+Verwandt · [TEST-00452](nachweismatrix.md#TEST-00452) · [TEST-00489](nachweismatrix.md#TEST-00489)
+
+<a id="TEST-00452"></a>
+
+### TEST-00452 · test_p0_hydraulics.py
+
+direkt · [`test_act07_missing_model_times_are_marked_and_used_without_blocking_start`](../../../tests/test_p0_hydraulics.py#L159)
+
+Vier fehlende Ventilmodellzeiten bleiben als Ersatzwerte gekennzeichnet. Die virtuelle Pumpe ist startfähig und die Ventilöffnung folgt den modellierten Ersatzzahlen.
+
+Prüfbezug · [ACT-07](gesamt.md#ACT-07)
+
+Verwandt · [TEST-00451](nachweismatrix.md#TEST-00451)
+
+<a id="TEST-00453"></a>
+
+### TEST-00453 · test_p0_hydraulics.py
+
+direkt · [`test_act07_nonreplaceable_pump_limits_block_virtual_commands`](../../../tests/test_p0_hydraulics.py#L175)
+
+Ein fehlendes Watchdog-Limit oder eine die qualifizierte Grenze überschreitende Pumpenlatenz verhindert virtuelle Aktorbefehle mit jeweiliger Diagnose.
+
+Prüfbezug · [ACT-07](gesamt.md#ACT-07)
+
+Verwandt · [TEST-00489](nachweismatrix.md#TEST-00489)
+
+<a id="TEST-00454"></a>
+
+### TEST-00454 · test_p0_hydraulics.py
+
+direkt · [`test_act07_unqualified_valve_blocks_pulse_even_when_zero_flow_is_allowed`](../../../tests/test_p0_hydraulics.py#L189)
+
+Fehlende Qualifikation des Ventilbefehls blockiert den Pumpenstart auch bei erlaubtem Nullförderbetrieb.
+
+Prüfbezug · [ACT-07](gesamt.md#ACT-07)
+
+<a id="TEST-00455"></a>
+
+### TEST-00455 · test_p0_hydraulics.py
+
+direkt · [`test_pwm03_zero_command_preserves_close_delay_and_exponential_decay`](../../../tests/test_p0_hydraulics.py#L201)
+
+Bei beiden Durchflussprofilen bleibt nach logischem Schließbefehl zunächst die Öffnung erhalten und fällt erst nach der Totzeit exponentiell ab.
+
+Prüfbezug · [PWM-03](gesamt.md#PWM-03)
+
+Verwandt · [TEST-00456](nachweismatrix.md#TEST-00456)
+
+<a id="TEST-00456"></a>
+
+### TEST-00456 · test_p0_hydraulics.py
+
+direkt · [`test_pwm03_last_path_waits_for_pump_off_only_when_profile_requires_it`](../../../tests/test_p0_hydraulics.py#L221)
+
+Bei gefordertem Durchfluss bleibt der letzte Weg bis zum bestätigten Pumpenstopp offen. Mit Nullförderfreigabe darf die wirksame Ventilkapazität bereits vorher auf null fallen.
+
+Prüfbezug · [PWM-03](gesamt.md#PWM-03)
+
+Verwandt · [TEST-00455](nachweismatrix.md#TEST-00455)
+
+<a id="TEST-00457"></a>
+
+### TEST-00457 · test_p0_hydraulics.py
+
+direkt · [`test_pwm03_excludes_residual_flow_into_deselected_room`](../../../tests/test_p0_hydraulics.py#L250)
+
+Beide Profile halten den neuen Heizimpuls zurück, solange der abgewählte Kreis noch Restkapazität hat. Beim anschließenden Impuls erhält allein der neue Kreis synthetischen Durchfluss.
+
+Prüfbezug · [PWM-03](gesamt.md#PWM-03)
+
+Verwandt · [TEST-00482](nachweismatrix.md#TEST-00482)
+
+<a id="TEST-00458"></a>
+
+### TEST-00458 · test_p0_hydraulics.py
+
+direkt · [`test_hyd01_bypass_allows_start_without_any_qualified_valve_capacity`](../../../tests/test_p0_hydraulics.py#L272)
+
+Ein ausreichend dimensionierter Bypass ermöglicht den virtuellen Start bei weiterhin geschlossenem, hydraulisch nicht qualifiziertem Ventil und ohne Nullförderfreigabe.
+
+Prüfbezug · [HYD-01](gesamt.md#HYD-01)
+
+Verwandt · [TEST-00490](nachweismatrix.md#TEST-00490) · [TEST-00496](nachweismatrix.md#TEST-00496)
+
+<a id="TEST-00459"></a>
+
+### TEST-00459 · test_p0_hydraulics.py
+
+direkt · [`test_hyd01_two_individually_insufficient_qualified_circuits_must_open_together`](../../../tests/test_p0_hydraulics.py#L282)
+
+Zwei einzeln nicht ausreichende qualifizierte Kreise erlauben den gemeinsamen Start erst bei ausreichender Summe ihrer konservativen Kapazitätsgrenzen.
+
+Prüfbezug · [HYD-01](gesamt.md#HYD-01)
+
+Verwandt · [TEST-00490](nachweismatrix.md#TEST-00490)
+
+<a id="TEST-00460"></a>
+
+### TEST-00460 · test_p0_hydraulics.py
+
+direkt · [`test_hyd01_unqualified_valve_and_subthreshold_bypass_cannot_start`](../../../tests/test_p0_hydraulics.py#L303)
+
+Ein unqualifizierter Kreis mit hoher nomineller Kapazität und ein zu kleiner Bypass erlauben in mehreren Perioden keinen Pumpenstart.
+
+Prüfbezug · [HYD-01](gesamt.md#HYD-01)
+
+Verwandt · [TEST-00490](nachweismatrix.md#TEST-00490) · [TEST-00491](nachweismatrix.md#TEST-00491) · [TEST-00492](nachweismatrix.md#TEST-00492) · [TEST-00495](nachweismatrix.md#TEST-00495) · [TEST-00497](nachweismatrix.md#TEST-00497)
+
+<a id="TEST-00461"></a>
+
+### TEST-00461 · test_p0_hydraulics.py
+
+direkt · [`test_hyd02_new_group_plan_cannot_change_active_impulse_but_opening_evolves`](../../../tests/test_p0_hydraulics.py#L316)
+
+Ein akzeptierter Nachfolgeplan ändert die Gruppe im aktiven Impuls nicht. Das Ventil bewegt sich währenddessen weiter und die neue Gruppe folgt ab der nächsten Periode.
+
+Prüfbezug · [HYD-02](gesamt.md#HYD-02)
+
+Verwandt · [TEST-00118](nachweismatrix.md#TEST-00118)
+
+<a id="TEST-00462"></a>
+
+### TEST-00462 · test_p0_hydraulics.py
+
+direkt · [`test_pmp02_unset_approval_waits_until_qualified_flow_is_available`](../../../tests/test_p0_hydraulics.py#L344)
+
+Bei standardmäßig verweigerter Nullförderfreigabe wartet der Start bis zur ausreichenden konservativen Kapazität des qualifizierten Durchflusswegs.
+
+Prüfbezug · [PMP-02](gesamt.md#PMP-02)
+
+<a id="TEST-00463"></a>
+
+### TEST-00463 · test_p0_hydraulics.py
+
+direkt · [`test_pmp02_explicit_approval_allows_start_without_optional_limit`](../../../tests/test_p0_hydraulics.py#L357)
+
+Mit ausdrücklicher Freigabe und ohne optionales Nullförderlimit startet die virtuelle Pumpe vor jeglicher Ventilöffnung und durchläuft die angeforderte Laufzeit ohne modellierten Heizkreisfluss.
+
+Prüfbezug · [PMP-02](gesamt.md#PMP-02)
+
+<a id="TEST-00464"></a>
+
+### TEST-00464 · test_p0_hydraulics.py
+
+direkt · [`test_pmp02_optional_limit_caps_electrically_realized_zero_flow`](../../../tests/test_p0_hydraulics.py#L374)
+
+Mit und ohne elektrische Aktorverzögerung begrenzt das optionale Limit den realisierten Nullförderbetrieb auf zwölf Sekunden. Die Abschaltung ist elektrisch bestätigt.
+
+Prüfbezug · [PMP-02](gesamt.md#PMP-02)
+
+Verwandt · [TEST-00110](nachweismatrix.md#TEST-00110)
+
+<a id="TEST-00465"></a>
+
+### TEST-00465 · test_p0_hydraulics.py
+
+direkt · [`test_pmp02_shorter_zero_flow_limit_keeps_pump_off_until_flow_is_ready`](../../../tests/test_p0_hydraulics.py#L396)
+
+Ein Nullförderlimit, das kürzer als die Mindestlaufzeit ist, erzwingt vor dem Start einen hinreichenden Durchflussweg.
+
+Prüfbezug · [PMP-02](gesamt.md#PMP-02)
+
+<a id="TEST-00466"></a>
+
+### TEST-00466 · test_p0_hydraulics.py
+
+direkt · [`test_act07_valve_dwell_delays_normal_close_without_prolonging_pump_runtime`](../../../tests/test_p0_hydraulics.py#L411)
+
+Die konfigurierte Mindesthaltezeit verschiebt den normalen Ventilschließbefehl, ohne die Laufzeit des Pumpenimpulses zu verlängern.
+
+Prüfbezug · [ACT-07](gesamt.md#ACT-07)
+
+<a id="TEST-00467"></a>
+
+### TEST-00467 · test_p0_hydraulics.py
+
+direkt · [`test_hyd01_opening_estimate_is_insufficient_without_current_valve_ack`](../../../tests/test_p0_hydraulics.py#L424)
+
+Ausreichende geschätzte Kapazität ohne aktuelle Ventilquittung gibt den Durchflussweg nicht frei. Die Quittung erlaubt den Start.
+
+Prüfbezug · [HYD-01](gesamt.md#HYD-01)
+
+Verwandt · [TEST-00126](nachweismatrix.md#TEST-00126) · [TEST-00491](nachweismatrix.md#TEST-00491)
+
+<a id="TEST-00468"></a>
+
+### TEST-00468 · test_p0_hydraulics.py
+
+direkt · [`test_pmp02_virtual_plant_presets_keep_distinct_approval_after_restore`](../../../tests/test_p0_hydraulics.py#L441)
+
+Virtuelle Anlagenprofile mit und ohne Nullförderfreigabe behalten jeweils ihre explizite Eigenschaft im Konfigurationsstand und im Qualifikationsbeleg nach Wiederherstellung.
+
+Prüfbezug · [PMP-02](gesamt.md#PMP-02)
+
+<a id="TEST-00469"></a>
+
+### TEST-00469 · test_p0_hydraulics.py
+
+direkt · [`test_pmp02_timely_verified_flow_clears_the_zero_flow_deadline`](../../../tests/test_p0_hydraulics.py#L458)
+
+Rechtzeitig bestätigter Durchfluss beendet die Nullförderphase. Der Impuls läuft über die Nullförderfrist hinaus bis zum regulären Ende.
+
+Prüfbezug · [PMP-02](gesamt.md#PMP-02)
+
+<a id="TEST-00470"></a>
+
+### TEST-00470 · test_p0_safety.py
+
+direkt · [`test_safe01_missing_proof_blocks_activation_from_observe`](../../../tests/test_p0_safety.py#L21)
+
+Wird in OBSERVE je einer von sieben virtuellen Pflichtnachweisen entzogen, blockiert die Verriegelung den Wechsel in einen wärmefreigebenden Zustand. Die Nachweislücke bleibt bestehen und es wird kein Aktorbefehl angefordert.
+
+Prüfbezug · [SAFE-01](gesamt.md#SAFE-01)
+
+Verwandt · [TEST-00149](nachweismatrix.md#TEST-00149) · [TEST-00151](nachweismatrix.md#TEST-00151)
+
+<a id="TEST-00471"></a>
+
+### TEST-00471 · test_p0_safety.py
+
+direkt · [`test_safe07_unconfirmed_stop_reports_failure_in_both_profiles`](../../../tests/test_p0_safety.py#L46)
+
+Ohne vorherige Störung meldet die fehlende Pumpen-Aus-Rückmeldung in beiden Profilen pump_off_unconfirmed. Bei einer vorausgehenden Sperre bleiben der ursprüngliche Grund und der gescheiterte Aus-Auftrag erkennbar. Der durchflusspflichtige Weg bleibt bis zum bestätigten Stopp offen. Nach Klärung ist ein Abgleich möglich.
+
+Prüfbezug · [SAFE-07](gesamt.md#SAFE-07)
+
+Verwandt · [TEST-00084](nachweismatrix.md#TEST-00084) · [TEST-00102](nachweismatrix.md#TEST-00102) · [TEST-00112](nachweismatrix.md#TEST-00112) · [TEST-00494](nachweismatrix.md#TEST-00494) · [TEST-00503](nachweismatrix.md#TEST-00503)
+
+<a id="TEST-00472"></a>
+
+### TEST-00472 · test_p0_safety.py
+
+direkt · [`test_safe08_virtual_watchdog_trips_at_configured_deadline`](../../../tests/test_p0_safety.py#L86)
+
+Der unabhängige virtuelle Cut-out greift nach dem letzten Takt exakt zur definierten Frist ohne neuen Softwarebefehl. Unmittelbar vor Fristablauf läuft die virtuelle Pumpe noch.
+
+Prüfbezug · [SAFE-08](gesamt.md#SAFE-08)
+
+Verwandt · [TEST-00111](nachweismatrix.md#TEST-00111) · [TEST-00298](nachweismatrix.md#TEST-00298)
+
+<a id="TEST-00473"></a>
+
+### TEST-00473 · test_p0_safety.py
+
+direkt · [`test_safe08_persisted_timeout_without_qualified_cutout_cannot_write`](../../../tests/test_p0_safety.py#L105)
+
+Eine konfigurierte Frist allein reicht ohne qualifizierten virtuellen Cut-out weder für die Qualifikation noch für Aktoraufträge bei regelmäßigen Steuerzyklen.
+
+Prüfbezug · [SAFE-08](gesamt.md#SAFE-08)
+
+Verwandt · [TEST-00124](nachweismatrix.md#TEST-00124) · [TEST-00111](nachweismatrix.md#TEST-00111)
+
+<a id="TEST-00474"></a>
+
+### TEST-00474 · test_p0_safety.py
+
+direkt · [`test_run01_expired_active_plan_cannot_resume_after_restart`](../../../tests/test_p0_safety.py#L117)
+
+Wiederherstellung nach Ablauf der Annahmefrist und der Ausführungsfrist stoppt den Altimpuls und verwirft den Plan. Nach Abgleich und aktueller Freigabe erfordert CONTROL einen neuen Plan. FALLBACK darf mit lokaler Anforderung ohne Plan neu beginnen.
+
+Prüfbezug · [RUN-01](gesamt.md#RUN-01)
+
+Verwandt · [TEST-00101](nachweismatrix.md#TEST-00101) · [TEST-00427](nachweismatrix.md#TEST-00427) · [TEST-00493](nachweismatrix.md#TEST-00493) · [TEST-00494](nachweismatrix.md#TEST-00494)
+
+<a id="TEST-00475"></a>
+
+### TEST-00475 · test_p0_safety.py
+
+direkt · [`test_fault_transition_and_stationary_query_keep_evidence_through_reconnect`](../../../tests/test_p0_safety.py#L164)
+
+Im unveränderten virtuellen CONTROL bleiben Grund, Übergangszeit und Gruppe aus dem Plan lesbar. Bei fehlender Pumpen-Aus-Rückmeldung führt das FAULT-Journal die betroffene Gruppe. Rückkehr der Rückmeldung und Freigabe der Auslöseursache lassen die Verriegelung bis zum protokollierten Abgleich bestehen.
+
+Prüfbezug · [REQ-SAFE-0102](gesamt.md#REQ-SAFE-0102)
+
+Verwandt · [TEST-00081](nachweismatrix.md#TEST-00081) · [TEST-00129](nachweismatrix.md#TEST-00129) · [TEST-00149](nachweismatrix.md#TEST-00149) · [TEST-00488](nachweismatrix.md#TEST-00488)
+
+<a id="TEST-00476"></a>
+
+### TEST-00476 · test_p0_safety.py
+
+direkt · [`test_arc03_virtual_legacy_controller_stays_off_after_plan_lease_ends`](../../../tests/test_p0_safety.py#L212)
+
+Aktive virtuelle Altsteuerung blockiert die Übernahme. Nach dem Wechsel in den neuen virtuellen Controller bleibt der alte Impuls beendet und nach Ablauf der Planlease greift der lokale Fallback.
+
+Prüfbezug · [ARC-03](gesamt.md#ARC-03)
+
+Verwandt · [TEST-00124](nachweismatrix.md#TEST-00124) · [TEST-00101](nachweismatrix.md#TEST-00101)
+
+<a id="TEST-00477"></a>
+
+### TEST-00477 · test_p0_safety.py
+
+direkt · [`test_arc04_inactive_and_conflicting_instances_write_no_virtual_endpoint`](../../../tests/test_p0_safety.py#L242)
+
+Beobachtungsbetrieb und unqualifizierter Start bleiben an sämtlichen virtuellen Endpunkten ohne Befehl. Eine zweite Instanz kann die bereits übernommenen Endpunkte desselben virtuellen Adapters nicht beschreiben.
+
+Prüfbezug · [ARC-04](gesamt.md#ARC-04)
+
+Verwandt · [TEST-00103](nachweismatrix.md#TEST-00103) · [TEST-00120](nachweismatrix.md#TEST-00120) · [TEST-00125](nachweismatrix.md#TEST-00125) · [TEST-00498](nachweismatrix.md#TEST-00498) · [TEST-00499](nachweismatrix.md#TEST-00499) · [TEST-00500](nachweismatrix.md#TEST-00500)
+
+<a id="TEST-00478"></a>
+
+### TEST-00478 · test_p0_safety.py
+
+direkt · [`test_set07_report_enforces_two_week_boundary_without_authorizing_takeover`](../../../tests/test_p0_safety.py#L267)
+
+Ein synthetischer Pilotbericht mit vollständig dokumentierter Übergabe und exakt 14 Tagen erfüllt die Dokumentationsprüfung. Eine Sekunde weniger wird abgelehnt. Der Bericht erteilt keine Übernahme- oder Einsparfreigabe.
+
+Prüfbezug · [SET-07](gesamt.md#SET-07)
+
+Verwandt · [TEST-00298](nachweismatrix.md#TEST-00298) · [TEST-00300](nachweismatrix.md#TEST-00300) · [TEST-00301](nachweismatrix.md#TEST-00301) · [TEST-00501](nachweismatrix.md#TEST-00501) · [TEST-00502](nachweismatrix.md#TEST-00502)
+
+<a id="TEST-00479"></a>
+
+### TEST-00479 · test_p0_operations.py
+
+direkt · [`test_shutdown_during_fit_and_history_import`](../../../tests/test_p0_operations.py#L52)
+
+Während der Modellanpassung und des Imports von 10 000 Messungen nimmt der virtuelle Adapter Pumpen-Aus spätestens zwei Sekunden nach lokalem Interlock an. FAULT und ausgeschaltete Pumpe sind sichtbar.
+
+Prüfbezug · [NFR-02](gesamt.md#NFR-02) · [REQ-SAFE-0100](gesamt.md#REQ-SAFE-0100)
+
+Verwandt · [TEST-00082](nachweismatrix.md#TEST-00082) · [TEST-00291](nachweismatrix.md#TEST-00291)
+
+<a id="TEST-00480"></a>
+
+### TEST-00480 · test_p0_operations.py
+
+direkt · [`test_remove_observe_project_preserves_real_recorder`](../../../tests/test_p0_operations.py#L127)
+
+Die OBSERVE-Diagnose enthält nur Modus und Bindungszahl. Keine ausgehende IP-Verbindung über socket.connect. Die Sicherung verweigert ein geladenes Projekt und erzeugt nach dem Entladen ein Archiv. Sicherung, Entfernung und Projektlöschung erhalten Zeit und Wert der abgefragten Recorder-Messung.
+
+Prüfbezug · [NFR-04](gesamt.md#NFR-04) · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00302](nachweismatrix.md#TEST-00302) · [TEST-00309](nachweismatrix.md#TEST-00309) · [TEST-00481](nachweismatrix.md#TEST-00481) · [TEST-00484](nachweismatrix.md#TEST-00484) · [TEST-00485](nachweismatrix.md#TEST-00485)
+
+<a id="TEST-00481"></a>
+
+### TEST-00481 · test_p0_operations.py
+
+direkt · [`test_offline_backup_before_simulation_removal`](../../../tests/test_p0_operations.py#L193)
+
+Nach dem Wechsel von Simulation zu OBSERVE bleibt das Projekt mit erhaltenem Checkpoint im Archivformat v1. Die Sicherung verweigert ein Ziel im HA-Verzeichnis. Nach Entfernen des Eintrags und des Checkpoints wird eine neue Sicherung verweigert. Das vorher erstellte Archiv stellt Simulationskonfiguration und Raumprognoseschema ohne Automatik und mit bestätigtem Stillstand wieder her.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00302](nachweismatrix.md#TEST-00302) · [TEST-00303](nachweismatrix.md#TEST-00303) · [TEST-00304](nachweismatrix.md#TEST-00304) · [TEST-00480](nachweismatrix.md#TEST-00480) · [TEST-00486](nachweismatrix.md#TEST-00486)
+
+<a id="TEST-00482"></a>
+
+### TEST-00482 · test_p0_hydraulics.py
+
+direkt · [`test_pwm03_thermal_replay_separates_afterheat_from_new_input`](../../../tests/test_p0_hydraulics.py#L477)
+
+Beide Profile zeigen nach einer Stunde Nachwärme gegenüber der kalten Referenz. Bei unabhängigen Räumen verändert der Folgeimpuls nur die Temperatur des neu gewählten Raums gegenüber dem Auslauf ohne Folgeimpuls.
+
+Prüfbezug · [PWM-03](gesamt.md#PWM-03)
+
+Verwandt · [TEST-00457](nachweismatrix.md#TEST-00457) · [TEST-00127](nachweismatrix.md#TEST-00127)
+
+<a id="TEST-00484"></a>
+
+### TEST-00484 · test_p0_operations.py
+
+direkt · [`test_presence_does_not_change_diagnostic_payload`](../../../tests/test_p0_operations.py#L239)
+
+Virtuelle Präsenz und Abwesenheit werden lokal übernommen, ohne die Diagnose bei gleicher Revision und ausgeklammertem freien Speicher zu verändern. connect, connect_ex und sendto bleiben ungenutzt.
+
+Prüfbezug · [NFR-04](gesamt.md#NFR-04)
+
+Verwandt · [TEST-00309](nachweismatrix.md#TEST-00309) · [TEST-00480](nachweismatrix.md#TEST-00480)
+
+<a id="TEST-00485"></a>
+
+### TEST-00485 · test_p0_backup.py
+
+direkt · [`test_observe_roundtrip_loads_passive_ha_entry_with_its_private_data`](../../../tests/test_p0_backup.py#L46)
+
+Das private Archiv eines reinen OBSERVE-Projekts stellt Bindungen, Prognoseprofile mit Schema 1 und 2, ausgegebene und abgeglichene Raumprognosen, Wetterprognosen, Zähler und Aufbewahrung in einer isolierten HA-Konfiguration wieder her. Der wiederhergestellte Eintrag lädt passiv. Das Archiv enthält weder einen Simulationscheckpoint noch Recorder-Daten. Erneute Sicherung und explizite Projektlöschung funktionieren. Umbenannte Bindungen und unbelegte optionale Eingänge bleiben gültig.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00480](nachweismatrix.md#TEST-00480) · [TEST-00486](nachweismatrix.md#TEST-00486) · [TEST-00487](nachweismatrix.md#TEST-00487)
+
+<a id="TEST-00486"></a>
+
+### TEST-00486 · test_p0_backup.py
+
+direkt · [`test_missing_checkpoint_does_not_infer_observe`](../../../tests/test_p0_backup.py#L148)
+
+Eine Datenbank ohne OBSERVE-Raumprognoseschema, ein protokollierter Simulationsstart, historische Simulationsdaten oder ein ungültiger Checkpoint blockieren die OBSERVE-Sicherung. Die Datenbankbytes der Quelle bleiben erhalten und es entsteht kein Archiv.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00481](nachweismatrix.md#TEST-00481) · [TEST-00485](nachweismatrix.md#TEST-00485) · [TEST-00487](nachweismatrix.md#TEST-00487)
+
+<a id="TEST-00487"></a>
+
+### TEST-00487 · test_p0_backup.py
+
+direkt · [`test_invalid_observe_archive_never_publishes_target`](../../../tests/test_p0_backup.py#L186)
+
+Ungültige Prüfsumme, inkompatibles Schema, ungültiges Profil, fehlendes Journal, ein unzulässiger Checkpoint oder ein v1-Archiv ohne Checkpoint verhindern die Wiederherstellung. Ziel und Quelle behalten ihren vorherigen Stand und temporäre Dateien werden entfernt. Ungültige Bindungen, fehlende Signalzuordnungen und unvollständige Journale werden ebenfalls abgelehnt.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00303](nachweismatrix.md#TEST-00303) · [TEST-00485](nachweismatrix.md#TEST-00485) · [TEST-00486](nachweismatrix.md#TEST-00486)
+
+<a id="TEST-00488"></a>
+
+### TEST-00488 · test_p0_flow.py
+
+direkt · [`test_control_and_immediate_fault_retain_affected_groups_through_reset`](../../../tests/test_p0_flow.py#L28)
+
+CONTROL und FAULT behalten nach sofort bestätigtem Pumpen-Aus Grund, Zeitpunkt und die betroffenen Endpunkte. Die Freigabe erfordert einen protokollierten sicheren Abgleich. Bei erlaubter Nullförderung bleibt die Gruppe zwischen OFF und verzögertem FAULT auch nach Wiederherstellung erhalten.
+
+Prüfbezug · [REQ-SAFE-0102](gesamt.md#REQ-SAFE-0102)
+
+Verwandt · [TEST-00475](nachweismatrix.md#TEST-00475) · [TEST-00129](nachweismatrix.md#TEST-00129)
+
+<a id="TEST-00489"></a>
+
+### TEST-00489 · test_p0_flow.py
+
+direkt · [`test_virtual_actuator_feedback_and_shutdown_settings_round_trip`](../../../tests/test_p0_flow.py#L84)
+
+Virtuelle Positionsrückmeldung, Nullförderfreigabe und Abschaltverhalten sind konfigurierbar; ein fehlendes Abschaltverhalten sperrt die Betriebsfreigabe auch nach Wiederherstellung.
+
+Prüfbezug · [ACT-07](gesamt.md#ACT-07)
+
+Verwandt · [TEST-00451](nachweismatrix.md#TEST-00451) · [TEST-00453](nachweismatrix.md#TEST-00453)
+
+<a id="TEST-00490"></a>
+
+### TEST-00490 · test_p0_flow.py
+
+direkt · [`test_qualified_current_instrument_is_an_independent_flow_path`](../../../tests/test_p0_flow.py#L120)
+
+Ohne Bypass oder qualifizierten Ventilpfad gibt eine aktuelle Messung oberhalb der konservativen Mindestförderung den virtuellen Start frei.
+
+Prüfbezug · [HYD-01](gesamt.md#HYD-01)
+
+Verwandt · [TEST-00458](nachweismatrix.md#TEST-00458) · [TEST-00459](nachweismatrix.md#TEST-00459) · [TEST-00460](nachweismatrix.md#TEST-00460) · [TEST-00504](nachweismatrix.md#TEST-00504)
+
+<a id="TEST-00491"></a>
+
+### TEST-00491 · test_p0_flow.py
+
+direkt · [`test_unqualified_instrument_cannot_start_even_with_subthreshold_bypass`](../../../tests/test_p0_flow.py#L135)
+
+Eine fehlende, veraltete, zu kleine, außerhalb des gültigen Bereichs liegende oder fremde Messung gibt die virtuelle Pumpe auch zusammen mit einem unzureichenden Bypass nicht frei.
+
+Prüfbezug · [HYD-01](gesamt.md#HYD-01)
+
+Verwandt · [TEST-00460](nachweismatrix.md#TEST-00460) · [TEST-00467](nachweismatrix.md#TEST-00467)
+
+<a id="TEST-00492"></a>
+
+### TEST-00492 · test_p0_flow.py
+
+direkt · [`test_unconfigured_or_future_flow_measurement_cannot_start`](../../../tests/test_p0_flow.py#L154)
+
+Eine fehlende Messunsicherheit und ein Messzeitpunkt in der Zukunft können keinen virtuellen Start freigeben.
+
+Prüfbezug · [HYD-01](gesamt.md#HYD-01)
+
+Verwandt · [TEST-00460](nachweismatrix.md#TEST-00460)
+
+<a id="TEST-00493"></a>
+
+### TEST-00493 · test_p0_flow.py
+
+direkt · [`test_virtual_flow_instrument_uses_existing_settings_and_instrument_actions`](../../../tests/test_p0_flow.py#L164)
+
+Die virtuelle Instrumentenaktion übernimmt Messwert, Quelle und Zeit. Die Profilfelder überstehen die Wiederherstellung, die bisherige Messung erteilt keine neue Freigabe.
+
+Prüfbezug · [HYD-01](gesamt.md#HYD-01)
+
+Verwandt · [TEST-00474](nachweismatrix.md#TEST-00474)
+
+<a id="TEST-00494"></a>
+
+### TEST-00494 · test_p0_flow.py
+
+direkt · [`test_stale_flow_leads_electrical_stop_and_restart_requires_new_evidence`](../../../tests/test_p0_flow.py#L183)
+
+Zu kurze Messgültigkeit verhindert den Start. Für die Abschaltung bleibt das gesamte Latenzfenster reserviert. Auch nach ein oder zwei abgelehnten Versuchen wird die elektrische Abschaltung innerhalb der Frist erreicht. Ein Neustart verlangt eine neue Messung.
+
+Prüfbezug · [HYD-01](gesamt.md#HYD-01) · [SAFE-07](gesamt.md#SAFE-07) · [RUN-01](gesamt.md#RUN-01)
+
+Verwandt · [TEST-00471](nachweismatrix.md#TEST-00471) · [TEST-00474](nachweismatrix.md#TEST-00474)
+
+<a id="TEST-00495"></a>
+
+### TEST-00495 · test_p0_flow.py
+
+direkt · [`test_meter_loss_cancels_pending_start_and_old_readings_cannot_restore_evidence`](../../../tests/test_p0_flow.py#L227)
+
+Ein Messausfall verwirft den verzögerten Start vor der elektrischen Pumpenflanke. Messwerte vor dem Ausfall oder vor einer neuen Profilrevision gelten nicht als neue Freigabe.
+
+Prüfbezug · [HYD-01](gesamt.md#HYD-01)
+
+Verwandt · [TEST-00460](nachweismatrix.md#TEST-00460)
+
+<a id="TEST-00496"></a>
+
+### TEST-00496 · test_p0_flow.py
+
+direkt · [`test_meter_loss_preserves_an_independently_qualified_bypass`](../../../tests/test_p0_flow.py#L252)
+
+Ein weiterhin ausreichender Bypass erhält die virtuelle Start- und Betriebsfreigabe, wenn das Durchflussinstrument ausfällt.
+
+Prüfbezug · [HYD-01](gesamt.md#HYD-01)
+
+Verwandt · [TEST-00458](nachweismatrix.md#TEST-00458)
+
+<a id="TEST-00497"></a>
+
+### TEST-00497 · test_p0_flow.py
+
+direkt · [`test_conflicting_readings_at_same_timestamp_revoke_flow_proof`](../../../tests/test_p0_flow.py#L264)
+
+Zwei unterschiedliche Werte derselben Quelle zum selben Messzeitpunkt entziehen die Freigabe. Das Wiederholen des alten Werts stellt sie nicht wieder her.
+
+Prüfbezug · [HYD-01](gesamt.md#HYD-01)
+
+Verwandt · [TEST-00460](nachweismatrix.md#TEST-00460)
+
+<a id="TEST-00498"></a>
+
+### TEST-00498 · test_p0_handover.py
+
+direkt · [`test_partial_overlap_rolls_back_and_releases_only_the_holder`](../../../tests/test_p0_handover.py#L19)
+
+Bei Überlappung bleibt die Ventilbank gesperrt. Die Teilreservierung der Pumpe wird frei. Erneutes Schließen eines alten Besitzers erhält die Nachfolgesperre.
+
+Prüfbezug · [ARC-04](gesamt.md#ARC-04)
+
+Verwandt · [TEST-00477](nachweismatrix.md#TEST-00477)
+
+<a id="TEST-00499"></a>
+
+### TEST-00499 · test_p0_handover.py
+
+direkt · [`test_separate_process_cannot_reclaim_virtual_endpoint`](../../../tests/test_p0_handover.py#L45)
+
+Ein zweiter Prozess erhält dieselbe virtuelle Pumpe im gemeinsamen Register erst nach der Freigabe.
+
+Prüfbezug · [ARC-04](gesamt.md#ARC-04)
+
+Verwandt · [TEST-00477](nachweismatrix.md#TEST-00477)
+
+<a id="TEST-00500"></a>
+
+### TEST-00500 · test_p0_handover.py
+
+direkt · [`test_ha_claim_survives_reload_and_is_absent_in_observe`](../../../tests/test_p0_handover.py#L70)
+
+Beim erneuten Laden ändert sich der Instanzschlüssel. Die virtuelle Anlage bleibt exklusiv. OBSERVE lädt auch bei bereits belegter Pumpe und Ventilbank.
+
+Prüfbezug · [ARC-04](gesamt.md#ARC-04)
+
+Verwandt · [TEST-00477](nachweismatrix.md#TEST-00477)
+
+<a id="TEST-00501"></a>
+
+### TEST-00501 · test_p0_handover.py
+
+direkt · [`test_handover_records_complete_checks_before_first_virtual_demand`](../../../tests/test_p0_handover.py#L103)
+
+Beide virtuellen Anlagen erfassen Altsteuerung, vollständige Bindungen und Ausfalltest vor der ersten Anforderung. FALLBACK wird erreicht. Der Nachweis übersteht den Neustart ohne reale Freigabe.
+
+Prüfbezug · [SET-07](gesamt.md#SET-07)
+
+Verwandt · [TEST-00478](nachweismatrix.md#TEST-00478)
+
+<a id="TEST-00502"></a>
+
+### TEST-00502 · test_p0_handover.py
+
+direkt · [`test_failed_handover_never_installs_the_new_controller`](../../../tests/test_p0_handover.py#L123)
+
+Aktive Altsteuerung, fehlende Bindung, unvollständiges Prüfprotokoll, gescheiterter Ausfalltest und eingeschleuste Standortfreigabe verhindern die virtuelle Übernahme.
+
+Prüfbezug · [SET-07](gesamt.md#SET-07)
+
+Verwandt · [TEST-00478](nachweismatrix.md#TEST-00478)
+
+<a id="TEST-00503"></a>
+
+### TEST-00503 · test_heating_panel.mjs
+
+direkt · [`virtual pump fault advice follows the flow profile and confirmed stop`](../../../tests/test_heating_panel.mjs#L1525)
+
+Das Panel unterscheidet den erforderlichen Fließweg nach Profil und wechselt erst bei bestätigtem Stillstand zur Rücksetzprüfung. Bei gleichzeitigem Interlock bleiben der ursprüngliche Grund und die profilspezifische Maßnahme sichtbar.
+
+Prüfbezug · [SAFE-07](gesamt.md#SAFE-07)
+
+Verwandt · [TEST-00471](nachweismatrix.md#TEST-00471)
+
+<a id="TEST-00504"></a>
+
+### TEST-00504 · test_heating_panel.mjs
+
+direkt · [`virtual flow sample uses the configured source and the visible simulation clock`](../../../tests/test_heating_panel.mjs#L1566)
+
+Der virtuelle Messwert trägt die konfigurierte Quelle und die aktuelle Simulationszeit. Der Ausfall übermittelt einen leeren Nachweis.
+
+Prüfbezug · [HYD-01](gesamt.md#HYD-01)
+
+Verwandt · [TEST-00490](nachweismatrix.md#TEST-00490)
+
+<a id="TEST-00505"></a>
+
+### TEST-00505 · test_p1_physics.py
+
+direkt · [`test_mod02_wall_door_and_passage_have_distinct_coupling_and_paths`](../../../tests/test_p1_physics.py#L31)
+
+Wand, Tür und offener Durchgang behalten getrennte passive und luftgetragene Pfade. Leitwerte wirken in beide Richtungen. Die unsichere Türöffnung wird ausgewiesen und der nur über eine Wand erreichbare Raum bleibt außerhalb des Lüftungspfades.
+
+Prüfbezug · [MOD-02](gesamt.md#MOD-02)
+
+<a id="TEST-00506"></a>
+
+### TEST-00506 · test_p1_physics.py
+
+direkt · [`test_mod04_default_coupled_loops_share_only_one_room_floor_state`](../../../tests/test_p1_physics.py#L66)
+
+Zwei gemeinsam betätigte Kreise im selben Raum verwenden den gemeinsamen Bodenzustand. Eine explizite Topologie mit unabhängig anregbarem Kreis erlaubt eine gesonderte Bodenreaktion.
+
+Prüfbezug · [MOD-04](gesamt.md#MOD-04)
+
+<a id="TEST-00507"></a>
+
+### TEST-00507 · test_p1_physics.py
+
+direkt · [`test_phy03_process_and_measurement_noise_have_separate_effects`](../../../tests/test_p1_physics.py#L86)
+
+Die getrennten Eingaben für Zustand, Stellgrößen, beobachtete Störungen und Modellparameter bleiben erhalten. Prozessrauschen ändert den Folgezustand, Messrauschen ausschließlich die Beobachtung.
+
+Prüfbezug · [PHY-03](gesamt.md#PHY-03)
+
+<a id="TEST-00508"></a>
+
+### TEST-00508 · test_p1_physics.py
+
+direkt · [`test_wat04_warm_idle_return_only_heats_with_separate_secondary_flow_evidence`](../../../tests/test_p1_physics.py#L109)
+
+Der warme Rücklauffühler kühlt beim Pumpenstillstand ohne Wärmeeintrag ab. Nur ein gesondert belegter Sekundärfluss mit gemessenem Vorlauf erzeugt im Stillstand flussgetragenen Wärmeeintrag. Der Nachweis gilt nur für den beobachteten Schritt.
+
+Prüfbezug · [WAT-04](gesamt.md#WAT-04)
+
+<a id="TEST-00509"></a>
+
+### TEST-00509 · test_p1_physics.py
+
+direkt · [`test_wat06_manual_change_and_unannounced_jump_keep_supply_provenance_separate`](../../../tests/test_p1_physics.py#L141)
+
+Eine manuelle Änderung fordert im Modell eine Neuplanung an und erhöht die Übergangsunsicherheit. Der gemessene Sprung nach Sensorausfall bleibt erkennbar. Ersatz durch Sollwert erscheint ausschließlich als Schätzung.
+
+Prüfbezug · [WAT-06](gesamt.md#WAT-06)
+
+<a id="TEST-00510"></a>
+
+### TEST-00510 · test_p1_physics.py
+
+direkt · [`test_ene04_primary_measurement_cannot_supply_secondary_flow_and_flags_other_consumers`](../../../tests/test_p1_physics.py#L163)
+
+Das Sekundärmodell akzeptiert gemessenen Sekundärfluss oder gekennzeichnete Modellanteile. Die Primärmessung ist keine Eingabe für den Sekundärdurchfluss. Widerspricht ein gemessener Sekundärfluss der Pumpenkapazität oder dem Betriebszustand, wird er abgewiesen. Der Wärmebericht weist einen unbilanzierten mitgemessenen Heizkörper aus.
+
+Prüfbezug · [ENE-04](gesamt.md#ENE-04)
+
+<a id="TEST-00511"></a>
+
+### TEST-00511 · test_p1_physics.py
+
+direkt · [`test_air07_quantitative_tracers_require_volume_and_bounded_sources`](../../../tests/test_p1_physics.py#L190)
+
+Ausgeglichenes Mischen verteilt CO₂ und Feuchte bei begrenzten Quellen ohne ausgewiesenen Außenluftwechsel. Fehlt Raumvolumen, bleibt die empirische Temperaturkopplung. Fehlen Quellenangaben, werden keine Tracerwerte fortgeschrieben.
+
+Prüfbezug · [AIR-07](gesamt.md#AIR-07)
+
+<a id="TEST-00512"></a>
+
+### TEST-00512 · test_p1_horizons.py
+
+thematisch · [`test_optional_horizons_are_per_zone_and_validate_explicit_models`](../../../tests/test_p1_horizons.py#L26)
+
+Schema 2 akzeptiert je Zone eigene explizite Modelle für 6, 12 und 24 h zusätzlich zu den Pflichtmodellen für 1 und 3 h. Ungültige Horizonte und Koeffizienten werden abgewiesen. Schema 1 bleibt bei 1 und 3 h.
+
+Prüfbezug · [EST-04](gesamt.md#EST-04)
+
+Verwandt · [TEST-00513](nachweismatrix.md#TEST-00513) · [TEST-00514](nachweismatrix.md#TEST-00514)
+
+<a id="TEST-00513"></a>
+
+### TEST-00513 · test_p1_horizons.py
+
+thematisch · [`test_target_hour_outcomes_freeze_extended_forecasts_after_legacy_migration`](../../../tests/test_p1_horizons.py#L51)
+
+Die Ledgermigration erhält alte Prognosen mit 1 und 3 h. Die zusätzlichen Prognosen verwenden ihre eigenen Koeffizienten und werden mit dem gemessenen Mittel ihrer Zielstunde abgeglichen. Profilwechsel und Neustart erhalten Prognose, Fingerabdruck und Messidentität. CO₂-Ausblick und Fensterabgleich stehen für 1 und 3 h bereit.
+
+Prüfbezug · [EST-04](gesamt.md#EST-04) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-PLN-0002](gesamt.md#REQ-PLN-0002) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [NFR-05](gesamt.md#NFR-05)
+
+Verwandt · [TEST-00401](nachweismatrix.md#TEST-00401) · [TEST-00402](nachweismatrix.md#TEST-00402) · [TEST-00512](nachweismatrix.md#TEST-00512) · [TEST-00514](nachweismatrix.md#TEST-00514) · [TEST-00515](nachweismatrix.md#TEST-00515)
+
+<a id="TEST-00514"></a>
+
+### TEST-00514 · test_p1_horizons.py
+
+thematisch · [`test_missing_features_only_use_short_horizon_reduced_persistence`](../../../tests/test_p1_horizons.py#L104)
+
+Nur konfigurierte Langhorizonte werden ausgegeben. Bei fehlenden thermischen Eingaben bleibt die reduzierte Persistenz auf 1 und 3 h beschränkt.
+
+Prüfbezug · [EST-04](gesamt.md#EST-04) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003)
+
+Verwandt · [TEST-00512](nachweismatrix.md#TEST-00512) · [TEST-00513](nachweismatrix.md#TEST-00513)
+
+<a id="TEST-00515"></a>
+
+### TEST-00515 · test_heating_panel.mjs
+
+thematisch · [`OBSERVE shows configured long temperature horizons by zone and archived measurement identity`](../../../tests/test_heating_panel.mjs#L649)
+
+Die Karte zeigt Langhorizonte zonenbezogen mit richtigem Istwert und Fehler oder ausstehender Ausgabe. Der Lüftungsausblick bleibt bei 1 und 3 h. Archivierte 6- und 12-h-Werte behalten Horizont und Messidentität nach Profilentfernung.
+
+Prüfbezug · [EST-04](gesamt.md#EST-04) · [UI-05](gesamt.md#UI-05)
+
+Verwandt · [TEST-00026](nachweismatrix.md#TEST-00026) · [TEST-00513](nachweismatrix.md#TEST-00513)
+
+<a id="TEST-00516"></a>
+
+### TEST-00516 · test_p1_storage.py
+
+thematisch · [`test_slab_energy_and_mass_proxy_do_not_create_heat`](../../../tests/test_p1_storage.py#L19)
+
+Das Speichermodell trennt aktuelle Einspeisung und verzögerte Abgabe. Eine Lücke fügt keine Heizenergie hinzu. Nach zwölf Stunden geht ein alter Puls nicht mehr ein. Die Masse wird aus geschlossenen Stunden geschätzt.
+
+Prüfbezug · [MOD-01](gesamt.md#MOD-01)
+
+<a id="TEST-00517"></a>
+
+### TEST-00517 · test_p1_storage.py
+
+direkt · [`test_multistart_is_reproducible_bounded_regularized_and_freezes_unexcited_heat`](../../../tests/test_p1_storage.py#L39)
+
+Drei deterministische Startwerte führen im wiederholten Mehrschrittfit zu gleichen Ergebnissen innerhalb der Grenzen. Stärkere Regularisierung hält den Verlustfaktor näher am Prior. Ohne Anregung bleibt die Heizung fixiert.
+
+Prüfbezug · [LRN-02](gesamt.md#LRN-02)
+
+<a id="TEST-00518"></a>
+
+### TEST-00518 · test_p1_storage.py
+
+direkt · [`test_passive_scenarios_exclude_unseen_patterns_and_weather`](../../../tests/test_p1_storage.py#L57)
+
+Die passive Vergleichsliste enthält ausschließlich den belegten Fall. Fremde Kreismuster, veränderte Einzelanteile bei gleicher Summe, unbekannter Vorlauf und Außentemperatur außerhalb der Lerngrenzen erhöhen die Unsicherheit und schließen den Vorschlag aus. Es entsteht kein freigegebener Plan.
+
+Prüfbezug · [IDN-05](gesamt.md#IDN-05)
+
+<a id="TEST-00519"></a>
+
+### TEST-00519 · test_p1_storage.py
+
+direkt · [`test_likely_ventilation_does_not_create_window_or_setback`](../../../tests/test_p1_storage.py#L85)
+
+Eine wahrscheinliche Öffnung und ein unbeantworteter Hinweis belassen den Kontakt geschlossen. Es entsteht keine Episode, keine Sollwertänderung und ohne freigegebenes Modell kein Vorgriff.
+
+Prüfbezug · [AIR-01](gesamt.md#AIR-01)
+
+Verwandt · [TEST-00254](nachweismatrix.md#TEST-00254) · [TEST-00255](nachweismatrix.md#TEST-00255)
+
+<a id="TEST-00520"></a>
+
+### TEST-00520 · test_shadow.py
+
+direkt · [`test_response_is_mean_of_causal_serial_stores`](../../../tests/test_shadow.py#L48)
+
+Numerische Integration derselben zwei seriellen Speicher bestätigt die mittlere Temperaturdifferenz in ausgewählten Zielstunden.
+
+Prüfbezug · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005)
+
+Verwandt · [TEST-00521](nachweismatrix.md#TEST-00521)
+
+<a id="TEST-00521"></a>
+
+### TEST-00521 · test_shadow.py
+
+direkt · [`test_response_edges_delay_linearity_and_tail`](../../../tests/test_shadow.py#L55)
+
+Vor Impulsbeginn und bei einem leeren Impuls ist die Differenz null. Verlängerung, Verschiebung und Nachwärme folgen den erwarteten Zeitgrenzen.
+
+Prüfbezug · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005)
+
+Verwandt · [TEST-00520](nachweismatrix.md#TEST-00520)
+
+<a id="TEST-00522"></a>
+
+### TEST-00522 · test_shadow.py
+
+direkt · [`test_shadow_profile_rejects_missing_models_invalid_gains_and_duplicate_valves`](../../../tests/test_shadow.py#L64)
+
+Das optionale Profil verlangt fünf Basismodelle und je eigenem Ventil genau eine Gruppe. Nicht endliche oder negative Gewinne und ungültige Trainingstage werden abgewiesen.
+
+Prüfbezug · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005)
+
+Verwandt · [TEST-00523](nachweismatrix.md#TEST-00523)
+
+<a id="TEST-00523"></a>
+
+### TEST-00523 · test_shadow.py
+
+direkt · [`test_shared_valve_once_and_shadow_stays_out_of_forecast_journal`](../../../tests/test_shadow.py#L103)
+
+Ein gemeinsames Ventil erzeugt einen einzelnen Eintrag für sämtliche zugeordneten Kreise. Alle vier Szenarien nutzen die separate Basisprognose. Werte, Ausgabe und Revision des Prognosejournals ändern sich durch die Szenarien nicht.
+
+Prüfbezug · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005)
+
+Verwandt · [TEST-00524](nachweismatrix.md#TEST-00524) · [TEST-00525](nachweismatrix.md#TEST-00525) · [TEST-00528](nachweismatrix.md#TEST-00528) · [TEST-00522](nachweismatrix.md#TEST-00522)
+
+<a id="TEST-00524"></a>
+
+### TEST-00524 · test_shadow.py
+
+direkt · [`test_anchor_uses_completed_hours_before_and_after_hour_rollover`](../../../tests/test_shadow.py#L131)
+
+Während der laufenden Stunde bleibt die Basis an der letzten abgeschlossenen Stunde verankert. Erst der Stundenwechsel übernimmt die neu abgeschlossene Stunde.
+
+Prüfbezug · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005)
+
+Verwandt · [TEST-00523](nachweismatrix.md#TEST-00523)
+
+<a id="TEST-00525"></a>
+
+### TEST-00525 · test_shadow.py
+
+direkt · [`test_open_unknown_window_or_active_heat_suppresses_shadow_at_both_snapshots`](../../../tests/test_shadow.py#L145)
+
+Bei offenem oder unklarem Fensterkontakt sowie aktiver Heizanforderung bleibt die Szenarioausgabe leer. Auch bereits beendete Ereignisse seit dem Modellstart sperren den Vergleich.
+
+Prüfbezug · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005)
+
+Verwandt · [TEST-00526](nachweismatrix.md#TEST-00526) · [TEST-00529](nachweismatrix.md#TEST-00529) · [TEST-00523](nachweismatrix.md#TEST-00523)
+
+<a id="TEST-00526"></a>
+
+### TEST-00526 · test_shadow.py
+
+direkt · [`test_missing_command_history_suppresses_shadow_even_with_temperature_forecast`](../../../tests/test_shadow.py#L159)
+
+Eine kurze Lücke in der Pumpen- oder Ventilhistorie verhindert Szenarien, während die normale Temperaturprognose verfügbar bleibt.
+
+Prüfbezug · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005)
+
+Verwandt · [TEST-00527](nachweismatrix.md#TEST-00527) · [TEST-00525](nachweismatrix.md#TEST-00525)
+
+<a id="TEST-00527"></a>
+
+### TEST-00527 · test_shadow.py
+
+direkt · [`test_unbound_transit_path_does_not_make_an_optimistic_shadow`](../../../tests/test_shadow.py#L172)
+
+Ein nicht beobachteter Ventilbefehl eines durchlaufenden Kreises verhindert die Szenarioausgabe. Die normale Temperaturprognose bleibt verfügbar.
+
+Prüfbezug · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005)
+
+Verwandt · [TEST-00526](nachweismatrix.md#TEST-00526)
+
+<a id="TEST-00528"></a>
+
+### TEST-00528 · test_heating_panel.mjs
+
+direkt · [`OBSERVE compares independent passive valve-group pulses on a narrow screen`](../../../tests/test_heating_panel.mjs#L701)
+
+Bei 320 px öffnet der deutsche Vergleich per Tastatur. Die Zone zeigt den Modellstart in Ortszeit, fünf Basistemperaturen und pro Ventilgruppe die Kreisschlüssel, Trainingsheiztage und vier separate 100-%-Impulse mit fünf Stundenmitteln. Mehrtemperatur und verfügbare Raumtemperatur werden mit Einheiten gezeigt. Andere Zonen behalten ihren Aufklappzustand. Beim Aufklappen werden keine WebSocket-Nachrichten gesendet.
+
+Prüfbezug · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005)
+
+Verwandt · [TEST-00529](nachweismatrix.md#TEST-00529) · [TEST-00523](nachweismatrix.md#TEST-00523)
+
+<a id="TEST-00529"></a>
+
+### TEST-00529 · test_heating_panel.mjs
+
+direkt · [`OBSERVE distinguishes unavailable passive pulse comparisons from old profiles`](../../../tests/test_heating_panel.mjs#L769)
+
+Der englische Vergleich zeigt bei offenem Fenster und bei fehlenden Messwerten, dass das Modell derzeit keine Vergleichswerte liefert. Bei einem älteren Profil ohne das Vergleichsfeld erscheint kein zusätzlicher Abschnitt.
+
+Prüfbezug · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005)
+
+Verwandt · [TEST-00528](nachweismatrix.md#TEST-00528) · [TEST-00525](nachweismatrix.md#TEST-00525)
+
+<a id="TEST-00530"></a>
+
+### TEST-00530 · test_shadow_schedule.py
+
+direkt · [`test_shadow_schedule_normalizes_and_preserves_a_daily_comfort_band`](../../../tests/test_shadow_schedule.py#L24)
+
+Ein täglich wiederholtes Komfortband, einschließlich einer einzelnen ganztägigen Periode, ist verlustfrei und ohne zusätzliche Signalbindungen konfigurierbar.
+
+Prüfbezug · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+
+Verwandt · [TEST-00531](nachweismatrix.md#TEST-00531)
+
+<a id="TEST-00531"></a>
+
+### TEST-00531 · test_shadow_schedule.py
+
+direkt · [`test_shadow_schedule_rejects_invalid_timezones_and_periods`](../../../tests/test_shadow_schedule.py#L36)
+
+Die Validierung weist ungültige Zeitzonenschlüssel, inkonsistente Perioden und nicht zulässige Komfortwerte ab. Die Karenz muss in die jeweilige Periode passen, auch über Mitternacht.
+
+Prüfbezug · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+
+Verwandt · [TEST-00530](nachweismatrix.md#TEST-00530) · [TEST-00532](nachweismatrix.md#TEST-00532)
+
+<a id="TEST-00532"></a>
+
+### TEST-00532 · test_shadow_schedule.py
+
+direkt · [`test_shadow_schedule_requires_an_explicit_complete_object`](../../../tests/test_shadow_schedule.py#L61)
+
+Ein gesetzter SHADOW-Zeitplan benötigt ein vollständiges Objekt mit Zeitzone und Perioden.
+
+Prüfbezug · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+
+Verwandt · [TEST-00531](nachweismatrix.md#TEST-00531)
+
+<a id="TEST-00533"></a>
+
+### TEST-00533 · test_shadow_schedule.py
+
+direkt · [`test_shadow_schedule_is_opt_in_and_only_computed_during_report`](../../../tests/test_shadow_schedule.py#L74)
+
+Der konfigurierte Zeitplan erscheint erst im Abruf und verwendet dieselbe passive Temperaturbasis wie SHADOW sowie den Drei-Stunden-Lüftungshinweis. Revision, Ausgabe und Datenbankinhalt des Prognosejournals bleiben unverändert.
+
+Prüfbezug · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+
+Verwandt · [TEST-00534](nachweismatrix.md#TEST-00534) · [TEST-00535](nachweismatrix.md#TEST-00535)
+
+<a id="TEST-00534"></a>
+
+### TEST-00534 · test_shadow_schedule.py
+
+direkt · [`test_shadow_schedule_stays_empty_when_impulse_scenarios_are_blocked`](../../../tests/test_shadow_schedule.py#L115)
+
+Offenes oder unbekanntes Fenster, aktive Heizung und lückenhafte Ventilhistorie verhindern die Berechnung des SHADOW-Zeitplans.
+
+Prüfbezug · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+
+Verwandt · [TEST-00533](nachweismatrix.md#TEST-00533) · [TEST-00536](nachweismatrix.md#TEST-00536)
+
+<a id="TEST-00535"></a>
+
+### TEST-00535 · test_heating_panel.mjs
+
+direkt · [`OBSERVE shows the 24-hour passive SHADOW heating plan on a narrow screen`](../../../tests/test_heating_panel.mjs#L807)
+
+Bei 320 px öffnet der deutsche Heizplan per Tastatur. Modellstart und Heizintervalle stehen in der Profilzeitzone, einschließlich des UTC-Versatzes am Wechsel der Sommerzeit. Alle 24 Stundenenden, drei Prognoseszenarien, Zielband, Nominalfälligkeit und Konfliktbeträge erscheinen mit Einheiten. Die Ansicht zeigt die bedingte CO₂-Öffnung samt Energie und weist auf die Grenzen für Lüftung und Nachlauf hin. Beim Aufklappen werden keine WebSocket-Nachrichten gesendet.
+
+Prüfbezug · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+
+Verwandt · [TEST-00536](nachweismatrix.md#TEST-00536) · [TEST-00533](nachweismatrix.md#TEST-00533)
+
+<a id="TEST-00536"></a>
+
+### TEST-00536 · test_heating_panel.mjs
+
+direkt · [`OBSERVE distinguishes blocked and absent SHADOW heating plans and unquantified openings`](../../../tests/test_heating_panel.mjs#L866)
+
+Der englische Plan unterscheidet ein fehlendes Feld von der expliziten Sperre. Unbekannte, nicht quantifizierbare und unterschwellige Lüftung zeigt er ohne Energie oder Lüftungstemperatur. Bei erreichter CO₂-Schwelle zeigt er das bedingte Lüftungsszenario mit Temperatur und Energie. Ein leerer Plan zeigt ausdrücklich an, dass keine Heizintervalle modelliert wurden. Bei einer vom Browser nicht unterstützten Profilzeitzone zeigt die Karte alle Stunden sowie die gekennzeichnete UTC-Zeitbasis. Positive Konflikte unter 0,005 K bleiben durch eine lokalisierte Kleiner-als-Angabe von Null unterscheidbar.
+
+Prüfbezug · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+
+Verwandt · [TEST-00535](nachweismatrix.md#TEST-00535) · [TEST-00534](nachweismatrix.md#TEST-00534)
+
+<a id="TEST-00537"></a>
+
+### TEST-00537 · test_room_heat_plan.py
+
+direkt · [`test_plan_preserves_five_means_and_interpolates_only_between_them`](../../../tests/test_room_heat_plan.py#L25)
+
+Fünf Stützwerte und die stückweise linearen Zwischenwerte ergeben 24 Stunden. Nicht endliche Basis und veralteter Start liefern keinen Plan.
+
+Prüfbezug · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+
+Verwandt · [TEST-00538](nachweismatrix.md#TEST-00538)
+
+<a id="TEST-00538"></a>
+
+### TEST-00538 · test_room_heat_plan.py
+
+direkt · [`test_preheat_and_nominal_deadline_including_midnight`](../../../tests/test_room_heat_plan.py#L32)
+
+Vorheizen erreicht das Minimum zum Periodenwechsel und das Nominalziel nach der Frist. Ohne Verstärkung sind beide Lücken getrennt sichtbar.
+
+Prüfbezug · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+
+Verwandt · [TEST-00537](nachweismatrix.md#TEST-00537) · [TEST-00539](nachweismatrix.md#TEST-00539) · [TEST-00543](nachweismatrix.md#TEST-00543)
+
+<a id="TEST-00539"></a>
+
+### TEST-00539 · test_room_heat_plan.py
+
+direkt · [`test_tail_prevents_preheating_and_existing_excess_cannot_grow`](../../../tests/test_room_heat_plan.py#L48)
+
+Spätere Maximalgrenzen verhindern frühe Wärmebeiträge. Bereits zu hohe Basistemperaturen bleiben als Konflikt ausgewiesen.
+
+Prüfbezug · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+
+Verwandt · [TEST-00538](nachweismatrix.md#TEST-00538) · [TEST-00540](nachweismatrix.md#TEST-00540)
+
+<a id="TEST-00540"></a>
+
+### TEST-00540 · test_room_heat_plan.py
+
+direkt · [`test_quarter_slots_and_full_tail_agree_with_integrated_plan`](../../../tests/test_room_heat_plan.py#L59)
+
+Zeitfenster beginnen erst ab dem nächsten freien Viertelstundenblock. Die Faltung der zusammengefassten Intervalle ergibt alle 24 Stundenwerte unabhängig von der Gruppenreihenfolge.
+
+Prüfbezug · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+
+Verwandt · [TEST-00539](nachweismatrix.md#TEST-00539) · [TEST-00541](nachweismatrix.md#TEST-00541)
+
+<a id="TEST-00541"></a>
+
+### TEST-00541 · test_room_heat_plan.py
+
+direkt · [`test_one_opening_recovery_and_dry_maximum`](../../../tests/test_room_heat_plan.py#L79)
+
+Sofortige oder erwartete Öffnung sperrt überlappende Blöcke. Abfall, Erholung und Nachlauf gehen einmal ein. Auch ohne Öffnung gilt das Maximum.
+
+Prüfbezug · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+
+Verwandt · [TEST-00542](nachweismatrix.md#TEST-00542) · [TEST-00540](nachweismatrix.md#TEST-00540)
+
+<a id="TEST-00542"></a>
+
+### TEST-00542 · test_room_heat_plan.py
+
+direkt · [`test_missing_air_observations_and_unusable_dip_are_explicit`](../../../tests/test_room_heat_plan.py#L99)
+
+Fehlende Daten und unbekannter Temperaturabfall bleiben erkennbar. Die bekannte Öffnungsdauer und Luftwärme bleiben nutzbar.
+
+Prüfbezug · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+
+Verwandt · [TEST-00541](nachweismatrix.md#TEST-00541)
+
+<a id="TEST-00543"></a>
+
+### TEST-00543 · test_room_heat_plan.py
+
+direkt · [`test_wall_clock_dst_uses_24_distinct_utc_ends`](../../../tests/test_room_heat_plan.py#L110)
+
+Beim Vor- und Zurückstellen der Uhr folgen die Zielbänder der Ortszeit bei 24 unterschiedlichen UTC-Zeitpunkten.
+
+Prüfbezug · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+
+Verwandt · [TEST-00538](nachweismatrix.md#TEST-00538)
+
+<a id="TEST-00544"></a>
+
+### TEST-00544 · test_joint_profile.py
+
+direkt · [`test_joint_limits_normalize_without_new_signal_bindings`](../../../tests/test_joint_profile.py#L17)
+
+Die beiden optionalen Grenzen werden einschließlich leerer Konfiguration und gültiger Randwerte idempotent normalisiert. Der Signalbedarf ist gleich.
+
+Prüfbezug · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+
+Verwandt · [TEST-00545](nachweismatrix.md#TEST-00545)
+
+<a id="TEST-00545"></a>
+
+### TEST-00545 · test_joint_profile.py
+
+direkt · [`test_joint_rejects_invalid_limit_values`](../../../tests/test_joint_profile.py#L35)
+
+Unzulässige Objekte, unbekannte Felder sowie falsche, nicht positive oder nicht endliche Grenzen werden abgewiesen. Die Gruppenzahl ist höchstens 32.
+
+Prüfbezug · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+
+Verwandt · [TEST-00544](nachweismatrix.md#TEST-00544) · [TEST-00546](nachweismatrix.md#TEST-00546)
+
+<a id="TEST-00546"></a>
+
+### TEST-00546 · test_joint_profile.py
+
+direkt · [`test_joint_requires_schedules_and_exclusive_valve_ownership`](../../../tests/test_joint_profile.py#L48)
+
+Jede Zone benötigt einen SHADOW-Komfortzeitplan. Ein Ventil kann nur einer Zone gehören, Transitstrecken bleiben zulässig.
+
+Prüfbezug · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+
+Verwandt · [TEST-00545](nachweismatrix.md#TEST-00545)
+
+<a id="TEST-00547"></a>
+
+### TEST-00547 · test_joint_profile.py
+
+direkt · [`test_joint_is_opt_in_report_only_without_extra_reads_or_journal_changes`](../../../tests/test_joint_profile.py#L70)
+
+Die gemeinsame Vorschau wird erst im aktivierten Bericht mit UTC-Stundenanker berechnet. Messabfragen, Prognoserevision und Journal bleiben bei geänderten Grenzen gleich.
+
+Prüfbezug · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+
+Verwandt · [TEST-00548](nachweismatrix.md#TEST-00548) · [TEST-00551](nachweismatrix.md#TEST-00551)
+
+<a id="TEST-00548"></a>
+
+### TEST-00548 · test_joint_profile.py
+
+direkt · [`test_joint_stays_empty_when_a_zone_plan_is_missing`](../../../tests/test_joint_profile.py#L120)
+
+Ist ein Zonenplan gesperrt, bleibt auch die gemeinsame Vorschau leer.
+
+Prüfbezug · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+
+Verwandt · [TEST-00547](nachweismatrix.md#TEST-00547) · [TEST-00549](nachweismatrix.md#TEST-00549) · [TEST-00552](nachweismatrix.md#TEST-00552)
+
+<a id="TEST-00549"></a>
+
+### TEST-00549 · test_joint_profile.py
+
+direkt · [`test_joint_blocks_pump_activity_even_with_idle_zone_plans`](../../../tests/test_joint_profile.py#L136)
+
+Pumpenaktivität mit Abschaltung genau an der Stundengrenze, an der Stundengrenze oder zwischen Stundengrenze und Abruf verhindert die gemeinsame Vorschau auch bei ruhenden Ventilen und gültigem Zonenplan.
+
+Prüfbezug · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+
+Verwandt · [TEST-00548](nachweismatrix.md#TEST-00548) · [TEST-00550](nachweismatrix.md#TEST-00550)
+
+<a id="TEST-00550"></a>
+
+### TEST-00550 · test_joint_profile.py
+
+direkt · [`test_joint_requires_continuous_known_pump_idle_from_hour_boundary`](../../../tests/test_joint_profile.py#L162)
+
+Nur lückenlos bekannter Pumpenstillstand ab der Stundengrenze lässt die gemeinsame Vorschau zu. Unbekannte Zustände oder fehlende Abdeckung am Stundenanker oder im anschließenden Intervall sperren sie.
+
+Prüfbezug · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+
+Verwandt · [TEST-00549](nachweismatrix.md#TEST-00549)
+
+<a id="TEST-00551"></a>
+
+### TEST-00551 · test_heating_panel.mjs
+
+direkt · [`OBSERVE shows the passive joint SHADOW plan above individual plans at 320 pixels`](../../../tests/test_heating_panel.mjs#L947)
+
+Die deutsche Karte zeigt bei 320 px den per Tastatur aufklappbaren Gesamtplan vor den Zonen und kennzeichnet Einzelpläne als unabhängige Alternative. Die Übersicht zeigt Pumpenlaufzeit, Vergleich mit der Vereinigung unkoordinierter Einzelpläne, Starts, parallele Laufzeit, geschätzte Durchflüsse und Volumen sowie gesetzte Grenzen und ausgeschlossene Gruppen. Die Übersicht zeigt bekannte und unbekannte Referenzdurchflüsse je Ventilgruppe. Der Gruppenname steht für alle gemeinsam geschalteten Abgänge. Die eingestellte Durchflussgrenze und alle Durchflüsse erscheinen mit derselben Genauigkeit. Kleine positive Volumina erscheinen mit einer Kleiner-als-Angabe. Modellstart, Intervallgrenzen beim Sommerzeitwechsel und Zeitpunkt des stärksten Nachlaufs erscheinen in der Kartenzeitzone. Die Zonenwerte enthalten Heizdauer, kumulierte Defizite, Nachlauf und maximale Überschreitung einschließlich Basis. Das Öffnen löst keine WebSocket-Nachricht aus.
+
+Prüfbezug · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+
+Verwandt · [TEST-00552](nachweismatrix.md#TEST-00552) · [TEST-00547](nachweismatrix.md#TEST-00547)
+
+<a id="TEST-00552"></a>
+
+### TEST-00552 · test_heating_panel.mjs
+
+direkt · [`OBSERVE distinguishes absent, blocked and unknown-flow joint SHADOW plans`](../../../tests/test_heating_panel.mjs#L1028)
+
+Die englische Karte unterscheidet ein fehlendes Feld von der expliziten Sperre und nennt alle Einzelpläne sowie die seit Stundenbeginn ruhende Pumpe als Voraussetzungen. Bei 320 px kennzeichnet die Karte unbekannte Spitzen- und Intervalldurchflüsse sowie unbekanntes Volumen. Ungesetzte Grenzen sind davon unterscheidbar. Kleine positive Durchflüsse erscheinen ohne Durchflussgrenze mit einer Kleiner-als-Angabe. Bei fehlendem Feld entfällt die Übersicht der Referenzdurchflüsse je Gruppe. Ein Einzelplan wird als unabhängige Alternative ausgewiesen.
+
+Prüfbezug · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+
+Verwandt · [TEST-00551](nachweismatrix.md#TEST-00551) · [TEST-00548](nachweismatrix.md#TEST-00548)
+
+<a id="TEST-00553"></a>
+
+### TEST-00553 · test_room_joint_plan.py
+
+direkt · [`test_one_pump_two_groups_three_branches`](../../../tests/test_room_joint_plan.py#L36)
+
+Drei Abgänge bilden zwei Gruppen. Das exakte Summenlimit ist zulässig. Volumen und Pumpenzeit berücksichtigen die gemeinsame Belegung.
+
+Prüfbezug · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+
+Verwandt · [TEST-00554](nachweismatrix.md#TEST-00554) · [TEST-00555](nachweismatrix.md#TEST-00555)
+
+<a id="TEST-00554"></a>
+
+### TEST-00554 · test_room_joint_plan.py
+
+direkt · [`test_shared_limits_and_starts_across_group_changes`](../../../tests/test_room_joint_plan.py#L49)
+
+Ein Gruppenlimit oder ein unterschrittenes Summenbudget verhindert die parallele Belegung. Gruppenwechsel ohne Pause sind kein neuer Pumpenstart.
+
+Prüfbezug · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+
+Verwandt · [TEST-00553](nachweismatrix.md#TEST-00553) · [TEST-00558](nachweismatrix.md#TEST-00558)
+
+<a id="TEST-00555"></a>
+
+### TEST-00555 · test_room_joint_plan.py
+
+direkt · [`test_unknown_branch_not_treated_as_zero_or_given_a_default`](../../../tests/test_room_joint_plan.py#L63)
+
+Eine fehlende Teilreferenz lässt Gruppenstrom und Tagesvolumen unbekannt. Nur mit Durchflusslimit ist diese Gruppe ausgeschlossen.
+
+Prüfbezug · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+
+Verwandt · [TEST-00553](nachweismatrix.md#TEST-00553)
+
+<a id="TEST-00556"></a>
+
+### TEST-00556 · test_room_joint_plan.py
+
+direkt · [`test_second_day_upper_limit_prevents_late_pulses`](../../../tests/test_room_joint_plan.py#L77)
+
+Eine wiederkehrende Obergrenze am Folgetag sperrt späte Impulse. Ein bereits zu hoher Basiswert wird separat ausgewiesen.
+
+Prüfbezug · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+
+Verwandt · [TEST-00557](nachweismatrix.md#TEST-00557)
+
+<a id="TEST-00557"></a>
+
+### TEST-00557 · test_room_joint_plan.py
+
+direkt · [`test_full_tail_matches_interval_integral_and_respects_opening`](../../../tests/test_room_joint_plan.py#L87)
+
+Die Faltung aller Intervalle bestätigt 48 zusätzliche Stundenwerte und die Nachlaufspitze. Verstrichene und von Lüftung belegte Blöcke bleiben frei.
+
+Prüfbezug · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+
+Verwandt · [TEST-00556](nachweismatrix.md#TEST-00556)
+
+<a id="TEST-00558"></a>
+
+### TEST-00558 · test_room_joint_plan.py
+
+direkt · [`test_bundling_improves_union_without_increasing_gaps_or_starts`](../../../tests/test_room_joint_plan.py#L108)
+
+Das Bündeln verkürzt im Beispiel die gemeinsame Zeit ohne weitere Starts oder höhere Zieldefizite. Die Reihenfolge der Zonen ist unerheblich.
+
+Prüfbezug · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+
+Verwandt · [TEST-00554](nachweismatrix.md#TEST-00554) · [TEST-00559](nachweismatrix.md#TEST-00559)
+
+<a id="TEST-00559"></a>
+
+### TEST-00559 · test_room_joint_plan.py
+
+direkt · [`test_joint_requires_one_common_time_reference`](../../../tests/test_room_joint_plan.py#L123)
+
+Abgelaufener Planungszeitraum, fehlende Zone oder abweichender Stundenanker sperren die gemeinsame Vorschau.
+
+Prüfbezug · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+
+Verwandt · [TEST-00558](nachweismatrix.md#TEST-00558)
+
+<a id="TEST-00560"></a>
+
+### TEST-00560 · test_rolling_weather.py
+
+direkt · [`test_hourly_weather_selects_exact_targets_known_at_report`](../../../tests/test_rolling_weather.py#L34)
+
+Die Auswahl umfasst nur exakte UTC-Stunden 1 bis 24. Sie verwendet die zum Abrufzeitpunkt bekannte Fassung der gebundenen beobachteten Quelle und rechnet Fahrenheit in Celsius um.
+
+Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+
+Verwandt · [TEST-00562](nachweismatrix.md#TEST-00562) · [TEST-00564](nachweismatrix.md#TEST-00564)
+
+<a id="TEST-00561"></a>
+
+### TEST-00561 · test_rolling_weather.py
+
+direkt · [`test_hourly_weather_requires_one_active_observed_local_binding`](../../../tests/test_rolling_weather.py#L56)
+
+Kein oder mehr als ein aktives beobachtetes Wetter-Signal der lokalen Quelle ergibt keine Wetterwerte. Inaktive, fremde, synthetische und andersartige Bindungen sind für die Auswahl ohne Einfluss.
+
+Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+
+Verwandt · [TEST-00563](nachweismatrix.md#TEST-00563)
+
+<a id="TEST-00562"></a>
+
+### TEST-00562 · test_rolling_weather.py
+
+direkt · [`test_hourly_weather_omits_ambiguous_and_invalid_points`](../../../tests/test_rolling_weather.py#L74)
+
+Zeitgleiche widersprüchliche Fassungen, ungeeignete Einheiten sowie ungültige, nicht endliche und unplausible Werte ergeben Lücken. Ein gültiger späterer Stundenwert bleibt verwendbar.
+
+Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+
+Verwandt · [TEST-00560](nachweismatrix.md#TEST-00560)
+
+<a id="TEST-00563"></a>
+
+### TEST-00563 · test_rolling_weather.py
+
+direkt · [`test_hourly_weather_tolerates_unavailable_archive_without_recreating_it`](../../../tests/test_rolling_weather.py#L85)
+
+Ein fehlendes Wetterarchiv liefert keine Wetterwerte. Der Bericht erstellt beim Lesen keine neue Archivdatei.
+
+Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+
+Verwandt · [TEST-00561](nachweismatrix.md#TEST-00561)
+
+<a id="TEST-00564"></a>
+
+### TEST-00564 · test_rolling_weather.py
+
+direkt · [`test_live_room_forecast_passes_archived_ha_weather_to_existing_executor`](../../../tests/test_rolling_weather.py#L94)
+
+Der OBSERVE-Raumprognosebericht erhält den archivierten Wetterwert aus dem bestehenden Forecast-Abonnement im Ausführungsthread. Der Berichtsabruf löst keinen weiteren Wetterabruf aus.
+
+Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+
+Verwandt · [TEST-00560](nachweismatrix.md#TEST-00560) · [TEST-00571](nachweismatrix.md#TEST-00571)
+
+<a id="TEST-00565"></a>
+
+### TEST-00565 · test_heating_panel.mjs
+
+direkt · [`OBSERVE shows passive rolling updates with requested state and modelled alternatives at 320 pixels`](../../../tests/test_heating_panel.mjs#L1085)
+
+Die deutsche Karte zeigt bei 320 px die mit der Tastatur getrennt aufklappbare fortlaufende Neuplanung vor dem bisherigen Gesamtplan für eine ruhende Pumpe. Sie zeigt Berechnungszeit und Beginn des nächsten vollständigen Viertelstundenblocks in Kartenzeitzone, Pumpenanforderung, modellierte Laufblöcke einschließlich möglicher Fortsetzung, fehlende Wetter-Zielstunden mit Ersatzannahme, den Vergleich zu unkoordinierten aktualisierten Alternativen und die gemeinsame Durchflussschätzung. Je Zone zeigt sie angeforderte sowie im nächsten vollständigen Viertelstundenblock modellierte Gruppen, Fensterzustand, erwartete Lüftung, gespeicherte Bodenwärme und den vorzeichenbehafteten Wettereinfluss auf Stunde 24. Die Karte nennt die nach Stunde 24 konstanten Größen und die bis Stunde 48 fortwirkende Wärme. Bei offenem Fenster kennzeichnet sie die Zone als pausiert. Das Aufklappen benötigt keine WebSocket-Nachricht und der offene Zustand bleibt bei erneuter Darstellung erhalten.
+
+Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+
+Verwandt · [TEST-00566](nachweismatrix.md#TEST-00566)
+
+<a id="TEST-00566"></a>
+
+### TEST-00566 · test_heating_panel.mjs
+
+direkt · [`OBSERVE distinguishes absent and blocked rolling plans and shows full archived weather coverage in English`](../../../tests/test_heating_panel.mjs#L1160)
+
+Die englische Karte unterscheidet bei 320 px ein fehlendes Feld von der expliziten Sperre wegen Datenlücken. Sie zeigt bei voller Wetterabdeckung die Stundenanzahl, im Beispiel keine Pumpenanforderung, einen modellierten Laufblock, ein geschlossenes Fenster, keine angeforderte Ventilgruppe, eine nicht quantifizierte CO₂-bedingte Öffnung und den Wettereinfluss auf Stunde 24. Die Karte nennt die nach Stunde 24 konstanten Größen und die bis Stunde 48 fortwirkende Wärme. Bei voller Abdeckung entfallen Wetterlückenliste und Hinweis auf die Wetter-Ersatzannahme.
+
+Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+
+Verwandt · [TEST-00565](nachweismatrix.md#TEST-00565)
+
+<a id="TEST-00567"></a>
+
+### TEST-00567 · test_room_rolling.py
+
+direkt · [`test_rolling_is_boolean_opt_in_and_does_not_change_forecast_revision_or_journal`](../../../tests/test_room_rolling.py#L27)
+
+Nur boolesches Opt-in aktiviert die Neuplanung. Journal, reguläre Revision und bisheriger Ruhezustandsvergleich bleiben bei laufender Anforderung erhalten.
+
+Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+
+Verwandt · [TEST-00568](nachweismatrix.md#TEST-00568)
+
+<a id="TEST-00568"></a>
+
+### TEST-00568 · test_room_rolling.py
+
+direkt · [`test_elapsed_overlap_stops_at_observation_and_never_credits_an_old_plan`](../../../tests/test_room_rolling.py#L44)
+
+Unterbrochene Heizanforderungen und Teillast wirken genau einmal bis zum Abruf. Die nächsten Blöcke liegen ab dem aufgerundeten Viertelstundenbeginn.
+
+Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+
+Verwandt · [TEST-00567](nachweismatrix.md#TEST-00567) · [TEST-00570](nachweismatrix.md#TEST-00570) · [TEST-00574](nachweismatrix.md#TEST-00574)
+
+<a id="TEST-00569"></a>
+
+### TEST-00569 · test_room_rolling.py
+
+direkt · [`test_current_window_suspends_only_affected_zone_and_recovers_after_closure`](../../../tests/test_room_rolling.py#L64)
+
+Ein geöffnetes Fenster sperrt die Planung trotz laufender Anforderung. Die nächste Auswertung nach Schließung berücksichtigt den gemessenen Abfall und die Erholung.
+
+Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+
+Verwandt · [TEST-00572](nachweismatrix.md#TEST-00572) · [TEST-00573](nachweismatrix.md#TEST-00573)
+
+<a id="TEST-00570"></a>
+
+### TEST-00570 · test_room_rolling.py
+
+direkt · [`test_rolling_blocks_missing_evidence_and_unobserved_intermediate_segments`](../../../tests/test_room_rolling.py#L80)
+
+Ein fehlender Raumwert oder eine zwischenzeitliche Lücke in Kontakt, Pumpe oder Ventil verhindert die gemeinsame Neuplanung.
+
+Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+
+Verwandt · [TEST-00568](nachweismatrix.md#TEST-00568)
+
+<a id="TEST-00571"></a>
+
+### TEST-00571 · test_room_rolling.py
+
+direkt · [`test_sparse_weather_combines_only_known_hours_with_existing_slab_response`](../../../tests/test_room_rolling.py#L90)
+
+Zwei vorhandene Wetterstunden beeinflussen die erwarteten Stundenmittel anteilig. Der bereits modellierte Bodeninhalt wirkt einmal, bei Wetterausfall bleibt die Basis erhalten.
+
+Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+
+Verwandt · [TEST-00564](nachweismatrix.md#TEST-00564)
+
+<a id="TEST-00572"></a>
+
+### TEST-00572 · test_room_rolling.py
+
+direkt · [`test_parallel_replan_honors_contact_forecast_and_shared_limits_together`](../../../tests/test_room_rolling.py#L116)
+
+Drei Zonen mit offener, angekündigter und unbekannter Lüftung teilen das Gruppenlimit. Eine fehlende Zone sperrt den Vergleich.
+
+Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+
+Verwandt · [TEST-00569](nachweismatrix.md#TEST-00569)
+
+<a id="TEST-00573"></a>
+
+### TEST-00573 · test_room_rolling.py
+
+direkt · [`test_opening_across_hour_boundary_has_no_second_dip`](../../../tests/test_room_rolling.py#L141)
+
+Ein über die Ankerstunde reichendes Lüften senkt die berechnete Temperatur während und nach der Öffnung nur einmal von 20 auf 18 °C.
+
+Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+
+Verwandt · [TEST-00569](nachweismatrix.md#TEST-00569)
+
+<a id="TEST-00574"></a>
+
+### TEST-00574 · test_room_rolling.py
+
+direkt · [`test_overflow_in_elapsed_contributions_blocks_only_comparison`](../../../tests/test_room_rolling.py#L158)
+
+Ein arithmetischer Überlauf durch extreme Verstärkungen sperrt den optionalen Vergleich.
+
+Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+
+Verwandt · [TEST-00568](nachweismatrix.md#TEST-00568)
+
+<a id="TEST-00575"></a>
+
+### TEST-00575 · test_stable_profile.py
+
+direkt · [`test_stability_normalizes_only_by_explicit_rolling_opt_in`](../../../tests/test_stable_profile.py#L30)
+
+Stabilisierung setzt eine ausdrücklich aktivierte fortlaufende Neuplanung voraus. Gültige Randwerte sind idempotent normalisierbar, ohne den Signalbedarf zu ändern. Die optionale Lüftungsfrist wird übernommen.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+
+Verwandt · [TEST-00576](nachweismatrix.md#TEST-00576)
+
+<a id="TEST-00576"></a>
+
+### TEST-00576 · test_stable_profile.py
+
+direkt · [`test_stability_requires_five_exact_bounded_parameters`](../../../tests/test_stable_profile.py#L57)
+
+Genau fünf Parameter sind Pflicht. Mindestlauf und Mindestpause erlauben nur ganze 15-Minuten-Schritte von 15 bis 120 Minuten, Stellzeiten ganze Minuten von 1 bis 15 und die Schalttoleranz Zahlen von 0 bis 1 K. Ungültige Lüftungsfristen werden verworfen.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+
+Verwandt · [TEST-00575](nachweismatrix.md#TEST-00575)
+
+<a id="TEST-00577"></a>
+
+### TEST-00577 · test_stable_profile.py
+
+direkt · [`test_stability_adds_exact_utc_command_spans_to_existing_read`](../../../tests/test_stable_profile.py#L80)
+
+Der Solver erhält zwölf Stunden zeitlich exakt beschnittene, normierte Ventil- und Pumpenbefehle in UTC, den vorherigen Vorschlag und die Referenz. Journalabfragen, Journalinhalt, ausgegebene Prognosen und Referenzbericht bleiben unverändert.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+
+Verwandt · [TEST-00578](nachweismatrix.md#TEST-00578)
+
+<a id="TEST-00578"></a>
+
+### TEST-00578 · test_stable_profile.py
+
+direkt · [`test_stability_replans_from_observed_window_with_previous_report`](../../../tests/test_stable_profile.py#L146)
+
+Der Solver berücksichtigt den zeitlich gültigen Vorplan, streicht aber bei einem neu beobachteten offenen Fenster die Vorschläge für die betroffene Heizgruppe. Das Journal bleibt unverändert.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+
+Verwandt · [TEST-00577](nachweismatrix.md#TEST-00577) · [TEST-00579](nachweismatrix.md#TEST-00579)
+
+<a id="TEST-00579"></a>
+
+### TEST-00579 · test_stable_profile.py
+
+direkt · [`test_observer_passes_only_last_stable_report_in_ram`](../../../tests/test_stable_profile.py#L249)
+
+Der Executor erhält nur eine vorhandene letzte Antwort. Datenlücke, Fehler, Profiländerung, Rücksetzung und Neustart verwerfen sie. Der interne Vorschlag ist vor Änderungen am zurückgegebenen Objekt geschützt. Journal und HA-Dienste werden durch den Vorschlag nicht verändert.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+
+Verwandt · [TEST-00578](nachweismatrix.md#TEST-00578) · [TEST-00587](nachweismatrix.md#TEST-00587)
+
+<a id="TEST-00580"></a>
+
+### TEST-00580 · test_heating_panel.mjs
+
+direkt · [`OBSERVE compares the passive stabilised and rolling plans in German at 320 pixels`](../../../tests/test_heating_panel.mjs#L1218)
+
+Die deutsche Karte zeigt bei 320 px die mit der Tastatur getrennt aufklappbare stabilisierte Neuplanung vor der freien fortlaufenden Neuplanung. Sie kennzeichnet das gemeinsame Öffnungs- und Schließverhalten als Annahme, zeigt Modellzeiten für Pumpe und Ventile, die Temperaturtoleranz, den früheren Vorschlag für denselben Viertelstundenblock und seine Änderung. Sie kennzeichnet aufgrund vorrangiger Grenzen vorzeitig unterbrochene Pumpen- und Ventilanforderungen, stellt Pumpenlaufzeit und modellierte Pumpen- und Ventilgruppenlaufblöcke beider Varianten dar und zeigt die modellierte effektive Öffnungszeit aller eigenen Ventile je Zone bei laufender Pumpe. Sie zeigt die Zwischenzeit bis zum nächsten vollen Viertelstundenblock und erklärt, dass deren Wärme, Ventilhübe und Laufzeiten bei unveränderten beobachteten Befehlen modelliert werden. Planintervalle und ausgewiesene Pumpenminuten beginnen mit dem ersten Block. Durchfluss und Volumen sind Befehlsrichtwerte ohne Ventilhub. Die Wärme- und Grenzprüfung berücksichtigt schließende Ventile. Die Ansicht zeigt keine Bedienelemente für Heizbefehle und löst beim Aufklappen keine WebSocket-Nachricht aus. Geöffnete Abschnitte bleiben bei erneuter Darstellung unabhängig geöffnet. Die Erholungsfrist zeigt offene und bestätigt geschlossene Fenster getrennt.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+
+Verwandt · [TEST-00581](nachweismatrix.md#TEST-00581)
+
+<a id="TEST-00581"></a>
+
+### TEST-00581 · test_heating_panel.mjs
+
+direkt · [`OBSERVE distinguishes absent, blocked and available stabilised plans in English at 320 pixels`](../../../tests/test_heating_panel.mjs#L1299)
+
+Die englische Karte unterscheidet bei 320 px das fehlende Ergebnis von der expliziten Sperre und vom verfügbaren Vergleich. Bei verfügbarem Vorschlag ohne frühere Vergleichsbasis kennzeichnet sie das Fehlen des vorherigen Vorschlags für denselben Viertelstundenblock. Sie zeigt die Temperaturtoleranz und effektive Öffnungszeit mit englischer Zahlenformatierung. Der Vergleich bleibt als flüchtig, rein passiv und hydraulisch geschätzt gekennzeichnet. Die Zwischenzeit und ihre Modellannahmen erscheinen bei positiver Dauer, bei null Minuten entfallen beide. Die Durchfluss- und Volumenangaben beruhen auf Befehlen ohne Ventilhub, die Wärme- und Grenzprüfung berücksichtigt schließende Ventile. Bei erfüllter Mindestlaufzeit erscheint kein Unterbrechungshinweis. Bei einer erwarteten Lüftung bleibt der Zeitpunkt eine Schätzung. Fehlende Grundlagen erzeugen keine Frist.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+
+Verwandt · [TEST-00580](nachweismatrix.md#TEST-00580)
+
+<a id="TEST-00582"></a>
+
+### TEST-00582 · test_room_stability.py
+
+direkt · [`test_common_valve_travel_reverses_and_includes_only_pumped_overlap`](../../../tests/test_room_stability.py#L35)
+
+Gemeinsamer linearer Hub kehrt ab der Teilstellung um. Wärme wird nur bei gleichzeitiger Pumpenanforderung übertragen.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+
+Verwandt · [TEST-00583](nachweismatrix.md#TEST-00583)
+
+<a id="TEST-00583"></a>
+
+### TEST-00583 · test_room_stability.py
+
+direkt · [`test_observed_travel_replaces_command_heat_instead_of_adding_to_it`](../../../tests/test_room_stability.py#L45)
+
+Die stellungsabhängige Wärmewirkung der angebrochenen Stunde ersetzt den Befehlsanteil einmal. Die begonnene Laufzeit zählt mit.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+
+Verwandt · [TEST-00582](nachweismatrix.md#TEST-00582) · [TEST-00590](nachweismatrix.md#TEST-00590)
+
+<a id="TEST-00584"></a>
+
+### TEST-00584 · test_room_stability.py
+
+direkt · [`test_minimum_runs_pause_and_last_block_are_checked_for_each_valve_and_pump`](../../../tests/test_room_stability.py#L56)
+
+Pumpen- und Gruppenpausen gelten auch beim Anker. Neue Laufblöcke sind vollständig und enden spätestens mit dem Planungshorizont.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+
+Verwandt · [TEST-00585](nachweismatrix.md#TEST-00585)
+
+<a id="TEST-00585"></a>
+
+### TEST-00585 · test_room_stability.py
+
+direkt · [`test_continuation_counts_elapsed_runtime_but_contact_and_ceiling_override_it`](../../../tests/test_room_stability.py#L68)
+
+Laufende Anforderungen werden möglichst fortgesetzt. Fenster, angekündigte Öffnung und spätes Maximum sperren einen unverträglichen Restlauf mit Diagnose.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+
+Verwandt · [TEST-00584](nachweismatrix.md#TEST-00584) · [TEST-00586](nachweismatrix.md#TEST-00586) · [TEST-00589](nachweismatrix.md#TEST-00589) · [TEST-00591](nachweismatrix.md#TEST-00591)
+
+<a id="TEST-00586"></a>
+
+### TEST-00586 · test_room_stability.py
+
+direkt · [`test_closing_group_requires_flow_headroom_and_transfers_heat_only_if_pump_continues`](../../../tests/test_room_stability.py#L89)
+
+Schließende Gruppen geben Wärme bei Pumpenanforderung ab. Der gemeinsame Strom und die Gruppenanzahl enthalten den Schließweg. Unbekannte Referenzen sperren bei gesetztem Limit.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+
+Verwandt · [TEST-00585](nachweismatrix.md#TEST-00585) · [TEST-00592](nachweismatrix.md#TEST-00592)
+
+<a id="TEST-00587"></a>
+
+### TEST-00587 · test_room_stability.py
+
+direkt · [`test_prior_comparison_tracks_absolute_quarter_and_invalidates_changed_or_stale_profile`](../../../tests/test_room_stability.py#L108)
+
+Der Vorplan gilt für denselben absoluten Block über die Stundengrenze. Fremde Identität und veraltete oder spätere Berichte bleiben unberücksichtigt.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+
+Verwandt · [TEST-00579](nachweismatrix.md#TEST-00579) · [TEST-00588](nachweismatrix.md#TEST-00588)
+
+<a id="TEST-00588"></a>
+
+### TEST-00588 · test_room_stability.py
+
+direkt · [`test_stability_tolerance_preserves_met_minima_and_never_credits_an_unexecuted_plan`](../../../tests/test_room_stability.py#L124)
+
+Ein früherer Vorschlag beeinflusst die Auswahl nur innerhalb der Toleranz und bei gewahrtem Minimum. Er schreibt keine Wärme gut. Bei fehlender Referenz gibt es keine stabile Alternative.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+
+Verwandt · [TEST-00587](nachweismatrix.md#TEST-00587)
+
+<a id="TEST-00589"></a>
+
+### TEST-00589 · test_room_stability.py
+
+direkt · [`test_unfinished_valve_is_reported_even_when_the_pump_must_stay_off`](../../../tests/test_room_stability.py#L140)
+
+Ein kurzer Ventilbefehl wird auch bei gesperrter Pumpe als unterbrochen angezeigt. Der Ventilbefehl erzwingt keinen Pumpenstart.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+
+Verwandt · [TEST-00585](nachweismatrix.md#TEST-00585)
+
+<a id="TEST-00590"></a>
+
+### TEST-00590 · test_room_stability.py
+
+direkt · [`test_hold_to_next_boundary_advances_dwell_travel_and_heat_without_counting_a_plan_block`](../../../tests/test_room_stability.py#L147)
+
+Die Zeit bis zum nächsten Rasterpunkt führt Hub, Laufzeit und Wärme fort. Diese Annahme wird getrennt von beobachteter Wirkung und neuer Pumpenzeit ausgewiesen.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+
+Verwandt · [TEST-00583](nachweismatrix.md#TEST-00583)
+
+<a id="TEST-00591"></a>
+
+### TEST-00591 · test_room_stability.py
+
+direkt · [`test_longer_pump_commitment_can_cover_a_shorter_thermally_limited_valve`](../../../tests/test_room_stability.py#L163)
+
+Ein gemeinsamer Pumpenlauf ermöglicht gleichzeitig die thermisch begrenzte Fortsetzung eines kürzeren Ventillaufs.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+
+Verwandt · [TEST-00585](nachweismatrix.md#TEST-00585)
+
+<a id="TEST-00592"></a>
+
+### TEST-00592 · test_room_stability.py
+
+direkt · [`test_independent_transit_valve_must_be_proven_closed_before_planning`](../../../tests/test_room_stability.py#L177)
+
+Ein eigenständiges Transitventil benötigt eine vollständige belegte Schließdauer. Ein Nebenabgang am selben Ventil bleibt zulässig.
+
+Prüfbezug · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+
+Verwandt · [TEST-00586](nachweismatrix.md#TEST-00586)
+
+<a id="TEST-00593"></a>
+
+### TEST-00593 · test_stable_profile.py
+
+direkt · [`test_ventilation_recovery_observes_combined_zone_closure_across_hours`](../../../tests/test_stable_profile.py#L171)
+
+Überlappende Kontakte zählen bis zum letzten Schließen. Die nächste Öffnung setzt die Frist zurück. Frische Messwerte vor der Öffnung und am Abruf begrenzen den Abfall.
+
+Prüfbezug · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+
+Verwandt · [TEST-00594](nachweismatrix.md#TEST-00594) · [TEST-00595](nachweismatrix.md#TEST-00595)
+
+<a id="TEST-00594"></a>
+
+### TEST-00594 · test_stable_profile.py
+
+direkt · [`test_ventilation_recovery_clears_unproven_closure_and_dip`](../../../tests/test_stable_profile.py#L220)
+
+Lücken oder unbekannte Kontakte belegen keine Schließung. Ohne frische Vorhermessung wird kein Einbruch gutgeschrieben.
+
+Prüfbezug · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+
+Verwandt · [TEST-00593](nachweismatrix.md#TEST-00593)
+
+<a id="TEST-00595"></a>
+
+### TEST-00595 · test_room_stability.py
+
+direkt · [`test_recovery_retains_old_minimum_gap_and_checks_exact_deadline`](../../../tests/test_room_stability.py#L197)
+
+Ein bekanntes früheres Defizit bleibt erhalten. Zum exakten Fristende gibt es keine Ausnahme und auch keine Gutschrift durch späteres Heizen.
+
+Prüfbezug · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+
+Verwandt · [TEST-00593](nachweismatrix.md#TEST-00593) · [TEST-00596](nachweismatrix.md#TEST-00596) · [TEST-00597](nachweismatrix.md#TEST-00597)
+
+<a id="TEST-00596"></a>
+
+### TEST-00596 · test_room_stability.py
+
+direkt · [`test_recovery_respects_pump_pause_windows_and_unknown_ventilation_duration`](../../../tests/test_room_stability.py#L222)
+
+Eine Pumpenpause und ein offenes Fenster sperren trotz Erholungsziel. Eine unbekannte Lüftungsdauer erzeugt keine Frist.
+
+Prüfbezug · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+
+Verwandt · [TEST-00595](nachweismatrix.md#TEST-00595)
+
+<a id="TEST-00597"></a>
+
+### TEST-00597 · test_room_stability.py
+
+direkt · [`test_predicted_close_relaxes_only_the_dip_and_never_uses_cooling_for_ceiling`](../../../tests/test_room_stability.py#L237)
+
+Nach vorhergesagtem Schließen wird der Luftverlust zeitweise berücksichtigt. Die Obergrenze ohne Lüftung verhindert zusätzliche Wärme.
+
+Prüfbezug · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+
+Verwandt · [TEST-00595](nachweismatrix.md#TEST-00595) · [TEST-00598](nachweismatrix.md#TEST-00598)
+
+<a id="TEST-00598"></a>
+
+### TEST-00598 · test_room_stability.py
+
+direkt · [`test_point_response_matches_hourly_model_and_excludes_late_heating`](../../../tests/test_room_stability.py#L253)
+
+Die integrierte Punktantwort entspricht der Stundenantwort und zählt spätere Wärmeeinträge nicht.
+
+Prüfbezug · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+
+Verwandt · [TEST-00597](nachweismatrix.md#TEST-00597)
+
+<a id="TEST-00599"></a>
+
+### TEST-00599 · test_room_reserve.py
+
+direkt · [`test_hour_and_reserve_are_independent_explicit_options`](../../../tests/test_room_reserve.py#L21)
+
+Die Schalter sind optional, unabhängig und strikt boolesch. Ohne Frist ist die Lüftungsvorschau ungültig. Der Bericht schreibt keine Journaleinträge.
+
+Prüfbezug · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012)
+
+Verwandt · [TEST-00600](nachweismatrix.md#TEST-00600)
+
+<a id="TEST-00600"></a>
+
+### TEST-00600 · test_room_reserve.py
+
+direkt · [`test_fourth_quarter_is_compared_across_hour_boundary_without_replaying_heat`](../../../tests/test_room_reserve.py#L43)
+
+Auch die vierte Viertelstunde ist über einen Stundenwechsel korrekt ausgerichtet. Alte und fremde Vorschläge werden verworfen. Ein Vorplan schreibt keine Wärme gut.
+
+Prüfbezug · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012)
+
+Verwandt · [TEST-00599](nachweismatrix.md#TEST-00599) · [TEST-00601](nachweismatrix.md#TEST-00601)
+
+<a id="TEST-00601"></a>
+
+### TEST-00601 · test_room_reserve.py
+
+direkt · [`test_prior_pump_request_never_overrides_contact_pause_or_absent_demand`](../../../tests/test_room_reserve.py#L62)
+
+Ein früherer Pumpenlauf überstimmt weder ein offenes Fenster noch die Mindestpause und erzeugt keinen Bedarf. Die Pflichtfortsetzung ohne weiteren Bedarf löst keinen zusätzlichen Start aus.
+
+Prüfbezug · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012)
+
+Verwandt · [TEST-00600](nachweismatrix.md#TEST-00600)
+
+<a id="TEST-00602"></a>
+
+### TEST-00602 · test_room_reserve.py
+
+direkt · [`test_upcoming_airing_can_advance_demand_during_an_observed_recovery`](../../../tests/test_room_reserve.py#L102)
+
+Während einer realen Erholung kann die nächste Lüftung bereits geplante Wärme vorziehen. Die Speicherwirkung wird nicht doppelt gezählt, die ursprüngliche Frist bleibt erhalten.
+
+Prüfbezug · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011)
+
+Verwandt · [TEST-00603](nachweismatrix.md#TEST-00603) · [TEST-00604](nachweismatrix.md#TEST-00604)
+
+<a id="TEST-00603"></a>
+
+### TEST-00603 · test_room_reserve.py
+
+direkt · [`test_existing_warmth_limits_advance_and_forecast_is_not_a_ceiling_credit`](../../../tests/test_room_reserve.py#L125)
+
+Eine warme Basis verlangt keine zusätzliche Vorverlegung. Zu wenig Vorlauf oder ein späteres Maximum verhindert einen unzulässigen Impuls.
+
+Prüfbezug · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011)
+
+Verwandt · [TEST-00602](nachweismatrix.md#TEST-00602)
+
+<a id="TEST-00604"></a>
+
+### TEST-00604 · test_room_reserve.py
+
+direkt · [`test_missing_forecast_inputs_do_not_manufacture_a_reserve`](../../../tests/test_room_reserve.py#L136)
+
+Fehlende, fällige oder offene Lüftungssituationen erzeugen weder fiktive Fristen noch zusätzliche Impulse.
+
+Prüfbezug · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011)
+
+Verwandt · [TEST-00602](nachweismatrix.md#TEST-00602)
+
+<a id="TEST-00605"></a>
+
+### TEST-00605 · test_heating_panel.mjs
+
+direkt · [`OBSERVE compares the passive SHADOW hour and floor heat in German at 320 pixels`](../../../tests/test_heating_panel.mjs#L1366)
+
+Die deutsche Karte zeigt bei der Zeitumstellung die vier absoluten Blöcke, Änderungshäufigkeiten, negative Bodenwirkung, Minuten, die spätere bedingte Frist und die Defizite ohne Schreibaufruf. Die Anzeige erklärt den manuellen Richtwert nur im dafür aktivierten Profil.
+
+Prüfbezug · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+
+Verwandt · [TEST-00606](nachweismatrix.md#TEST-00606) · [TEST-00607](nachweismatrix.md#TEST-00607)
+
+<a id="TEST-00606"></a>
+
+### TEST-00606 · test_heating_panel.mjs
+
+direkt · [`OBSERVE shows missing SHADOW hour history and floor estimates in English at 320 pixels`](../../../tests/test_heating_panel.mjs#L1438)
+
+Die englische Karte unterscheidet unbekannte Vergleiche, Nullwerte und fehlende Wahrscheinlichkeiten. Beide Optionen sind unabhängig darstellbar. Es gibt keine Heizbefehle. Die Anzeige erklärt den manuellen Richtwert nur im dafür aktivierten Profil.
+
+Prüfbezug · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+
+Verwandt · [TEST-00605](nachweismatrix.md#TEST-00605) · [TEST-00607](nachweismatrix.md#TEST-00607)
+
+<a id="TEST-00607"></a>
+
+### TEST-00607 · test_room_reserve.py
+
+direkt · [`test_manual_threshold_is_not_a_contact_or_a_heating_pause`](../../../tests/test_room_reserve.py#L157)
+
+Ein veränderter oder fälliger Hinweis erzwingt keine Pause. Eine echte Öffnung sperrt den Raum und erst der Kontaktwechsel zu geschlossen startet die reale Frist.
+
+Prüfbezug · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+
+Verwandt · [TEST-00605](nachweismatrix.md#TEST-00605) · [TEST-00606](nachweismatrix.md#TEST-00606) · [TEST-00608](nachweismatrix.md#TEST-00608)
+
+<a id="TEST-00608"></a>
+
+### TEST-00608 · test_room_reserve.py
+
+direkt · [`test_manual_airing_never_creates_heat_or_credits_slots_during_the_airing`](../../../tests/test_room_reserve.py#L188)
+
+Ein angenommener Abfall begründet keinen zusätzlichen Lauf. Im bedingten Szenario zählt keine Impulswirkung aus dem angenommenen Öffnungsblock.
+
+Prüfbezug · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+
+Verwandt · [TEST-00607](nachweismatrix.md#TEST-00607) · [TEST-00609](nachweismatrix.md#TEST-00609) · [TEST-00610](nachweismatrix.md#TEST-00610)
+
+<a id="TEST-00609"></a>
+
+### TEST-00609 · test_room_reserve.py
+
+direkt · [`test_manual_hint_can_only_move_later_heat_outside_both_comparison_windows`](../../../tests/test_room_reserve.py#L205)
+
+Ein späterer Bedarf lässt sich vorziehen. Die fünf geschützten Blöcke, Minutenbudgets und der nächste Stundenvergleich bleiben erhalten.
+
+Prüfbezug · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+
+Verwandt · [TEST-00608](nachweismatrix.md#TEST-00608)
+
+<a id="TEST-00610"></a>
+
+### TEST-00610 · test_room_reserve.py
+
+direkt · [`test_manual_off_grid_opening_does_not_credit_an_overlapping_bridge`](../../../tests/test_room_reserve.py#L223)
+
+Bei Abrufen zwischen zwei Blöcken wird eine überlappende, noch ungewisse Fortsetzung der Heizung nur im Lüftungsszenario herausgerechnet. Gemessene Wärme bleibt erhalten.
+
+Prüfbezug · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+
+Verwandt · [TEST-00608](nachweismatrix.md#TEST-00608)
+
+<a id="TEST-00436"></a>
+
+### TEST-00436 · test_requirements_docs.py
+
+infrastruktur · [`test_duplicate_key_cannot_overwrite_a_definition`](../../../tests/test_requirements_docs.py#L13)
+
+Doppelte Schlüssel werden vor dem Überschreiben abgewiesen.
+
+Prüfbezug · —
+
+<a id="TEST-00437"></a>
+
+### TEST-00437 · test_requirements_docs.py
+
+infrastruktur · [`test_identity_history_rejects_recycling_and_implicit_renames`](../../../tests/test_requirements_docs.py#L18)
+
+Verwaiste, wiederbelebte, entfernte, still umbenannte oder nicht reservierte IDs scheitern.
+
+Prüfbezug · —
+
+Verwandt · [TEST-00438](nachweismatrix.md#TEST-00438)
+
+<a id="TEST-00438"></a>
+
+### TEST-00438 · test_requirements_docs.py
+
+infrastruktur · [`test_explicit_rename_keeps_identity`](../../../tests/test_requirements_docs.py#L38)
+
+Eine ausdrücklich vermerkte Umbenennung behält ihre ursprüngliche Identität.
+
+Prüfbezug · —
+
+Verwandt · [TEST-00437](nachweismatrix.md#TEST-00437)
+
+<a id="TEST-00439"></a>
+
+### TEST-00439 · test_requirements_docs.py
+
+infrastruktur · [`test_invalid_rule_and_missing_lineage`](../../../tests/test_requirements_docs.py#L43)
+
+Ungültiges Präfix, fehlende Abnahme, unbekannter Elternbezug und fehlende Nachfolge sind unzulässig.
+
+Prüfbezug · —
+
+<a id="TEST-00440"></a>
+
+### TEST-00440 · test_requirements_docs.py
+
+infrastruktur · [`test_scenario_loses_original_reference`](../../../tests/test_requirements_docs.py#L60)
+
+Wird SYS-01 aus AT-01 entfernt, scheitert die Herkunftsprüfung.
+
+Prüfbezug · —
+
+<a id="TEST-00441"></a>
+
+### TEST-00441 · test_requirements_docs.py
+
+infrastruktur · [`test_new_test_and_incomplete_evidence_are_rejected`](../../../tests/test_requirements_docs.py#L69)
+
+Fehlende, leere, doppelte und nicht auflösbare Testbeziehungen werden abgewiesen.
+
+Prüfbezug · —
+
+<a id="TEST-00442"></a>
+
+### TEST-00442 · test_requirements_docs.py
+
+infrastruktur · [`test_function_body_does_not_create_an_implementation_symbol`](../../../tests/test_requirements_docs.py#L91)
+
+Nur definierte Klassen und Methoden zählen als Symbol, ein Aufruf genügt nicht.
+
+Prüfbezug · —
+
+<a id="TEST-00443"></a>
+
+### TEST-00443 · test_requirements_docs.py
+
+infrastruktur · [`test_unknown_node_declaration_needs_explicit_support`](../../../tests/test_requirements_docs.py#L96)
+
+Eine unbekannte Form der Node-Testdeklaration darf nicht unbemerkt entfallen.
+
+Prüfbezug · —
+
+<a id="TEST-00444"></a>
+
+### TEST-00444 · test_requirements_docs.py
+
+infrastruktur · [`test_link_must_resolve_inside_repository`](../../../tests/test_requirements_docs.py#L101)
+
+Fehlende Sprungziele, lokale Fremdpfade und defekte Verweise lösen Fehler aus.
+
+Prüfbezug · —
+
+<a id="TEST-00445"></a>
+
+### TEST-00445 · test_requirements_docs.py
+
+infrastruktur · [`test_stale_output_is_reported_without_repair`](../../../tests/test_requirements_docs.py#L107)
+
+Die Prüfung meldet veralteten Inhalt und lässt die Datei unangetastet.
+
+Prüfbezug · —
+
+<a id="TEST-00446"></a>
+
+### TEST-00446 · test_requirements_docs.py
+
+infrastruktur · [`test_export_rejects_local_or_sensitive_content`](../../../tests/test_requirements_docs.py#L115)
+
+Lokale Quellen, Entitätskennungen, private Adressen und Zugangswerte blockieren den Export.
+
+Prüfbezug · —
+
+<a id="TEST-00447"></a>
+
+### TEST-00447 · test_requirements_docs.py
+
+infrastruktur · [`test_unknown_implementation_reference_is_rejected`](../../../tests/test_requirements_docs.py#L120)
+
+Kommentierte JS-Klassen sind keine gültigen Implementierungsverweise.
+
+Prüfbezug · —
+
+<a id="TEST-00483"></a>
+
+### TEST-00483 · test_requirements_docs.py
+
+infrastruktur · [`test_p0_assessment_requires_direct_evidence_and_retains_site_checks`](../../../tests/test_requirements_docs.py#L127)
+
+Die P0-Liste verliert weder ursprüngliche IDs noch erforderliche Standortnachweise. Fremde und nur thematische Tests reichen nicht aus.
+
+Prüfbezug · —
+
+<a id="verfahren"></a>
+
+## Weitere Prüfverfahren
+
+<a id="CHECK-0001"></a>
+
+### CHECK-0001 · Privatgrenze
+
+CI · Private Ablageorte aus der Versionsverwaltung ausschließen
+
+Im Index liegt kein privater Ablageort aus der Sperrliste.
+
+Prüfbezug · [NFR-04](gesamt.md#NFR-04)
+
+<a id="CHECK-0002"></a>
+
+### CHECK-0002 · Paketidentität
+
+CI · Installations- und Release-Metadaten prüfen
+
+Core-Version und Paketmetadaten stimmen überein. Bei Tags stimmt die Version mit dem Manifest überein.
+
+Prüfbezug · [NFR-06](gesamt.md#NFR-06) · [UI-01](gesamt.md#UI-01)
+
+<a id="CHECK-0003"></a>
+
+### CHECK-0003 · Erster Pumpenimpuls
+
+CI · python scripts/ha_demo.py
+
+Die Simulationsuhr erreicht die Prüfpunkte, die virtuelle Anlage öffnet und liefert Wärme.
+
+Prüfbezug · [ACT-01](gesamt.md#ACT-01) · [SYS-02](gesamt.md#SYS-02)
+
+<a id="CHECK-0004"></a>
+
+### CHECK-0004 · Minutenaggregation
+
+CI · python -m examples.observe
+
+In den beiden Minuten sind 30 und 10 s Pumpenlauf und in der ersten Minute 23 °C Mittelwert belegt.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06) · [DAT-01](gesamt.md#DAT-01)
+
+<a id="CHECK-0005"></a>
+
+### CHECK-0005 · Verriegelung
+
+CI · python -m examples.actuation
+
+Nach Nutzwärme sperrt der Interlock die virtuelle Pumpe über einen Neustart hinweg.
+
+Prüfbezug · [SAFE-04](gesamt.md#SAFE-04) · [RUN-01](gesamt.md#RUN-01)
+
+<a id="CHECK-0006"></a>
+
+### CHECK-0006 · Versuchsende
+
+CI · python -m examples.thermal
+
+Sechs Vorhersagen erzeugen keinen Impuls. Der Versuch mit Durchfluss endet ausgeschaltet und startet nicht wieder.
+
+Prüfbezug · [SET-05](gesamt.md#SET-05) · [EST-04](gesamt.md#EST-04)
+
+<a id="CHECK-0007"></a>
+
+### CHECK-0007 · Lernprüfung
+
+CI · python -m examples.learning
+
+Der Referenzlauf verlangt den Abschlussstatus passed.
+
+Prüfbezug · [LRN-06](gesamt.md#LRN-06)
+
+<a id="CHECK-0008"></a>
+
+### CHECK-0008 · Planübernahme
+
+CI · python -m examples.planning
+
+Der erste Plan liefert eine positive Impulsdauer. Planidentität und nutzbare Durchflusszeit werden am virtuellen Aktor geprüft.
+
+Prüfbezug · [OPT-05](gesamt.md#OPT-05)
+
+<a id="CHECK-0009"></a>
+
+### CHECK-0009 · Pilotbericht
+
+CI · python -m scripts.pilot_report
+
+Der synthetische Bericht lässt sich erzeugen. Das ist keine standortbezogene Freigabe.
+
+Prüfbezug · [SET-07](gesamt.md#SET-07)
+
+<a id="CHECK-0010"></a>
+
+### CHECK-0010 · Paketbau
+
+CI · python -m scripts.release_bundle
+
+Das lokale Installationsarchiv und der Abhängigkeitsbericht lassen sich erzeugen.
+
+Prüfbezug · [NFR-06](gesamt.md#NFR-06)
+
+<a id="CHECK-0011"></a>
+
+### CHECK-0011 · Rechendienst bauen
+
+CI · docker build --tag thermotwin-compute:ci .
+
+Das OCI-Image lässt sich aus dem Projekt bauen.
+
+Prüfbezug · [ARC-01](gesamt.md#ARC-01)
+
+<a id="CHECK-0012"></a>
+
+### CHECK-0012 · App bauen
+
+CI · docker build --tag thermotwin-app:ci
+
+Der bereitgestellte App-Baukontext lässt sich bauen.
+
+Prüfbezug · [ARC-01](gesamt.md#ARC-01)
+
+<a id="CHECK-0013"></a>
+
+### CHECK-0013 · Dienststart
+
+CI · Rechendienst ohne externes Netzwerk starten
+
+Die authentifizierte lokale Health-Abfrage ergibt im isolierten Container HTTP 200.
+
+Prüfbezug · [ARC-06](gesamt.md#ARC-06) · [API-04](gesamt.md#API-04)
+
+<a id="CHECK-0014"></a>
+
+### CHECK-0014 · Aktualisierung
+
+manuell · In einer isolierten HA-Demo eine vorherige Version installieren, Karte öffnen, kompatibles Update lokal einspielen, neu starten und Seite erneut öffnen. Ressourcen im Browser vergleichen.
+
+Einmalige Registrierung, aktuelle Ressourcenpfade, vorhandene Konfiguration weiterhin lesbar.
+
+Prüfbezug · [REQ-OPS-0001](gesamt.md#REQ-OPS-0001) · [UI-01](gesamt.md#UI-01)
+
+<a id="CHECK-0015"></a>
+
+### CHECK-0015 · Wiederherstellung
+
+manuell · Synthetische Projektkopie nach M7 in einer zweiten Testkonfiguration einspielen. Revision, Programme und Zählerstände vergleichen. Eine beschädigte Kopie separat prüfen.
+
+Übereinstimmender Datenstand, beschädigte Kopie abgelehnt, kein blind fortgesetzter Impuls.
+
+Prüfbezug · [NFR-05](gesamt.md#NFR-05) · [RUN-01](gesamt.md#RUN-01)
+
+<a id="CHECK-0016"></a>
+
+### CHECK-0016 · Freigabedossier
+
+extern · Anlagenverantwortliche prüfen dokumentierte Grenzwerte, unabhängigen Schutz, Schreiberwechsel und Ausfallnachweis für das konkrete Profil. Nur Belege sichten.
+
+Ohne vollständige, zugeordnete und bestätigte externe Nachweise bleibt die Freigabe offen.
+
+Prüfbezug · [SAFE-01](gesamt.md#SAFE-01) · [SAFE-07](gesamt.md#SAFE-07) · [SAFE-08](gesamt.md#SAFE-08) · [SET-07](gesamt.md#SET-07) · [ARC-03](gesamt.md#ARC-03) · [ARC-04](gesamt.md#ARC-04)
+
+<a id="CHECK-0017"></a>
+
+### CHECK-0017 · Messgrenze und Durchfluss
+
+extern · Fachbetrieb gleicht Fließbild, Datenblätter, Messstellen und zulässige Pumpenbetriebsarten mit der Parametrierung ab.
+
+Primär- und Mischkreis sind unterscheidbar. Ungeprüfte Nullförderung ist nicht freigegeben.
+
+Prüfbezug · [HYD-01](gesamt.md#HYD-01) · [PMP-02](gesamt.md#PMP-02) · [ENE-04](gesamt.md#ENE-04) · [WAT-06](gesamt.md#WAT-06)
+
+<a id="CHECK-0018"></a>
+
+### CHECK-0018 · Referenzlast
+
+manuell · Isolierten Referenzlauf gemäß M7 mit festgehaltenen Ressourcen und synthetischer Topologie ausführen. Zeitverteilung und Speicherbedarf gegen NFR-01 vergleichen.
+
+Nur ein Bericht mit identischen Messbedingungen und eingehaltenen Vorgaben belegt das Lastziel.
+
+Prüfbezug · [NFR-01](gesamt.md#NFR-01) · [NFR-02](gesamt.md#NFR-02) · [SYS-04](gesamt.md#SYS-04)
+
+<a id="CHECK-0019"></a>
+
+### CHECK-0019 · Stilllegung
+
+manuell · In einer Wegwerf-Demo Projekt sichern, Integration entfernen und verbleibende Datenspeicher mit der dokumentierten Aufbewahrung vergleichen. Keine echten Daten löschen.
+
+Keine laufende Instanz. Verbliebene Sicherungen und getrennte Löschschritte sind dokumentiert.
+
+Prüfbezug · [NFR-04](gesamt.md#NFR-04) · [NFR-05](gesamt.md#NFR-05)
+
+<a id="CHECK-0020"></a>
+
+### CHECK-0020 · Python-Suite
+
+CI · python -m pytest -q tests
+
+Alle gesammelten Fälle werden ausgeführt. Auslassungen und Fehler sind getrennt zu bewerten.
+
+Prüfbezug · [NFR-08](gesamt.md#NFR-08)
+
+<a id="CHECK-0021"></a>
+
+### CHECK-0021 · Browser-Suiten
+
+CI · node --test tests/test_heating_panel.mjs tests/e2e_heating_ha.mjs
+
+Panel und echter HA-Bedienweg bestehen die jeweils registrierten Erwartungen.
+
+Prüfbezug · [NFR-07](gesamt.md#NFR-07) · [UI-05](gesamt.md#UI-05)
+
+<a id="CHECK-0022"></a>
+
+### CHECK-0022 · App vorbereiten
+
+CI · python3 scripts/stage_compute_app.py
+
+Ein eigenständiger App-Baukontext wird erzeugt.
+
+Prüfbezug · [ARC-01](gesamt.md#ARC-01)
+
+<a id="symbole"></a>
+
+## Implementierung und Rückverweise
+
+- custom_components/thermotwin/__init__.py · [`async_remove_entry`](../../../custom_components/thermotwin/__init__.py#L153) · [NFR-04](gesamt.md#NFR-04) · [NFR-05](gesamt.md#NFR-05)
+- custom_components/thermotwin/__init__.py · [`async_setup_entry`](../../../custom_components/thermotwin/__init__.py#L30) · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001) · [ARC-04](gesamt.md#ARC-04) · [ADR-0001](gesamt.md#ADR-0001) · [ADR-0008](gesamt.md#ADR-0008)
+- custom_components/thermotwin/actuation.py · [`Sequencer._change_state`](../../../custom_components/thermotwin/actuation.py#L331) · [REQ-SAFE-0102](gesamt.md#REQ-SAFE-0102)
+- custom_components/thermotwin/actuation.py · [`Sequencer._choose`](../../../custom_components/thermotwin/actuation.py#L1036) · [RUN-01](gesamt.md#RUN-01) · [ARC-03](gesamt.md#ARC-03)
+- custom_components/thermotwin/actuation.py · [`Sequencer._continue_at_boundary`](../../../custom_components/thermotwin/actuation.py#L1103) · [PWM-05](gesamt.md#PWM-05)
+- custom_components/thermotwin/actuation.py · [`Sequencer._enough_flow`](../../../custom_components/thermotwin/actuation.py#L547) · [HYD-01](gesamt.md#HYD-01)
+- custom_components/thermotwin/actuation.py · [`Sequencer._measured_flow`](../../../custom_components/thermotwin/actuation.py#L472) · [HYD-01](gesamt.md#HYD-01) · [PMP-02](gesamt.md#PMP-02)
+- custom_components/thermotwin/actuation.py · [`Sequencer._period_measurements`](../../../custom_components/thermotwin/actuation.py#L1525) · [HYD-04](gesamt.md#HYD-04)
+- custom_components/thermotwin/actuation.py · [`Sequencer._plan_deadline`](../../../custom_components/thermotwin/actuation.py#L1015) · [RUN-02](gesamt.md#RUN-02)
+- custom_components/thermotwin/actuation.py · [`Sequencer._prepare`](../../../custom_components/thermotwin/actuation.py#L1187) · [PWM-02](gesamt.md#PWM-02) · [PWM-04](gesamt.md#PWM-04) · [HYD-01](gesamt.md#HYD-01) · [HYD-05](gesamt.md#HYD-05) · [PMP-02](gesamt.md#PMP-02) · [PMP-03](gesamt.md#PMP-03) · [PMP-05](gesamt.md#PMP-05)
+- custom_components/thermotwin/actuation.py · [`Sequencer._record_reconcile`](../../../custom_components/thermotwin/actuation.py#L618) · [REQ-SAFE-0102](gesamt.md#REQ-SAFE-0102)
+- custom_components/thermotwin/actuation.py · [`Sequencer._report_period`](../../../custom_components/thermotwin/actuation.py#L1074) · [REQ-ACT-0102](gesamt.md#REQ-ACT-0102)
+- custom_components/thermotwin/actuation.py · [`Sequencer._requested`](../../../custom_components/thermotwin/actuation.py#L1032) · [PWM-06](gesamt.md#PWM-06)
+- custom_components/thermotwin/actuation.py · [`Sequencer._roll_period`](../../../custom_components/thermotwin/actuation.py#L1084) · [TIM-03](gesamt.md#TIM-03) · [ACT-03](gesamt.md#ACT-03) · [PWM-01](gesamt.md#PWM-01) · [PMP-01](gesamt.md#PMP-01) · [PMP-06](gesamt.md#PMP-06) · [REQ-ACT-0100](gesamt.md#REQ-ACT-0100) · [REQ-ACT-0101](gesamt.md#REQ-ACT-0101)
+- custom_components/thermotwin/actuation.py · [`Sequencer._start`](../../../custom_components/thermotwin/actuation.py#L1216) · [REQ-SAFE-0102](gesamt.md#REQ-SAFE-0102)
+- custom_components/thermotwin/actuation.py · [`Sequencer._stop`](../../../custom_components/thermotwin/actuation.py#L562) · [PWM-03](gesamt.md#PWM-03) · [REQ-SAFE-0100](gesamt.md#REQ-SAFE-0100) · [SAFE-07](gesamt.md#SAFE-07)
+- custom_components/thermotwin/actuation.py · [`Sequencer._tick_running`](../../../custom_components/thermotwin/actuation.py#L1115) · [HYD-02](gesamt.md#HYD-02) · [HYD-04](gesamt.md#HYD-04) · [HYD-06](gesamt.md#HYD-06) · [PMP-02](gesamt.md#PMP-02)
+- custom_components/thermotwin/actuation.py · [`Sequencer._verified_passive_flow`](../../../custom_components/thermotwin/actuation.py#L466) · [HYD-01](gesamt.md#HYD-01) · [PMP-02](gesamt.md#PMP-02)
+- custom_components/thermotwin/actuation.py · [`Sequencer._warn_frost`](../../../custom_components/thermotwin/actuation.py#L1314) · [SAFE-06](gesamt.md#SAFE-06)
+- custom_components/thermotwin/actuation.py · [`Sequencer.clock_jump`](../../../custom_components/thermotwin/actuation.py#L800) · [TIM-03](gesamt.md#TIM-03)
+- custom_components/thermotwin/actuation.py · [`Sequencer.confirmed_off`](../../../custom_components/thermotwin/actuation.py#L273) · [SAFE-07](gesamt.md#SAFE-07)
+- custom_components/thermotwin/actuation.py · [`Sequencer.flows`](../../../custom_components/thermotwin/actuation.py#L1372) · [PWM-03](gesamt.md#PWM-03)
+- custom_components/thermotwin/actuation.py · [`Sequencer.operating_state`](../../../custom_components/thermotwin/actuation.py#L277) · [REQ-SAFE-0103](gesamt.md#REQ-SAFE-0103)
+- custom_components/thermotwin/actuation.py · [`Sequencer.qualify`](../../../custom_components/thermotwin/actuation.py#L1402) · [ACT-04](gesamt.md#ACT-04) · [SET-04](gesamt.md#SET-04) · [ARC-04](gesamt.md#ARC-04) · [ADR-0008](gesamt.md#ADR-0008)
+- custom_components/thermotwin/actuation.py · [`Sequencer.reconcile`](../../../custom_components/thermotwin/actuation.py#L625) · [RUN-01](gesamt.md#RUN-01)
+- custom_components/thermotwin/actuation.py · [`Sequencer.report_external_change`](../../../custom_components/thermotwin/actuation.py#L774) · [ARC-05](gesamt.md#ARC-05)
+- custom_components/thermotwin/actuation.py · [`Sequencer.report_flow_measurement`](../../../custom_components/thermotwin/actuation.py#L505) · [HYD-01](gesamt.md#HYD-01)
+- custom_components/thermotwin/actuation.py · [`Sequencer.request_standstill`](../../../custom_components/thermotwin/actuation.py#L696) · [SAFE-07](gesamt.md#SAFE-07)
+- custom_components/thermotwin/actuation.py · [`Sequencer.restore`](../../../custom_components/thermotwin/actuation.py#L1640) · [RUN-01](gesamt.md#RUN-01)
+- custom_components/thermotwin/actuation.py · [`Sequencer.set_fault`](../../../custom_components/thermotwin/actuation.py#L590) · [REQ-SAFE-0101](gesamt.md#REQ-SAFE-0101) · [REQ-SAFE-0102](gesamt.md#REQ-SAFE-0102)
+- custom_components/thermotwin/actuation.py · [`Sequencer.set_operating_state`](../../../custom_components/thermotwin/actuation.py#L667) · [REQ-SAFE-0103](gesamt.md#REQ-SAFE-0103) · [ARC-04](gesamt.md#ARC-04) · [ADR-0008](gesamt.md#ADR-0008)
+- custom_components/thermotwin/actuation.py · [`Sequencer.simulate_controller_outage`](../../../custom_components/thermotwin/actuation.py#L812) · [SAFE-08](gesamt.md#SAFE-08) · [ADR-0008](gesamt.md#ADR-0008)
+- custom_components/thermotwin/actuation.py · [`Sequencer.snapshot`](../../../custom_components/thermotwin/actuation.py#L1537) · [HYD-04](gesamt.md#HYD-04) · [REQ-ACT-0102](gesamt.md#REQ-ACT-0102) · [RUN-06](gesamt.md#RUN-06) · [REQ-SAFE-0102](gesamt.md#REQ-SAFE-0102)
+- custom_components/thermotwin/actuation.py · [`Sequencer.step`](../../../custom_components/thermotwin/actuation.py#L1320) · [ACT-01](gesamt.md#ACT-01) · [ACT-02](gesamt.md#ACT-02) · [ACT-03](gesamt.md#ACT-03) · [PWM-03](gesamt.md#PWM-03) · [WAT-01](gesamt.md#WAT-01) · [OPT-07](gesamt.md#OPT-07) · [ADR-0006](gesamt.md#ADR-0006)
+- custom_components/thermotwin/actuation.py · [`Sequencer.submit_plan`](../../../custom_components/thermotwin/actuation.py#L950) · [ACT-03](gesamt.md#ACT-03) · [HYD-02](gesamt.md#HYD-02) · [HYD-06](gesamt.md#HYD-06) · [API-02](gesamt.md#API-02) · [API-03](gesamt.md#API-03) · [ARC-02](gesamt.md#ARC-02) · [REQ-SYS-0102](gesamt.md#REQ-SYS-0102) · [REQ-SYS-0103](gesamt.md#REQ-SYS-0103) · [ADR-0001](gesamt.md#ADR-0001) · [ADR-0006](gesamt.md#ADR-0006)
+- custom_components/thermotwin/actuation.py · [`_Plan.parse`](../../../custom_components/thermotwin/actuation.py#L128) · [REQ-SYS-0103](gesamt.md#REQ-SYS-0103) · [ADR-0001](gesamt.md#ADR-0001) · [ADR-0006](gesamt.md#ADR-0006)
+- custom_components/thermotwin/actuation_adapter.py · [`Command`](../../../custom_components/thermotwin/actuation_adapter.py#L20) · [ACT-06](gesamt.md#ACT-06)
+- custom_components/thermotwin/actuation_adapter.py · [`VirtualActuatorAdapter.acknowledge`](../../../custom_components/thermotwin/actuation_adapter.py#L129) · [ACT-05](gesamt.md#ACT-05)
+- custom_components/thermotwin/actuation_adapter.py · [`VirtualActuatorAdapter.advance_generation`](../../../custom_components/thermotwin/actuation_adapter.py#L80) · [ACT-06](gesamt.md#ACT-06)
+- custom_components/thermotwin/actuation_adapter.py · [`VirtualActuatorAdapter.claim`](../../../custom_components/thermotwin/actuation_adapter.py#L60) · [ARC-02](gesamt.md#ARC-02) · [REQ-SYS-0102](gesamt.md#REQ-SYS-0102) · [ARC-04](gesamt.md#ARC-04) · [ADR-0001](gesamt.md#ADR-0001) · [ADR-0006](gesamt.md#ADR-0006) · [ADR-0008](gesamt.md#ADR-0008)
+- custom_components/thermotwin/actuation_adapter.py · [`VirtualActuatorAdapter.observe`](../../../custom_components/thermotwin/actuation_adapter.py#L205) · [ACT-05](gesamt.md#ACT-05)
+- custom_components/thermotwin/actuation_adapter.py · [`VirtualActuatorAdapter.request`](../../../custom_components/thermotwin/actuation_adapter.py#L90) · [ACT-01](gesamt.md#ACT-01) · [ACT-02](gesamt.md#ACT-02) · [ACT-03](gesamt.md#ACT-03) · [NFR-02](gesamt.md#NFR-02)
+- custom_components/thermotwin/actuation_adapter.py · [`VirtualActuatorAdapter.watchdog_cut`](../../../custom_components/thermotwin/actuation_adapter.py#L220) · [SAFE-08](gesamt.md#SAFE-08) · [ADR-0008](gesamt.md#ADR-0008)
+- custom_components/thermotwin/actuation_profiles.py · [`ActuationProfile`](../../../custom_components/thermotwin/actuation_profiles.py#L34) · [PWM-01](gesamt.md#PWM-01) · [HYD-01](gesamt.md#HYD-01) · [HYD-05](gesamt.md#HYD-05) · [PMP-01](gesamt.md#PMP-01) · [PMP-02](gesamt.md#PMP-02) · [PMP-06](gesamt.md#PMP-06) · [REQ-ACT-0100](gesamt.md#REQ-ACT-0100)
+- custom_components/thermotwin/actuation_profiles.py · [`ActuationProfile.blocked_reason`](../../../custom_components/thermotwin/actuation_profiles.py#L109) · [ACT-07](gesamt.md#ACT-07) · [REQ-ACT-0101](gesamt.md#REQ-ACT-0101)
+- custom_components/thermotwin/actuation_profiles.py · [`FlowMeasurement.lower_bound`](../../../custom_components/thermotwin/actuation_profiles.py#L173) · [HYD-01](gesamt.md#HYD-01)
+- custom_components/thermotwin/actuation_profiles.py · [`ValveProfile`](../../../custom_components/thermotwin/actuation_profiles.py#L184) · [ACT-07](gesamt.md#ACT-07) · [PMP-04](gesamt.md#PMP-04) · [DEF-02](gesamt.md#DEF-02) · [DEF-03](gesamt.md#DEF-03)
+- custom_components/thermotwin/actuation_profiles.py · [`ValveProfile.default_times`](../../../custom_components/thermotwin/actuation_profiles.py#L225) · [ACT-07](gesamt.md#ACT-07)
+- custom_components/thermotwin/actuation_profiles.py · [`ValveProfile.model_time`](../../../custom_components/thermotwin/actuation_profiles.py#L221) · [ACT-07](gesamt.md#ACT-07)
+- custom_components/thermotwin/actuator_registry.py · [`ActuatorRegistry.claim`](../../../custom_components/thermotwin/actuator_registry.py#L21) · [ARC-04](gesamt.md#ARC-04) · [ADR-0008](gesamt.md#ADR-0008)
+- custom_components/thermotwin/anticipation.py · [`learn_ventilation`](../../../custom_components/thermotwin/anticipation.py#L269) · [ANT-01](gesamt.md#ANT-01) · [ANT-02](gesamt.md#ANT-02) · [ANT-03](gesamt.md#ANT-03)
+- custom_components/thermotwin/anticipation_air.py · [`AirAssist`](../../../custom_components/thermotwin/anticipation_air.py#L139) · [AIR-01](gesamt.md#AIR-01) · [AIR-02](gesamt.md#AIR-02) · [AIR-08](gesamt.md#AIR-08) · [AIR-09](gesamt.md#AIR-09)
+- custom_components/thermotwin/anticipation_air.py · [`AirAssist.acknowledge`](../../../custom_components/thermotwin/anticipation_air.py#L236) · [AIR-01](gesamt.md#AIR-01)
+- custom_components/thermotwin/anticipation_air.py · [`absolute_humidity`](../../../custom_components/thermotwin/anticipation_air.py#L52) · [AIR-03](gesamt.md#AIR-03)
+- custom_components/thermotwin/anticipation_budget.py · [`ventilation_budget`](../../../custom_components/thermotwin/anticipation_budget.py#L76) · [AIR-01](gesamt.md#AIR-01) · [ANT-04](gesamt.md#ANT-04) · [ADR-0004](gesamt.md#ADR-0004)
+- custom_components/thermotwin/anticipation_runtime.py · [`PlanningAssistance.event`](../../../custom_components/thermotwin/anticipation_runtime.py#L129) · [NFR-04](gesamt.md#NFR-04)
+- custom_components/thermotwin/anticipation_runtime.py · [`PlanningAssistance.observe`](../../../custom_components/thermotwin/anticipation_runtime.py#L334) · [AIR-01](gesamt.md#AIR-01)
+- custom_components/thermotwin/anticipation_runtime.py · [`PlanningAssistance.report`](../../../custom_components/thermotwin/anticipation_runtime.py#L437) · [AIR-01](gesamt.md#AIR-01)
+- custom_components/thermotwin/compute/client.py · [`execute`](../../../custom_components/thermotwin/compute/client.py#L70) · [ARC-06](gesamt.md#ARC-06) · [ADR-0006](gesamt.md#ADR-0006)
+- custom_components/thermotwin/compute/operations.py · [`execute`](../../../custom_components/thermotwin/compute/operations.py#L19) · [ARC-06](gesamt.md#ARC-06) · [ADR-0006](gesamt.md#ADR-0006)
+- custom_components/thermotwin/compute/process.py · [`run_worker`](../../../custom_components/thermotwin/compute/process.py#L12) · [OPT-07](gesamt.md#OPT-07) · [NFR-02](gesamt.md#NFR-02) · [ARC-01](gesamt.md#ARC-01) · [ADR-0006](gesamt.md#ADR-0006)
+- custom_components/thermotwin/compute/protocol.py · [`request_header`](../../../custom_components/thermotwin/compute/protocol.py#L56) · [API-01](gesamt.md#API-01) · [REQ-OPS-0100](gesamt.md#REQ-OPS-0100)
+- custom_components/thermotwin/compute/server.py · [`ComputeHandler._authorize`](../../../custom_components/thermotwin/compute/server.py#L120) · [API-04](gesamt.md#API-04) · [ADR-0006](gesamt.md#ADR-0006)
+- custom_components/thermotwin/compute/server.py · [`ComputeHandler.do_GET`](../../../custom_components/thermotwin/compute/server.py#L134) · [REQ-OPS-0101](gesamt.md#REQ-OPS-0101)
+- custom_components/thermotwin/compute/server.py · [`ComputeHandler.do_POST`](../../../custom_components/thermotwin/compute/server.py#L154) · [REQ-OPS-0101](gesamt.md#REQ-OPS-0101) · [REQ-OPS-0102](gesamt.md#REQ-OPS-0102)
+- custom_components/thermotwin/compute/server.py · [`ComputeServer`](../../../custom_components/thermotwin/compute/server.py#L20) · [ARC-01](gesamt.md#ARC-01) · [ADR-0006](gesamt.md#ADR-0006)
+- custom_components/thermotwin/compute/server.py · [`ComputeServer.run_job`](../../../custom_components/thermotwin/compute/server.py#L54) · [REQ-OPS-0103](gesamt.md#REQ-OPS-0103)
+- custom_components/thermotwin/config_flow.py · [`SimulationConfigFlow.async_step_user`](../../../custom_components/thermotwin/config_flow.py#L48) · [SET-01](gesamt.md#SET-01) · [UI-01](gesamt.md#UI-01) · [ADR-0005](gesamt.md#ADR-0005)
+- custom_components/thermotwin/configuration.py · [`CircuitSettings`](../../../custom_components/thermotwin/configuration.py#L43) · [CFG-02](gesamt.md#CFG-02)
+- custom_components/thermotwin/configuration.py · [`Configuration.from_dict`](../../../custom_components/thermotwin/configuration.py#L121) · [REQ-COM-0102](gesamt.md#REQ-COM-0102) · [CFG-01](gesamt.md#CFG-01) · [REQ-SYS-0104](gesamt.md#REQ-SYS-0104) · [REQ-SYS-0106](gesamt.md#REQ-SYS-0106)
+- custom_components/thermotwin/configuration.py · [`Configuration.validate`](../../../custom_components/thermotwin/configuration.py#L142) · [SCH-02](gesamt.md#SCH-02) · [SCH-03](gesamt.md#SCH-03) · [COM-01](gesamt.md#COM-01) · [SYS-04](gesamt.md#SYS-04) · [REQ-SYS-0105](gesamt.md#REQ-SYS-0105) · [DEF-05](gesamt.md#DEF-05) · [ADR-0007](gesamt.md#ADR-0007)
+- custom_components/thermotwin/configuration.py · [`Override`](../../../custom_components/thermotwin/configuration.py#L91) · [OVR-01](gesamt.md#OVR-01) · [UI-03](gesamt.md#UI-03)
+- custom_components/thermotwin/configuration.py · [`OverrideTarget`](../../../custom_components/thermotwin/configuration.py#L74) · [OVR-01](gesamt.md#OVR-01) · [UI-03](gesamt.md#UI-03)
+- custom_components/thermotwin/configuration.py · [`Program`](../../../custom_components/thermotwin/configuration.py#L67) · [SCH-01](gesamt.md#SCH-01)
+- custom_components/thermotwin/configuration.py · [`ProgramPoint`](../../../custom_components/thermotwin/configuration.py#L53) · [SCH-02](gesamt.md#SCH-02) · [SCH-03](gesamt.md#SCH-03) · [COM-01](gesamt.md#COM-01) · [ADR-0007](gesamt.md#ADR-0007)
+- custom_components/thermotwin/configuration.py · [`ZoneSettings`](../../../custom_components/thermotwin/configuration.py#L22) · [CFG-05](gesamt.md#CFG-05)
+- custom_components/thermotwin/configuration.py · [`_absolute_band`](../../../custom_components/thermotwin/configuration.py#L303) · [REQ-COM-0102](gesamt.md#REQ-COM-0102)
+- custom_components/thermotwin/diagnostics.py · [`async_get_config_entry_diagnostics`](../../../custom_components/thermotwin/diagnostics.py#L15) · [NFR-04](gesamt.md#NFR-04)
+- custom_components/thermotwin/energy.py · [`_installation`](../../../custom_components/thermotwin/energy.py#L156) · [ENE-04](gesamt.md#ENE-04)
+- custom_components/thermotwin/energy.py · [`energy_report`](../../../custom_components/thermotwin/energy.py#L310) · [ENE-01](gesamt.md#ENE-01) · [ENE-03](gesamt.md#ENE-03) · [ENE-04](gesamt.md#ENE-04) · [ENE-06](gesamt.md#ENE-06) · [ENE-08](gesamt.md#ENE-08)
+- custom_components/thermotwin/energy.py · [`floor_input_proxy`](../../../custom_components/thermotwin/energy.py#L15) · [PHY-04](gesamt.md#PHY-04) · [ENE-05](gesamt.md#ENE-05)
+- custom_components/thermotwin/energy.py · [`modeled_input`](../../../custom_components/thermotwin/energy.py#L60) · [DEF-04](gesamt.md#DEF-04)
+- custom_components/thermotwin/fallback.py · [`RoomFallback.evaluate`](../../../custom_components/thermotwin/fallback.py#L112) · [AIR-05](gesamt.md#AIR-05) · [VNT-02](gesamt.md#VNT-02) · [REQ-COM-0103](gesamt.md#REQ-COM-0103) · [REQ-COM-0105](gesamt.md#REQ-COM-0105) · [VNT-04](gesamt.md#VNT-04) · [VNT-05](gesamt.md#VNT-05) · [RUN-03](gesamt.md#RUN-03) · [RUN-04](gesamt.md#RUN-04) · [SYS-06](gesamt.md#SYS-06)
+- custom_components/thermotwin/fallback_reporting.py · [`RegimeHistory`](../../../custom_components/thermotwin/fallback_reporting.py#L9) · [VNT-06](gesamt.md#VNT-06)
+- custom_components/thermotwin/fallback_windows.py · [`WindowState.advance`](../../../custom_components/thermotwin/fallback_windows.py#L89) · [AIR-04](gesamt.md#AIR-04) · [AIR-06](gesamt.md#AIR-06) · [VNT-01](gesamt.md#VNT-01) · [VNT-03](gesamt.md#VNT-03) · [REQ-COM-0106](gesamt.md#REQ-COM-0106) · [REQ-COM-0108](gesamt.md#REQ-COM-0108)
+- custom_components/thermotwin/fallback_windows.py · [`WindowState.has_unknown_contact`](../../../custom_components/thermotwin/fallback_windows.py#L49) · [REQ-COM-0107](gesamt.md#REQ-COM-0107)
+- custom_components/thermotwin/fallback_windows.py · [`WindowState.restore`](../../../custom_components/thermotwin/fallback_windows.py#L137) · [REQ-COM-0107](gesamt.md#REQ-COM-0107)
+- custom_components/thermotwin/fallback_windows.py · [`WindowState.set_contact`](../../../custom_components/thermotwin/fallback_windows.py#L64) · [AIR-04](gesamt.md#AIR-04) · [AIR-06](gesamt.md#AIR-06) · [VNT-01](gesamt.md#VNT-01) · [VNT-03](gesamt.md#VNT-03) · [REQ-COM-0106](gesamt.md#REQ-COM-0106)
+- custom_components/thermotwin/fallback_windows.py · [`_Contact.advance`](../../../custom_components/thermotwin/fallback_windows.py#L21) · [REQ-COM-0108](gesamt.md#REQ-COM-0108)
+- custom_components/thermotwin/frontend/heating-panel.js · [`ThermoTwinPanel.controllerProfile`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1734) · [ACT-07](gesamt.md#ACT-07) · [REQ-OPS-0107](gesamt.md#REQ-OPS-0107)
+- custom_components/thermotwin/frontend/heating-panel.js · [`ThermoTwinPanel.controllerSafetyProfile`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1792) · [REQ-OPS-0107](gesamt.md#REQ-OPS-0107)
+- custom_components/thermotwin/frontend/heating-panel.js · [`ThermoTwinPanel.controllerSignals`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1670) · [HYD-01](gesamt.md#HYD-01)
+- custom_components/thermotwin/frontend/heating-panel.js · [`ThermoTwinPanel.learningView`](../../../custom_components/thermotwin/frontend/heating-panel.js#L2262) · [REQ-OPS-0106](gesamt.md#REQ-OPS-0106)
+- custom_components/thermotwin/frontend/heating-panel.js · [`ThermoTwinPanel.modelView`](../../../custom_components/thermotwin/frontend/heating-panel.js#L2060) · [REQ-OPS-0105](gesamt.md#REQ-OPS-0105)
+- custom_components/thermotwin/frontend/heating-panel.js · [`ThermoTwinPanel.overrideCard`](../../../custom_components/thermotwin/frontend/heating-panel.js#L3074) · [REQ-OPS-0104](gesamt.md#REQ-OPS-0104)
+- custom_components/thermotwin/frontend/heating-panel.js · [`ThermoTwinPanel.overrides`](../../../custom_components/thermotwin/frontend/heating-panel.js#L3052) · [REQ-OPS-0104](gesamt.md#REQ-OPS-0104)
+- custom_components/thermotwin/frontend/heating-panel.js · [`ThermoTwinPanel.planningView`](../../../custom_components/thermotwin/frontend/heating-panel.js#L926) · [UI-04](gesamt.md#UI-04) · [EST-07](gesamt.md#EST-07)
+- custom_components/thermotwin/frontend/heating-panel.js · [`ThermoTwinPanel.programs`](../../../custom_components/thermotwin/frontend/heating-panel.js#L2782) · [SCH-01](gesamt.md#SCH-01)
+- custom_components/thermotwin/frontend/heating-panel.js · [`ThermoTwinPanel.t`](../../../custom_components/thermotwin/frontend/heating-panel.js#L667) · [NFR-07](gesamt.md#NFR-07)
+- custom_components/thermotwin/frontend/heating-panel.js · [`ThermoTwinPanel.topology`](../../../custom_components/thermotwin/frontend/heating-panel.js#L2894) · [SET-01](gesamt.md#SET-01) · [UI-01](gesamt.md#UI-01) · [ADR-0005](gesamt.md#ADR-0005)
+- custom_components/thermotwin/frontend/heating-panel.js · [`ThermoTwinPanel.updateController`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1840) · [SAFE-07](gesamt.md#SAFE-07)
+- custom_components/thermotwin/frontend/heating-panel.js · [`ThermoTwinPanel.week`](../../../custom_components/thermotwin/frontend/heating-panel.js#L2661) · [SCH-07](gesamt.md#SCH-07)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L669) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderHistory`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1264) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderLegacy`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1277) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderRollingZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1083) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderShadow`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L828) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderShadowJoint`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L869) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderShadowPlan`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1101) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderShadowPlanHour`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1156) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderStability`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L969) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderStabilityFloor`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1054) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderStabilityHour`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1022) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderStabilityRecovery`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1007) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L750) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [UI-05](gesamt.md#UI-05) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`formats`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L500) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+- custom_components/thermotwin/learning_data.py · [`LearningManifest`](../../../custom_components/thermotwin/learning_data.py#L263) · [LRN-08](gesamt.md#LRN-08)
+- custom_components/thermotwin/learning_evaluation.py · [`evaluate_candidate`](../../../custom_components/thermotwin/learning_evaluation.py#L349) · [LRN-04](gesamt.md#LRN-04) · [LRN-05](gesamt.md#LRN-05)
+- custom_components/thermotwin/learning_evaluation.py · [`fit_candidate`](../../../custom_components/thermotwin/learning_evaluation.py#L188) · [LRN-01](gesamt.md#LRN-01) · [LRN-02](gesamt.md#LRN-02) · [NFR-02](gesamt.md#NFR-02)
+- custom_components/thermotwin/learning_evaluation_fit.py · [`_bounded_optimize`](../../../custom_components/thermotwin/learning_evaluation_fit.py#L65) · [LRN-02](gesamt.md#LRN-02)
+- custom_components/thermotwin/learning_evaluation_fit.py · [`_starting_points`](../../../custom_components/thermotwin/learning_evaluation_fit.py#L20) · [LRN-02](gesamt.md#LRN-02)
+- custom_components/thermotwin/learning_evaluation_fit.py · [`fit_parameters`](../../../custom_components/thermotwin/learning_evaluation_fit.py#L101) · [LRN-01](gesamt.md#LRN-01) · [LRN-02](gesamt.md#LRN-02)
+- custom_components/thermotwin/learning_evaluation_replay.py · [`assessment_windows`](../../../custom_components/thermotwin/learning_evaluation_replay.py#L172) · [LRN-04](gesamt.md#LRN-04) · [LRN-05](gesamt.md#LRN-05)
+- custom_components/thermotwin/learning_registry.py · [`LearningRegistry.promote`](../../../custom_components/thermotwin/learning_registry.py#L390) · [REQ-OPS-0103](gesamt.md#REQ-OPS-0103) · [LRN-06](gesamt.md#LRN-06) · [REQ-PLN-0100](gesamt.md#REQ-PLN-0100) · [REQ-PLN-0101](gesamt.md#REQ-PLN-0101) · [REQ-PLN-0102](gesamt.md#REQ-PLN-0102)
+- custom_components/thermotwin/learning_registry.py · [`LearningRegistry.reserve_fit`](../../../custom_components/thermotwin/learning_registry.py#L202) · [LRN-03](gesamt.md#LRN-03)
+- custom_components/thermotwin/learning_registry.py · [`LearningRegistry.rollback`](../../../custom_components/thermotwin/learning_registry.py#L410) · [LRN-07](gesamt.md#LRN-07)
+- custom_components/thermotwin/learning_registry_evidence.py · [`drift_failures`](../../../custom_components/thermotwin/learning_registry_evidence.py#L219) · [LRN-07](gesamt.md#LRN-07)
+- custom_components/thermotwin/local_control.py · [`LocalControl.evaluate`](../../../custom_components/thermotwin/local_control.py#L248) · [SAFE-02](gesamt.md#SAFE-02) · [SAFE-03](gesamt.md#SAFE-03) · [SAFE-04](gesamt.md#SAFE-04) · [REQ-SAFE-0101](gesamt.md#REQ-SAFE-0101) · [SAFE-05](gesamt.md#SAFE-05)
+- custom_components/thermotwin/local_control.py · [`LocalControl.instrument`](../../../custom_components/thermotwin/local_control.py#L204) · [HYD-01](gesamt.md#HYD-01)
+- custom_components/thermotwin/local_control.py · [`LocalControl.probe_watchdog`](../../../custom_components/thermotwin/local_control.py#L295) · [SAFE-08](gesamt.md#SAFE-08) · [ADR-0008](gesamt.md#ADR-0008)
+- custom_components/thermotwin/model_archive.py · [`ModelForecast`](../../../custom_components/thermotwin/model_archive.py#L20) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/model_archive.py · [`calibrate_bands`](../../../custom_components/thermotwin/model_archive.py#L208) · [EST-05](gesamt.md#EST-05)
+- custom_components/thermotwin/model_archive.py · [`forecast_metrics`](../../../custom_components/thermotwin/model_archive.py#L239) · [EST-06](gesamt.md#EST-06)
+- custom_components/thermotwin/model_identification.py · [`compare_model_structure`](../../../custom_components/thermotwin/model_identification.py#L450) · [IDN-02](gesamt.md#IDN-02)
+- custom_components/thermotwin/model_identification.py · [`fit_group_effects`](../../../custom_components/thermotwin/model_identification.py#L217) · [IDN-01](gesamt.md#IDN-01)
+- custom_components/thermotwin/model_identification.py · [`operating_support`](../../../custom_components/thermotwin/model_identification.py#L411) · [IDN-05](gesamt.md#IDN-05)
+- custom_components/thermotwin/model_identification.py · [`resolve_priors`](../../../custom_components/thermotwin/model_identification.py#L36) · [IDN-03](gesamt.md#IDN-03) · [DEF-01](gesamt.md#DEF-01)
+- custom_components/thermotwin/model_identification.py · [`screen_thermal_scenarios`](../../../custom_components/thermotwin/model_identification.py#L437) · [IDN-05](gesamt.md#IDN-05)
+- custom_components/thermotwin/model_identification.py · [`synthetic_identification_report`](../../../custom_components/thermotwin/model_identification.py#L513) · [IDN-05](gesamt.md#IDN-05)
+- custom_components/thermotwin/model_identification.py · [`thermal_operating_range`](../../../custom_components/thermotwin/model_identification.py#L390) · [IDN-05](gesamt.md#IDN-05)
+- custom_components/thermotwin/model_observer.py · [`ThermalObserver._diagnose`](../../../custom_components/thermotwin/model_observer.py#L274) · [IDN-04](gesamt.md#IDN-04)
+- custom_components/thermotwin/model_observer.py · [`ThermalObserver._eligible_weather`](../../../custom_components/thermotwin/model_observer.py#L436) · [RUN-05](gesamt.md#RUN-05)
+- custom_components/thermotwin/model_observer.py · [`ThermalObserver.update`](../../../custom_components/thermotwin/model_observer.py#L127) · [EST-01](gesamt.md#EST-01) · [EST-02](gesamt.md#EST-02) · [EST-03](gesamt.md#EST-03)
+- custom_components/thermotwin/model_observer_replay.py · [`replay_observer`](../../../custom_components/thermotwin/model_observer_replay.py#L270) · [SET-03](gesamt.md#SET-03) · [ADR-0001](gesamt.md#ADR-0001)
+- custom_components/thermotwin/model_trial.py · [`LearningTrial.check`](../../../custom_components/thermotwin/model_trial.py#L166) · [SET-05](gesamt.md#SET-05) · [SET-06](gesamt.md#SET-06)
+- custom_components/thermotwin/model_trial.py · [`LearningTrial.start`](../../../custom_components/thermotwin/model_trial.py#L131) · [SET-05](gesamt.md#SET-05) · [SET-06](gesamt.md#SET-06)
+- custom_components/thermotwin/observe_forecast.py · [`ForecastArchive._as_of`](../../../custom_components/thermotwin/observe_forecast.py#L160) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+- custom_components/thermotwin/observe_forecast.py · [`ForecastArchive._as_of_many`](../../../custom_components/thermotwin/observe_forecast.py#L149) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+- custom_components/thermotwin/observe_forecast.py · [`ForecastArchive.as_of`](../../../custom_components/thermotwin/observe_forecast.py#L141) · [HIS-07](gesamt.md#HIS-07)
+- custom_components/thermotwin/observe_forecast.py · [`hourly_weather`](../../../custom_components/thermotwin/observe_forecast.py#L16) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver._check_recorder_storage`](../../../custom_components/thermotwin/observe_live.py#L262) · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [ADR-0002](gesamt.md#ADR-0002)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver._renamed`](../../../custom_components/thermotwin/observe_live.py#L358) · [CFG-01](gesamt.md#CFG-01) · [REQ-SYS-0104](gesamt.md#REQ-SYS-0104)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver._sample`](../../../custom_components/thermotwin/observe_live.py#L494) · [REQ-DAT-0002](gesamt.md#REQ-DAT-0002) · [ADR-0002](gesamt.md#ADR-0002)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver.async_room_forecast`](../../../custom_components/thermotwin/observe_live.py#L319) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver.async_start`](../../../custom_components/thermotwin/observe_live.py#L101) · [SET-03](gesamt.md#SET-03) · [ADR-0001](gesamt.md#ADR-0001)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver.async_stop`](../../../custom_components/thermotwin/observe_live.py#L617) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/observe_live_buffer.py · [`LiveBuffer.append`](../../../custom_components/thermotwin/observe_live_buffer.py#L30) · [REQ-DAT-0002](gesamt.md#REQ-DAT-0002) · [ADR-0002](gesamt.md#ADR-0002)
+- custom_components/thermotwin/observe_meter.py · [`MeterJournal`](../../../custom_components/thermotwin/observe_meter.py#L18) · [ENE-02](gesamt.md#ENE-02)
+- custom_components/thermotwin/observe_quality.py · [`build_quality_report`](../../../custom_components/thermotwin/observe_quality.py#L1068) · [DAT-02](gesamt.md#DAT-02) · [DAT-03](gesamt.md#DAT-03) · [HIS-03](gesamt.md#HIS-03)
+- custom_components/thermotwin/observe_quality.py · [`fuse_temperatures`](../../../custom_components/thermotwin/observe_quality.py#L872) · [DAT-04](gesamt.md#DAT-04)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L473) · [DAT-01](gesamt.md#DAT-01) · [REQ-DAT-0100](gesamt.md#REQ-DAT-0100) · [REQ-DAT-0101](gesamt.md#REQ-DAT-0101) · [REQ-DAT-0102](gesamt.md#REQ-DAT-0102) · [HIS-04](gesamt.md#HIS-04)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.initialize_room_forecasts`](../../../custom_components/thermotwin/observe_store.py#L294) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.raw_event`](../../../custom_components/thermotwin/observe_store.py#L611) · [HIS-05](gesamt.md#HIS-05)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L650) · [DAT-01](gesamt.md#DAT-01) · [REQ-DAT-0100](gesamt.md#REQ-DAT-0100) · [REQ-DAT-0101](gesamt.md#REQ-DAT-0101) · [REQ-DAT-0102](gesamt.md#REQ-DAT-0102) · [HIS-04](gesamt.md#HIS-04)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.record_inventory`](../../../custom_components/thermotwin/observe_store.py#L639) · [HIS-01](gesamt.md#HIS-01) · [HIS-02](gesamt.md#HIS-02)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.report_inputs`](../../../custom_components/thermotwin/observe_store.py#L753) · [HIS-06](gesamt.md#HIS-06)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L325) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/panel.py · [`HeatingPanel.async_register`](../../../custom_components/thermotwin/panel.py#L38) · [REQ-OPS-0001](gesamt.md#REQ-OPS-0001) · [ADR-0005](gesamt.md#ADR-0005)
+- custom_components/thermotwin/panel.py · [`handle_message`](../../../custom_components/thermotwin/panel.py#L125) · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001) · [ADR-0001](gesamt.md#ADR-0001)
+- custom_components/thermotwin/planner.py · [`plan_heat`](../../../custom_components/thermotwin/planner.py#L261) · [PWM-02](gesamt.md#PWM-02) · [PWM-04](gesamt.md#PWM-04) · [PMP-03](gesamt.md#PMP-03) · [PMP-05](gesamt.md#PMP-05) · [MPC-01](gesamt.md#MPC-01) · [MPC-08](gesamt.md#MPC-08) · [OPT-01](gesamt.md#OPT-01) · [OPT-02](gesamt.md#OPT-02) · [OPT-05](gesamt.md#OPT-05) · [OPT-06](gesamt.md#OPT-06)
+- custom_components/thermotwin/planner_anticipation.py · [`choose_anticipation`](../../../custom_components/thermotwin/planner_anticipation.py#L57) · [ANT-05](gesamt.md#ANT-05)
+- custom_components/thermotwin/planner_objective.py · [`comfort_score`](../../../custom_components/thermotwin/planner_objective.py#L114) · [SCH-05](gesamt.md#SCH-05) · [COM-02](gesamt.md#COM-02) · [MPC-03](gesamt.md#MPC-03) · [MPC-04](gesamt.md#MPC-04) · [MPC-05](gesamt.md#MPC-05)
+- custom_components/thermotwin/planner_objective.py · [`evaluate`](../../../custom_components/thermotwin/planner_objective.py#L227) · [MPC-03](gesamt.md#MPC-03) · [MPC-04](gesamt.md#MPC-04)
+- custom_components/thermotwin/planner_objective.py · [`outlook`](../../../custom_components/thermotwin/planner_objective.py#L289) · [UI-04](gesamt.md#UI-04) · [EST-07](gesamt.md#EST-07)
+- custom_components/thermotwin/planner_objective.py · [`storage`](../../../custom_components/thermotwin/planner_objective.py#L188) · [COM-05](gesamt.md#COM-05) · [MPC-06](gesamt.md#MPC-06)
+- custom_components/thermotwin/planner_objective.py · [`unresolved_afterheat`](../../../custom_components/thermotwin/planner_objective.py#L81) · [COM-03](gesamt.md#COM-03) · [MPC-07](gesamt.md#MPC-07)
+- custom_components/thermotwin/planner_objective.py · [`upper_violations`](../../../custom_components/thermotwin/planner_objective.py#L21) · [COM-03](gesamt.md#COM-03) · [MPC-07](gesamt.md#MPC-07)
+- custom_components/thermotwin/planner_physics.py · [`replay`](../../../custom_components/thermotwin/planner_physics.py#L168) · [OPT-03](gesamt.md#OPT-03)
+- custom_components/thermotwin/planner_physics.py · [`simulate`](../../../custom_components/thermotwin/planner_physics.py#L319) · [PWM-03](gesamt.md#PWM-03) · [HYD-03](gesamt.md#HYD-03) · [OPT-03](gesamt.md#OPT-03)
+- custom_components/thermotwin/planner_service.py · [`PlanningService.change`](../../../custom_components/thermotwin/planner_service.py#L76) · [DEF-06](gesamt.md#DEF-06)
+- custom_components/thermotwin/planner_service.py · [`PlanningService.import_events`](../../../custom_components/thermotwin/planner_service.py#L92) · [REQ-OPS-0101](gesamt.md#REQ-OPS-0101)
+- custom_components/thermotwin/planner_service.py · [`PlanningService.schedule`](../../../custom_components/thermotwin/planner_service.py#L180) · [MPC-02](gesamt.md#MPC-02)
+- custom_components/thermotwin/planner_timeline.py · [`Timeline._without_openings`](../../../custom_components/thermotwin/planner_timeline.py#L135) · [REQ-COM-0104](gesamt.md#REQ-COM-0104)
+- custom_components/thermotwin/planner_types.py · [`PlannerInput`](../../../custom_components/thermotwin/planner_types.py#L40) · [MPC-01](gesamt.md#MPC-01) · [MPC-08](gesamt.md#MPC-08)
+- custom_components/thermotwin/planner_types.py · [`PlannerResult`](../../../custom_components/thermotwin/planner_types.py#L70) · [API-02](gesamt.md#API-02) · [API-03](gesamt.md#API-03)
+- custom_components/thermotwin/planner_ventilation.py · [`ventilation_inputs`](../../../custom_components/thermotwin/planner_ventilation.py#L11) · [REQ-COM-0103](gesamt.md#REQ-COM-0103) · [REQ-COM-0104](gesamt.md#REQ-COM-0104) · [ANT-06](gesamt.md#ANT-06)
+- custom_components/thermotwin/planning_api.py · [`PlanningView`](../../../custom_components/thermotwin/planning_api.py#L117) · [API-01](gesamt.md#API-01)
+- custom_components/thermotwin/planning_api.py · [`PlanningView.handle`](../../../custom_components/thermotwin/planning_api.py#L127) · [REQ-OPS-0100](gesamt.md#REQ-OPS-0100) · [REQ-OPS-0102](gesamt.md#REQ-OPS-0102)
+- custom_components/thermotwin/planning_api.py · [`training_job`](../../../custom_components/thermotwin/planning_api.py#L23) · [REQ-OPS-0103](gesamt.md#REQ-OPS-0103) · [REQ-OPS-0106](gesamt.md#REQ-OPS-0106)
+- custom_components/thermotwin/planning_configuration.py · [`import_configuration`](../../../custom_components/thermotwin/planning_configuration.py#L197) · [PAR-01](gesamt.md#PAR-01)
+- custom_components/thermotwin/planning_state.py · [`PlanningState.ingest`](../../../custom_components/thermotwin/planning_state.py#L68) · [NFR-04](gesamt.md#NFR-04)
+- custom_components/thermotwin/profiles.py · [`Circuit`](../../../custom_components/thermotwin/profiles.py#L93) · [SYS-05](gesamt.md#SYS-05) · [CFG-03](gesamt.md#CFG-03)
+- custom_components/thermotwin/profiles.py · [`Parameter`](../../../custom_components/thermotwin/profiles.py#L10) · [CFG-04](gesamt.md#CFG-04)
+- custom_components/thermotwin/profiles.py · [`PipeSegment`](../../../custom_components/thermotwin/profiles.py#L87) · [SYS-05](gesamt.md#SYS-05)
+- custom_components/thermotwin/profiles.py · [`Profile`](../../../custom_components/thermotwin/profiles.py#L124) · [SYS-01](gesamt.md#SYS-01) · [REQ-SYS-0100](gesamt.md#REQ-SYS-0100) · [SYS-02](gesamt.md#SYS-02) · [SYS-03](gesamt.md#SYS-03)
+- custom_components/thermotwin/profiles.py · [`Profile.from_dict`](../../../custom_components/thermotwin/profiles.py#L140) · [REQ-SYS-0101](gesamt.md#REQ-SYS-0101) · [REQ-SYS-0107](gesamt.md#REQ-SYS-0107)
+- custom_components/thermotwin/profiles.py · [`Profile.to_dict`](../../../custom_components/thermotwin/profiles.py#L136) · [REQ-SYS-0101](gesamt.md#REQ-SYS-0101)
+- custom_components/thermotwin/profiles.py · [`Profile.validate`](../../../custom_components/thermotwin/profiles.py#L156) · [REQ-SYS-0105](gesamt.md#REQ-SYS-0105) · [REQ-SYS-0106](gesamt.md#REQ-SYS-0106) · [REQ-SYS-0107](gesamt.md#REQ-SYS-0107)
+- custom_components/thermotwin/profiles.py · [`Pump`](../../../custom_components/thermotwin/profiles.py#L115) · [SYS-01](gesamt.md#SYS-01) · [REQ-SYS-0100](gesamt.md#REQ-SYS-0100) · [SYS-02](gesamt.md#SYS-02) · [SYS-03](gesamt.md#SYS-03)
+- custom_components/thermotwin/profiles.py · [`Sensor`](../../../custom_components/thermotwin/profiles.py#L72) · [CFG-03](gesamt.md#CFG-03)
+- custom_components/thermotwin/profiles.py · [`ValveGroup`](../../../custom_components/thermotwin/profiles.py#L105) · [CFG-02](gesamt.md#CFG-02)
+- custom_components/thermotwin/profiles.py · [`Zone`](../../../custom_components/thermotwin/profiles.py#L45) · [CFG-05](gesamt.md#CFG-05)
+- custom_components/thermotwin/profiles.py · [`synthetic_profile`](../../../custom_components/thermotwin/profiles.py#L308) · [SET-02](gesamt.md#SET-02)
+- custom_components/thermotwin/project_backup.py · [`_validate_observe_data`](../../../custom_components/thermotwin/project_backup.py#L203) · [NFR-05](gesamt.md#NFR-05)
+- custom_components/thermotwin/project_backup.py · [`backup`](../../../custom_components/thermotwin/project_backup.py#L248) · [NFR-05](gesamt.md#NFR-05)
+- custom_components/thermotwin/project_backup.py · [`restore`](../../../custom_components/thermotwin/project_backup.py#L349) · [NFR-05](gesamt.md#NFR-05)
+- custom_components/thermotwin/project_data.py · [`ProjectData.acquire`](../../../custom_components/thermotwin/project_data.py#L140) · [NFR-05](gesamt.md#NFR-05)
+- custom_components/thermotwin/project_data.py · [`ProjectData.delete`](../../../custom_components/thermotwin/project_data.py#L287) · [NFR-04](gesamt.md#NFR-04)
+- custom_components/thermotwin/project_data.py · [`ProjectData.require_observe_candidate`](../../../custom_components/thermotwin/project_data.py#L218) · [NFR-05](gesamt.md#NFR-05)
+- custom_components/thermotwin/project_data.py · [`Retention`](../../../custom_components/thermotwin/project_data.py#L51) · [NFR-03](gesamt.md#NFR-03)
+- custom_components/thermotwin/project_data.py · [`project_job`](../../../custom_components/thermotwin/project_data.py#L33) · [NFR-02](gesamt.md#NFR-02)
+- custom_components/thermotwin/project_maintenance.py · [`diagnostics`](../../../custom_components/thermotwin/project_maintenance.py#L55) · [NFR-04](gesamt.md#NFR-04)
+- custom_components/thermotwin/project_maintenance.py · [`maintain`](../../../custom_components/thermotwin/project_maintenance.py#L37) · [NFR-03](gesamt.md#NFR-03)
+- custom_components/thermotwin/recorder_history.py · [`RecorderHistory.async_probe`](../../../custom_components/thermotwin/recorder_history.py#L117) · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [ADR-0002](gesamt.md#ADR-0002)
+- custom_components/thermotwin/recorder_merge.py · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L157) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [ADR-0002](gesamt.md#ADR-0002) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/room_forecast.py · [`_continuous_since`](../../../custom_components/thermotwin/room_forecast.py#L475) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+- custom_components/thermotwin/room_forecast.py · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L798) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/room_forecast.py · [`_issue`](../../../custom_components/thermotwin/room_forecast.py#L309) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+- custom_components/thermotwin/room_forecast.py · [`_joint_ready`](../../../custom_components/thermotwin/room_forecast.py#L700) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+- custom_components/thermotwin/room_forecast.py · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L740) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+- custom_components/thermotwin/room_forecast.py · [`_shadow_at`](../../../custom_components/thermotwin/room_forecast.py#L655) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+- custom_components/thermotwin/room_forecast.py · [`_ventilation_recovery`](../../../custom_components/thermotwin/room_forecast.py#L716) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+- custom_components/thermotwin/room_forecast.py · [`report`](../../../custom_components/thermotwin/room_forecast.py#L936) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/room_forecast.py · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L342) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [EST-04](gesamt.md#EST-04) · [ADR-0002](gesamt.md#ADR-0002) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/room_forecast.py · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L45) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/room_heat_plan.py · [`_band`](../../../custom_components/thermotwin/room_heat_plan.py#L27) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+- custom_components/thermotwin/room_heat_plan.py · [`_intervals`](../../../custom_components/thermotwin/room_heat_plan.py#L107) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+- custom_components/thermotwin/room_heat_plan.py · [`_opening`](../../../custom_components/thermotwin/room_heat_plan.py#L34) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+- custom_components/thermotwin/room_heat_plan.py · [`_select`](../../../custom_components/thermotwin/room_heat_plan.py#L63) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+- custom_components/thermotwin/room_heat_plan.py · [`heat_plan`](../../../custom_components/thermotwin/room_heat_plan.py#L117) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+- custom_components/thermotwin/room_heat_plan.py · [`hourly_baseline`](../../../custom_components/thermotwin/room_heat_plan.py#L17) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+- custom_components/thermotwin/room_hour.py · [`_options`](../../../custom_components/thermotwin/room_hour.py#L18) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012)
+- custom_components/thermotwin/room_hour.py · [`_score`](../../../custom_components/thermotwin/room_hour.py#L11) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012)
+- custom_components/thermotwin/room_hour.py · [`stabilize`](../../../custom_components/thermotwin/room_hour.py#L62) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012)
+- custom_components/thermotwin/room_joint_plan.py · [`_allocate`](../../../custom_components/thermotwin/room_joint_plan.py#L109) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+- custom_components/thermotwin/room_joint_plan.py · [`_bundle`](../../../custom_components/thermotwin/room_joint_plan.py#L132) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+- custom_components/thermotwin/room_joint_plan.py · [`_fits`](../../../custom_components/thermotwin/room_joint_plan.py#L35) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+- custom_components/thermotwin/room_joint_plan.py · [`_flow`](../../../custom_components/thermotwin/room_joint_plan.py#L29) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+- custom_components/thermotwin/room_joint_plan.py · [`_offer`](../../../custom_components/thermotwin/room_joint_plan.py#L85) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+- custom_components/thermotwin/room_joint_plan.py · [`_pump`](../../../custom_components/thermotwin/room_joint_plan.py#L158) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+- custom_components/thermotwin/room_joint_plan.py · [`_summary`](../../../custom_components/thermotwin/room_joint_plan.py#L176) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+- custom_components/thermotwin/room_joint_plan.py · [`_zone`](../../../custom_components/thermotwin/room_joint_plan.py#L64) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+- custom_components/thermotwin/room_joint_plan.py · [`group_flows`](../../../custom_components/thermotwin/room_joint_plan.py#L18) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+- custom_components/thermotwin/room_joint_plan.py · [`joint_plan`](../../../custom_components/thermotwin/room_joint_plan.py#L186) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+- custom_components/thermotwin/room_profile.py · [`_schedule`](../../../custom_components/thermotwin/room_profile.py#L40) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+- custom_components/thermotwin/room_profile.py · [`_shadow`](../../../custom_components/thermotwin/room_profile.py#L79) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+- custom_components/thermotwin/room_profile.py · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L137) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/room_profile.py · [`_shadow_stability`](../../../custom_components/thermotwin/room_profile.py#L108) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+- custom_components/thermotwin/room_profile.py · [`validate_v2`](../../../custom_components/thermotwin/room_profile.py#L166) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/room_recovery.py · [`Recovery.gap`](../../../custom_components/thermotwin/room_recovery.py#L24) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+- custom_components/thermotwin/room_recovery.py · [`Recovery.report`](../../../custom_components/thermotwin/room_recovery.py#L34) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+- custom_components/thermotwin/room_recovery.py · [`_point_baseline`](../../../custom_components/thermotwin/room_recovery.py#L43) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011)
+- custom_components/thermotwin/room_recovery.py · [`recovery_target`](../../../custom_components/thermotwin/room_recovery.py#L56) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+- custom_components/thermotwin/room_reserve.py · [`_advance`](../../../custom_components/thermotwin/room_reserve.py#L84) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+- custom_components/thermotwin/room_reserve.py · [`_before`](../../../custom_components/thermotwin/room_reserve.py#L103) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011)
+- custom_components/thermotwin/room_reserve.py · [`_storage_effect`](../../../custom_components/thermotwin/room_reserve.py#L23) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011)
+- custom_components/thermotwin/room_reserve.py · [`advance`](../../../custom_components/thermotwin/room_reserve.py#L119) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+- custom_components/thermotwin/room_reserve.py · [`manual_shift`](../../../custom_components/thermotwin/room_reserve.py#L143) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+- custom_components/thermotwin/room_reserve.py · [`no_lost_reserve`](../../../custom_components/thermotwin/room_reserve.py#L110) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011)
+- custom_components/thermotwin/room_reserve.py · [`reserves`](../../../custom_components/thermotwin/room_reserve.py#L37) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+- custom_components/thermotwin/room_reserve.py · [`summarize`](../../../custom_components/thermotwin/room_reserve.py#L160) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011)
+- custom_components/thermotwin/room_rolling.py · [`projection`](../../../custom_components/thermotwin/room_rolling.py#L15) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+- custom_components/thermotwin/room_rolling.py · [`rolling_plan`](../../../custom_components/thermotwin/room_rolling.py#L40) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+- custom_components/thermotwin/room_shadow.py · [`instantaneous_response`](../../../custom_components/thermotwin/room_shadow.py#L62) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+- custom_components/thermotwin/room_shadow.py · [`response_hours`](../../../custom_components/thermotwin/room_shadow.py#L28) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+- custom_components/thermotwin/room_shadow.py · [`scenarios`](../../../custom_components/thermotwin/room_shadow.py#L42) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005)
+- custom_components/thermotwin/room_stability.py · [`_Schedule._recover`](../../../custom_components/thermotwin/room_stability.py#L228) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+- custom_components/thermotwin/room_stability.py · [`_Schedule._required`](../../../custom_components/thermotwin/room_stability.py#L142) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/room_stability.py · [`_Schedule._travel`](../../../custom_components/thermotwin/room_stability.py#L164) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/room_stability.py · [`_Schedule.build`](../../../custom_components/thermotwin/room_stability.py#L241) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012)
+- custom_components/thermotwin/room_stability.py · [`_Schedule.interruptions`](../../../custom_components/thermotwin/room_stability.py#L276) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/room_stability.py · [`_Schedule.mean_until`](../../../custom_components/thermotwin/room_stability.py#L220) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+- custom_components/thermotwin/room_stability.py · [`_Schedule.reserve`](../../../custom_components/thermotwin/room_stability.py#L182) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/room_stability.py · [`_Schedule.summary`](../../../custom_components/thermotwin/room_stability.py#L282) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/room_stability.py · [`_acceptable`](../../../custom_components/thermotwin/room_stability.py#L291) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012)
+- custom_components/thermotwin/room_stability.py · [`_age`](../../../custom_components/thermotwin/room_stability.py#L30) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/room_stability.py · [`_inputs`](../../../custom_components/thermotwin/room_stability.py#L69) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+- custom_components/thermotwin/room_stability.py · [`_observed`](../../../custom_components/thermotwin/room_stability.py#L41) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/room_stability.py · [`_slots`](../../../custom_components/thermotwin/room_stability.py#L112) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/room_stability.py · [`_stroke`](../../../custom_components/thermotwin/room_stability.py#L20) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/room_stability.py · [`_valve_runs`](../../../custom_components/thermotwin/room_stability.py#L121) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/room_stability.py · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L311) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+- custom_components/thermotwin/room_thermal.py · [`slab_balance`](../../../custom_components/thermotwin/room_thermal.py#L72) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [MOD-01](gesamt.md#MOD-01)
+- custom_components/thermotwin/room_thermal.py · [`storage_features`](../../../custom_components/thermotwin/room_thermal.py#L94) · [MOD-01](gesamt.md#MOD-01)
+- custom_components/thermotwin/room_thermal.py · [`thermal_features`](../../../custom_components/thermotwin/room_thermal.py#L106) · [MOD-01](gesamt.md#MOD-01)
+- custom_components/thermotwin/room_ventilation.py · [`predict_ventilation`](../../../custom_components/thermotwin/room_ventilation.py#L117) · [REQ-PLN-0002](gesamt.md#REQ-PLN-0002) · [REQ-PLN-0004](gesamt.md#REQ-PLN-0004) · [ANT-04](gesamt.md#ANT-04) · [ADR-0004](gesamt.md#ADR-0004)
+- custom_components/thermotwin/runtime.py · [`SimulationCheckpoint.async_remove`](../../../custom_components/thermotwin/runtime.py#L149) · [NFR-05](gesamt.md#NFR-05)
+- custom_components/thermotwin/runtime.py · [`SimulationRuntime._priority_trip`](../../../custom_components/thermotwin/runtime.py#L456) · [NFR-02](gesamt.md#NFR-02)
+- custom_components/thermotwin/runtime.py · [`SimulationRuntime.async_configure`](../../../custom_components/thermotwin/runtime.py#L253) · [SCH-06](gesamt.md#SCH-06) · [API-05](gesamt.md#API-05) · [UI-06](gesamt.md#UI-06)
+- custom_components/thermotwin/safety_module.py · [`assess_safety`](../../../custom_components/thermotwin/safety_module.py#L54) · [SAFE-01](gesamt.md#SAFE-01) · [SAFE-02](gesamt.md#SAFE-02) · [SAFE-03](gesamt.md#SAFE-03) · [SAFE-04](gesamt.md#SAFE-04) · [REQ-SAFE-0100](gesamt.md#REQ-SAFE-0100) · [SAFE-05](gesamt.md#SAFE-05) · [ADR-0008](gesamt.md#ADR-0008)
+- custom_components/thermotwin/safety_module.py · [`validate_safety_profile`](../../../custom_components/thermotwin/safety_module.py#L34) · [SAFE-01](gesamt.md#SAFE-01) · [ADR-0008](gesamt.md#ADR-0008)
+- custom_components/thermotwin/select.py · [`VirtualProgram`](../../../custom_components/thermotwin/select.py#L44) · [UI-02](gesamt.md#UI-02)
+- custom_components/thermotwin/select.py · [`VirtualPumpMode`](../../../custom_components/thermotwin/select.py#L88) · [UI-02](gesamt.md#UI-02)
+- custom_components/thermotwin/simulation.py · [`Simulation.control_action`](../../../custom_components/thermotwin/simulation.py#L485) · [SET-07](gesamt.md#SET-07) · [ARC-03](gesamt.md#ARC-03) · [ADR-0008](gesamt.md#ADR-0008)
+- custom_components/thermotwin/simulation.py · [`Simulation.model_action`](../../../custom_components/thermotwin/simulation.py#L629) · [REQ-OPS-0105](gesamt.md#REQ-OPS-0105)
+- custom_components/thermotwin/simulation.py · [`Simulation.record_change`](../../../custom_components/thermotwin/simulation.py#L300) · [UI-06](gesamt.md#UI-06)
+- custom_components/thermotwin/targets.py · [`Band`](../../../custom_components/thermotwin/targets.py#L25) · [SCH-02](gesamt.md#SCH-02) · [SCH-03](gesamt.md#SCH-03) · [COM-01](gesamt.md#COM-01) · [ADR-0007](gesamt.md#ADR-0007)
+- custom_components/thermotwin/targets.py · [`TargetResolver.base`](../../../custom_components/thermotwin/targets.py#L233) · [SCH-04](gesamt.md#SCH-04) · [TIM-01](gesamt.md#TIM-01) · [TIM-02](gesamt.md#TIM-02)
+- custom_components/thermotwin/targets.py · [`TargetResolver.changes`](../../../custom_components/thermotwin/targets.py#L245) · [SCH-04](gesamt.md#SCH-04) · [TIM-01](gesamt.md#TIM-01) · [TIM-02](gesamt.md#TIM-02)
+- custom_components/thermotwin/targets.py · [`TargetResolver.resolve`](../../../custom_components/thermotwin/targets.py#L290) · [OVR-02](gesamt.md#OVR-02) · [OVR-03](gesamt.md#OVR-03) · [OVR-04](gesamt.md#OVR-04) · [COM-04](gesamt.md#COM-04) · [COM-06](gesamt.md#COM-06) · [REQ-COM-0100](gesamt.md#REQ-COM-0100) · [REQ-COM-0101](gesamt.md#REQ-COM-0101)
+- custom_components/thermotwin/targets.py · [`prepare_overrides`](../../../custom_components/thermotwin/targets.py#L150) · [OVR-02](gesamt.md#OVR-02) · [OVR-03](gesamt.md#OVR-03) · [OVR-04](gesamt.md#OVR-04) · [COM-04](gesamt.md#COM-04) · [COM-06](gesamt.md#COM-06) · [REQ-COM-0100](gesamt.md#REQ-COM-0100) · [REQ-COM-0101](gesamt.md#REQ-COM-0101)
+- custom_components/thermotwin/thermal_air.py · [`AirNetwork`](../../../custom_components/thermotwin/thermal_air.py#L145) · [AIR-07](gesamt.md#AIR-07) · [MAT-03](gesamt.md#MAT-03)
+- custom_components/thermotwin/thermal_air.py · [`RoomLink`](../../../custom_components/thermotwin/thermal_air.py#L61) · [MOD-02](gesamt.md#MOD-02) · [MAT-01](gesamt.md#MAT-01) · [MAT-05](gesamt.md#MAT-05)
+- custom_components/thermotwin/thermal_air.py · [`RoomVolume`](../../../custom_components/thermotwin/thermal_air.py#L29) · [AIR-07](gesamt.md#AIR-07)
+- custom_components/thermotwin/thermal_air.py · [`RoomVolume.from_geometry`](../../../custom_components/thermotwin/thermal_air.py#L35) · [MAT-04](gesamt.md#MAT-04)
+- custom_components/thermotwin/thermal_air.py · [`reachable`](../../../custom_components/thermotwin/thermal_air.py#L216) · [MAT-06](gesamt.md#MAT-06)
+- custom_components/thermotwin/thermal_air.py · [`resolve_network`](../../../custom_components/thermotwin/thermal_air.py#L155) · [MOD-02](gesamt.md#MOD-02) · [MAT-01](gesamt.md#MAT-01) · [MAT-05](gesamt.md#MAT-05)
+- custom_components/thermotwin/thermal_model.py · [`EnergyCalibration`](../../../custom_components/thermotwin/thermal_model.py#L276) · [PHY-04](gesamt.md#PHY-04) · [ENE-05](gesamt.md#ENE-05)
+- custom_components/thermotwin/thermal_model.py · [`FloorThermal`](../../../custom_components/thermotwin/thermal_model.py#L87) · [MOD-01](gesamt.md#MOD-01) · [MOD-04](gesamt.md#MOD-04)
+- custom_components/thermotwin/thermal_model.py · [`SolarGain`](../../../custom_components/thermotwin/thermal_model.py#L45) · [MOD-05](gesamt.md#MOD-05)
+- custom_components/thermotwin/thermal_model.py · [`ThermalBoundary`](../../../custom_components/thermotwin/thermal_model.py#L101) · [MOD-03](gesamt.md#MOD-03)
+- custom_components/thermotwin/thermal_model.py · [`ThermalDisturbances`](../../../custom_components/thermotwin/thermal_model.py#L121) · [WAT-06](gesamt.md#WAT-06)
+- custom_components/thermotwin/thermal_model.py · [`ThermalModel._network`](../../../custom_components/thermotwin/thermal_model.py#L590) · [AIR-07](gesamt.md#AIR-07) · [MOD-02](gesamt.md#MOD-02) · [WAT-04](gesamt.md#WAT-04) · [WAT-06](gesamt.md#WAT-06)
+- custom_components/thermotwin/thermal_model.py · [`ThermalModel._tracer_balance`](../../../custom_components/thermotwin/thermal_model.py#L778) · [AIR-07](gesamt.md#AIR-07)
+- custom_components/thermotwin/thermal_model.py · [`ThermalModel._water_load`](../../../custom_components/thermotwin/thermal_model.py#L811) · [MOD-04](gesamt.md#MOD-04)
+- custom_components/thermotwin/thermal_model.py · [`ThermalModel.advance`](../../../custom_components/thermotwin/thermal_model.py#L841) · [PHY-01](gesamt.md#PHY-01) · [PHY-03](gesamt.md#PHY-03) · [WAT-06](gesamt.md#WAT-06)
+- custom_components/thermotwin/thermal_model.py · [`ThermalModel.observation`](../../../custom_components/thermotwin/thermal_model.py#L580) · [PHY-03](gesamt.md#PHY-03)
+- custom_components/thermotwin/thermal_model.py · [`ThermalState`](../../../custom_components/thermotwin/thermal_model.py#L191) · [MOD-01](gesamt.md#MOD-01) · [MOD-04](gesamt.md#MOD-04)
+- custom_components/thermotwin/thermal_model.py · [`default_model`](../../../custom_components/thermotwin/thermal_model.py#L1011) · [MOD-04](gesamt.md#MOD-04)
+- custom_components/thermotwin/thermal_solver.py · [`LinearBalance`](../../../custom_components/thermotwin/thermal_solver.py#L41) · [PHY-02](gesamt.md#PHY-02) · [MAT-02](gesamt.md#MAT-02)
+- custom_components/thermotwin/thermal_water.py · [`HeatingCircuit`](../../../custom_components/thermotwin/thermal_water.py#L30) · [PWM-03](gesamt.md#PWM-03) · [WAT-01](gesamt.md#WAT-01) · [WAT-02](gesamt.md#WAT-02) · [WAT-03](gesamt.md#WAT-03)
+- custom_components/thermotwin/thermal_water.py · [`NaturalCirculation`](../../../custom_components/thermotwin/thermal_water.py#L91) · [WAT-04](gesamt.md#WAT-04)
+- custom_components/thermotwin/thermal_water.py · [`PipeSensor`](../../../custom_components/thermotwin/thermal_water.py#L13) · [WAT-04](gesamt.md#WAT-04) · [WAT-05](gesamt.md#WAT-05)
+- custom_components/thermotwin/thermal_water.py · [`ThermalControls`](../../../custom_components/thermotwin/thermal_water.py#L60) · [ENE-04](gesamt.md#ENE-04)
+- custom_components/thermotwin/thermal_water.py · [`allocate_flows`](../../../custom_components/thermotwin/thermal_water.py#L109) · [HYD-03](gesamt.md#HYD-03) · [WAT-02](gesamt.md#WAT-02) · [WAT-03](gesamt.md#WAT-03)
+- custom_components/thermotwin/thermal_water.py · [`pipe_step`](../../../custom_components/thermotwin/thermal_water.py#L148) · [WAT-04](gesamt.md#WAT-04) · [WAT-05](gesamt.md#WAT-05)
+- custom_components/thermotwin/virtual_handover.py · [`outage_trial`](../../../custom_components/thermotwin/virtual_handover.py#L41) · [SET-07](gesamt.md#SET-07) · [ADR-0008](gesamt.md#ADR-0008)
+- custom_components/thermotwin/virtual_handover.py · [`prepare_handover`](../../../custom_components/thermotwin/virtual_handover.py#L59) · [SET-07](gesamt.md#SET-07) · [ADR-0008](gesamt.md#ADR-0008)
+- custom_components/thermotwin/virtual_handover.py · [`verify_bindings`](../../../custom_components/thermotwin/virtual_handover.py#L7) · [SET-07](gesamt.md#SET-07) · [ADR-0008](gesamt.md#ADR-0008)
+- scripts/benchmark_compute.py · [`benchmark`](../../../scripts/benchmark_compute.py#L239) · [NFR-01](gesamt.md#NFR-01)
+- scripts/history_import.py · [`import_history`](../../../scripts/history_import.py#L157) · [HIS-01](gesamt.md#HIS-01) · [HIS-02](gesamt.md#HIS-02) · [NFR-02](gesamt.md#NFR-02)
+- scripts/observe_report.py · [`export_report`](../../../scripts/observe_report.py#L118) · [HIS-08](gesamt.md#HIS-08)
+- scripts/pilot_report.py · [`evaluate_site`](../../../scripts/pilot_report.py#L157) · [SET-07](gesamt.md#SET-07) · [ENE-04](gesamt.md#ENE-04) · [ENE-07](gesamt.md#ENE-07) · [ADR-0008](gesamt.md#ADR-0008)
+- scripts/pilot_report.py · [`handover_checks`](../../../scripts/pilot_report.py#L108) · [SET-07](gesamt.md#SET-07) · [ARC-03](gesamt.md#ARC-03) · [ARC-04](gesamt.md#ARC-04) · [ADR-0008](gesamt.md#ADR-0008)
+- scripts/release_bundle.py · [`bundle`](../../../scripts/release_bundle.py#L17) · [NFR-06](gesamt.md#NFR-06)
+- scripts/stage_compute_app.py · [`stage`](../../../scripts/stage_compute_app.py#L10) · [ARC-01](gesamt.md#ARC-01) · [ADR-0006](gesamt.md#ADR-0006)

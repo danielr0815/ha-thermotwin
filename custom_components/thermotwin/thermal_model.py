@@ -23,7 +23,7 @@ from .thermal_air import (
     resolve_network,
 )
 from .thermal_solver import LinearBalance
-from .thermal_water import HeatingCircuit, ThermalControls, allocate_flows, pipe_step, route_temperature
+from .thermal_water import HeatingCircuit, NaturalCirculation, ThermalControls, allocate_flows, pipe_step, route_temperature
 
 SUPPLY_SETTLING_S = 600.0
 MODEL_SCHEMA = "m4-thermal-1"
@@ -256,6 +256,12 @@ class ThermalDiagnostics:
     thermal_balance_residual_by_node: dict[str, float]
     net_boundary_heat_j: float | None
     supply_uncertain_remaining_s: float
+    measured_supply_c: float | None = None
+    manual_supply_setpoint_c: float | None = None
+    modeled_supply_c: float | None = None
+    unsensed_door_probabilities: tuple[tuple[str, str, float], ...] = ()
+    flow_boundary: str = "modeled_secondary"
+    circulation_evidence: str | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -299,6 +305,26 @@ class _Interval:
     uncertainty_k: float
     supply_source: str
     replan: bool
+    unsensed_door_probabilities: tuple[tuple[str, str, float], ...]
+    flow_source: str
+    flow_boundary: str
+    flow_uncertainty_fraction: float
+    circulation_evidence: str | None
+
+
+def _temperature_offsets(
+    values: Mapping[str, Mapping[str, float]], noise_k: Mapping[str, float],
+) -> dict[str, dict[str, float]]:
+    allowed = {f"{kind}:{node}" for kind, temperatures in values.items() for node in temperatures}
+    if noise_k.keys() - allowed:
+        raise ValueError("temperature noise references an unknown node")
+    for offset in noise_k.values():
+        finite(offset, "temperature noise offset")
+    return {
+        kind: {node: temperature + noise_k[f"{kind}:{node}"] if f"{kind}:{node}" in noise_k else temperature
+               for node, temperature in temperatures.items()}
+        for kind, temperatures in values.items()
+    }
 
 
 @dataclass(frozen=True)
@@ -551,19 +577,26 @@ class ThermalModel:
         self._validate_state(updated)
         return updated
 
-    def observation(self, state: ThermalState) -> ThermalObservation:
+    def observation(self, state: ThermalState, *, measurement_noise_k: Mapping[str, float] | None = None) -> ThermalObservation:
+        """Evaluate h(x, θ) with optional additive v at air, floor-room and return nodes."""
         self._validate_state(state)
-        return ThermalObservation(dict(state.air_c), dict(state.floor_c), dict(state.return_c),
+        values = {"air": dict(state.air_c), "floor": dict(state.floor_c), "return": dict(state.return_c)}
+        if measurement_noise_k:
+            values = _temperature_offsets(values, measurement_noise_k)
+        return ThermalObservation(values["air"], values["floor"], values["return"],
                                   self.measurement_uncertainty_k,
                                   {circuit.id: circuit.sensor.uncertainty_k for circuit in self.circuits})
 
-    def _network(self, controls: ThermalControls, inputs: ThermalDisturbances, state: ThermalState) -> _Interval:
+    def _network(self, controls: ThermalControls, inputs: ThermalDisturbances, state: ThermalState,
+                 circulation: NaturalCirculation | None = None) -> _Interval:
         n = len(self.rooms)
         room_index = {room.id: i for i, room in enumerate(self.rooms)}
         floor_index = {floor.id: 2 * n + i for i, floor in enumerate(self.floors)}
         circuit_ids = {circuit.id for circuit in self.circuits}
         if set(controls.effective_flow) - circuit_ids:
             raise ValueError("effective flow references an unknown heating circuit")
+        if circulation is not None and circulation.effective_flow.keys() - circuit_ids:
+            raise ValueError("natural circulation references an unknown heating circuit")
         for mapping in (inputs.window_open, inputs.co2_source_m3_s, inputs.humidity_source_g_s,
                         inputs.internal_gain_w):
             if set(mapping) - room_index.keys():
@@ -687,6 +720,21 @@ class ThermalModel:
                 balance.edges.append((room_index[flow.source], room_index[flow.target], conductance))
 
         supply = inputs.supply_c
+        flow = allocate_flows(self.circuits, controls, self.pump_capacity)
+        flow_source, flow_boundary = controls.source, controls.flow_boundary
+        flow_uncertainty = controls.uncertainty_fraction
+        circulation_evidence = None
+        if not controls.pump_on and circulation is not None and any(circulation.effective_flow.values()):
+            if supply is None:
+                flags.add("natural_circulation_missing_measured_supply")
+                uncertainty.append(1.5)
+            else:
+                flow.update(circulation.effective_flow)
+                flow_source, flow_boundary = "observed_natural_circulation", "measured_secondary"
+                flow_uncertainty = circulation.uncertainty_fraction
+                circulation_evidence = circulation.evidence_reference
+                flags.add("observed_natural_circulation")
+                uncertainty.append(flow_uncertainty)
         source = "measured"
         if supply is None:
             supply = inputs.supply_setpoint_c
@@ -694,7 +742,8 @@ class ThermalModel:
             if controls.pump_on:
                 flags.add(f"supply_{source}")
                 uncertainty.append(0.8 if supply is not None else 1.5)
-        setpoint_change = (inputs.supply_setpoint_c is not None and state.last_supply_setpoint_c is not None
+        setpoint_change = (inputs.supply_setpoint_c is not None
+                           and (state.last_supply_setpoint_c is not None or state.last_supply_c is not None)
                            and inputs.supply_setpoint_c != state.last_supply_setpoint_c)
         measurement_jump = (inputs.supply_c is not None and state.last_supply_c is not None
                             and abs(inputs.supply_c - state.last_supply_c) >= 2.0)
@@ -713,13 +762,17 @@ class ThermalModel:
         for circuit in self.circuits:
             if circuit.route_source != "configured":
                 flags.add(f"circuit_route_{circuit.route_source}")
-                if controls.pump_on and controls.effective_flow.get(circuit.id, 0) > 0:
+                if flow[circuit.id] > 0:
                     uncertainty.append(circuit.route_uncertainty_fraction)
+        door_probabilities = tuple(
+            (*link.key, link.open_probability) for link in self.links if link.key in network.unsensed_doors
+        )
         return _Interval(
-            balance, loads, allocate_flows(self.circuits, controls, self.pump_capacity), supply,
+            balance, loads, flow, supply,
             inputs.ambient_c, flows, residuals, quantitative_air_rooms,
             tuple(correlation_paths), network.confirmed_paths, outdoor_nodes, flags, hypot(*uncertainty),
-            source, setpoint_change or measurement_jump,
+            source, setpoint_change or measurement_jump, tuple(sorted(door_probabilities)),
+            flow_source, flow_boundary, flow_uncertainty, circulation_evidence,
         )
 
     def _tracer_balance(
@@ -788,13 +841,22 @@ class ThermalModel:
     def advance(
         self, state: ThermalState, seconds: float, controls: ThermalControls, disturbances: ThermalDisturbances, *,
         events: tuple[ThermalEvent, ...] = (), max_step_s: float = 60, resolve_pipe_response: bool = True,
+        process_noise_k: Mapping[str, float] | None = None,
+        observed_circulation: NaturalCirculation | None = None,
     ) -> ThermalResult:
         """Advance piecewise constant inputs.
 
         Aggregate demand forecasts may opt out of the return-sensor time-step limit.
         Actuation validation and observation retain the detailed default.
+        A separate circulation reading covers only this measured interval.
+        Never store it with persistent forecast disturbances or infer future flow.
+        Optional additive w is applied once to the thermal state after f(x, u, d, θ).
         """
         self._validate_state(state)
+        if observed_circulation is not None and (
+            not isinstance(observed_circulation, NaturalCirculation) or controls.pump_on or events
+        ):
+            raise ValueError("circulation evidence requires a single stationary pump-off interval")
         finite(seconds, "integration duration", minimum=0)
         finite(max_step_s, "maximum integration step", minimum=0.01, maximum=60)
         if type(resolve_pipe_response) is not bool:
@@ -824,7 +886,7 @@ class ThermalModel:
         flags: set[str] = set()
         start = 0.0
         for event in (*events, ThermalEvent(seconds)):
-            interval = self._network(controls, disturbances, state)
+            interval = self._network(controls, disturbances, state, observed_circulation)
             runtime = event.offset_s - start
             # Apply an event at zero before interpreting any prior input regime.
             if runtime or event.controls is None and event.disturbances is None:
@@ -911,6 +973,15 @@ class ThermalModel:
             mass_c=dict(zip(self.room_ids, vector[room_count:2 * room_count], strict=True)),
             pipe_c=pipe, return_c=readings, co2_ppm=co2, humidity_g_m3=humidity,
         )
+        if process_noise_k:
+            values = _temperature_offsets({
+                "air": result.air_c, "mass": result.mass_c, "floor": result.floors_c,
+                "pipe": result.pipe_c, "return": result.return_c,
+            }, process_noise_k)
+            result = replace(
+                result, air_c=values["air"], mass_c=values["mass"], floors_c=values["floor"],
+                floor_c=self._room_floor_means(values["floor"]), pipe_c=values["pipe"], return_c=values["return"],
+            )
         self._validate_state(result)
         largest_residual = max(node_residual)
         normalized_residual = [
@@ -924,12 +995,15 @@ class ThermalModel:
             other_j if self.energy_anchor else None, interval.flow, interval.air_residuals,
             largest_residual if self.energy_anchor else None, max(normalized_residual),
             tuple(sorted(interval.quantitative_air_rooms)), co2_nodes, humidity_nodes, interval.ventilation_paths,
-            seconds, controls.source, controls.uncertainty_fraction,
+            seconds, interval.flow_source, interval.flow_uncertainty_fraction,
             {floor.id: floor_j[floor.id] / floor.capacity_j_k for floor in self.floors},
             interval.confirmed_ventilation_paths, tuple(sorted(interval.outdoor_air_rooms)),
             dict(zip(node_keys, node_residual if self.energy_anchor else normalized_residual, strict=True)),
             boundary_j if self.energy_anchor else None,
             result.supply_uncertain_remaining_s,
+            measured_supply_c=disturbances.supply_c, manual_supply_setpoint_c=disturbances.supply_setpoint_c,
+            modeled_supply_c=interval.supply_c, unsensed_door_probabilities=interval.unsensed_door_probabilities,
+            flow_boundary=interval.flow_boundary, circulation_evidence=interval.circulation_evidence,
         )
         return ThermalResult(result, diagnostics)
 

@@ -1393,6 +1393,29 @@
         ]
       ]
     },
+    "requirements-docs": {
+      "commands": [
+        {
+          "name": "contract",
+          "kind": "check",
+          "argv": ["python", "-B", "-m", "scripts.requirements_docs", "check", "--collect"],
+          "timeout_seconds": 120
+        },
+        {
+          "name": "negative",
+          "kind": "tests",
+          "argv": ["python", "-B", "-m", "pytest", "-q", "tests/test_requirements_docs.py", "--junitxml={artifact_dir}/negative.xml"],
+          "timeout_seconds": 120,
+          "reports": [{"type": "junit", "path": "{artifact_dir}/negative.xml"}]
+        },
+        {
+          "name": "e2e",
+          "kind": "check",
+          "argv": ["node", "--test", "tests/e2e_heating_ha.mjs"],
+          "timeout_seconds": 360
+        }
+      ]
+    },
     "room-forecast": {
       "commands": [
         {

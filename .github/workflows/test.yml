@@ -10,6 +10,8 @@ jobs:
         core: ["2026.11.3", "2026.12.0"]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Private Ablageorte aus der Versionsverwaltung ausschließen
         run: |
           if test -n "$(git ls-files -- docs/references/local docs/planung .codex-artifacts private ':(glob)**/.storage/**' ':(glob)**/*.token' ':(glob)**/secrets.yaml' ':(glob)**/thermotwin_compute.json')"; then
@@ -64,6 +66,16 @@ jobs:
               assert icon.size == (256, 256)
               icon.verify()
           PY
+      - name: Anforderungsvertrag und Testzuordnungen prüfen
+        env:
+          CONTRACT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -eu
+          args=()
+          if [[ -n "$CONTRACT_BASE" && ! "$CONTRACT_BASE" =~ ^0+$ ]]; then
+            args+=(--base "$CONTRACT_BASE")
+          fi
+          python -B -m scripts.requirements_docs check --collect "${args[@]}"
       - name: Heizzyklus und Import prüfen
         run: python -m pytest -q tests
       - name: Heizzyklus in Home Assistant ausführen

@@ -646,6 +646,862 @@ test("OBSERVE v2 separates sensor identities and shows issued forecasts, measure
   });
 });
 
+test("OBSERVE shows configured long temperature horizons by zone and archived measurement identity", async () => {
+  const point = {zone: "study", name: "Study", measurement_key: "study-now", persistence: 20,
+    target_start: "2026-10-25T05:00:00Z", target_end: "2026-10-25T06:00:00Z",
+    issued_at: "2026-10-25T00:00:00Z", horizon: 6, predicted: 20.25, actual: 20.5, settled: true};
+  const report = {
+    configured: true,
+    profile: {schema_version: 2, zones: {
+      study: {models: {1: {}, 3: {}, 6: {}, 24: {}}},
+      hall: {models: {1: {}, 3: {}}},
+    }},
+    current: {study: {name: "Study", measurement_key: "study-now"}, hall: {name: "Hall"}},
+    rows: [
+      point,
+      {...point, measurement_key: "study-before", horizon: 12, actual: 25.25,
+        issued_at: "2026-10-24T18:00:00Z"},
+    ],
+  };
+  await withPanel({language: "en", admin: true, forecastResult: report}, async page => {
+    const card = page.locator("thermotwin-room-forecast");
+    const study = card.locator(".zone").filter({has: page.getByRole("heading", {name: "Study", exact: true})});
+    const hall = card.locator(".zone").filter({has: page.getByRole("heading", {name: "Hall", exact: true})});
+    await hall.waitFor();
+    assert.deepEqual(await study.locator(".forecast h5").allTextContents(),
+      ["1 h forecast", "3 h forecast", "6 h forecast", "24 h forecast"]);
+    assert.deepEqual(await hall.locator(".forecast h5").allTextContents(), ["1 h forecast", "3 h forecast"]);
+    const six = study.locator(".forecast").filter({has: page.getByRole("heading", {name: "6 h forecast"})});
+    await six.getByText("20.50 °C", {exact: true}).waitFor();
+    await six.getByText("0.25 K", {exact: true}).waitFor();
+    assert.equal(await six.getByText("Airing estimate at issue").count(), 0);
+    assert.equal(await study.locator(".airing").count(), 2);
+    const day = study.locator(".forecast").filter({has: page.getByRole("heading", {name: "24 h forecast"})});
+    await day.getByText("No forecast available", {exact: true}).waitFor();
+    await card.getByText("Earlier forecasts", {exact: true}).click();
+    await card.getByText("Forecast history", {exact: true}).click();
+    await card.getByText("12 h forecast · 20.25 °C", {exact: true}).waitFor();
+    await card.getByText("25.25 °C", {exact: true}).waitFor();
+    assert.equal(await study.getByText("25.25 °C", {exact: true}).count(), 0);
+
+    await card.evaluate(element => {
+      const {rows} = element.result;
+      element.hass = {language: "en", connection: {}, async callWS() {
+        return {configured: false, profile: null, rows};
+      }};
+    });
+    const tables = card.getByRole("table", {name: "Study"});
+    await tables.first().waitFor();
+    assert.equal(await tables.count(), 2);
+    assert.equal(await tables.getByRole("columnheader", {name: "12 h forecast", exact: true}).count(), 1);
+    assert.equal(await tables.getByRole("columnheader", {name: "6 h forecast", exact: true}).count(), 1);
+  });
+});
+
+test("OBSERVE compares independent passive valve-group pulses on a narrow screen", async () => {
+  const horizons = [1, 3, 6, 12, 24];
+  const baseline = Object.fromEntries(horizons.map((hours, index) => [hours, 20 + index / 10]));
+  const groups = [
+    {circuits: ["loop_study_window", "loop_study_door"], training_days: 14, change: 0.1},
+    {circuits: ["loop_study_radiator_with_a_long_circuit_identifier"], training_days: 21, change: 0.2},
+  ].map(({circuits, training_days, change}) => ({
+    circuits, training_days,
+    pulses: [15, 30, 60, 120].map((minutes, index) => ({
+      minutes,
+      delta_k: Object.fromEntries(horizons.map(hours => [hours, change * (index + 1)])),
+      predicted_c: Object.fromEntries(horizons.map(hours => [
+        hours, hours === 24 ? null : baseline[hours] + change * (index + 1),
+      ])),
+    })),
+  }));
+  const anchor = "2026-10-25T01:00:00Z";
+  const report = {configured: true, profile: {schema_version: 2}, rows: [], current: {
+    study: {name: "Study", shadow: {anchor, baseline_c: baseline, groups}},
+    hall: {name: "Hall", shadow: {anchor, baseline_c: baseline, groups: [
+      {...groups[0], circuits: ["loop_hall"]},
+    ]}},
+  }};
+  await withPanel({language: "de", admin: true, forecastResult: report}, async page => {
+    await page.setViewportSize({width: 320, height: 900});
+    const card = page.locator("thermotwin-room-forecast");
+    const study = card.locator(".zone").filter({has: page.getByRole("heading", {name: "Study", exact: true})});
+    const hall = card.locator(".zone").filter({has: page.getByRole("heading", {name: "Hall", exact: true})});
+    const comparison = study.locator(".shadow-comparison");
+    const hallComparison = hall.locator(".shadow-comparison");
+    const summary = comparison.getByText("Passiver Impulsvergleich", {exact: true});
+    await summary.waitFor();
+    assert.equal(await comparison.getAttribute("open"), null);
+    const before = await page.evaluate(() => window.calls);
+    await summary.focus();
+    await summary.press("Enter");
+    await comparison.getByText("Vorläufige Modellschätzung ohne Ansteuerung.").waitFor();
+    await comparison.getByRole("heading", {name: "Basis ohne neuen eigenen Heizimpuls"}).waitFor();
+    assert.equal(await comparison.locator(`time[datetime="${anchor}"]`).count(), 1);
+    assert.match(await comparison.locator("time").textContent(), /02:00:00 GMT\+1/);
+    assert.deepEqual(await comparison.locator(".shadow-baseline dd").allTextContents(),
+      ["20,00 °C", "20,10 °C", "20,20 °C", "20,30 °C", "20,40 °C"]);
+    assert.equal(await hallComparison.getAttribute("open"), null);
+    const sections = comparison.locator(":scope > section");
+    assert.equal(await sections.count(), 2);
+    for (const [index, group] of groups.entries()) {
+      const section = sections.nth(index);
+      await section.getByRole("heading", {name: `Ventilgruppe · ${group.circuits.join(", ")}`, exact: true}).waitFor();
+      await section.getByText(`Heiztage im Training · ${group.training_days}`, {exact: true}).waitFor();
+      await section.getByText(/nur diese Gruppe/).waitFor();
+      assert.deepEqual((await section.locator("h5").allTextContents()).map(text => text.replace(/\s/g, "")),
+        ["15min·100%", "30min·100%", "60min·100%", "120min·100%"]);
+      for (const pulse of await section.locator(".forecast").all()) {
+        assert.deepEqual(await pulse.locator("dt").allTextContents(), ["1 h", "3 h", "6 h", "12 h", "24 h"]);
+      }
+    }
+    assert.deepEqual(await sections.nth(1).locator(".forecast").first().locator("dd").allTextContents(),
+      ["+0,20 K · 20,20 °C", "+0,20 K · 20,30 °C", "+0,20 K · 20,40 °C", "+0,20 K · 20,50 °C", "+0,20 K"]);
+    assert.equal(await comparison.locator("button, input, select, textarea, a").count(), 0);
+    assert.equal(await study.evaluate(zone => zone.scrollWidth <= zone.clientWidth), true);
+
+    await hallComparison.locator("summary").click();
+    await hallComparison.getByRole("heading", {name: "Ventilgruppe · loop_hall", exact: true}).waitFor();
+    assert.equal(await study.getByText(/loop_hall/).count(), 0);
+    assert.deepEqual(await page.evaluate(() => window.calls), before);
+  });
+});
+
+test("OBSERVE distinguishes unavailable passive pulse comparisons from old profiles", async () => {
+  const report = {configured: true, profile: {schema_version: 2}, rows: [], current: {
+    study: {name: "Study", shadow: null, mode: "ventilating"},
+    hall: {name: "Hall", shadow: null, quality: ["missing_required"]},
+    legacy: {name: "Legacy"},
+  }};
+  await withPanel({language: "en", admin: true, forecastResult: report}, async page => {
+    const card = page.locator("thermotwin-room-forecast");
+    for (const name of ["Study", "Hall"]) {
+      const zone = card.locator(".zone").filter({has: page.getByRole("heading", {name, exact: true})});
+      const comparison = zone.locator(".shadow-comparison");
+      await comparison.getByText("Passive heat-pulse comparison", {exact: true}).click();
+      await comparison.getByText("Comparison currently unavailable.", {exact: true}).waitFor();
+      await comparison.getByText("Provisional model estimate. No equipment is controlled.", {exact: true}).waitFor();
+      assert.equal(await comparison.locator("dl").count(), 0);
+    }
+    const legacy = card.locator(".zone").filter({has: page.getByRole("heading", {name: "Legacy", exact: true})});
+    await legacy.waitFor();
+    assert.equal(await legacy.locator(".shadow-comparison").count(), 0);
+  });
+});
+
+function shadowPlanFixture() {
+  const anchor = "2026-10-25T00:00:00.000Z";
+  return {
+    anchor, timezone: "Europe/London", ventilation: "expected",
+    opening_at: "2026-10-25T01:00:00.000Z", loss_wh: 42.5,
+    intervals: [{group: "valve_study_with_a_long_group_identifier",
+      start: "2026-10-25T00:15:00.000Z", end: "2026-10-25T00:45:00.000Z"}],
+    rows: Array.from({length: 24}, (_, index) => ({
+      end: new Date(Date.parse(anchor) + (index + 1) * 3_600_000).toISOString(),
+      minimum_c: 19.5, nominal_c: 20, maximum_c: 20.25, nominal_due: index > 0,
+      baseline_c: 19.1, dry_c: 20.3, vented_c: 19.35,
+      min_gap_k: 0.15, nominal_gap_k: index > 0 ? 0.65 : 0, max_excess_k: 0.05,
+    })),
+  };
+}
+
+test("OBSERVE shows the 24-hour passive SHADOW heating plan on a narrow screen", async () => {
+  const plan = shadowPlanFixture();
+  const report = {configured: true, profile: {schema_version: 2}, rows: [], current: {
+    study: {name: "Study", shadow_plan: plan},
+    hall: {name: "Hall", shadow_plan: {...plan, intervals: []}},
+  }};
+  await withPanel({language: "de", admin: true, forecastResult: report}, async page => {
+    await page.setViewportSize({width: 320, height: 900});
+    const zones = page.locator("thermotwin-room-forecast .zone");
+    const study = zones.filter({has: page.getByRole("heading", {name: "Study", exact: true})});
+    const hall = zones.filter({has: page.getByRole("heading", {name: "Hall", exact: true})});
+    const panel = study.locator(".shadow-plan");
+    const summary = panel.getByText("Passiver SHADOW-Heizplan", {exact: true});
+    await summary.waitFor();
+    assert.equal(await panel.getAttribute("open"), null);
+    const before = await page.evaluate(() => window.calls);
+    await summary.focus();
+    await summary.press("Enter");
+    await panel.getByText("Vorläufige Modellschätzung ohne aktiven Heizbefehl.").waitFor();
+    await panel.getByText(/höchstens eine Lüftung in den ersten 3 Stunden.*24 Stunden ist ungeprüft/).waitFor();
+    await panel.getByText(/Stundenmittel bis zur angegebenen Endzeit.*am Stundenende/).waitFor();
+    await panel.getByText(/kühlere Planszenario.*wärmere Planszenario ohne Lüftung/).waitFor();
+    await panel.getByText("Europe/London", {exact: true}).waitFor();
+    await panel.getByText("CO₂-Schwelle voraussichtlich erreicht", {exact: true}).waitFor();
+    await panel.getByText("42,5 Wh", {exact: true}).waitFor();
+    assert.match(await panel.locator(`time[datetime="${plan.anchor}"]`).textContent(), /25\.10\.2026.*01:00:00 GMT\+1/);
+    const opening = panel.locator(`> dl time[datetime="${plan.opening_at}"]`);
+    assert.match(await opening.textContent(), /25\.10\.2026.*01:00:00 GMT(?:\+0)?$/);
+    const interval = panel.locator(".plan-intervals li");
+    assert.match(await interval.textContent(), /Ventilgruppe · valve_study_with_a_long_group_identifier/);
+    assert.deepEqual(await interval.locator("time").evaluateAll(times => times.map(time => time.dateTime)),
+      [plan.intervals[0].start, plan.intervals[0].end]);
+
+    const hours = panel.getByRole("region", {name: "24 Stunden im Modell"});
+    const cards = hours.locator(".plan-hour");
+    assert.equal(await cards.count(), 24);
+    assert.deepEqual(await cards.locator("time").evaluateAll(times => times.map(time => time.dateTime)),
+      plan.rows.map(row => row.end));
+    assert.match(await cards.last().locator("time").textContent(), /26\.10\.2026.*00:00:00 GMT(?:\+0)?$/);
+    const first = cards.first();
+    for (const [label, value] of [
+      ["Basis ohne neue Heizintervalle", "19,10 °C"], ["Mit Plan ohne Lüftung", "20,30 °C"],
+      ["Mit Plan und bedingter CO₂-Öffnung", "19,35 °C"], ["Minimum", "19,50 °C"],
+      ["Nominalziel", "20,00 °C"], ["Maximum", "20,25 °C"], ["Nominalziel fällig", "Nein"],
+      ["Minimum unterschritten", "0,15 K"], ["Fälliges Nominalziel verfehlt", "0,00 K"],
+      ["Maximum überschritten", "0,05 K"],
+    ]) {
+      assert.equal(await first.locator("dt").getByText(label, {exact: true}).locator("+ dd").textContent(), value);
+    }
+    await cards.nth(1).getByText("0,65 K", {exact: true}).waitFor();
+    await cards.nth(1).getByText("Ja", {exact: true}).waitFor();
+    assert.equal(await study.evaluate(zone => zone.scrollWidth <= zone.clientWidth), true);
+    assert.equal(await hours.evaluate(region => region.scrollWidth <= region.clientWidth), true);
+    assert.equal(await panel.locator("button, input, select, textarea, a").count(), 0);
+    assert.equal(await hall.locator(".shadow-plan").getAttribute("open"), null);
+    assert.deepEqual(await page.evaluate(() => window.calls), before);
+  });
+});
+
+test("OBSERVE distinguishes blocked and absent SHADOW heating plans and unquantified openings", async () => {
+  const plan = shadowPlanFixture();
+  const dryPlan = {...plan, opening_at: null, loss_wh: null, intervals: [],
+    rows: plan.rows.map(row => ({...row, vented_c: null, min_gap_k: 0, nominal_gap_k: 0}))};
+  const report = {configured: true, profile: {schema_version: 2}, rows: [], current: {
+    blocked: {name: "Blocked", shadow_plan: null},
+    legacy: {name: "Legacy"},
+    unknown: {name: "Unknown", shadow_plan: {...dryPlan, ventilation: "unknown"}},
+    unquantified: {name: "Unquantified", shadow_plan: {...dryPlan, ventilation: "unquantified"}},
+    below: {name: "Below", shadow_plan: {...dryPlan, ventilation: "below"}},
+    due: {name: "Due", shadow_plan: {...plan, ventilation: "due"}},
+    fallback: {name: "Fallback", shadow_plan: {...plan, timezone: "Unsupported/Test",
+      rows: plan.rows.map(row => ({...row, min_gap_k: 0.001, max_excess_k: 0.005}))}},
+  }};
+  await withPanel({language: "en", admin: true, forecastResult: report}, async page => {
+    const zones = page.locator("thermotwin-room-forecast .zone");
+    const zone = name => zones.filter({has: page.getByRole("heading", {name, exact: true})});
+    const blocked = zone("Blocked").locator(".shadow-plan");
+    await blocked.getByText("Passive SHADOW heating plan", {exact: true}).click();
+    await blocked.getByText("Heating plan currently blocked.", {exact: true}).waitFor();
+    await blocked.getByText("Provisional model estimate. No active heating command.", {exact: true}).waitFor();
+    assert.equal(await blocked.locator("dl").count(), 0);
+    await zone("Legacy").waitFor();
+    assert.equal(await zone("Legacy").locator(".shadow-plan").count(), 0);
+    for (const [name, status] of [
+      ["Unknown", "Airing status unknown, opening not quantified"],
+      ["Unquantified", "CO₂-related opening cannot be quantified"],
+      ["Below", "Below CO₂ threshold"],
+      ["Due", "CO₂ threshold reached"],
+    ]) {
+      const panel = zone(name).locator(".shadow-plan");
+      await panel.getByText("Passive SHADOW heating plan", {exact: true}).click();
+      await panel.getByText(status, {exact: true}).waitFor();
+      const first = panel.getByRole("region", {name: "24 modelled hours"}).locator(".plan-hour").first();
+      const vented = first.locator("dt").getByText("With plan and conditional CO₂-related opening",
+        {exact: true}).locator("+ dd");
+      if (name === "Due") {
+        assert.equal(await vented.textContent(), "19.35 °C");
+        await panel.getByText("42.5 Wh", {exact: true}).waitFor();
+      } else {
+        await panel.getByText("No heating intervals in the modelled plan.", {exact: true}).waitFor();
+        assert.equal(await vented.textContent(), "—");
+        assert.equal(await panel.getByText("Estimated extra energy if opened", {exact: true}).count(), 0);
+      }
+    }
+    const fallback = zone("Fallback").locator(".shadow-plan");
+    await fallback.getByText("Passive SHADOW heating plan", {exact: true}).click();
+    await fallback.getByText("Unsupported/Test", {exact: true}).waitFor();
+    await fallback.getByText("The browser does not support the profile time zone. All plan times are shown in UTC.",
+      {exact: true}).waitFor();
+    assert.match(await fallback.locator(`time[datetime="${plan.anchor}"]`).textContent(),
+      /10\/25\/2026.*00:00:00 GMT(?:\+0)?$/);
+    const hours = fallback.getByRole("region", {name: "24 modelled hours"}).locator(".plan-hour");
+    assert.equal(await hours.count(), 24);
+    for (const [label, value] of [
+      ["Below minimum", "< 0.01 K"], ["Below nominal target when due", "0.00 K"], ["Above maximum", "0.01 K"],
+    ]) {
+      assert.equal(await hours.first().locator("dt").getByText(label, {exact: true}).locator("+ dd").textContent(), value);
+    }
+  });
+});
+
+function shadowJointFixture() {
+  return {
+    anchor: "2026-10-25T00:00:00.000Z",
+    pump_minutes: 45, starts: 1, parallel_minutes: 20, independent_minutes: 60,
+    peak_lph: 179.98, volume_l: 0.0025, max_flow_lph: 179.99, max_groups: 2,
+    blocked_groups: ["valve_hall_with_a_long_group_identifier_excluded_for_unknown_flow"],
+    intervals: [{
+      start: "2026-10-25T00:30:00.000Z", end: "2026-10-25T01:15:00.000Z",
+      groups: ["valve_study_with_a_long_group_identifier_for_narrow_screens", "valve_kitchen"], flow_lph: 179.98,
+    }],
+    zones: {
+      study: {minutes: 45, min_gap_kh: 0.001, nominal_gap_kh: 0.75, peak_tail_k: 0.21,
+        peak_tail_at: "2026-10-26T01:00:00.000Z", tail_excess_k: 0.35},
+      hall: {minutes: 0, min_gap_kh: 0, nominal_gap_kh: 0, peak_tail_k: 0,
+        peak_tail_at: "2026-10-26T01:00:00.000Z", tail_excess_k: 0.1},
+    },
+  };
+}
+
+test("OBSERVE shows the passive joint SHADOW plan above individual plans at 320 pixels", async () => {
+  const fixture = shadowJointFixture();
+  const plan = {...fixture, intervals: [...fixture.intervals, {
+    start: "2026-10-25T01:15:00.000Z", end: "2026-10-25T01:30:00.000Z",
+    groups: ["valve_study_with_a_long_group_identifier_for_narrow_screens"], flow_lph: 0.01,
+  }], group_flow_lph: {
+    valve_study_with_a_long_group_identifier_for_narrow_screens: 0.01,
+    valve_kitchen: 179.97,
+    valve_hall_with_a_long_group_identifier_excluded_for_unknown_flow: null,
+  }};
+  const report = {configured: true, profile: {schema_version: 2}, rows: [], shadow_joint: plan, current: {
+    study: {name: "Arbeitszimmer", shadow_plan: shadowPlanFixture()},
+    hall: {name: "Flur", shadow_plan: shadowPlanFixture()},
+  }};
+  await withPanel({language: "de", admin: true, forecastResult: report}, async page => {
+    await page.setViewportSize({width: 320, height: 900});
+    const card = page.locator("thermotwin-room-forecast");
+    const joint = card.locator(".shadow-joint");
+    const summary = joint.getByText("Passiver SHADOW-Gesamtplan", {exact: true});
+    await summary.waitFor();
+    assert.equal(await joint.getAttribute("open"), null);
+    assert.ok(await joint.evaluate(element => element.nextElementSibling.matches(".zone")));
+    const before = await page.evaluate(() => window.calls);
+    await summary.press("Enter");
+    await joint.getByText("Vorläufige Modellschätzung ohne aktiven Heizbefehl.").waitFor();
+    await joint.getByText(/Konstantdruck.*Durchflüsse.*addiert/).waitFor();
+    await joint.getByRole("heading", {name: "Referenzdurchfluss je Ventilgruppe"}).waitFor();
+    await joint.getByText("Der Gruppenname steht für alle gemeinsam geschalteten Abgänge.").waitFor();
+    for (const [group, value] of [
+      ["valve_study_with_a_long_group_identifier_for_narrow_screens", "0,01 L/h"],
+      ["valve_kitchen", "179,97 L/h"],
+      ["valve_hall_with_a_long_group_identifier_excluded_for_unknown_flow", "Unbekannt"],
+    ]) {
+      assert.equal(await joint.locator("dt").getByText(group, {exact: true}).locator("+ dd").textContent(), value);
+    }
+    await joint.getByText(/Stunde 25 bis 48.*Stunde 24.*keine weitere Heizung/).waitFor();
+    await joint.getByText(/wegen unbekannten Durchflusses.*valve_hall_with_a_long_group_identifier/i).waitFor();
+    for (const [label, value] of [
+      ["Gemeinsame Pumpenlaufzeit in 24 h", "45 min"],
+      ["Pumpenlaufzeit aus Vereinigung der unkoordinierten Einzelpläne", "60 min"],
+      ["Pumpenstarts", "1"],
+      ["Laufzeit mit parallelen Ventilgruppen", "20 min"],
+      ["Geschätzter Spitzendurchfluss", "179,98 L/h"],
+      ["Geschätztes Wasservolumen", "< 0,1 L"],
+      ["Durchflussgrenze", "179,99 L/h"],
+      ["Höchstzahl paralleler Ventilgruppen", "2"],
+    ]) {
+      assert.equal(await joint.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
+    }
+    assert.match(await joint.locator(`time[datetime="${plan.anchor}"]`).textContent(), /25\.10\.2026.*02:00:00 GMT\+2/);
+    const intervals = joint.locator(".plan-intervals li");
+    const interval = intervals.first();
+    assert.match(await interval.textContent(), /02:30:00 GMT\+2.*02:15:00 GMT\+1/);
+    assert.match(await interval.textContent(), /valve_kitchen.*179,98 L\/h/);
+    assert.match(await intervals.last().textContent(), /Geschätzter Durchfluss · 0,01 L\/h/);
+    assert.deepEqual(await interval.locator("time").evaluateAll(times => times.map(time => time.dateTime)),
+      [plan.intervals[0].start, plan.intervals[0].end]);
+    const study = joint.locator(".joint-zone").filter({
+      has: page.getByRole("heading", {name: "Arbeitszimmer", exact: true}),
+    });
+    assert.match(await study.locator("time").textContent(), /26\.10\.2026.*02:00:00 GMT\+1/);
+    for (const [label, value] of [
+      ["Heizdauer", "45 min"],
+      ["Aufsummiertes Defizit zum Minimum", "< 0,01 K·h"],
+      ["Aufsummiertes Defizit zum fälligen Nominalziel", "0,75 K·h"],
+      ["Größte Mehrtemperatur durch Nachlauf", "0,21 K"],
+      ["Größte Überschreitung des Maximums inkl. Basis", "0,35 K"],
+    ]) {
+      assert.equal(await study.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
+    }
+    assert.deepEqual(await joint.locator("h5").allTextContents(), ["Arbeitszimmer", "Flur"]);
+    assert.ok(await joint.evaluate(element => element.scrollWidth <= element.clientWidth));
+    assert.equal(await joint.locator("button, input, select, textarea, a").count(), 0);
+    const individual = card.locator(".shadow-plan").first();
+    assert.equal(await individual.getAttribute("open"), null);
+    await individual.locator("summary").press("Enter");
+    await individual.getByText("Dieser Einzelplan ist eine unabhängig berechnete Alternative zum Gesamtplan.").waitFor();
+    assert.deepEqual(await page.evaluate(() => window.calls), before);
+  });
+});
+
+test("OBSERVE distinguishes absent, blocked and unknown-flow joint SHADOW plans", async () => {
+  const plan = shadowJointFixture();
+  const base = {configured: true, profile: {schema_version: 2}, rows: [], current: {
+    study: {name: "Study", shadow_plan: shadowPlanFixture()},
+  }};
+  await withPanel({language: "en", admin: true, forecastResult: base}, async page => {
+    const card = page.locator("thermotwin-room-forecast");
+    await card.getByRole("heading", {name: "Study", exact: true}).waitFor();
+    assert.equal(await card.locator(".shadow-joint").count(), 0);
+  });
+  await withPanel({language: "en", admin: true, forecastResult: {...base, shadow_joint: null}}, async page => {
+    await page.setViewportSize({width: 320, height: 900});
+    const joint = page.locator("thermotwin-room-forecast .shadow-joint");
+    await joint.getByText("Passive joint SHADOW heating plan", {exact: true}).press("Enter");
+    await joint.getByText(/joint plan is blocked.*individual plans for every zone.*idle since the start of the hour/).waitFor();
+    assert.equal(await joint.locator("dl").count(), 0);
+  });
+  const unbounded = {...plan, peak_lph: null, volume_l: null, max_flow_lph: null, max_groups: null,
+    blocked_groups: [], intervals: [{...plan.intervals[0], flow_lph: null}, {
+      start: "2026-10-25T01:15:00.000Z", end: "2026-10-25T01:30:00.000Z",
+      groups: ["valve_kitchen"], flow_lph: 0.01,
+    }]};
+  await withPanel({language: "en", admin: true, forecastResult: {...base, shadow_joint: unbounded}}, async page => {
+    await page.setViewportSize({width: 320, height: 900});
+    const joint = page.locator("thermotwin-room-forecast .shadow-joint");
+    await joint.getByText("Passive joint SHADOW heating plan", {exact: true}).press("Enter");
+    for (const [label, value] of [
+      ["Estimated peak flow", "Unknown"], ["Estimated water volume", "Unknown"],
+      ["Flow limit", "No limit set"], ["Maximum simultaneous valve groups", "No limit set"],
+    ]) {
+      assert.equal(await joint.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
+    }
+    await joint.getByText(/Estimated flow · Unknown/).waitFor();
+    await joint.getByText(/Estimated flow · < 0\.1 L\/h/).waitFor();
+    assert.equal(await joint.getByRole("heading", {name: "Reference flow by valve group"}).count(), 0);
+    assert.equal(await joint.getByText(/Excluded because flow is unknown/).count(), 0);
+    assert.ok(await joint.evaluate(element => element.scrollWidth <= element.clientWidth));
+    await page.locator("thermotwin-room-forecast .shadow-plan summary").press("Enter");
+    await page.getByText("This individual plan is an independently calculated alternative to the joint plan.").waitFor();
+  });
+});
+
+function shadowRollingFixture() {
+  const plan = shadowJointFixture();
+  const active = plan.intervals[0].groups[0];
+  return {
+    ...plan, calculated_at: "2026-10-25T00:07:00.000Z", next_start: "2026-10-25T00:15:00.000Z",
+    weather_hours: 19, missing_weather_hours: [1, 7, 9, 23, 24], pump_running: true,
+    zones: {
+      study: {...plan.zones.study, active_groups: [active], next_groups: ["valve_study", "valve_kitchen"],
+        window: "recovery", ventilation: "expected", slab_wh_m2: 18.4, weather_delta_24_k: -0.31},
+      hall: {...plan.zones.hall, active_groups: [], next_groups: [], window: "open", ventilation: "open",
+        slab_wh_m2: 6, weather_delta_24_k: 0.21},
+    },
+  };
+}
+
+test("OBSERVE shows passive rolling updates with requested state and modelled alternatives at 320 pixels", async () => {
+  const plan = shadowRollingFixture();
+  const report = {configured: true, profile: {schema_version: 2}, rows: [], shadow_rolling: plan, shadow_joint: null,
+    current: {study: {name: "Arbeitszimmer"}, hall: {name: "Flur"}}};
+  await withPanel({language: "de", admin: true, forecastResult: report}, async page => {
+    await page.setViewportSize({width: 320, height: 900});
+    const card = page.locator("thermotwin-room-forecast");
+    const rolling = card.locator("details[data-detail=shadow_rolling]");
+    const joint = card.locator("details[data-detail=shadow_joint]");
+    const summary = rolling.getByText("Passive fortlaufende Neuplanung", {exact: true});
+    await summary.waitFor();
+    assert.ok(await rolling.evaluate(element => element.nextElementSibling.dataset.detail === "shadow_joint"));
+    assert.equal(await rolling.getAttribute("open"), null);
+    const before = await page.evaluate(() => window.calls);
+    await summary.press("Enter");
+    assert.equal(await joint.getAttribute("open"), null);
+    await rolling.getByText("Vorläufige Modellschätzung ohne aktiven Heizbefehl.").waitFor();
+    await rolling.getByText(/Stunden ohne archivierte Außentemperaturprognose.*Außenwert der letzten vollen Stunde/).waitFor();
+    await rolling.getByText(/erste Laufblock.*bestehende Pumpenanforderung fortsetzen/).waitFor();
+    await rolling.getByText(/Nach Stunde 24.*Außenannahme, Wetterbeitrag und unbeheizte Referenz.*bereits angeforderten und geplanten Heizintervallen.*Stunde 48 weiter/).waitFor();
+    assert.match(await rolling.locator(`time[datetime="${plan.calculated_at}"]`).textContent(), /25\.10\.2026.*02:07:00 GMT\+2/);
+    const nextBlock = rolling.getByText("Beginn des nächsten vollständigen Viertelstundenblocks", {exact: true})
+      .locator("+ dd time");
+    assert.equal(await nextBlock.getAttribute("datetime"), plan.next_start);
+    assert.match(await nextBlock.textContent(), /02:15:00 GMT\+2/);
+    for (const [label, value] of [
+      ["Pumpenanforderung bei Berechnung", "Angefordert"],
+      ["Modellierte Pumpenlaufblöcke", "1"],
+      ["Stunden mit archivierter Außentemperaturprognose", "19 / 24"],
+      ["Fehlende Wetter-Zielstunden ab Modellstart", "+1 h, +7 h, +9 h, +23 h, +24 h"],
+      ["Pumpenlaufzeit aus Vereinigung der unkoordinierten aktualisierten Alternativen", "60 min"],
+      ["Geschätzter Spitzendurchfluss", "179,98 L/h"],
+    ]) {
+      assert.equal(await rolling.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
+    }
+    const weatherLabel = "Einfluss der Außentemperaturprognose auf die Raumtemperatur in Stunde 24";
+    for (const [name, facts] of [
+      ["Arbeitszimmer", [
+        ["Angeforderte Ventilgruppen bei Berechnung", plan.zones.study.active_groups[0]],
+        ["Modellierte Ventilgruppen im nächsten vollständigen Viertelstundenblock", "valve_study, valve_kitchen"],
+        ["Fensterzustand", "Erholung nach Lüften"],
+        ["Lüftungsausblick", "CO₂-Schwelle voraussichtlich erreicht"],
+        ["Modellierte gespeicherte Bodenwärme", "18,4 Wh/m²"],
+        [weatherLabel, "-0,31 K"],
+      ]],
+      ["Flur", [
+        ["Angeforderte Ventilgruppen bei Berechnung", "Keine"],
+        ["Modellierte Ventilgruppen im nächsten vollständigen Viertelstundenblock", "Keine"],
+        ["Fensterzustand", "Fenster offen"],
+        ["Lüftungsausblick", "Fenster offen"],
+        [weatherLabel, "+0,21 K"],
+      ]],
+    ]) {
+      const zone = rolling.locator(".joint-zone").filter({
+        has: page.getByRole("heading", {name, exact: true}),
+      });
+      for (const [label, value] of facts) {
+        assert.equal(await zone.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
+      }
+    }
+    await rolling.getByText("Neuplanung für diese Zone pausiert bei offenem Fenster.").waitFor();
+    assert.ok(await rolling.evaluate(element => element.scrollWidth <= element.clientWidth));
+    assert.equal(await rolling.locator("button, input, select, textarea, a").count(), 0);
+    await joint.locator("summary").press("Enter");
+    await joint.getByText("Separat berechnete Alternative für eine ruhende Pumpe.").waitFor();
+    await card.evaluate(element => element.render());
+    assert.notEqual(await rolling.getAttribute("open"), null);
+    assert.notEqual(await joint.getAttribute("open"), null);
+    await joint.locator("summary").press("Enter");
+    assert.notEqual(await rolling.getAttribute("open"), null);
+    assert.equal(await joint.getAttribute("open"), null);
+    assert.deepEqual(await page.evaluate(() => window.calls), before);
+  });
+});
+
+test("OBSERVE distinguishes absent and blocked rolling plans and shows full archived weather coverage in English", async () => {
+  const fixture = shadowRollingFixture();
+  const base = {configured: true, profile: {schema_version: 2}, rows: [], shadow_joint: shadowJointFixture(),
+    current: {study: {name: "Study"}}};
+  const plan = {...fixture, weather_hours: 24, missing_weather_hours: [], pump_running: false, zones: {
+    study: {...fixture.zones.study, active_groups: [], window: "closed", ventilation: "unquantified"},
+  }};
+  for (const report of [base, {...base, shadow_rolling: null}, {...base, shadow_rolling: plan}]) {
+    await withPanel({language: "en", admin: true, forecastResult: report}, async page => {
+      await page.setViewportSize({width: 320, height: 900});
+      const card = page.locator("thermotwin-room-forecast");
+      const rolling = card.locator(".shadow-rolling");
+      await card.getByRole("heading", {name: "Study", exact: true}).waitFor();
+      if (!Object.hasOwn(report, "shadow_rolling")) {
+        assert.equal(await rolling.count(), 0);
+        return;
+      }
+      await rolling.getByText("Passive rolling heating plan", {exact: true}).press("Enter");
+      if (report.shadow_rolling === null) {
+        await rolling.getByText(/currently blocked because data is missing/).waitFor();
+        assert.equal(await rolling.locator("dl").count(), 0);
+        return;
+      }
+      for (const [label, value] of [
+        ["Pump request at calculation", "No request"],
+        ["Modelled pump run blocks", "1"],
+        ["Hours with archived outdoor temperature forecasts", "24 / 24"],
+        ["Valve groups requested at calculation", "None"],
+        ["Window state", "Closed"],
+        ["Airing outlook", "CO₂-related opening cannot be quantified"],
+        ["Effect of the outdoor temperature forecast on room temperature in hour 24", "-0.31 K"],
+      ]) {
+        assert.equal(await rolling.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
+      }
+      await rolling.getByText(/After hour 24.*outdoor temperature assumption, weather contribution and unheated reference.*requested and planned heating intervals.*hour 48/).waitFor();
+      assert.equal(await rolling.getByText(/carries forward|paused while|Missing weather target hours/).count(), 0);
+      assert.ok(await rolling.evaluate(element => element.scrollWidth <= element.clientWidth));
+    });
+  }
+});
+
+function shadowStableFixture() {
+  const plan = shadowRollingFixture();
+  return {
+    ...plan, pump_minutes: 45, starts: 1,
+    zones: {
+      study: {...plan.zones.study, effective_minutes: 38.25},
+      hall: {...plan.zones.hall, effective_minutes: 0},
+    },
+    stability: {
+      minimum_run_minutes: 30, minimum_pause_minutes: 15, opening_minutes: 4, closing_minutes: 6,
+      switch_tolerance_k: 0.15, previous_used: true, previous_groups: ["valve_kitchen"], revised: true,
+      reference_pump_minutes: 55, reference_starts: 3, unmet_run_groups: ["valve_hall"],
+      pump_run_interrupted: true, valve_starts: 2, reference_valve_starts: 4, bridge_minutes: 8,
+    },
+  };
+}
+
+test("OBSERVE compares the passive stabilised and rolling plans in German at 320 pixels", async () => {
+  const stablePlan = shadowStableFixture();
+  const deadline = "2026-10-25T01:07:00.000Z";
+  stablePlan.stability.ventilation_recovery_minutes = 60;
+  stablePlan.zones.study.recovery = {status: "observed", deadline, gap_k: 0.12, allowed_kh: 0.38};
+  stablePlan.zones.hall.recovery = {status: "open", deadline: null, gap_k: null, allowed_kh: 0};
+  const report = {configured: true, profile: {schema_version: 2}, rows: [], shadow_stable: stablePlan,
+    shadow_rolling: shadowRollingFixture(), shadow_joint: null,
+    current: {study: {name: "Arbeitszimmer"}, hall: {name: "Flur"}}};
+  await withPanel({language: "de", admin: true, forecastResult: report}, async page => {
+    await page.setViewportSize({width: 320, height: 900});
+    const card = page.locator("thermotwin-room-forecast");
+    const stable = card.locator("details[data-detail=shadow_stable]");
+    const rolling = card.locator("details[data-detail=shadow_rolling]");
+    const summary = stable.getByText("Passive stabilisierte Neuplanung", {exact: true});
+    await summary.waitFor();
+    assert.ok(await stable.evaluate(element => element.nextElementSibling.dataset.detail === "shadow_rolling"));
+    assert.equal(await stable.getAttribute("open"), null);
+    const before = await page.evaluate(() => window.calls);
+    await summary.press("Enter");
+    assert.equal(await rolling.getAttribute("open"), null);
+    await stable.getByText(/dasselbe Öffnungs- und Schließverhalten.*Pumpe und jede Ventilgruppe/).waitFor();
+    await stable.getByText(/Vergleich zur freien Neuplanung ist flüchtig.*keine Schaltung/).waitFor();
+    await stable.getByText(/Durchfluss und Volumen sind reine Richtwerte aus den Befehlen.*ohne Ventilhub.*Wärme- und Grenzprüfung berücksichtigt auch schließende Ventile/).waitFor();
+    await stable.getByText(/beobachteten Befehle unverändert.*Temperaturwirkung, Ventilhübe und Laufzeiten.*Planintervalle und Pumpenminuten zählen ab dem ersten Block/).waitFor();
+    await stable.getByText(/unterbrechen laufende Ventilanforderungen.*valve_hall/).waitFor();
+    await stable.getByText(/unterbrechen die laufende Pumpenanforderung vor Ablauf der Mindestlaufzeit/).waitFor();
+    await stable.getByText(/Laufblock einer Ventilgruppe kann eine bestehende Anforderung fortsetzen/).waitFor();
+    await stable.getByText("Die Frist gilt im Modell für lüftungsbedingtes Unterschreiten der Mindesttemperatur.").waitFor();
+    assert.equal(await stable.locator(".stable-hour, .stable-floor").count(), 0);
+    for (const [label, value] of [
+      ["Mindestlaufzeit", "30 min"],
+      ["Mindestpause", "15 min"],
+      ["Angenommene Öffnungszeit", "4 min"],
+      ["Angenommene Schließzeit", "6 min"],
+      ["Temperaturtoleranz für das Beibehalten des Vorschlags", "0,15 K"],
+      ["Modellfrist nach letzter Fensterschließung", "60 min"],
+      ["Zwischenzeit bis zum nächsten vollständigen Viertelstundenblock", "8 min"],
+      ["Zuvor für denselben Viertelstundenblock vorgeschlagene Ventilgruppen", "valve_kitchen"],
+      ["Vorschlag für denselben Block geändert", "Ja"],
+      ["Gemeinsame Pumpenlaufzeit in 24 h", "45 min"],
+      ["Modellierte Pumpenlaufblöcke", "1"],
+      ["Modellierte Laufblöcke der Ventilgruppen", "2"],
+      ["Pumpenlaufzeit bei freier Neuplanung", "55 min"],
+      ["Pumpenlaufblöcke bei freier Neuplanung", "3"],
+      ["Laufblöcke der Ventilgruppen bei freier Neuplanung", "4"],
+    ]) {
+      assert.equal(await stable.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
+    }
+    const effective = "Modellierte effektive Öffnungszeit aller eigenen Ventile bei laufender Pumpe";
+    assert.deepEqual(await stable.getByText(effective, {exact: true}).locator("+ dd").allTextContents(),
+      ["38,3 min", "0 min"]);
+    const study = stable.locator(".joint-zone").filter({has: page.getByRole("heading", {name: "Arbeitszimmer"})});
+    const hall = stable.locator(".joint-zone").filter({has: page.getByRole("heading", {name: "Flur"})});
+    for (const [label, value] of [
+      ["Grundlage der Lüftungsfrist", "Bestätigte Fensterschließung"],
+      ["Geschätztes Defizit zum Minimum am Fristende", "0,12 K"],
+      ["Geschätztes im Modell toleriertes Lüftungsdefizit", "0,38 K·h"],
+    ]) {
+      assert.equal(await study.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
+    }
+    const deadlineTime = study.getByText("Ende der modellierten Lüftungsfrist", {exact: true}).locator("+ dd time");
+    assert.equal(await deadlineTime.getAttribute("datetime"), deadline);
+    assert.match(await deadlineTime.textContent(), /02:07:00 GMT\+1/);
+    await hall.getByText("Neue Bewertung nach Fensterschließung", {exact: true}).waitFor();
+    assert.equal(await hall.getByText("Ende der modellierten Lüftungsfrist", {exact: true}).count(), 0);
+    assert.equal(await stable.locator("button, input, select, textarea, a").count(), 0);
+    assert.ok(await stable.evaluate(element => element.scrollWidth <= element.clientWidth));
+    await rolling.locator("summary").press("Enter");
+    await card.evaluate(element => element.render());
+    assert.notEqual(await stable.getAttribute("open"), null);
+    assert.notEqual(await rolling.getAttribute("open"), null);
+    await rolling.locator("summary").press("Enter");
+    assert.notEqual(await stable.getAttribute("open"), null);
+    assert.equal(await rolling.getAttribute("open"), null);
+    assert.equal(await rolling.getByText(effective, {exact: true}).count(), 0);
+    assert.equal(await rolling.getByText(/Zwischenzeit|Wärme- und Grenzprüfung|Lüftungsfrist|Modellfrist/).count(), 0);
+    assert.deepEqual(await page.evaluate(() => window.calls), before);
+  });
+});
+
+test("OBSERVE distinguishes absent, blocked and available stabilised plans in English at 320 pixels", async () => {
+  const stablePlan = shadowStableFixture();
+  const report = {configured: true, profile: {schema_version: 2}, rows: [], shadow_rolling: shadowRollingFixture(),
+    current: {study: {name: "Study"}}};
+  const noPrevious = {...stablePlan, calculated_at: stablePlan.next_start, stability: {
+    ...stablePlan.stability, previous_used: false, previous_groups: [], revised: false,
+    unmet_run_groups: [], pump_run_interrupted: false, bridge_minutes: 0,
+  }};
+  const bridged = {
+    ...noPrevious, calculated_at: stablePlan.calculated_at,
+    stability: {...stablePlan.stability, ventilation_recovery_minutes: 60},
+    zones: {
+      study: {...stablePlan.zones.study, recovery: {status: "expected",
+        deadline: "2026-10-25T01:30:00.000Z", gap_k: null, allowed_kh: 0.21}},
+      hall: {...stablePlan.zones.hall, recovery: {status: "unknown", deadline: null, gap_k: null, allowed_kh: 0}},
+    },
+  };
+  for (const forecastResult of [report, {...report, shadow_stable: null}, {...report, shadow_stable: noPrevious},
+    {...report, shadow_stable: bridged}]) {
+    await withPanel({language: "en", admin: true, forecastResult}, async page => {
+      await page.setViewportSize({width: 320, height: 900});
+      const card = page.locator("thermotwin-room-forecast");
+      const stable = card.locator(".shadow-stable");
+      await card.getByText("Passive rolling heating plan", {exact: true}).waitFor();
+      if (!Object.hasOwn(forecastResult, "shadow_stable")) {
+        assert.equal(await stable.count(), 0);
+        return;
+      }
+      await stable.getByText("Passive stabilised heating plan", {exact: true}).press("Enter");
+      if (forecastResult.shadow_stable === null) {
+        await stable.getByText("The stabilised heating plan is currently blocked.").waitFor();
+        assert.equal(await stable.locator("dl").count(), 0);
+        return;
+      }
+      await stable.getByText(/identical opening and closing behaviour for all valves.*pump and each valve group/).waitFor();
+      await stable.getByText(/Flow and volume are indicative values based on commands.*without valve travel.*Heat and limit checks also account for closing valves/).waitFor();
+      await stable.getByText(/comparison with the rolling plan without stabilisation is temporary.*no switching/).waitFor();
+      const bridge = stable.getByText("Time until the next full 15-minute block", {exact: true});
+      const bridgeNote = stable.getByText(/observed commands steady.*estimates heat, valve travel and runtimes.*Listed intervals and pump minutes start at the first block/);
+      const recoveryMinutes = stable.getByText("Modelled period after the last window closure", {exact: true});
+      if (forecastResult.shadow_stable.stability.bridge_minutes === 0) {
+        await stable.getByText(/No earlier proposal is available.*same 15-minute block/).waitFor();
+        assert.equal(await stable.getByText(/Higher-priority limits interrupt|Proposal changed for the same block/).count(), 0);
+        assert.equal(await bridge.count(), 0);
+        assert.equal(await bridgeNote.count(), 0);
+        assert.equal(await recoveryMinutes.count(), 0);
+        assert.equal(await stable.getByText(/airing recovery (period|deadline)/).count(), 0);
+      } else {
+        assert.equal(await bridge.locator("+ dd").textContent(), "8 min");
+        await bridgeNote.waitFor();
+        assert.equal(await recoveryMinutes.locator("+ dd").textContent(), "60 min");
+        await stable.getByText("Assumed window closure", {exact: true}).waitFor();
+        await stable.getByText("Recovery period cannot be determined", {exact: true}).waitFor();
+        assert.equal(await stable.getByText("Estimated shortfall below the minimum at the deadline", {exact: true})
+          .locator("+ dd").textContent(), "Unknown");
+        assert.deepEqual(await stable.getByText("Estimated airing-related shortfall allowed by the model", {exact: true})
+          .locator("+ dd").allTextContents(), ["0.21 K·h", "0.00 K·h"]);
+      }
+      assert.equal(await stable.getByText("Temperature tolerance for keeping the proposal", {exact: true})
+        .locator("+ dd").textContent(), "0.15 K");
+      assert.equal(await stable.getByText("Modelled effective opening time across all valves in this zone while the pump is on",
+        {exact: true}).locator("+ dd").first().textContent(), "38.3 min");
+      assert.ok(await stable.evaluate(element => element.scrollWidth <= element.clientWidth));
+    });
+  }
+});
+
+test("OBSERVE compares the passive SHADOW hour and floor heat in German at 320 pixels", async () => {
+  const stablePlan = shadowStableFixture();
+  const opening = "2026-10-25T01:15:00.000Z";
+  stablePlan.stability.manual_ventilation = true;
+  stablePlan.stability.hour_comparison = {
+    compared: 3, before_changes: 2, pump_changes: 1, group_changes: 2,
+    pump_slots: [true, false, false, true], previous_slots: [true, null, false, false],
+  };
+  stablePlan.zones.study.floor_reserve = {
+    status: "expected", opening, deadline: "2026-10-25T02:30:00.000Z", gap_final_k: 0.02, stored_wh_m2: 18.4, stored_effect_k: -0.12,
+    gap_before_k: 0.21, gap_after_k: 0.06, preheat_minutes: 15, probability: 0.825,
+  };
+  const report = {configured: true, profile: {schema_version: 2}, rows: [], shadow_stable: stablePlan,
+    shadow_rolling: shadowRollingFixture(), current: {study: {name: "Arbeitszimmer"}, hall: {name: "Flur"}}};
+  await withPanel({language: "de", admin: true, forecastResult: report}, async page => {
+    await page.setViewportSize({width: 320, height: 900});
+    const card = page.locator("thermotwin-room-forecast");
+    const stable = card.locator(".shadow-stable");
+    const summary = stable.getByText("Passive stabilisierte Neuplanung", {exact: true});
+    await summary.waitFor();
+    const before = await page.evaluate(() => window.calls);
+    await summary.press("Enter");
+    await stable.getByText(/1\.500 ppm nur als Orientierung.*geschlossenem Fenster.*keine Heizpause.*vom Fensterkontakt bestätigten Schließung/).waitFor();
+    const hour = stable.locator(".stable-hour");
+    await hour.getByRole("heading", {name: "Vergleich der nächsten vier Viertelstunden"}).waitFor();
+    await hour.getByText(/Änderungen beziehen sich jeweils auf denselben Vorplan/).waitFor();
+    for (const [label, value] of [
+      ["Vergleichbare Viertelstunden", "3 / 4"],
+      ["Geänderte Pumpenblöcke vor der Stundenstabilisierung", "2"],
+      ["Geänderte Pumpenblöcke nach der Stundenstabilisierung", "1"],
+      ["Blöcke mit geänderten Ventilgruppen nach der Stundenstabilisierung", "2"],
+    ]) {
+      assert.equal(await hour.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
+    }
+    const times = hour.locator("li time");
+    assert.deepEqual(await times.evaluateAll(elements => elements.map(element => element.dateTime)), [
+      "2026-10-25T00:15:00.000Z", "2026-10-25T00:30:00.000Z", "2026-10-25T00:45:00.000Z",
+      "2026-10-25T01:00:00.000Z",
+    ]);
+    assert.match(await times.first().textContent(), /02:15:00 GMT\+2/);
+    assert.match(await times.last().textContent(), /02:00:00 GMT\+1/);
+    assert.deepEqual(await hour.locator("li").evaluateAll(items => items.map(item => item.lastChild.textContent)), [
+      "Angefordert", "Keine Anforderung", "Keine Anforderung", "Angefordert",
+    ]);
+    await hour.getByText(/Kein Vorplan → Keine Anforderung/).waitFor();
+
+    const floor = stable.locator(".stable-floor");
+    assert.equal(await floor.count(), 1);
+    await floor.getByText("Öffnung für die Wärmeschätzung angenommen", {exact: true}).waitFor();
+    for (const [label, value] of [
+      ["Modellierte gespeicherte Bodenwärme zum Stundenbeginn", "18,4 Wh/m²"],
+      ["Bereits eingerechneter Bodenbeitrag am Fristende", "-0,12 K"],
+      ["Heizminuten vor Öffnung im endgültigen Plan", "15 min"],
+      ["Defizit zum Minimum am Fristende ohne diese Impulse", "0,21 K"],
+      ["Defizit zum Minimum am Fristende mit diesen Impulsen", "0,06 K"],
+      ["Defizit am Fristende mit allen geplanten Impulsen", "0,02 K"],
+      ["Kalibrierte Öffnungswahrscheinlichkeit", "82,5\u00a0%"],
+    ]) {
+      assert.equal(await floor.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
+    }
+    assert.equal(await floor.getByText("Angenommene Öffnung für die Wärmeschätzung", {exact: true})
+      .locator("+ dd time").getAttribute("datetime"), opening);
+    assert.equal(await floor.getByText("Frist nach erwarteter Schließung").locator("+ dd time").getAttribute("datetime"),
+      "2026-10-25T02:30:00.000Z");
+    await floor.getByText(/wie angenommen geöffnet und geschlossen.*keine Garantie/).waitFor();
+    assert.equal(await card.locator(".shadow-rolling .stable-hour, .shadow-rolling .stable-floor").count(), 0);
+    assert.equal(await stable.locator("button, input, select, textarea, a").count(), 0);
+    assert.ok(await stable.evaluate(element => element.scrollWidth <= element.clientWidth));
+    assert.deepEqual(await page.evaluate(() => window.calls), before);
+  });
+});
+
+test("OBSERVE shows missing SHADOW hour history and floor estimates in English at 320 pixels", async () => {
+  const stablePlan = shadowStableFixture();
+  Object.assign(stablePlan.stability, {
+    previous_used: false, previous_groups: [], revised: false,
+    hour_comparison: {compared: 0, before_changes: 0, pump_changes: 0, group_changes: 0,
+      pump_slots: [false, true, false, false], previous_slots: [null, null, null, null]},
+  });
+  stablePlan.zones.study.floor_reserve = {
+    status: "expected", opening: null, stored_wh_m2: 0, stored_effect_k: null, gap_before_k: null,
+    gap_after_k: 0, preheat_minutes: 0, probability: null,
+  };
+  for (const status of ["insufficient_data", "open", "due", "none"]) {
+    stablePlan.zones[status] = {...stablePlan.zones.hall, floor_reserve: {status}};
+  }
+  const report = {configured: true, profile: {schema_version: 2}, rows: [], shadow_stable: stablePlan,
+    current: {study: {name: "Study"}}};
+  for (const showHour of [true, false]) {
+    const forecastResult = structuredClone(report);
+    if (showHour) forecastResult.shadow_stable.stability.manual_ventilation = true;
+    else delete forecastResult.shadow_stable.stability.hour_comparison;
+    await withPanel({language: "en", admin: true, forecastResult}, async page => {
+      await page.setViewportSize({width: 320, height: 900});
+      const stable = page.locator("thermotwin-room-forecast .shadow-stable");
+      await stable.getByText("Passive stabilised heating plan", {exact: true}).press("Enter");
+      const manualNote = stable.getByText(/1,500 ppm CO₂ is only a guide.*does not impose a heating pause while the window is closed.*window contact confirms closure/);
+      const hour = stable.locator(".stable-hour");
+      if (showHour) {
+        await manualNote.waitFor();
+        await hour.getByText("No matching earlier plan is available for this hour.").waitFor();
+        assert.equal(await hour.getByText(/blocks changed|Blocks with changed/).count(), 0);
+        assert.equal(await hour.getByText(/No earlier plan →/).count(), 4);
+        await hour.getByText(/No earlier plan → Requested/).waitFor();
+      } else {
+        assert.equal(await manualNote.count(), 0);
+        assert.equal(await hour.count(), 0);
+      }
+      const study = stable.locator(".joint-zone").filter({has: page.getByRole("heading", {name: "Study"})});
+      const floor = study.locator(".stable-floor");
+      await floor.getByText(showHour ? "Opening assumed for the heat estimate" : "Window opening expected",
+        {exact: true}).waitFor();
+      for (const [label, value] of [
+        [showHour ? "Assumed opening for the heat estimate" : "Expected window opening", "—"],
+        ["Modelled heat stored in the floor at the hour boundary", "0 Wh/m²"],
+        ["Floor heat contribution already included at the deadline", "Unknown"],
+        ["Heating minutes before opening in the final plan", "0 min"],
+        ["Shortfall below the minimum at the deadline without these pulses", "Unknown"],
+        ["Shortfall below the minimum at the deadline with these pulses", "0.00 K"],
+      ]) {
+        assert.equal(await floor.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
+      }
+      assert.equal(await floor.getByText("Calibrated probability of opening", {exact: true}).count(), 0);
+      await floor.getByText(/assumes the window opens and closes.*no guarantee/).waitFor();
+      for (const text of [
+        "Insufficient data for an estimate", "Window already open",
+        showHour ? "CO₂ guide level reached" : "Airing is due", "No window opening expected",
+      ]) {
+        const status = stable.locator(".stable-floor").filter({hasText: text});
+        assert.equal(await status.count(), 1);
+        assert.equal(await status.locator("dl").count(), 0);
+      }
+      assert.equal(await stable.locator(".stable-floor").count(), 5);
+      assert.equal(await stable.locator("button, input, select, textarea, a").count(), 0);
+      assert.ok(await stable.evaluate(element => element.scrollWidth <= element.clientWidth));
+    });
+  }
+});
+
 test("OBSERVE signal bindings offer CO₂ and power with their units", async () => {
   await withPanel({language: "de", admin: true, forecastResult: {
     configured: false, profile: null, rows: [], storage: {recorder_signals: 3, journal_signals: 0},
@@ -663,5 +1519,75 @@ test("OBSERVE signal bindings offer CO₂ and power with their units", async () 
     const writes = await page.evaluate(() => window.calls.filter(call => call.type === "thermotwin/observe_bind"));
     assert.deepEqual(writes.map(call => [call.binding.kind, call.binding.entity_id]),
       [["co2", "sensor.synthetic_co2"], ["power", "sensor.synthetic_power"]]);
+  });
+});
+
+test("virtual pump fault advice follows the flow profile and confirmed stop", async () => {
+  await withPanel({language: "de", admin: true, control: true}, async page => {
+    await page.getByRole("button", {name: "Aktorprüfung", exact: true}).click();
+    await page.getByRole("button", {name: "Virtuelle Anlage in Betrieb nehmen"}).click();
+    await page.getByLabel("Pumpenperiode (s)").waitFor();
+    const update = (allow, confirmed, fault, interlock = false) => page.evaluate(([allow, confirmed, fault, interlock]) => {
+      const status = window.data.snapshot.local_control;
+      status.state = fault ? "FAULT" : "READY";
+      status.reason_code = interlock ? "interlock" : fault ? "pump_off_unconfirmed" : "ready";
+      status.profile.no_flow_operation_allowed = allow;
+      status.pump = {off_confirmed: confirmed, failure: interlock && !confirmed, command_requested: {target_state: 0}};
+      status.state_objects = ["pump", "valve:valve_main"];
+      document.querySelector("thermotwin-panel").accept(structuredClone(window.data));
+    }, [allow, confirmed, fault, interlock]);
+    await update(false, false, true);
+    const warning = page.getByRole("alert").filter({hasText: "Pumpenstillstand"});
+    assert.match(await warning.innerText(), /Durchflussweg.*offen halten/);
+    await page.getByText("pump, valve:valve_main", {exact: true}).waitFor();
+    await update(true, false, true);
+    assert.match(await warning.innerText(), /Quittung/);
+    assert.doesNotMatch(await warning.innerText(), /Durchflussweg/);
+    for (const allow of [false, true]) {
+      await update(allow, false, true, true);
+      await page.getByText("interlock", {exact: true}).first().waitFor();
+      const advice = await warning.innerText();
+      assert.match(advice, /Quittung/);
+      assert.equal(advice.includes("Durchflussweg"), !allow);
+      await update(allow, true, true, true);
+      assert.match(await warning.innerText(), /Pumpenstillstand bestätigt.*zurücksetzen/);
+      await update(allow, true, false);
+      assert.equal(await warning.count(), 0);
+    }
+    await update(true, true, true);
+    assert.match(await warning.innerText(), /Pumpenstillstand bestätigt/);
+    await update(true, true, false);
+    assert.equal(await warning.count(), 0);
+    assert.deepEqual(await page.evaluate(() => window.calls.filter(c => c.type === "thermotwin/controller")
+      .map(c => c.action)), ["commission"]);
+  });
+});
+
+test("virtual flow sample uses the configured source and the visible simulation clock", async () => {
+  await withPanel({language: "de", admin: true, control: true}, async page => {
+    await page.getByRole("button", {name: "Aktorprüfung", exact: true}).click();
+    await page.getByRole("button", {name: "Virtuelle Anlage in Betrieb nehmen"}).click();
+    await page.getByLabel("Pumpenperiode (s)").waitFor();
+    await page.evaluate(() => {
+      const status = window.data.snapshot.local_control;
+      status.now = 25;
+      Object.assign(status.profile, {shutdown_behavior: "confirmed_stop", flow_measurement_source: "test-meter",
+        flow_measurement_minimum: 0, flow_measurement_maximum: 1, flow_measurement_uncertainty: 0.1,
+        flow_measurement_max_age_s: 30, no_flow_operation_allowed: false});
+      status.valve_profiles.valve_main.mechanical_feedback = "position";
+      const panel = document.querySelector("thermotwin-panel");
+      panel.controllerDraft = null;
+      panel.accept(structuredClone(window.data), true);
+    });
+    const settings = JSON.parse(await page.getByLabel("Weitere Pumpen- und Ventilparameter").inputValue());
+    assert.equal(settings.valves.valve_main.mechanical_feedback, "position");
+    assert.equal(settings.pump.shutdown_behavior, "confirmed_stop");
+    assert.equal(settings.pump.no_flow_operation_allowed, false);
+    assert.equal(settings.pump.flow_measurement_minimum, 0);
+    await page.getByLabel("Virtueller Durchfluss (normiert)").fill("0.6");
+    await page.getByRole("button", {name: "Messwert übernehmen"}).click();
+    await page.getByRole("button", {name: "Messausfall simulieren"}).click();
+    assert.deepEqual(await page.evaluate(() => window.calls.filter(c => c.action === "instruments")
+      .map(c => c.payload.signals.flow_measurement)), [{source: "test-meter", observed_at: 25, value: 0.6}, null]);
   });
 });

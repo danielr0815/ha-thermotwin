@@ -5,10 +5,47 @@ from __future__ import annotations
 import json
 import sqlite3
 from contextlib import closing
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
-from .observe_quality import _bounds, utc, utc_text
+from .observe_quality import _bounds, _normalize, utc, utc_text
+
+_LOCAL_SOURCE = "ha-local"
+
+
+def hourly_weather(archive, bindings, hour, now) -> dict[int, float]:
+    """Read usable forecasts for the next 24 UTC hour boundaries."""
+    if archive is None:
+        return {}
+    hour, now = utc(hour), utc(now)
+    signals = [
+        binding["signal_id"] for binding in bindings
+        if binding.get("kind") == "weather_forecast"
+        and binding.get("source") == _LOCAL_SOURCE
+        and binding.get("origin") == "observed"
+        and binding.get("enabled") is True
+        and (binding.get("effective_from") is None or utc(binding["effective_from"]) <= now)
+    ]
+    if len(signals) != 1:
+        return {}
+    targets = {offset: hour + timedelta(hours=offset) for offset in range(1, 25)}
+    targets = {offset: valid for offset, valid in targets.items() if valid >= now}
+    if not targets:
+        return {}
+    try:
+        rows = archive._as_of_many(signals[0], now, targets.values(), source=_LOCAL_SOURCE, origin="observed")
+    except (OSError, sqlite3.Error, ValueError):
+        return {}
+    values = {}
+    for (offset, valid), row in zip(targets.items(), rows):
+        if row["status"] == "available":
+            sample = _normalize(
+                {"event_at": valid, "value": row["value"], "unit": row["unit"]},
+                {"kind": "outdoor_temperature"},
+            )
+            if sample.value is not None and -100 <= sample.value <= 60:
+                values[offset] = sample.value
+    return values
 
 
 class ForecastArchive:
@@ -107,17 +144,31 @@ class ForecastArchive:
         if decision > valid or origin not in ("observed", "synthetic"):
             raise ValueError("forecast selection requires a nonpast target and a known origin")
         with closing(sqlite3.connect(self.path)) as db:
-            rows = db.execute(
-                """
-                SELECT source, issued_at, received_at, value_json, unit,
-                       CASE WHEN issued_at = '' THEN received_at ELSE issued_at END issue_order
-                FROM forecasts
-                WHERE signal_id = ? AND origin = ? AND valid_at = ? AND issued_at <= ? AND received_at <= ?
-                      AND (? IS NULL OR source = ?)
-                ORDER BY issue_order DESC, received_at DESC LIMIT 2
-                """,
-                (signal_id, origin, valid, decision, decision, source, source),
-            ).fetchall()
+            return self._as_of(db, signal_id, decision, valid, source, origin)
+
+    def _as_of_many(self, signal_id, decision_at, valid_times, *, source, origin) -> list[dict]:
+        """Select all targets from one read snapshot with a short lock timeout."""
+        decision = self._time(decision_at)
+        uri = self.path.absolute().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True, timeout=0.1)) as db:
+            db.execute("BEGIN")
+            return [
+                self._as_of(db, signal_id, decision, self._time(valid), source, origin)
+                for valid in valid_times
+            ]
+
+    def _as_of(self, db, signal_id, decision, valid, source, origin) -> dict:
+        rows = db.execute(
+            """
+            SELECT source, issued_at, received_at, value_json, unit,
+                   CASE WHEN issued_at = '' THEN received_at ELSE issued_at END issue_order
+            FROM forecasts
+            WHERE signal_id = ? AND origin = ? AND valid_at = ? AND issued_at <= ? AND received_at <= ?
+                  AND (? IS NULL OR source = ?)
+            ORDER BY issue_order DESC, received_at DESC LIMIT 2
+            """,
+            (signal_id, origin, valid, decision, decision, source, source),
+        ).fetchall()
         result = {
             "status": "missing",
             "signal_id": signal_id,

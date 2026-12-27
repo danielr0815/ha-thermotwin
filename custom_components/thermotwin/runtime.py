@@ -162,6 +162,7 @@ class SimulationRuntime(DataUpdateCoordinator[dict[str, Any]]):
         automatic: bool,
         revision: int,
         reset_programs: dict,
+        *, instance_key: str | None = None,
     ) -> None:
         super().__init__(hass, _LOGGER, name=DOMAIN)
         self._checkpoint = checkpoint
@@ -186,7 +187,7 @@ class SimulationRuntime(DataUpdateCoordinator[dict[str, Any]]):
         self._trip_in_progress = False
         self._retiring = False
         self._tick_failed = False
-        self._publication_id = uuid4().hex
+        self._publication_id = instance_key or uuid4().hex
         self._publication_sequence = 0
         self.data = simulation.snapshot() | {"publication": self._publication()}
         self._index_rows(self.data)
@@ -206,7 +207,7 @@ class SimulationRuntime(DataUpdateCoordinator[dict[str, Any]]):
 
     @classmethod
     async def async_restore(
-        cls, hass: HomeAssistant, checkpoint: SimulationCheckpoint, *, prepare_storage=None
+        cls, hass: HomeAssistant, checkpoint: SimulationCheckpoint, *, prepare_storage=None, instance_key=None
     ) -> "SimulationRuntime":
         """Preserve invalid checkpoints and start fresh only when none exists."""
 
@@ -226,7 +227,7 @@ class SimulationRuntime(DataUpdateCoordinator[dict[str, Any]]):
             await prepare_storage()
         # Checkpoint both a new entry and any restart-induced pump stop before
         # Home Assistant creates entities from this state.
-        runtime = cls(hass, checkpoint, simulation, automatic, revision, reset_programs)
+        runtime = cls(hass, checkpoint, simulation, automatic, revision, reset_programs, instance_key=instance_key)
         prepared = runtime._prepare_learning(simulation, restored=outbox)
         await checkpoint.async_save(simulation, automatic, revision, reset_programs,
                                     learning_outbox=prepared[0] if prepared else None)

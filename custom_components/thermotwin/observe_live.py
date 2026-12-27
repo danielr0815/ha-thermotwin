@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from functools import partial
 from math import isfinite
@@ -81,6 +82,7 @@ class LiveObserver:
         self._recorder_warmup = None
         self._live_buffer = LiveBuffer() if observe_only else None
         self._recorder_signals = set()
+        self._previous_stable = None
 
     def _open(self):
         self.directory.mkdir(mode=0o700, exist_ok=True)
@@ -270,6 +272,7 @@ class LiveObserver:
             profile = await project_job(self.hass, self.store.room_forecast_profile)
             return await self.recorder_history.async_read(profile, self.bindings, cutoff, exact=exact)
         except Exception:
+            self._previous_stable = None
             self.recorder_history.invalidate_snapshot()
             _LOGGER.debug("Could not read Recorder for passive room forecasts")
             return {}
@@ -310,30 +313,41 @@ class LiveObserver:
                     self.report_store, list(self.bindings.values()), anchor,
                 )
             except Exception:
+                self._previous_stable = None
                 _LOGGER.exception("Could not process passive room forecasts")
 
     async def async_room_forecast(self, *, change=False, profile=None):
         async with self.lock:
             if not self.observe_only or self.closed or self.stop_at:
                 raise ValueError("Room forecasts are available only in the active OBSERVE mode")
-            if change:
-                normalized = room_forecast.validate_profile(profile) if profile is not None else None
-                await project_job(
-                    self.hass, self._save_room_forecast_profile, normalized, list(self.bindings.values()),
+            try:
+                if change:
+                    self._previous_stable = None
+                    normalized = room_forecast.validate_profile(profile) if profile is not None else None
+                    await project_job(
+                        self.hass, self._save_room_forecast_profile, normalized, list(self.bindings.values()),
+                    )
+                    self.recorder_history.invalidate_snapshot()
+                now = datetime.now(timezone.utc)
+                await self.async_flush(end=now)
+                history = await self._room_forecast_history(now)
+                options = {"history": history, "weather_archive": self.forecasts}
+                if self._previous_stable is not None:
+                    options["previous_stable"] = self._previous_stable
+                report = await project_job(
+                    self.hass, partial(room_forecast.report, **options), self.report_store, now,
                 )
-                self.recorder_history.invalidate_snapshot()
-            now = datetime.now(timezone.utc)
-            await self.async_flush(end=now)
-            history = await self._room_forecast_history(now)
-            report = await project_job(
-                self.hass, partial(room_forecast.report, history=history), self.report_store, now,
-            )
-            self._sync_recorder_routes()
-            active = {key for key in self.since if self.bindings[key]["kind"] != "weather_forecast"}
-            recorder_signals = len(active & self._recorder_signals)
-            report["storage"] = {
-                "recorder_signals": recorder_signals, "journal_signals": len(active) - recorder_signals,
-            }
+                self._sync_recorder_routes()
+                active = {key for key in self.since if self.bindings[key]["kind"] != "weather_forecast"}
+                recorder_signals = len(active & self._recorder_signals)
+                report["storage"] = {
+                    "recorder_signals": recorder_signals, "journal_signals": len(active) - recorder_signals,
+                }
+                # The client receives its own object. Only this process holds the remembered plan.
+                self._previous_stable = deepcopy(report.get("shadow_stable"))
+            except BaseException:
+                self._previous_stable = None
+                raise
             return report
 
     def _save_room_forecast_profile(self, normalized, bindings):
@@ -606,6 +620,7 @@ class LiveObserver:
                 return
             if self.stop_at is None:
                 self.stop_at = datetime.now(timezone.utc)
+                self._previous_stable = None
                 self._unsubscribe_all()
             # Preserve the last subscribed instant across a transient SQLite write failure.
             await self.async_flush(end=self.stop_at)

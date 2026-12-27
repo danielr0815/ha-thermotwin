@@ -10,7 +10,7 @@ from math import ceil, exp
 from typing import Any
 
 from .actuation_adapter import PUMP, Command, VirtualActuatorAdapter, valve_endpoint
-from .actuation_profiles import EXTERNAL_DUTY, INTERNAL_PWM, ActuationProfile, ValveProfile, number, seconds
+from .actuation_profiles import EXTERNAL_DUTY, INTERNAL_PWM, ActuationProfile, FlowMeasurement, ValveProfile, number, seconds
 
 __all__ = ["EXTERNAL_DUTY", "INTERNAL_PWM", "ActuationProfile", "Sequencer", "ValveProfile"]
 
@@ -220,7 +220,11 @@ class Sequencer:
         self._pump_stop_at: int | None = None
         self._pending_pulse_end: str | None = None
         self._off_confirmed_at: int | None = None
+        self._stopping_groups: tuple[str, ...] = ()
         self._no_flow_since: int | None = None
+        self._flow_measurement: FlowMeasurement | None = None
+        self._flow_measured_after = -1
+        self._flow_guaranteed_until: int | None = None
         self._permitted: dict[str, bool] = {}
         self._fault_sources: set[str] = set()
         self._fault_latched: str | None = None
@@ -231,6 +235,7 @@ class Sequencer:
         self._active_state = "SETUP"
         self._reason = "initializing"
         self._transition_at = now
+        self._state_groups: tuple[str, ...] = ()
         self._command_serial = 0
         self._seeded = False
         self._conflicts: deque[int] = deque(maxlen=3)
@@ -309,13 +314,33 @@ class Sequencer:
                 settings.ack_delay_s, settings.electrical_delay_s, self.now,
             )
 
-    def _change_state(self, state: str, reason: str) -> None:
-        if state != self._active_state or reason != self._reason:
+    def _affected_groups(self) -> tuple[str, ...]:
+        groups = set(self._prepared_groups) | set(self._stopping_groups)
+        if self._request is not None:
+            groups.update(self._request.groups)
+        if self._plan is not None:
+            groups.update(self._plan.groups)
+        if self._manual_request is not None:
+            groups.update(self._manual_request.groups)
+        return tuple(sorted(groups))
+
+    @staticmethod
+    def _affected_objects(groups: tuple[str, ...]) -> list[str]:
+        return [PUMP, *(valve_endpoint(group) for group in groups)]
+
+    def _change_state(self, state: str, reason: str, *, groups: tuple[str, ...] | None = None) -> None:
+        if groups is None:
+            groups = self._state_groups if state == self._active_state == "FAULT" else self._affected_groups()
+        if (state, reason, groups) != (self._active_state, self._reason, self._state_groups):
             self._active_state = state
             self._reason = reason
             self._transition_at = self.now
+            self._state_groups = groups
             if self._authorized:
-                self.adapter.log(self.now, "state", state=state, reason_code=reason, groups=list(self._prepared_groups))
+                self.adapter.log(
+                    self.now, "state", state=state, reason_code=reason, groups=list(groups),
+                    objects=self._affected_objects(groups),
+                )
 
     def _idle_state(self) -> tuple[str, str]:
         if not self._authorized:
@@ -389,7 +414,7 @@ class Sequencer:
                 self._prepared_start_fraction = None
                 self._start_not_before = None
 
-    def _advance_time(self, now: int, *, detect_gap: bool = True) -> None:
+    def _advance_time(self, now: int, *, detect_gap: bool = True, flow_path_lost: bool = False) -> None:
         seconds(now, "now")
         if now < self.now:
             raise ValueError("sequencer clock cannot move backwards")
@@ -425,9 +450,11 @@ class Sequencer:
             valve.advance(now, elapsed)
         previously_off = self._confirmed_off
         self.now = now
+        if flow_path_lost and self._request is not None:
+            self._stop("flow_path_lost", invalidate=True)
         self.adapter.tick(now)
         if not previously_off and self._confirmed_off:
-            self._off_confirmed_at = now
+            self._record_confirmed_off()
         if self._pending_pulse_end is not None and not self.pump_on:
             self._finish_pulse(self._pending_pulse_end)
 
@@ -436,11 +463,62 @@ class Sequencer:
             self.valves[group].profile.weight for group in groups if self.valves[group].profile.flow_qualified
         )
 
-    def _verified_flow(self, groups: tuple[str, ...]) -> float:
+    def _verified_passive_flow(self, groups: tuple[str, ...]) -> float:
         return self.profile.bypass_flow + sum(
             self.valves[group].capacity_lower_bound for group in groups
             if self.valves[group].profile.flow_qualified and self._valve_confirmed_open(group)
         )
+
+    def _measured_flow(self, measurement: FlowMeasurement | None, now: int, *, required_until: int) -> float:
+        return 0 if measurement is None else measurement.lower_bound(self.profile, now, required_until=required_until)
+
+    def _flow_sample_update(
+        self, measurement: FlowMeasurement | None, now: int,
+    ) -> tuple[bool, FlowMeasurement | None]:
+        if measurement is None:
+            return True, None
+        if measurement.observed_at > now:
+            raise ValueError("virtual flow measurement is in the future")
+        if measurement.source != self.profile.flow_measurement_source:
+            return False, None
+        if measurement.observed_at > self._flow_measured_after:
+            return True, measurement
+        conflict = (
+            self._flow_measurement is not None
+            and measurement.observed_at == self._flow_measured_after
+            and measurement != self._flow_measurement
+        )
+        return conflict, None
+
+    def loses_measured_flow(self, now: int, measurement: FlowMeasurement | None) -> bool:
+        update, sample = self._flow_sample_update(measurement, now)
+        return update and self._flow_update_loses_path(now, sample)
+
+    def _flow_update_loses_path(self, now: int, sample: FlowMeasurement | None) -> bool:
+        if self._request is None or self.profile.no_flow_operation_allowed and self._flow_guaranteed_until is None:
+            return False
+        return not self._enough_flow(max(
+            self._verified_passive_flow(self._request.groups),
+            self._measured_flow(sample, now, required_until=now + self.profile.latency_s),
+        ))
+
+    def report_flow_measurement(self, now: int, measurement: FlowMeasurement | None) -> None:
+        """Ingest a timestamped sample from the configured synthetic instrument."""
+        seconds(now, "flow measurement receipt", minimum=self.now)
+        update, sample = self._flow_sample_update(measurement, now)
+        if not self._authorized or not update:
+            return
+        flow_path_lost = self._flow_update_loses_path(now, sample)
+        if sample is None:
+            self._invalidate_flow_measurement(now)
+        else:
+            self._flow_measurement = sample
+            self._flow_measured_after = sample.observed_at
+        self._advance_time(now, flow_path_lost=flow_path_lost)
+
+    def _invalidate_flow_measurement(self, now: int) -> None:
+        self._flow_measurement = None
+        self._flow_measured_after = now
 
     def _valve_confirmed_open(self, group: str) -> bool:
         valve = self.valves[group]
@@ -476,16 +554,29 @@ class Sequencer:
             self.adapter.log(self.now, "pulse_finished", **self._pulse_summary())
         self._pending_pulse_end = None
 
+    def _record_confirmed_off(self) -> None:
+        self._off_confirmed_at = self.now
+        self._stopping_groups = ()
+        self._flow_guaranteed_until = None
+
     def _stop(
         self, reason: str, *, invalidate: bool = False, force: bool = False, reissue_off: bool = True,
     ) -> None:
         stopping_pump = not self._confirmed_off
+        groups = self._affected_groups()
         if invalidate:
             self._advance_generation()
         if reissue_off and (force or stopping_pump):
-            self._issue(PUMP, 0, force=force or invalidate)
-        if stopping_pump and self._confirmed_off:
-            self._off_confirmed_at = self.now
+            deadline = self._flow_guaranteed_until
+            if deadline is not None and deadline < self.now:
+                # Recovery must still request a stop if the original deadline was missed.
+                deadline = None
+            self._issue(PUMP, 0, force=force or invalidate, deadline=deadline)
+        if self._confirmed_off:
+            if stopping_pump:
+                self._record_confirmed_off()
+        else:
+            self._stopping_groups = groups
         if not self.pump_on:
             self._finish_pulse(reason)
         elif self.active:
@@ -496,10 +587,13 @@ class Sequencer:
         self._no_flow_since = None
         self._close_valves(force=force and self._confirmed_off)
 
-    def set_fault(self, now: int, reason: str | None, *, active: bool = True) -> None:
+    def set_fault(
+        self, now: int, reason: str | None, *, active: bool = True, groups: tuple[str, ...] = (),
+    ) -> None:
         """Latch a local fault, or clear only the trigger for an explicit reset."""
         if reason is not None and (not isinstance(reason, str) or not reason):
             raise ValueError("fault reason must be a nonempty string")
+        previous_groups = self._affected_groups()
         self._advance_time(now)
         if not self._authorized:
             return
@@ -513,18 +607,31 @@ class Sequencer:
         self._fault_sources.add(reason)
         self.adapter.log(now, "fault_source", reason_code=reason)
         if self._fault_latched is None:
+            groups = tuple(sorted(set(groups) | set(previous_groups) | set(self._affected_groups())))
             self._fault_latched = reason
             self._period_blocked = True
             self._stop(
                 reason, invalidate=True, force=not self._qualification_failed or self.active or not self._confirmed_off,
             )
-        self._change_state("FAULT", self._fault_latched)
+            self._change_state("FAULT", self._fault_latched, groups=groups)
+
+    def _record_reconcile(self, reason: str, groups: tuple[str, ...], *, passed: bool = False) -> bool:
+        self.adapter.log(
+            self.now, "reconcile_check", passed=passed, reason_code=reason,
+            groups=list(groups), objects=self._affected_objects(groups),
+        )
+        return passed
 
     def reconcile(self, now: int) -> bool:
         """Check safe evidence and cleared interlocks before allowing a fresh sequence."""
         self._advance_time(now)
-        if not self._authorized or self._fault_sources or not self._can_write:
+        if not self._authorized:
             return False
+        groups = tuple(sorted(set(self._state_groups) | set(self._affected_groups())))
+        if self._fault_sources:
+            return self._record_reconcile("active_faults", groups)
+        if not self._can_write:
+            return self._record_reconcile("actuation_blocked", groups)
         if not self._confirmed_off:
             if (
                 self._pump.failure or self._pump.command_requested is None
@@ -532,9 +639,9 @@ class Sequencer:
             ):
                 self._issue(PUMP, 0, force=True)
                 if self._confirmed_off:
-                    self._off_confirmed_at = now
+                    self._record_confirmed_off()
             if not self._confirmed_off:
-                return False
+                return self._record_reconcile("pump_off_unconfirmed", groups)
         self._close_valves()
         for group, valve in self.valves.items():
             channel = self.adapter.channels[valve_endpoint(group)]
@@ -544,14 +651,18 @@ class Sequencer:
                 )
             ):
                 self._valve(group, False, force=True)
-        if any(not self._valve_confirmed_closed(group) for group in self.valves):
-            return False
+        unconfirmed = {group for group in self.valves if not self._valve_confirmed_closed(group)}
+        if unconfirmed:
+            return self._record_reconcile(
+                "valve_closed_unconfirmed", tuple(sorted(set(groups) | unconfirmed))
+            )
         self._fault_latched = None
         self._reconciling = False
         self._conflicts.clear()
         self.adapter.log(now, "reconciled")
-        self._change_state(*self._idle_state())
-        return True
+        self._change_state(*self._idle_state(), groups=groups)
+        checked = tuple(sorted(set(groups) | self.valves.keys()))
+        return self._record_reconcile("safe_state_confirmed", checked, passed=True)
 
     def set_operating_state(self, now: int, mode: str, *, duration_s: int | None = None) -> str:
         """Select local authority. READY automatically selects plan or fallback."""
@@ -575,10 +686,11 @@ class Sequencer:
         if mode == "OBSERVE" and not self._confirmed_off:
             self._stop("operator_observe", invalidate=True)
             return "awaiting_pump_off"
+        groups = self._affected_groups()
         self._stop("operator_" + mode.lower(), invalidate=True)
         self._operating_state = mode
         self._manual_until = now + (duration_s or min(300, self.profile.execution_lease_s)) if mode == "MANUAL" else None
-        self._change_state(*self._idle_state())
+        self._change_state(*self._idle_state(), groups=groups if not self.fault_active else self._state_groups)
         return "accepted"
 
     def request_standstill(self, now: int) -> bool:
@@ -673,7 +785,8 @@ class Sequencer:
         self._conflicts.append(now)
         self.adapter.log(now, "actuator_conflict", endpoint=normalized, conflicts=len(self._conflicts))
         if len(self._conflicts) == 3:
-            self.set_fault(now, "external_conflict")
+            groups = () if normalized == PUMP else (normalized.removeprefix("valve:"),)
+            self.set_fault(now, "external_conflict", groups=groups)
         elif not self._can_write:
             return
         elif normalized == PUMP and electrical_state != 0:
@@ -691,6 +804,7 @@ class Sequencer:
         number(abs(delta), "clock jump", 0)
         self._advance_time(now)
         if abs(delta) > 30 and self._authorized:
+            self._invalidate_flow_measurement(now)
             self._period_blocked = self._period_blocked or self.active or bool(self._prepared_groups)
             self._stop("clock_jump", invalidate=True)
             self.adapter.log(now, "clock_jump", delta_s=delta)
@@ -705,10 +819,11 @@ class Sequencer:
         if now < deadline:
             return False
         self._advance_time(deadline, detect_gap=False)
+        self._invalidate_flow_measurement(deadline)
         self._advance_generation()
         self.adapter.watchdog_cut(deadline, self._owner)
         if self._confirmed_off:
-            self._off_confirmed_at = deadline
+            self._record_confirmed_off()
         self._finish_pulse("virtual_watchdog")
         self._pump_stop_at = None
         self._request = None
@@ -801,6 +916,7 @@ class Sequencer:
             self._period = _Period(self.now, pending.profile.period_s)
             self._period_blocked = False
         self.profile = pending.profile
+        self._invalidate_flow_measurement(self.now)
         self._qualification = qualification
         self.config_version = pending.version
         for group in old_groups.keys() - pending.groups.keys():
@@ -907,7 +1023,9 @@ class Sequencer:
             return "no_groups"
         if any(not self.valves[group].profile.command_qualified for group in groups):
             return "valve_unqualified"
-        if not self.profile.no_flow_operation_allowed and not self._enough_flow(self._potential_flow(groups)):
+        if not self.profile.no_flow_operation_allowed and not self._enough_flow(
+            max(self._potential_flow(groups), self.profile.measured_flow_capacity)
+        ):
             return "minimum_flow_unavailable"
         return None
 
@@ -1001,10 +1119,19 @@ class Sequencer:
         if any(not self._permitted.get(group, False) for group in current.groups) or self.interlocked_groups:
             self._stop("target_limit")
             return
-        verified = self._verified_flow(current.groups)
-        if not self.profile.no_flow_operation_allowed and not self._enough_flow(verified):
-            self._stop("flow_path_lost")
-            return
+        passive = self._verified_passive_flow(current.groups)
+        sample = self._flow_measurement
+        # Reserve the full command window at the next tick, including transport retries.
+        measured = self._measured_flow(sample, self.now, required_until=self.now + self.profile.latency_s + 1)
+        if self._enough_flow(passive):
+            self._flow_guaranteed_until = None
+        elif not self.profile.no_flow_operation_allowed or self._flow_guaranteed_until is not None:
+            if sample is None or not self._enough_flow(measured):
+                self._stop("flow_path_lost", invalidate=True)
+                return
+            self._flow_guaranteed_until = sample.observed_at + self.profile.flow_measurement_max_age_s
+        # The instrument can measure flow already included in passive capacity.
+        verified = max(passive, measured)
         if self.profile.max_no_flow_s is not None and self.pump_on:
             if verified > 0:
                 self._no_flow_since = None
@@ -1090,7 +1217,7 @@ class Sequencer:
         self._period.requested_duty = chosen.duty
         self._change_state(chosen.source, {"CONTROL": "plan", "FALLBACK": "local_fallback", "MANUAL": "manual_request"}[
             chosen.source
-        ])
+        ], groups=chosen.groups)
         if chosen.duty == 0:
             self._stop("zero_duty")
             return
@@ -1132,9 +1259,19 @@ class Sequencer:
                 self.profile.minimum_on_s, self.profile.electrical_delay_s + 1,
             )
         )
-        if require_flow and not self._enough_flow(self._verified_flow(chosen.groups)):
-            self._period.reason_code = "awaiting_flow"
-            return
+        start_deadline = end
+        flow_guaranteed_until = None
+        if require_flow and not self._enough_flow(self._verified_passive_flow(chosen.groups)):
+            required_until = self.now + self.profile.measured_flow_start_window_s
+            sample = self._flow_measurement
+            if sample is None or not self._enough_flow(self._measured_flow(
+                sample, self.now, required_until=required_until,
+            )):
+                self._period.reason_code = "awaiting_flow"
+                return
+            flow_guaranteed_until = sample.observed_at + self.profile.flow_measurement_max_age_s
+            latest_start = flow_guaranteed_until - self.profile.latency_s - self.profile.minimum_on_s
+            start_deadline = min(start_deadline, latest_start)
         if self.interlocked_groups:
             self._period.reason_code = "closing_blocked_valve"
             return
@@ -1144,6 +1281,7 @@ class Sequencer:
         else:
             self._pump_stop_at = min(end, self.now + self.profile.electrical_delay_s + chosen.requested_seconds)
         self._request = chosen
+        self._flow_guaranteed_until = flow_guaranteed_until
         self.pulse = _Pulse(
             pulse_id=self.pulse.pulse_id + 1, pulse_started_at=self.now,
             pulse_requested_seconds=chosen.requested_seconds, source=chosen.source,
@@ -1156,19 +1294,21 @@ class Sequencer:
         )
         self._period.started = self._period_blocked = True
         self._period.reason_code = "running"
-        self._issue(PUMP, chosen.duty if external else 100, deadline=end)
+        self._issue(PUMP, chosen.duty if external else 100, deadline=start_deadline)
 
     def _check_evidence(self) -> None:
         failed = [endpoint for endpoint, channel in self.adapter.channels.items() if channel.failure]
         if not failed or self._fault_latched is not None:
             return
         if PUMP in failed and self._pump.command_requested and self._pump.command_requested.target_state == 0:
+            groups = self._affected_groups()
             self._fault_latched = "pump_off_unconfirmed"
             self._period_blocked = True
             self._stop(self._fault_latched, invalidate=True, reissue_off=False)
-            self._change_state("FAULT", self._fault_latched)
+            self._change_state("FAULT", self._fault_latched, groups=groups)
             return
-        self.set_fault(self.now, "actuator_evidence_missing")
+        groups = tuple(endpoint.removeprefix("valve:") for endpoint in failed if endpoint != PUMP)
+        self.set_fault(self.now, "actuator_evidence_missing", groups=groups)
         self._fault_sources.discard("actuator_evidence_missing")
 
     def _warn_frost(self, frost: bool, reason: str | None = None) -> None:
@@ -1204,7 +1344,8 @@ class Sequencer:
         if state not in ("READY", "MANUAL") or self._reconciling or self._qualification_failed:
             if self._can_write and self.profile.commissioned:
                 self._close_valves()
-            self._change_state(state, reason)
+            if (state, reason) != (self._active_state, self._reason):
+                self._change_state(state, reason)
             self._warn_frost(frost, reason)
             return
         if waiting_change and self._pending_profile is not None:
@@ -1331,9 +1472,13 @@ class Sequencer:
                       fallback_fields=valve.default_times, upper_readiness_s=valve.upper_readiness_s,
                       upper_closing_s=valve.upper_closing_s)
         capacity = candidate.bypass_flow + sum(v.weight for v in valves.values() if v.flow_qualified)
+        available = max(capacity, candidate.measured_flow_capacity)
         add_check("hydraulic_path", candidate.no_flow_operation_allowed or (
-            capacity > 0 and capacity >= candidate.minimum_flow
-        ), qualified_path_capacity=capacity, no_flow_operation_allowed=candidate.no_flow_operation_allowed)
+            available > 0 and available >= candidate.minimum_flow
+        ), qualified_path_capacity=capacity, qualified_measurement_capacity=candidate.measured_flow_capacity,
+                  no_flow_operation_allowed=candidate.no_flow_operation_allowed)
+        add_check("pump_shutdown_behavior", candidate.shutdown_behavior == "confirmed_stop",
+                  behavior=candidate.shutdown_behavior)
         add_check("period_minimum_times", candidate.period_s >= candidate.minimum_on_s + candidate.minimum_off_s,
                   period_s=candidate.period_s, minimum_on_s=candidate.minimum_on_s, minimum_off_s=candidate.minimum_off_s)
         for check, evidence in (
@@ -1394,6 +1539,7 @@ class Sequencer:
         external = self.profile.mode == EXTERNAL_DUTY
         return {
             "state": self._active_state, "reason_code": self._reason, "transition_at": self._transition_at,
+            "state_groups": list(self._state_groups), "state_objects": self._affected_objects(self._state_groups),
             "operating_state": self._operating_state, "generation": self.generation, "instance_id": self.instance_id,
             "manual_until": self._manual_until,
             "manual_request": None if self._manual_request is None else asdict(self._manual_request) | {
@@ -1401,6 +1547,9 @@ class Sequencer:
             },
             "config_version": self.config_version, "authorized": self._can_write and not self._qualification_failed,
             "profile": asdict(self.profile),
+            "flow_measurement": None if self._flow_measurement is None else asdict(self._flow_measurement) | {
+                "lower_bound": self._measured_flow(self._flow_measurement, self.now, required_until=self.now),
+            },
             "pending_profile": asdict(self._pending_profile.profile) if self._pending_profile is not None else None,
             "period_start": self._period.start_at, "period_end": self._period_end,
             "period": asdict(self._period) | self._period_measurements(self._period),
@@ -1427,6 +1576,10 @@ class Sequencer:
             "valves": {
                 group: self._channel_status(valve_endpoint(group)) | {
                     "logical_command": 100 if valve.command else 0,
+                    "mechanical_feedback": (
+                        {"source": "virtual_position_sensor", "opening": valve.opening, "observed_at": self.now}
+                        if valve.profile.mechanical_feedback == "position" else None
+                    ),
                     "hydraulic_state_estimated": {
                         "opening": valve.opening, "capacity": valve.capacity,
                         "opening_lower_bound": valve.opening_lower_bound,
@@ -1464,11 +1617,16 @@ class Sequencer:
                 "groups": list(self._manual_request.groups)
             },
             "operating_state": self._operating_state, "active_state": self._active_state, "reason": self._reason,
-            "transition_at": self._transition_at, "qualify": deepcopy(self._qualification),
+            "transition_at": self._transition_at, "state_groups": list(self._state_groups),
+            "qualify": deepcopy(self._qualification),
             "plan_ids": dict(self._plan_ids), "fault_sources": sorted(self._fault_sources),
             "interlocked_groups": sorted(self.interlocked_groups), "conflicts": list(self._conflicts),
             "prepared_groups": list(self._prepared_groups),
+            "stopping_groups": list(self._stopping_groups),
             "prepared_start_fraction": self._prepared_start_fraction,
+            "flow_measurement": None if self._flow_measurement is None else asdict(self._flow_measurement),
+            "flow_measured_after": self._flow_measured_after,
+            "flow_guaranteed_until": self._flow_guaranteed_until,
             "last_revision": None if self._last_revision is None else list(self._last_revision),
             "permitted": dict(self._permitted), **{
                 field: getattr(self, f"_{field}") for field in (
@@ -1533,18 +1691,38 @@ class Sequencer:
             result.interlocked_groups = set(payload["interlocked_groups"])
             result._conflicts = deque(payload["conflicts"], maxlen=3)
             result._prepared_groups = tuple(payload["prepared_groups"])
+            result._state_groups = tuple(payload.get("state_groups", result._prepared_groups))
+            result._stopping_groups = tuple(payload.get(
+                "stopping_groups", () if result._confirmed_off else result._state_groups,
+            ))
             result._prepared_start_fraction = payload.get("prepared_start_fraction")
+            sample = payload.get("flow_measurement")
+            result._flow_measurement = None if sample is None else FlowMeasurement(**sample)
+            result._flow_measured_after = payload.get("flow_measured_after", -1)
+            result._flow_guaranteed_until = payload.get("flow_guaranteed_until")
+            if result._flow_guaranteed_until is not None:
+                seconds(result._flow_guaranteed_until, "flow guarantee deadline")
+            if (
+                type(result._flow_measured_after) is not int or not -1 <= result._flow_measured_after <= result.now
+                or result._flow_measurement is not None and (
+                    result._flow_measurement.observed_at != result._flow_measured_after
+                    or result._flow_measurement.source != result.profile.flow_measurement_source
+                )
+            ):
+                raise ValueError("invalid virtual flow checkpoint")
             result._last_revision = None if payload["last_revision"] is None else tuple(payload["last_revision"])
             result._permitted = dict(payload["permitted"])
         except (KeyError, AttributeError, TypeError) as error:
             raise ValueError("invalid actuation checkpoint") from error
         if restart:
+            groups = tuple(sorted(set(result._state_groups) | set(result._affected_groups())))
             result.now = now
+            result._invalidate_flow_measurement(now)
             result._reconciling = result._can_write and (
                 not result._qualification_failed or not result._confirmed_off
             )
             result._period_blocked = result._period_blocked or result.active or bool(result._prepared_groups)
             result._stop("restart", invalidate=True, force=result._reconciling)
             result._roll_period()
-            result._change_state(*result._idle_state())
+            result._change_state(*result._idle_state(), groups=groups)
         return result

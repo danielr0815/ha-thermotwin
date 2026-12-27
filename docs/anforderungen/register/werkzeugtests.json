@@ -1,0 +1,123 @@
+[
+  {
+    "id": "TEST-00436",
+    "path": "tests/test_requirements_docs.py",
+    "symbol": "test_duplicate_key_cannot_overwrite_a_definition",
+    "expect": "Doppelte Schlüssel werden vor dem Überschreiben abgewiesen.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00437",
+    "path": "tests/test_requirements_docs.py",
+    "symbol": "test_identity_history_rejects_recycling_and_implicit_renames",
+    "expect": "Verwaiste, wiederbelebte, entfernte, still umbenannte oder nicht reservierte IDs scheitern.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": [
+      "TEST-00438"
+    ]
+  },
+  {
+    "id": "TEST-00438",
+    "path": "tests/test_requirements_docs.py",
+    "symbol": "test_explicit_rename_keeps_identity",
+    "expect": "Eine ausdrücklich vermerkte Umbenennung behält ihre ursprüngliche Identität.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": [
+      "TEST-00437"
+    ]
+  },
+  {
+    "id": "TEST-00439",
+    "path": "tests/test_requirements_docs.py",
+    "symbol": "test_invalid_rule_and_missing_lineage",
+    "expect": "Ungültiges Präfix, fehlende Abnahme, unbekannter Elternbezug und fehlende Nachfolge sind unzulässig.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00440",
+    "path": "tests/test_requirements_docs.py",
+    "symbol": "test_scenario_loses_original_reference",
+    "expect": "Wird SYS-01 aus AT-01 entfernt, scheitert die Herkunftsprüfung.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00441",
+    "path": "tests/test_requirements_docs.py",
+    "symbol": "test_new_test_and_incomplete_evidence_are_rejected",
+    "expect": "Fehlende, leere, doppelte und nicht auflösbare Testbeziehungen werden abgewiesen.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00442",
+    "path": "tests/test_requirements_docs.py",
+    "symbol": "test_function_body_does_not_create_an_implementation_symbol",
+    "expect": "Nur definierte Klassen und Methoden zählen als Symbol, ein Aufruf genügt nicht.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00443",
+    "path": "tests/test_requirements_docs.py",
+    "symbol": "test_unknown_node_declaration_needs_explicit_support",
+    "expect": "Eine unbekannte Form der Node-Testdeklaration darf nicht unbemerkt entfallen.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00444",
+    "path": "tests/test_requirements_docs.py",
+    "symbol": "test_link_must_resolve_inside_repository",
+    "expect": "Fehlende Sprungziele, lokale Fremdpfade und defekte Verweise lösen Fehler aus.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00445",
+    "path": "tests/test_requirements_docs.py",
+    "symbol": "test_stale_output_is_reported_without_repair",
+    "expect": "Die Prüfung meldet veralteten Inhalt und lässt die Datei unangetastet.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00446",
+    "path": "tests/test_requirements_docs.py",
+    "symbol": "test_export_rejects_local_or_sensitive_content",
+    "expect": "Lokale Quellen, Entitätskennungen, private Adressen und Zugangswerte blockieren den Export.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00447",
+    "path": "tests/test_requirements_docs.py",
+    "symbol": "test_unknown_implementation_reference_is_rejected",
+    "expect": "Kommentierte JS-Klassen sind keine gültigen Implementierungsverweise.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00483",
+    "path": "tests/test_requirements_docs.py",
+    "symbol": "test_p0_assessment_requires_direct_evidence_and_retains_site_checks",
+    "expect": "Die P0-Liste verliert weder ursprüngliche IDs noch erforderliche Standortnachweise. Fremde und nur thematische Tests reichen nicht aus.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  }
+]

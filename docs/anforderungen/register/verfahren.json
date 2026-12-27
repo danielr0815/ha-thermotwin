@@ -1,0 +1,242 @@
+[
+  {
+    "id": "CHECK-0001",
+    "title": "Privatgrenze",
+    "kind": "CI",
+    "procedure": "Private Ablageorte aus der Versionsverwaltung ausschließen",
+    "expect": "Im Index liegt kein privater Ablageort aus der Sperrliste.",
+    "requirements": [
+      "NFR-04"
+    ]
+  },
+  {
+    "id": "CHECK-0002",
+    "title": "Paketidentität",
+    "kind": "CI",
+    "procedure": "Installations- und Release-Metadaten prüfen",
+    "expect": "Core-Version und Paketmetadaten stimmen überein. Bei Tags stimmt die Version mit dem Manifest überein.",
+    "requirements": [
+      "NFR-06",
+      "UI-01"
+    ]
+  },
+  {
+    "id": "CHECK-0003",
+    "title": "Erster Pumpenimpuls",
+    "kind": "CI",
+    "procedure": "python scripts/ha_demo.py",
+    "expect": "Die Simulationsuhr erreicht die Prüfpunkte, die virtuelle Anlage öffnet und liefert Wärme.",
+    "requirements": [
+      "ACT-01",
+      "SYS-02"
+    ]
+  },
+  {
+    "id": "CHECK-0004",
+    "title": "Minutenaggregation",
+    "kind": "CI",
+    "procedure": "python -m examples.observe",
+    "expect": "In den beiden Minuten sind 30 und 10 s Pumpenlauf und in der ersten Minute 23 °C Mittelwert belegt.",
+    "requirements": [
+      "HIS-06",
+      "DAT-01"
+    ]
+  },
+  {
+    "id": "CHECK-0005",
+    "title": "Verriegelung",
+    "kind": "CI",
+    "procedure": "python -m examples.actuation",
+    "expect": "Nach Nutzwärme sperrt der Interlock die virtuelle Pumpe über einen Neustart hinweg.",
+    "requirements": [
+      "SAFE-04",
+      "RUN-01"
+    ]
+  },
+  {
+    "id": "CHECK-0006",
+    "title": "Versuchsende",
+    "kind": "CI",
+    "procedure": "python -m examples.thermal",
+    "expect": "Sechs Vorhersagen erzeugen keinen Impuls. Der Versuch mit Durchfluss endet ausgeschaltet und startet nicht wieder.",
+    "requirements": [
+      "SET-05",
+      "EST-04"
+    ]
+  },
+  {
+    "id": "CHECK-0007",
+    "title": "Lernprüfung",
+    "kind": "CI",
+    "procedure": "python -m examples.learning",
+    "expect": "Der Referenzlauf verlangt den Abschlussstatus passed.",
+    "requirements": [
+      "LRN-06"
+    ]
+  },
+  {
+    "id": "CHECK-0008",
+    "title": "Planübernahme",
+    "kind": "CI",
+    "procedure": "python -m examples.planning",
+    "expect": "Der erste Plan liefert eine positive Impulsdauer. Planidentität und nutzbare Durchflusszeit werden am virtuellen Aktor geprüft.",
+    "requirements": [
+      "OPT-05"
+    ]
+  },
+  {
+    "id": "CHECK-0009",
+    "title": "Pilotbericht",
+    "kind": "CI",
+    "procedure": "python -m scripts.pilot_report",
+    "expect": "Der synthetische Bericht lässt sich erzeugen. Das ist keine standortbezogene Freigabe.",
+    "requirements": [
+      "SET-07"
+    ]
+  },
+  {
+    "id": "CHECK-0010",
+    "title": "Paketbau",
+    "kind": "CI",
+    "procedure": "python -m scripts.release_bundle",
+    "expect": "Das lokale Installationsarchiv und der Abhängigkeitsbericht lassen sich erzeugen.",
+    "requirements": [
+      "NFR-06"
+    ]
+  },
+  {
+    "id": "CHECK-0011",
+    "title": "Rechendienst bauen",
+    "kind": "CI",
+    "procedure": "docker build --tag thermotwin-compute:ci .",
+    "expect": "Das OCI-Image lässt sich aus dem Projekt bauen.",
+    "requirements": [
+      "ARC-01"
+    ]
+  },
+  {
+    "id": "CHECK-0012",
+    "title": "App bauen",
+    "kind": "CI",
+    "procedure": "docker build --tag thermotwin-app:ci",
+    "expect": "Der bereitgestellte App-Baukontext lässt sich bauen.",
+    "requirements": [
+      "ARC-01"
+    ]
+  },
+  {
+    "id": "CHECK-0013",
+    "title": "Dienststart",
+    "kind": "CI",
+    "procedure": "Rechendienst ohne externes Netzwerk starten",
+    "expect": "Die authentifizierte lokale Health-Abfrage ergibt im isolierten Container HTTP 200.",
+    "requirements": [
+      "ARC-06",
+      "API-04"
+    ]
+  },
+  {
+    "id": "CHECK-0014",
+    "title": "Aktualisierung",
+    "kind": "manuell",
+    "procedure": "In einer isolierten HA-Demo eine vorherige Version installieren, Karte öffnen, kompatibles Update lokal einspielen, neu starten und Seite erneut öffnen. Ressourcen im Browser vergleichen.",
+    "expect": "Einmalige Registrierung, aktuelle Ressourcenpfade, vorhandene Konfiguration weiterhin lesbar.",
+    "requirements": [
+      "REQ-OPS-0001",
+      "UI-01"
+    ]
+  },
+  {
+    "id": "CHECK-0015",
+    "title": "Wiederherstellung",
+    "kind": "manuell",
+    "procedure": "Synthetische Projektkopie nach M7 in einer zweiten Testkonfiguration einspielen. Revision, Programme und Zählerstände vergleichen. Eine beschädigte Kopie separat prüfen.",
+    "expect": "Übereinstimmender Datenstand, beschädigte Kopie abgelehnt, kein blind fortgesetzter Impuls.",
+    "requirements": [
+      "NFR-05",
+      "RUN-01"
+    ]
+  },
+  {
+    "id": "CHECK-0016",
+    "title": "Freigabedossier",
+    "kind": "extern",
+    "procedure": "Anlagenverantwortliche prüfen dokumentierte Grenzwerte, unabhängigen Schutz, Schreiberwechsel und Ausfallnachweis für das konkrete Profil. Nur Belege sichten.",
+    "expect": "Ohne vollständige, zugeordnete und bestätigte externe Nachweise bleibt die Freigabe offen.",
+    "requirements": [
+      "SAFE-01",
+      "SAFE-07",
+      "SAFE-08",
+      "SET-07",
+      "ARC-03",
+      "ARC-04"
+    ]
+  },
+  {
+    "id": "CHECK-0017",
+    "title": "Messgrenze und Durchfluss",
+    "kind": "extern",
+    "procedure": "Fachbetrieb gleicht Fließbild, Datenblätter, Messstellen und zulässige Pumpenbetriebsarten mit der Parametrierung ab.",
+    "expect": "Primär- und Mischkreis sind unterscheidbar. Ungeprüfte Nullförderung ist nicht freigegeben.",
+    "requirements": [
+      "HYD-01",
+      "PMP-02",
+      "ENE-04",
+      "WAT-06"
+    ]
+  },
+  {
+    "id": "CHECK-0018",
+    "title": "Referenzlast",
+    "kind": "manuell",
+    "procedure": "Isolierten Referenzlauf gemäß M7 mit festgehaltenen Ressourcen und synthetischer Topologie ausführen. Zeitverteilung und Speicherbedarf gegen NFR-01 vergleichen.",
+    "expect": "Nur ein Bericht mit identischen Messbedingungen und eingehaltenen Vorgaben belegt das Lastziel.",
+    "requirements": [
+      "NFR-01",
+      "NFR-02",
+      "SYS-04"
+    ]
+  },
+  {
+    "id": "CHECK-0019",
+    "title": "Stilllegung",
+    "kind": "manuell",
+    "procedure": "In einer Wegwerf-Demo Projekt sichern, Integration entfernen und verbleibende Datenspeicher mit der dokumentierten Aufbewahrung vergleichen. Keine echten Daten löschen.",
+    "expect": "Keine laufende Instanz. Verbliebene Sicherungen und getrennte Löschschritte sind dokumentiert.",
+    "requirements": [
+      "NFR-04",
+      "NFR-05"
+    ]
+  },
+  {
+    "id": "CHECK-0020",
+    "title": "Python-Suite",
+    "kind": "CI",
+    "procedure": "python -m pytest -q tests",
+    "expect": "Alle gesammelten Fälle werden ausgeführt. Auslassungen und Fehler sind getrennt zu bewerten.",
+    "requirements": [
+      "NFR-08"
+    ]
+  },
+  {
+    "id": "CHECK-0021",
+    "title": "Browser-Suiten",
+    "kind": "CI",
+    "procedure": "node --test tests/test_heating_panel.mjs tests/e2e_heating_ha.mjs",
+    "expect": "Panel und echter HA-Bedienweg bestehen die jeweils registrierten Erwartungen.",
+    "requirements": [
+      "NFR-07",
+      "UI-05"
+    ]
+  },
+  {
+    "id": "CHECK-0022",
+    "title": "App vorbereiten",
+    "kind": "CI",
+    "procedure": "python3 scripts/stage_compute_app.py",
+    "expect": "Ein eigenständiger App-Baukontext wird erzeugt.",
+    "requirements": [
+      "ARC-01"
+    ]
+  }
+]

@@ -1,0 +1,1105 @@
+{
+  "ACT-01": [
+    "custom_components/thermotwin/actuation_adapter.py::VirtualActuatorAdapter.request",
+    "custom_components/thermotwin/actuation.py::Sequencer.step"
+  ],
+  "ACT-02": [
+    "custom_components/thermotwin/actuation_adapter.py::VirtualActuatorAdapter.request",
+    "custom_components/thermotwin/actuation.py::Sequencer.step"
+  ],
+  "ACT-03": [
+    "custom_components/thermotwin/actuation_adapter.py::VirtualActuatorAdapter.request",
+    "custom_components/thermotwin/actuation.py::Sequencer.step",
+    "custom_components/thermotwin/actuation.py::Sequencer._roll_period",
+    "custom_components/thermotwin/actuation.py::Sequencer.submit_plan"
+  ],
+  "ACT-04": [
+    "custom_components/thermotwin/actuation.py::Sequencer.qualify"
+  ],
+  "ACT-05": [
+    "custom_components/thermotwin/actuation_adapter.py::VirtualActuatorAdapter.acknowledge",
+    "custom_components/thermotwin/actuation_adapter.py::VirtualActuatorAdapter.observe"
+  ],
+  "ACT-06": [
+    "custom_components/thermotwin/actuation_adapter.py::Command",
+    "custom_components/thermotwin/actuation_adapter.py::VirtualActuatorAdapter.advance_generation"
+  ],
+  "ACT-07": [
+    "custom_components/thermotwin/actuation_profiles.py::ValveProfile",
+    "custom_components/thermotwin/actuation_profiles.py::ValveProfile.default_times",
+    "custom_components/thermotwin/actuation_profiles.py::ValveProfile.model_time",
+    "custom_components/thermotwin/actuation_profiles.py::ActuationProfile.blocked_reason",
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.controllerProfile"
+  ],
+  "AIR-01": [
+    "custom_components/thermotwin/anticipation_air.py::AirAssist",
+    "custom_components/thermotwin/anticipation_runtime.py::PlanningAssistance.observe",
+    "custom_components/thermotwin/anticipation_runtime.py::PlanningAssistance.report",
+    "custom_components/thermotwin/anticipation_air.py::AirAssist.acknowledge",
+    "custom_components/thermotwin/anticipation_budget.py::ventilation_budget"
+  ],
+  "AIR-02": [
+    "custom_components/thermotwin/anticipation_air.py::AirAssist"
+  ],
+  "AIR-03": [
+    "custom_components/thermotwin/anticipation_air.py::absolute_humidity"
+  ],
+  "AIR-04": [
+    "custom_components/thermotwin/fallback_windows.py::WindowState.set_contact",
+    "custom_components/thermotwin/fallback_windows.py::WindowState.advance"
+  ],
+  "AIR-05": [
+    "custom_components/thermotwin/fallback.py::RoomFallback.evaluate"
+  ],
+  "AIR-06": [
+    "custom_components/thermotwin/fallback_windows.py::WindowState.set_contact",
+    "custom_components/thermotwin/fallback_windows.py::WindowState.advance"
+  ],
+  "AIR-07": [
+    "custom_components/thermotwin/thermal_air.py::AirNetwork",
+    "custom_components/thermotwin/thermal_air.py::RoomVolume",
+    "custom_components/thermotwin/thermal_model.py::ThermalModel._network",
+    "custom_components/thermotwin/thermal_model.py::ThermalModel._tracer_balance"
+  ],
+  "AIR-08": [
+    "custom_components/thermotwin/anticipation_air.py::AirAssist"
+  ],
+  "AIR-09": [
+    "custom_components/thermotwin/anticipation_air.py::AirAssist"
+  ],
+  "ANT-01": [
+    "custom_components/thermotwin/anticipation.py::learn_ventilation"
+  ],
+  "ANT-02": [
+    "custom_components/thermotwin/anticipation.py::learn_ventilation"
+  ],
+  "ANT-03": [
+    "custom_components/thermotwin/anticipation.py::learn_ventilation"
+  ],
+  "ANT-04": [
+    "custom_components/thermotwin/anticipation_budget.py::ventilation_budget",
+    "custom_components/thermotwin/room_ventilation.py::predict_ventilation"
+  ],
+  "ANT-05": [
+    "custom_components/thermotwin/planner_anticipation.py::choose_anticipation"
+  ],
+  "ANT-06": [
+    "custom_components/thermotwin/planner_ventilation.py::ventilation_inputs"
+  ],
+  "API-01": [
+    "custom_components/thermotwin/planning_api.py::PlanningView",
+    "custom_components/thermotwin/compute/protocol.py::request_header"
+  ],
+  "API-02": [
+    "custom_components/thermotwin/planner_types.py::PlannerResult",
+    "custom_components/thermotwin/actuation.py::Sequencer.submit_plan"
+  ],
+  "API-03": [
+    "custom_components/thermotwin/planner_types.py::PlannerResult",
+    "custom_components/thermotwin/actuation.py::Sequencer.submit_plan"
+  ],
+  "API-04": [
+    "custom_components/thermotwin/compute/server.py::ComputeHandler._authorize"
+  ],
+  "API-05": [
+    "custom_components/thermotwin/runtime.py::SimulationRuntime.async_configure"
+  ],
+  "ARC-01": [
+    "custom_components/thermotwin/compute/server.py::ComputeServer",
+    "custom_components/thermotwin/compute/process.py::run_worker",
+    "scripts/stage_compute_app.py::stage"
+  ],
+  "ARC-02": [
+    "custom_components/thermotwin/actuation_adapter.py::VirtualActuatorAdapter.claim",
+    "custom_components/thermotwin/actuation.py::Sequencer.submit_plan"
+  ],
+  "ARC-03": [
+    "scripts/pilot_report.py::handover_checks",
+    "custom_components/thermotwin/simulation.py::Simulation.control_action",
+    "custom_components/thermotwin/actuation.py::Sequencer._choose"
+  ],
+  "ARC-04": [
+    "scripts/pilot_report.py::handover_checks",
+    "custom_components/thermotwin/actuation_adapter.py::VirtualActuatorAdapter.claim",
+    "custom_components/thermotwin/actuation.py::Sequencer.qualify",
+    "custom_components/thermotwin/actuation.py::Sequencer.set_operating_state",
+    "custom_components/thermotwin/actuator_registry.py::ActuatorRegistry.claim",
+    "custom_components/thermotwin/__init__.py::async_setup_entry"
+  ],
+  "ARC-05": [
+    "custom_components/thermotwin/actuation.py::Sequencer.report_external_change"
+  ],
+  "ARC-06": [
+    "custom_components/thermotwin/compute/client.py::execute",
+    "custom_components/thermotwin/compute/operations.py::execute"
+  ],
+  "CFG-01": [
+    "custom_components/thermotwin/configuration.py::Configuration.from_dict",
+    "custom_components/thermotwin/observe_live.py::LiveObserver._renamed"
+  ],
+  "CFG-02": [
+    "custom_components/thermotwin/profiles.py::ValveGroup",
+    "custom_components/thermotwin/configuration.py::CircuitSettings"
+  ],
+  "CFG-03": [
+    "custom_components/thermotwin/profiles.py::Sensor",
+    "custom_components/thermotwin/profiles.py::Circuit"
+  ],
+  "CFG-04": [
+    "custom_components/thermotwin/profiles.py::Parameter"
+  ],
+  "CFG-05": [
+    "custom_components/thermotwin/profiles.py::Zone",
+    "custom_components/thermotwin/configuration.py::ZoneSettings"
+  ],
+  "COM-01": [
+    "custom_components/thermotwin/configuration.py::ProgramPoint",
+    "custom_components/thermotwin/configuration.py::Configuration.validate",
+    "custom_components/thermotwin/targets.py::Band"
+  ],
+  "COM-02": [
+    "custom_components/thermotwin/planner_objective.py::comfort_score"
+  ],
+  "COM-03": [
+    "custom_components/thermotwin/planner_objective.py::upper_violations",
+    "custom_components/thermotwin/planner_objective.py::unresolved_afterheat"
+  ],
+  "COM-04": [
+    "custom_components/thermotwin/targets.py::TargetResolver.resolve",
+    "custom_components/thermotwin/targets.py::prepare_overrides"
+  ],
+  "COM-05": [
+    "custom_components/thermotwin/planner_objective.py::storage"
+  ],
+  "COM-06": [
+    "custom_components/thermotwin/targets.py::TargetResolver.resolve",
+    "custom_components/thermotwin/targets.py::prepare_overrides"
+  ],
+  "DAT-01": [
+    "custom_components/thermotwin/observe_store.py::ObserveStore.append_events",
+    "custom_components/thermotwin/observe_store.py::ObserveStore.record_block"
+  ],
+  "DAT-02": [
+    "custom_components/thermotwin/observe_quality.py::build_quality_report"
+  ],
+  "DAT-03": [
+    "custom_components/thermotwin/observe_quality.py::build_quality_report"
+  ],
+  "DAT-04": [
+    "custom_components/thermotwin/observe_quality.py::fuse_temperatures"
+  ],
+  "DEF-01": [
+    "custom_components/thermotwin/model_identification.py::resolve_priors"
+  ],
+  "DEF-02": [
+    "custom_components/thermotwin/actuation_profiles.py::ValveProfile"
+  ],
+  "DEF-03": [
+    "custom_components/thermotwin/actuation_profiles.py::ValveProfile"
+  ],
+  "DEF-04": [
+    "custom_components/thermotwin/energy.py::modeled_input"
+  ],
+  "DEF-05": [
+    "custom_components/thermotwin/configuration.py::Configuration.validate"
+  ],
+  "DEF-06": [
+    "custom_components/thermotwin/planner_service.py::PlanningService.change"
+  ],
+  "ENE-01": [
+    "custom_components/thermotwin/energy.py::energy_report"
+  ],
+  "ENE-02": [
+    "custom_components/thermotwin/observe_meter.py::MeterJournal"
+  ],
+  "ENE-03": [
+    "custom_components/thermotwin/energy.py::energy_report"
+  ],
+  "ENE-04": [
+    "scripts/pilot_report.py::evaluate_site",
+    "custom_components/thermotwin/thermal_water.py::ThermalControls",
+    "custom_components/thermotwin/energy.py::energy_report",
+    "custom_components/thermotwin/energy.py::_installation"
+  ],
+  "ENE-05": [
+    "custom_components/thermotwin/thermal_model.py::EnergyCalibration",
+    "custom_components/thermotwin/energy.py::floor_input_proxy"
+  ],
+  "ENE-06": [
+    "custom_components/thermotwin/energy.py::energy_report"
+  ],
+  "ENE-07": [
+    "scripts/pilot_report.py::evaluate_site"
+  ],
+  "ENE-08": [
+    "custom_components/thermotwin/energy.py::energy_report"
+  ],
+  "EST-01": [
+    "custom_components/thermotwin/model_observer.py::ThermalObserver.update"
+  ],
+  "EST-02": [
+    "custom_components/thermotwin/model_observer.py::ThermalObserver.update"
+  ],
+  "EST-03": [
+    "custom_components/thermotwin/model_observer.py::ThermalObserver.update"
+  ],
+  "EST-04": [
+    "custom_components/thermotwin/model_archive.py::ModelForecast",
+    "custom_components/thermotwin/room_forecast.py::tick",
+    "custom_components/thermotwin/room_profile.py::validate_v2",
+    "custom_components/thermotwin/room_forecast.py::validate_profile",
+    "custom_components/thermotwin/room_forecast.py::_evaluate",
+    "custom_components/thermotwin/room_forecast.py::report",
+    "custom_components/thermotwin/observe_store.py::ObserveStore.initialize_room_forecasts",
+    "custom_components/thermotwin/observe_store.py::ObserveStore.save_room_forecast_tick",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderZone",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderHistory",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderLegacy"
+  ],
+  "EST-05": [
+    "custom_components/thermotwin/model_archive.py::calibrate_bands"
+  ],
+  "EST-06": [
+    "custom_components/thermotwin/model_archive.py::forecast_metrics"
+  ],
+  "EST-07": [
+    "custom_components/thermotwin/planner_objective.py::outlook",
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.planningView"
+  ],
+  "HIS-01": [
+    "custom_components/thermotwin/observe_store.py::ObserveStore.record_inventory",
+    "scripts/history_import.py::import_history"
+  ],
+  "HIS-02": [
+    "custom_components/thermotwin/observe_store.py::ObserveStore.record_inventory",
+    "scripts/history_import.py::import_history"
+  ],
+  "HIS-03": [
+    "custom_components/thermotwin/observe_quality.py::build_quality_report"
+  ],
+  "HIS-04": [
+    "custom_components/thermotwin/observe_store.py::ObserveStore.append_events",
+    "custom_components/thermotwin/observe_store.py::ObserveStore.record_block"
+  ],
+  "HIS-05": [
+    "custom_components/thermotwin/observe_store.py::ObserveStore.raw_event"
+  ],
+  "HIS-06": [
+    "custom_components/thermotwin/observe_store.py::ObserveStore.report_inputs"
+  ],
+  "HIS-07": [
+    "custom_components/thermotwin/observe_forecast.py::ForecastArchive.as_of"
+  ],
+  "HIS-08": [
+    "scripts/observe_report.py::export_report"
+  ],
+  "HYD-01": [
+    "custom_components/thermotwin/actuation.py::Sequencer._prepare",
+    "custom_components/thermotwin/actuation_profiles.py::ActuationProfile",
+    "custom_components/thermotwin/actuation.py::Sequencer._verified_passive_flow",
+    "custom_components/thermotwin/actuation.py::Sequencer._measured_flow",
+    "custom_components/thermotwin/actuation.py::Sequencer._enough_flow",
+    "custom_components/thermotwin/actuation.py::Sequencer.report_flow_measurement",
+    "custom_components/thermotwin/actuation_profiles.py::FlowMeasurement.lower_bound",
+    "custom_components/thermotwin/local_control.py::LocalControl.instrument",
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.controllerSignals"
+  ],
+  "HYD-02": [
+    "custom_components/thermotwin/actuation.py::Sequencer.submit_plan",
+    "custom_components/thermotwin/actuation.py::Sequencer._tick_running"
+  ],
+  "HYD-03": [
+    "custom_components/thermotwin/planner_physics.py::simulate",
+    "custom_components/thermotwin/thermal_water.py::allocate_flows"
+  ],
+  "HYD-04": [
+    "custom_components/thermotwin/actuation.py::Sequencer._tick_running",
+    "custom_components/thermotwin/actuation.py::Sequencer._period_measurements",
+    "custom_components/thermotwin/actuation.py::Sequencer.snapshot"
+  ],
+  "HYD-05": [
+    "custom_components/thermotwin/actuation.py::Sequencer._prepare",
+    "custom_components/thermotwin/actuation_profiles.py::ActuationProfile"
+  ],
+  "HYD-06": [
+    "custom_components/thermotwin/actuation.py::Sequencer.submit_plan",
+    "custom_components/thermotwin/actuation.py::Sequencer._tick_running"
+  ],
+  "IDN-01": [
+    "custom_components/thermotwin/model_identification.py::fit_group_effects"
+  ],
+  "IDN-02": [
+    "custom_components/thermotwin/model_identification.py::compare_model_structure"
+  ],
+  "IDN-03": [
+    "custom_components/thermotwin/model_identification.py::resolve_priors"
+  ],
+  "IDN-04": [
+    "custom_components/thermotwin/model_observer.py::ThermalObserver._diagnose"
+  ],
+  "IDN-05": [
+    "custom_components/thermotwin/model_identification.py::thermal_operating_range",
+    "custom_components/thermotwin/model_identification.py::operating_support",
+    "custom_components/thermotwin/model_identification.py::screen_thermal_scenarios",
+    "custom_components/thermotwin/model_identification.py::synthetic_identification_report"
+  ],
+  "LRN-01": [
+    "custom_components/thermotwin/learning_evaluation.py::fit_candidate",
+    "custom_components/thermotwin/learning_evaluation_fit.py::fit_parameters"
+  ],
+  "LRN-02": [
+    "custom_components/thermotwin/learning_evaluation.py::fit_candidate",
+    "custom_components/thermotwin/learning_evaluation_fit.py::fit_parameters",
+    "custom_components/thermotwin/learning_evaluation_fit.py::_starting_points",
+    "custom_components/thermotwin/learning_evaluation_fit.py::_bounded_optimize"
+  ],
+  "LRN-03": [
+    "custom_components/thermotwin/learning_registry.py::LearningRegistry.reserve_fit"
+  ],
+  "LRN-04": [
+    "custom_components/thermotwin/learning_evaluation_replay.py::assessment_windows",
+    "custom_components/thermotwin/learning_evaluation.py::evaluate_candidate"
+  ],
+  "LRN-05": [
+    "custom_components/thermotwin/learning_evaluation_replay.py::assessment_windows",
+    "custom_components/thermotwin/learning_evaluation.py::evaluate_candidate"
+  ],
+  "LRN-06": [
+    "custom_components/thermotwin/learning_registry.py::LearningRegistry.promote"
+  ],
+  "LRN-07": [
+    "custom_components/thermotwin/learning_registry_evidence.py::drift_failures",
+    "custom_components/thermotwin/learning_registry.py::LearningRegistry.rollback"
+  ],
+  "LRN-08": [
+    "custom_components/thermotwin/learning_data.py::LearningManifest"
+  ],
+  "MAT-01": [
+    "custom_components/thermotwin/thermal_air.py::RoomLink",
+    "custom_components/thermotwin/thermal_air.py::resolve_network"
+  ],
+  "MAT-02": [
+    "custom_components/thermotwin/thermal_solver.py::LinearBalance"
+  ],
+  "MAT-03": [
+    "custom_components/thermotwin/thermal_air.py::AirNetwork"
+  ],
+  "MAT-04": [
+    "custom_components/thermotwin/thermal_air.py::RoomVolume.from_geometry"
+  ],
+  "MAT-05": [
+    "custom_components/thermotwin/thermal_air.py::RoomLink",
+    "custom_components/thermotwin/thermal_air.py::resolve_network"
+  ],
+  "MAT-06": [
+    "custom_components/thermotwin/thermal_air.py::reachable"
+  ],
+  "MOD-01": [
+    "custom_components/thermotwin/thermal_model.py::ThermalState",
+    "custom_components/thermotwin/thermal_model.py::FloorThermal",
+    "custom_components/thermotwin/room_thermal.py::slab_balance",
+    "custom_components/thermotwin/room_thermal.py::storage_features",
+    "custom_components/thermotwin/room_thermal.py::thermal_features"
+  ],
+  "MOD-02": [
+    "custom_components/thermotwin/thermal_air.py::RoomLink",
+    "custom_components/thermotwin/thermal_air.py::resolve_network",
+    "custom_components/thermotwin/thermal_model.py::ThermalModel._network"
+  ],
+  "MOD-03": [
+    "custom_components/thermotwin/thermal_model.py::ThermalBoundary"
+  ],
+  "MOD-04": [
+    "custom_components/thermotwin/thermal_model.py::ThermalState",
+    "custom_components/thermotwin/thermal_model.py::FloorThermal",
+    "custom_components/thermotwin/thermal_model.py::default_model",
+    "custom_components/thermotwin/thermal_model.py::ThermalModel._water_load"
+  ],
+  "MOD-05": [
+    "custom_components/thermotwin/thermal_model.py::SolarGain"
+  ],
+  "MPC-01": [
+    "custom_components/thermotwin/planner_types.py::PlannerInput",
+    "custom_components/thermotwin/planner.py::plan_heat"
+  ],
+  "MPC-02": [
+    "custom_components/thermotwin/planner_service.py::PlanningService.schedule"
+  ],
+  "MPC-03": [
+    "custom_components/thermotwin/planner_objective.py::evaluate",
+    "custom_components/thermotwin/planner_objective.py::comfort_score"
+  ],
+  "MPC-04": [
+    "custom_components/thermotwin/planner_objective.py::evaluate",
+    "custom_components/thermotwin/planner_objective.py::comfort_score"
+  ],
+  "MPC-05": [
+    "custom_components/thermotwin/planner_objective.py::comfort_score"
+  ],
+  "MPC-06": [
+    "custom_components/thermotwin/planner_objective.py::storage"
+  ],
+  "MPC-07": [
+    "custom_components/thermotwin/planner_objective.py::upper_violations",
+    "custom_components/thermotwin/planner_objective.py::unresolved_afterheat"
+  ],
+  "MPC-08": [
+    "custom_components/thermotwin/planner_types.py::PlannerInput",
+    "custom_components/thermotwin/planner.py::plan_heat"
+  ],
+  "NFR-01": [
+    "scripts/benchmark_compute.py::benchmark"
+  ],
+  "NFR-02": [
+    "custom_components/thermotwin/project_data.py::project_job",
+    "custom_components/thermotwin/compute/process.py::run_worker",
+    "custom_components/thermotwin/runtime.py::SimulationRuntime._priority_trip",
+    "custom_components/thermotwin/actuation_adapter.py::VirtualActuatorAdapter.request",
+    "custom_components/thermotwin/learning_evaluation.py::fit_candidate",
+    "scripts/history_import.py::import_history"
+  ],
+  "NFR-03": [
+    "custom_components/thermotwin/project_data.py::Retention",
+    "custom_components/thermotwin/project_maintenance.py::maintain"
+  ],
+  "NFR-04": [
+    "custom_components/thermotwin/diagnostics.py::async_get_config_entry_diagnostics",
+    "custom_components/thermotwin/project_data.py::ProjectData.delete",
+    "custom_components/thermotwin/project_maintenance.py::diagnostics",
+    "custom_components/thermotwin/__init__.py::async_remove_entry",
+    "custom_components/thermotwin/anticipation_runtime.py::PlanningAssistance.event",
+    "custom_components/thermotwin/planning_state.py::PlanningState.ingest"
+  ],
+  "NFR-05": [
+    "custom_components/thermotwin/project_backup.py::backup",
+    "custom_components/thermotwin/project_backup.py::restore",
+    "custom_components/thermotwin/runtime.py::SimulationCheckpoint.async_remove",
+    "custom_components/thermotwin/__init__.py::async_remove_entry",
+    "custom_components/thermotwin/project_backup.py::_validate_observe_data",
+    "custom_components/thermotwin/project_data.py::ProjectData.require_observe_candidate",
+    "custom_components/thermotwin/project_data.py::ProjectData.acquire"
+  ],
+  "NFR-06": [
+    "scripts/release_bundle.py::bundle"
+  ],
+  "NFR-07": [
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.t"
+  ],
+  "NFR-08": [],
+  "OCC-01": [],
+  "OCC-02": [],
+  "OPT-01": [
+    "custom_components/thermotwin/planner.py::plan_heat"
+  ],
+  "OPT-02": [
+    "custom_components/thermotwin/planner.py::plan_heat"
+  ],
+  "OPT-03": [
+    "custom_components/thermotwin/planner_physics.py::replay",
+    "custom_components/thermotwin/planner_physics.py::simulate"
+  ],
+  "OPT-04": [],
+  "OPT-05": [
+    "custom_components/thermotwin/planner.py::plan_heat"
+  ],
+  "OPT-06": [
+    "custom_components/thermotwin/planner.py::plan_heat"
+  ],
+  "OPT-07": [
+    "custom_components/thermotwin/compute/process.py::run_worker",
+    "custom_components/thermotwin/actuation.py::Sequencer.step"
+  ],
+  "OVR-01": [
+    "custom_components/thermotwin/configuration.py::Override",
+    "custom_components/thermotwin/configuration.py::OverrideTarget"
+  ],
+  "OVR-02": [
+    "custom_components/thermotwin/targets.py::TargetResolver.resolve",
+    "custom_components/thermotwin/targets.py::prepare_overrides"
+  ],
+  "OVR-03": [
+    "custom_components/thermotwin/targets.py::TargetResolver.resolve",
+    "custom_components/thermotwin/targets.py::prepare_overrides"
+  ],
+  "OVR-04": [
+    "custom_components/thermotwin/targets.py::TargetResolver.resolve",
+    "custom_components/thermotwin/targets.py::prepare_overrides"
+  ],
+  "PAR-01": [
+    "custom_components/thermotwin/planning_configuration.py::import_configuration"
+  ],
+  "PHY-01": [
+    "custom_components/thermotwin/thermal_model.py::ThermalModel.advance"
+  ],
+  "PHY-02": [
+    "custom_components/thermotwin/thermal_solver.py::LinearBalance"
+  ],
+  "PHY-03": [
+    "custom_components/thermotwin/thermal_model.py::ThermalModel.advance",
+    "custom_components/thermotwin/thermal_model.py::ThermalModel.observation"
+  ],
+  "PHY-04": [
+    "custom_components/thermotwin/thermal_model.py::EnergyCalibration",
+    "custom_components/thermotwin/energy.py::floor_input_proxy"
+  ],
+  "PMP-01": [
+    "custom_components/thermotwin/actuation_profiles.py::ActuationProfile",
+    "custom_components/thermotwin/actuation.py::Sequencer._roll_period"
+  ],
+  "PMP-02": [
+    "custom_components/thermotwin/actuation.py::Sequencer._prepare",
+    "custom_components/thermotwin/actuation_profiles.py::ActuationProfile",
+    "custom_components/thermotwin/actuation.py::Sequencer._verified_passive_flow",
+    "custom_components/thermotwin/actuation.py::Sequencer._measured_flow",
+    "custom_components/thermotwin/actuation.py::Sequencer._tick_running"
+  ],
+  "PMP-03": [
+    "custom_components/thermotwin/planner.py::plan_heat",
+    "custom_components/thermotwin/actuation.py::Sequencer._prepare"
+  ],
+  "PMP-04": [
+    "custom_components/thermotwin/actuation_profiles.py::ValveProfile"
+  ],
+  "PMP-05": [
+    "custom_components/thermotwin/planner.py::plan_heat",
+    "custom_components/thermotwin/actuation.py::Sequencer._prepare"
+  ],
+  "PMP-06": [
+    "custom_components/thermotwin/actuation_profiles.py::ActuationProfile",
+    "custom_components/thermotwin/actuation.py::Sequencer._roll_period"
+  ],
+  "PWM-01": [
+    "custom_components/thermotwin/actuation_profiles.py::ActuationProfile",
+    "custom_components/thermotwin/actuation.py::Sequencer._roll_period"
+  ],
+  "PWM-02": [
+    "custom_components/thermotwin/planner.py::plan_heat",
+    "custom_components/thermotwin/actuation.py::Sequencer._prepare"
+  ],
+  "PWM-03": [
+    "custom_components/thermotwin/actuation.py::Sequencer.step",
+    "custom_components/thermotwin/thermal_water.py::HeatingCircuit",
+    "custom_components/thermotwin/actuation.py::Sequencer.flows",
+    "custom_components/thermotwin/planner_physics.py::simulate",
+    "custom_components/thermotwin/actuation.py::Sequencer._stop"
+  ],
+  "PWM-04": [
+    "custom_components/thermotwin/planner.py::plan_heat",
+    "custom_components/thermotwin/actuation.py::Sequencer._prepare"
+  ],
+  "PWM-05": [
+    "custom_components/thermotwin/actuation.py::Sequencer._continue_at_boundary"
+  ],
+  "PWM-06": [
+    "custom_components/thermotwin/actuation.py::Sequencer._requested"
+  ],
+  "REQ-ACT-0101": [
+    "custom_components/thermotwin/actuation_profiles.py::ActuationProfile.blocked_reason",
+    "custom_components/thermotwin/actuation.py::Sequencer._roll_period"
+  ],
+  "REQ-ACT-0102": [
+    "custom_components/thermotwin/actuation.py::Sequencer._report_period",
+    "custom_components/thermotwin/actuation.py::Sequencer.snapshot"
+  ],
+  "REQ-COM-0102": [
+    "custom_components/thermotwin/configuration.py::Configuration.from_dict",
+    "custom_components/thermotwin/configuration.py::_absolute_band"
+  ],
+  "REQ-COM-0103": [
+    "custom_components/thermotwin/fallback.py::RoomFallback.evaluate",
+    "custom_components/thermotwin/planner_ventilation.py::ventilation_inputs"
+  ],
+  "REQ-COM-0104": [
+    "custom_components/thermotwin/planner_ventilation.py::ventilation_inputs",
+    "custom_components/thermotwin/planner_timeline.py::Timeline._without_openings"
+  ],
+  "REQ-COM-0107": [
+    "custom_components/thermotwin/fallback_windows.py::WindowState.restore",
+    "custom_components/thermotwin/fallback_windows.py::WindowState.has_unknown_contact"
+  ],
+  "REQ-COM-0108": [
+    "custom_components/thermotwin/fallback_windows.py::WindowState.advance",
+    "custom_components/thermotwin/fallback_windows.py::_Contact.advance"
+  ],
+  "REQ-DAT-0001": [
+    "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_probe",
+    "custom_components/thermotwin/observe_live.py::LiveObserver._check_recorder_storage"
+  ],
+  "REQ-DAT-0002": [
+    "custom_components/thermotwin/observe_live.py::LiveObserver._sample",
+    "custom_components/thermotwin/observe_live_buffer.py::LiveBuffer.append"
+  ],
+  "REQ-DAT-0003": [
+    "custom_components/thermotwin/room_forecast.py::tick",
+    "custom_components/thermotwin/recorder_merge.py::merge"
+  ],
+  "REQ-OPS-0001": [
+    "custom_components/thermotwin/panel.py::HeatingPanel.async_register"
+  ],
+  "REQ-OPS-0100": [
+    "custom_components/thermotwin/planning_api.py::PlanningView.handle",
+    "custom_components/thermotwin/compute/protocol.py::request_header"
+  ],
+  "REQ-OPS-0101": [
+    "custom_components/thermotwin/compute/server.py::ComputeHandler.do_GET",
+    "custom_components/thermotwin/compute/server.py::ComputeHandler.do_POST",
+    "custom_components/thermotwin/planner_service.py::PlanningService.import_events"
+  ],
+  "REQ-OPS-0102": [
+    "custom_components/thermotwin/planning_api.py::PlanningView.handle",
+    "custom_components/thermotwin/compute/server.py::ComputeHandler.do_POST"
+  ],
+  "REQ-OPS-0103": [
+    "custom_components/thermotwin/planning_api.py::training_job",
+    "custom_components/thermotwin/compute/server.py::ComputeServer.run_job",
+    "custom_components/thermotwin/learning_registry.py::LearningRegistry.promote"
+  ],
+  "REQ-OPS-0104": [
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.overrides",
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.overrideCard"
+  ],
+  "REQ-OPS-0105": [
+    "custom_components/thermotwin/simulation.py::Simulation.model_action",
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.modelView"
+  ],
+  "REQ-OPS-0106": [
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.learningView",
+    "custom_components/thermotwin/planning_api.py::training_job"
+  ],
+  "REQ-OPS-0107": [
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.controllerProfile",
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.controllerSafetyProfile"
+  ],
+  "REQ-PLN-0001": [
+    "custom_components/thermotwin/room_forecast.py::tick",
+    "custom_components/thermotwin/observe_store.py::ObserveStore.save_room_forecast_tick"
+  ],
+  "REQ-PLN-0002": [
+    "custom_components/thermotwin/room_ventilation.py::predict_ventilation"
+  ],
+  "REQ-PLN-0003": [
+    "custom_components/thermotwin/room_forecast.py::tick",
+    "custom_components/thermotwin/observe_store.py::ObserveStore.save_room_forecast_tick"
+  ],
+  "REQ-PLN-0004": [
+    "custom_components/thermotwin/room_ventilation.py::predict_ventilation"
+  ],
+  "REQ-SAFE-0001": [
+    "custom_components/thermotwin/panel.py::handle_message",
+    "custom_components/thermotwin/__init__.py::async_setup_entry"
+  ],
+  "REQ-SAFE-0100": [
+    "custom_components/thermotwin/actuation.py::Sequencer._stop",
+    "custom_components/thermotwin/safety_module.py::assess_safety"
+  ],
+  "REQ-SAFE-0101": [
+    "custom_components/thermotwin/actuation.py::Sequencer.set_fault",
+    "custom_components/thermotwin/local_control.py::LocalControl.evaluate"
+  ],
+  "REQ-SAFE-0102": [
+    "custom_components/thermotwin/actuation.py::Sequencer._change_state",
+    "custom_components/thermotwin/actuation.py::Sequencer.snapshot",
+    "custom_components/thermotwin/actuation.py::Sequencer.set_fault",
+    "custom_components/thermotwin/actuation.py::Sequencer._start",
+    "custom_components/thermotwin/actuation.py::Sequencer._record_reconcile"
+  ],
+  "REQ-SAFE-0103": [
+    "custom_components/thermotwin/actuation.py::Sequencer.operating_state",
+    "custom_components/thermotwin/actuation.py::Sequencer.set_operating_state"
+  ],
+  "REQ-SYS-0101": [
+    "custom_components/thermotwin/profiles.py::Profile.to_dict",
+    "custom_components/thermotwin/profiles.py::Profile.from_dict"
+  ],
+  "REQ-SYS-0102": [
+    "custom_components/thermotwin/actuation_adapter.py::VirtualActuatorAdapter.claim",
+    "custom_components/thermotwin/actuation.py::Sequencer.submit_plan"
+  ],
+  "REQ-SYS-0103": [
+    "custom_components/thermotwin/actuation.py::Sequencer.submit_plan",
+    "custom_components/thermotwin/actuation.py::_Plan.parse"
+  ],
+  "REQ-SYS-0105": [
+    "custom_components/thermotwin/configuration.py::Configuration.validate",
+    "custom_components/thermotwin/profiles.py::Profile.validate"
+  ],
+  "REQ-SYS-0106": [
+    "custom_components/thermotwin/configuration.py::Configuration.from_dict",
+    "custom_components/thermotwin/profiles.py::Profile.validate"
+  ],
+  "REQ-SYS-0107": [
+    "custom_components/thermotwin/profiles.py::Profile.from_dict",
+    "custom_components/thermotwin/profiles.py::Profile.validate"
+  ],
+  "RUN-01": [
+    "custom_components/thermotwin/actuation.py::Sequencer.reconcile",
+    "custom_components/thermotwin/actuation.py::Sequencer.restore",
+    "custom_components/thermotwin/actuation.py::Sequencer._choose"
+  ],
+  "RUN-02": [
+    "custom_components/thermotwin/actuation.py::Sequencer._plan_deadline"
+  ],
+  "RUN-03": [
+    "custom_components/thermotwin/fallback.py::RoomFallback.evaluate"
+  ],
+  "RUN-04": [
+    "custom_components/thermotwin/fallback.py::RoomFallback.evaluate"
+  ],
+  "RUN-05": [
+    "custom_components/thermotwin/model_observer.py::ThermalObserver._eligible_weather"
+  ],
+  "RUN-06": [
+    "custom_components/thermotwin/actuation.py::Sequencer.snapshot"
+  ],
+  "SAFE-01": [
+    "custom_components/thermotwin/safety_module.py::validate_safety_profile",
+    "custom_components/thermotwin/safety_module.py::assess_safety"
+  ],
+  "SAFE-02": [
+    "custom_components/thermotwin/safety_module.py::assess_safety",
+    "custom_components/thermotwin/local_control.py::LocalControl.evaluate"
+  ],
+  "SAFE-03": [
+    "custom_components/thermotwin/safety_module.py::assess_safety",
+    "custom_components/thermotwin/local_control.py::LocalControl.evaluate"
+  ],
+  "SAFE-04": [
+    "custom_components/thermotwin/safety_module.py::assess_safety",
+    "custom_components/thermotwin/local_control.py::LocalControl.evaluate"
+  ],
+  "SAFE-05": [
+    "custom_components/thermotwin/safety_module.py::assess_safety",
+    "custom_components/thermotwin/local_control.py::LocalControl.evaluate"
+  ],
+  "SAFE-06": [
+    "custom_components/thermotwin/actuation.py::Sequencer._warn_frost"
+  ],
+  "SAFE-07": [
+    "custom_components/thermotwin/actuation.py::Sequencer._stop",
+    "custom_components/thermotwin/actuation.py::Sequencer.confirmed_off",
+    "custom_components/thermotwin/actuation.py::Sequencer.request_standstill",
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.updateController"
+  ],
+  "SAFE-08": [
+    "custom_components/thermotwin/local_control.py::LocalControl.probe_watchdog",
+    "custom_components/thermotwin/actuation.py::Sequencer.simulate_controller_outage",
+    "custom_components/thermotwin/actuation_adapter.py::VirtualActuatorAdapter.watchdog_cut"
+  ],
+  "SCH-01": [
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.programs",
+    "custom_components/thermotwin/configuration.py::Program"
+  ],
+  "SCH-02": [
+    "custom_components/thermotwin/configuration.py::ProgramPoint",
+    "custom_components/thermotwin/configuration.py::Configuration.validate",
+    "custom_components/thermotwin/targets.py::Band"
+  ],
+  "SCH-03": [
+    "custom_components/thermotwin/configuration.py::ProgramPoint",
+    "custom_components/thermotwin/configuration.py::Configuration.validate",
+    "custom_components/thermotwin/targets.py::Band"
+  ],
+  "SCH-04": [
+    "custom_components/thermotwin/targets.py::TargetResolver.base",
+    "custom_components/thermotwin/targets.py::TargetResolver.changes"
+  ],
+  "SCH-05": [
+    "custom_components/thermotwin/planner_objective.py::comfort_score"
+  ],
+  "SCH-06": [
+    "custom_components/thermotwin/runtime.py::SimulationRuntime.async_configure"
+  ],
+  "SCH-07": [
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.week"
+  ],
+  "SET-01": [
+    "custom_components/thermotwin/config_flow.py::SimulationConfigFlow.async_step_user",
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.topology"
+  ],
+  "SET-02": [
+    "custom_components/thermotwin/profiles.py::synthetic_profile"
+  ],
+  "SET-03": [
+    "custom_components/thermotwin/observe_live.py::LiveObserver.async_start",
+    "custom_components/thermotwin/model_observer_replay.py::replay_observer"
+  ],
+  "SET-04": [
+    "custom_components/thermotwin/actuation.py::Sequencer.qualify"
+  ],
+  "SET-05": [
+    "custom_components/thermotwin/model_trial.py::LearningTrial.start",
+    "custom_components/thermotwin/model_trial.py::LearningTrial.check"
+  ],
+  "SET-06": [
+    "custom_components/thermotwin/model_trial.py::LearningTrial.start",
+    "custom_components/thermotwin/model_trial.py::LearningTrial.check"
+  ],
+  "SET-07": [
+    "scripts/pilot_report.py::handover_checks",
+    "scripts/pilot_report.py::evaluate_site",
+    "custom_components/thermotwin/virtual_handover.py::prepare_handover",
+    "custom_components/thermotwin/virtual_handover.py::verify_bindings",
+    "custom_components/thermotwin/virtual_handover.py::outage_trial",
+    "custom_components/thermotwin/simulation.py::Simulation.control_action"
+  ],
+  "SYS-01": [
+    "custom_components/thermotwin/profiles.py::Profile",
+    "custom_components/thermotwin/profiles.py::Pump"
+  ],
+  "SYS-02": [
+    "custom_components/thermotwin/profiles.py::Profile",
+    "custom_components/thermotwin/profiles.py::Pump"
+  ],
+  "SYS-03": [
+    "custom_components/thermotwin/profiles.py::Profile",
+    "custom_components/thermotwin/profiles.py::Pump"
+  ],
+  "SYS-04": [
+    "custom_components/thermotwin/configuration.py::Configuration.validate"
+  ],
+  "SYS-05": [
+    "custom_components/thermotwin/profiles.py::PipeSegment",
+    "custom_components/thermotwin/profiles.py::Circuit"
+  ],
+  "SYS-06": [
+    "custom_components/thermotwin/fallback.py::RoomFallback.evaluate"
+  ],
+  "TIM-01": [
+    "custom_components/thermotwin/targets.py::TargetResolver.base",
+    "custom_components/thermotwin/targets.py::TargetResolver.changes"
+  ],
+  "TIM-02": [
+    "custom_components/thermotwin/targets.py::TargetResolver.base",
+    "custom_components/thermotwin/targets.py::TargetResolver.changes"
+  ],
+  "TIM-03": [
+    "custom_components/thermotwin/actuation.py::Sequencer.clock_jump",
+    "custom_components/thermotwin/actuation.py::Sequencer._roll_period"
+  ],
+  "UI-01": [
+    "custom_components/thermotwin/config_flow.py::SimulationConfigFlow.async_step_user",
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.topology"
+  ],
+  "UI-02": [
+    "custom_components/thermotwin/select.py::VirtualProgram",
+    "custom_components/thermotwin/select.py::VirtualPumpMode"
+  ],
+  "UI-03": [
+    "custom_components/thermotwin/configuration.py::Override",
+    "custom_components/thermotwin/configuration.py::OverrideTarget"
+  ],
+  "UI-04": [
+    "custom_components/thermotwin/planner_objective.py::outlook",
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.planningView"
+  ],
+  "UI-05": [
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderZone"
+  ],
+  "UI-06": [
+    "custom_components/thermotwin/runtime.py::SimulationRuntime.async_configure",
+    "custom_components/thermotwin/simulation.py::Simulation.record_change"
+  ],
+  "VNT-01": [
+    "custom_components/thermotwin/fallback_windows.py::WindowState.set_contact",
+    "custom_components/thermotwin/fallback_windows.py::WindowState.advance"
+  ],
+  "VNT-02": [
+    "custom_components/thermotwin/fallback.py::RoomFallback.evaluate"
+  ],
+  "VNT-03": [
+    "custom_components/thermotwin/fallback_windows.py::WindowState.set_contact",
+    "custom_components/thermotwin/fallback_windows.py::WindowState.advance"
+  ],
+  "VNT-04": [
+    "custom_components/thermotwin/fallback.py::RoomFallback.evaluate"
+  ],
+  "VNT-05": [
+    "custom_components/thermotwin/fallback.py::RoomFallback.evaluate"
+  ],
+  "VNT-06": [
+    "custom_components/thermotwin/fallback_reporting.py::RegimeHistory"
+  ],
+  "WAT-01": [
+    "custom_components/thermotwin/actuation.py::Sequencer.step",
+    "custom_components/thermotwin/thermal_water.py::HeatingCircuit"
+  ],
+  "WAT-02": [
+    "custom_components/thermotwin/thermal_water.py::HeatingCircuit",
+    "custom_components/thermotwin/thermal_water.py::allocate_flows"
+  ],
+  "WAT-03": [
+    "custom_components/thermotwin/thermal_water.py::HeatingCircuit",
+    "custom_components/thermotwin/thermal_water.py::allocate_flows"
+  ],
+  "WAT-04": [
+    "custom_components/thermotwin/thermal_water.py::PipeSensor",
+    "custom_components/thermotwin/thermal_water.py::pipe_step",
+    "custom_components/thermotwin/thermal_water.py::NaturalCirculation",
+    "custom_components/thermotwin/thermal_model.py::ThermalModel._network"
+  ],
+  "WAT-05": [
+    "custom_components/thermotwin/thermal_water.py::PipeSensor",
+    "custom_components/thermotwin/thermal_water.py::pipe_step"
+  ],
+  "WAT-06": [
+    "custom_components/thermotwin/thermal_model.py::ThermalDisturbances",
+    "custom_components/thermotwin/thermal_model.py::ThermalModel._network",
+    "custom_components/thermotwin/thermal_model.py::ThermalModel.advance"
+  ],
+  "REQ-PLN-0005": [
+    "custom_components/thermotwin/room_shadow.py::response_hours",
+    "custom_components/thermotwin/room_forecast.py::validate_profile",
+    "custom_components/thermotwin/room_profile.py::validate_v2",
+    "custom_components/thermotwin/room_profile.py::_shadow",
+    "custom_components/thermotwin/room_shadow.py::scenarios",
+    "custom_components/thermotwin/room_forecast.py::_evaluate",
+    "custom_components/thermotwin/room_forecast.py::report",
+    "custom_components/thermotwin/room_forecast.py::_shadow_at",
+    "custom_components/thermotwin/room_forecast.py::_continuous_since",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderZone",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadow",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::formats"
+  ],
+  "REQ-PLN-0006": [
+    "custom_components/thermotwin/room_profile.py::_schedule",
+    "custom_components/thermotwin/room_forecast.py::validate_profile",
+    "custom_components/thermotwin/room_profile.py::_shadow",
+    "custom_components/thermotwin/room_forecast.py::_evaluate",
+    "custom_components/thermotwin/room_forecast.py::report",
+    "custom_components/thermotwin/room_forecast.py::_issue",
+    "custom_components/thermotwin/room_forecast.py::_shadow_at",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderZone",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlan",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlanHour",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::formats",
+    "custom_components/thermotwin/room_heat_plan.py::hourly_baseline",
+    "custom_components/thermotwin/room_heat_plan.py::heat_plan",
+    "custom_components/thermotwin/room_heat_plan.py::_band",
+    "custom_components/thermotwin/room_heat_plan.py::_select",
+    "custom_components/thermotwin/room_heat_plan.py::_intervals",
+    "custom_components/thermotwin/room_heat_plan.py::_opening"
+  ],
+  "REQ-PLN-0007": [
+    "custom_components/thermotwin/room_profile.py::_shadow_joint",
+    "custom_components/thermotwin/room_forecast.py::validate_profile",
+    "custom_components/thermotwin/room_profile.py::validate_v2",
+    "custom_components/thermotwin/room_forecast.py::_evaluate",
+    "custom_components/thermotwin/room_forecast.py::report",
+    "custom_components/thermotwin/room_forecast.py::_issue",
+    "custom_components/thermotwin/room_forecast.py::_joint_ready",
+    "custom_components/thermotwin/room_forecast.py::_continuous_since",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowJoint",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlan",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::formats",
+    "custom_components/thermotwin/room_joint_plan.py::group_flows",
+    "custom_components/thermotwin/room_joint_plan.py::_pump",
+    "custom_components/thermotwin/room_joint_plan.py::joint_plan",
+    "custom_components/thermotwin/room_joint_plan.py::_fits",
+    "custom_components/thermotwin/room_joint_plan.py::_allocate",
+    "custom_components/thermotwin/room_joint_plan.py::_flow",
+    "custom_components/thermotwin/room_joint_plan.py::_zone",
+    "custom_components/thermotwin/room_joint_plan.py::_offer",
+    "custom_components/thermotwin/room_joint_plan.py::_summary",
+    "custom_components/thermotwin/room_joint_plan.py::_bundle"
+  ],
+  "REQ-PLN-0008": [
+    "custom_components/thermotwin/observe_forecast.py::hourly_weather",
+    "custom_components/thermotwin/observe_forecast.py::ForecastArchive._as_of",
+    "custom_components/thermotwin/observe_forecast.py::ForecastArchive._as_of_many",
+    "custom_components/thermotwin/observe_live.py::LiveObserver.async_room_forecast",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowJoint",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderRollingZone",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::formats",
+    "custom_components/thermotwin/room_profile.py::_shadow_joint",
+    "custom_components/thermotwin/room_forecast.py::report",
+    "custom_components/thermotwin/room_forecast.py::_evaluate",
+    "custom_components/thermotwin/room_forecast.py::_rolling_snapshot",
+    "custom_components/thermotwin/room_rolling.py::projection",
+    "custom_components/thermotwin/room_shadow.py::response_hours",
+    "custom_components/thermotwin/room_rolling.py::rolling_plan",
+    "custom_components/thermotwin/room_joint_plan.py::_zone",
+    "custom_components/thermotwin/room_thermal.py::slab_balance",
+    "custom_components/thermotwin/room_heat_plan.py::heat_plan",
+    "custom_components/thermotwin/room_joint_plan.py::joint_plan"
+  ],
+  "REQ-PLN-0009": [
+    "custom_components/thermotwin/room_profile.py::_shadow_joint",
+    "custom_components/thermotwin/room_profile.py::_shadow_stability",
+    "custom_components/thermotwin/room_forecast.py::report",
+    "custom_components/thermotwin/room_forecast.py::_rolling_snapshot",
+    "custom_components/thermotwin/room_stability.py::stable_plan",
+    "custom_components/thermotwin/observe_live.py::LiveObserver.async_room_forecast",
+    "custom_components/thermotwin/observe_live.py::LiveObserver.async_stop",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowJoint",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStability",
+    "custom_components/thermotwin/room_stability.py::_stroke",
+    "custom_components/thermotwin/room_stability.py::_observed",
+    "custom_components/thermotwin/room_stability.py::_inputs",
+    "custom_components/thermotwin/room_stability.py::_Schedule._required",
+    "custom_components/thermotwin/room_stability.py::_Schedule.reserve",
+    "custom_components/thermotwin/room_stability.py::_Schedule.build",
+    "custom_components/thermotwin/room_stability.py::_Schedule.interruptions",
+    "custom_components/thermotwin/room_stability.py::_Schedule._travel",
+    "custom_components/thermotwin/room_stability.py::_Schedule.summary",
+    "custom_components/thermotwin/room_stability.py::_slots",
+    "custom_components/thermotwin/room_stability.py::_acceptable",
+    "custom_components/thermotwin/room_stability.py::_valve_runs",
+    "custom_components/thermotwin/room_stability.py::_age"
+  ],
+  "REQ-PLN-0010": [
+    "custom_components/thermotwin/room_profile.py::_shadow_stability",
+    "custom_components/thermotwin/room_forecast.py::_ventilation_recovery",
+    "custom_components/thermotwin/room_forecast.py::_rolling_snapshot",
+    "custom_components/thermotwin/room_shadow.py::instantaneous_response",
+    "custom_components/thermotwin/room_recovery.py::_point_baseline",
+    "custom_components/thermotwin/room_recovery.py::recovery_target",
+    "custom_components/thermotwin/room_recovery.py::Recovery.gap",
+    "custom_components/thermotwin/room_recovery.py::Recovery.report",
+    "custom_components/thermotwin/room_stability.py::stable_plan",
+    "custom_components/thermotwin/room_stability.py::_Schedule._recover",
+    "custom_components/thermotwin/room_stability.py::_Schedule.mean_until",
+    "custom_components/thermotwin/room_stability.py::_acceptable",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityRecovery"
+  ],
+  "REQ-PLN-0011": [
+    "custom_components/thermotwin/room_reserve.py::reserves",
+    "custom_components/thermotwin/room_reserve.py::_storage_effect",
+    "custom_components/thermotwin/room_reserve.py::_advance",
+    "custom_components/thermotwin/room_reserve.py::advance",
+    "custom_components/thermotwin/room_reserve.py::no_lost_reserve",
+    "custom_components/thermotwin/room_reserve.py::_before",
+    "custom_components/thermotwin/room_reserve.py::summarize",
+    "custom_components/thermotwin/room_recovery.py::_point_baseline",
+    "custom_components/thermotwin/room_recovery.py::recovery_target",
+    "custom_components/thermotwin/room_profile.py::_shadow_stability",
+    "custom_components/thermotwin/room_stability.py::stable_plan",
+    "custom_components/thermotwin/room_stability.py::_acceptable",
+    "custom_components/thermotwin/room_stability.py::_Schedule.build",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityFloor"
+  ],
+  "REQ-PLN-0012": [
+    "custom_components/thermotwin/room_hour.py::stabilize",
+    "custom_components/thermotwin/room_hour.py::_score",
+    "custom_components/thermotwin/room_hour.py::_options",
+    "custom_components/thermotwin/room_profile.py::_shadow_stability",
+    "custom_components/thermotwin/room_stability.py::stable_plan",
+    "custom_components/thermotwin/room_stability.py::_acceptable",
+    "custom_components/thermotwin/room_stability.py::_Schedule.build",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityHour"
+  ],
+  "REQ-PLN-0013": [
+    "custom_components/thermotwin/room_reserve.py::manual_shift",
+    "custom_components/thermotwin/room_reserve.py::reserves",
+    "custom_components/thermotwin/room_reserve.py::advance",
+    "custom_components/thermotwin/room_reserve.py::_advance",
+    "custom_components/thermotwin/room_stability.py::stable_plan",
+    "custom_components/thermotwin/room_stability.py::_inputs",
+    "custom_components/thermotwin/room_profile.py::_shadow_stability",
+    "custom_components/thermotwin/room_recovery.py::recovery_target",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStability",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityFloor"
+  ]
+}

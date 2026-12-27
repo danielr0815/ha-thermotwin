@@ -1,0 +1,469 @@
+[
+  {
+    "id": "AT-01",
+    "requirements": [
+      "SYS-01",
+      "SYS-02",
+      "SYS-03",
+      "SYS-04",
+      "SYS-05",
+      "SYS-06",
+      "CFG-01",
+      "CFG-02",
+      "CFG-03",
+      "CFG-04",
+      "CFG-05"
+    ],
+    "setup": "Drei synthetische Anlagenkonfigurationen laden: Einzelkreise pro Raum, mehrere Kreise mit unterschiedlichen Rohrwegen und gekoppelte Komfortzone mit widersprüchlichen Programmen. Einen Raum ohne Temperatur und eine doppelte Aktorbindung ergänzen.",
+    "expected": "Alle zulässigen Topologien ohne Codeänderung lauffähig. Unabhängige Regelung ohne Temperatur und doppelte Aktorbindung werden blockiert. Zonenwiderspruch und unsichere Parameter sind sichtbar. Keine vorgetäuschte Kreistrennung."
+  },
+  {
+    "id": "AT-02",
+    "requirements": [
+      "DAT-01",
+      "DAT-02",
+      "DAT-03",
+      "DAT-04",
+      "HIS-01",
+      "HIS-02",
+      "HIS-03",
+      "HIS-04"
+    ],
+    "setup": "Historie mit Lücken, unverändertem Fensterkontakt, Einheitwechsel, Umbenennung und doppelten Samples zweimal importieren. Import mittendrin abbrechen.",
+    "expected": "Fortsetzung ohne Duplikate oder erfundene Werte. Rohdaten erhalten. Bericht zeigt Abdeckung und bestätigungsbedürftige Zuordnungen. Unveränderter verfügbarer Kontakt bleibt gültig."
+  },
+  {
+    "id": "AT-03",
+    "requirements": [
+      "HIS-05",
+      "HIS-06",
+      "HIS-07",
+      "HIS-08"
+    ],
+    "setup": "Eine bekannte Pumpensequenz über Fenstergrenzen resamplen. Davorliegenden Zustand mitliefern. Vergleich mit fehlender Flanke und fehlendem Wetterprognosearchiv.",
+    "expected": "Exakte Laufzeitanteile stimmen innerhalb Zeitstempelauflösung. Fehlende Flanke und Prognose werden markiert. Es entstehen keine erfundenen Schaltzeiten. Datenvertrag und Mappingexport sind vorhanden."
+  },
+  {
+    "id": "AT-04",
+    "requirements": [
+      "SCH-01",
+      "SCH-02",
+      "SCH-03",
+      "SCH-04",
+      "SCH-05",
+      "SCH-06",
+      "SCH-07"
+    ],
+    "setup": "Mehrere Programme mit insgesamt 10.000 Punkten anlegen. Negative Offsets und doppelte Zeitpunkte versuchen. Sonntag/Montag-Übergang und sofortigen Programmwechsel prüfen.",
+    "expected": "Kein fachlicher Punktverlust, klare Validierungsfehler. Nominalwerte und Offsets gelten stückweise konstant über die Woche. Wechsel verändert Ziele ohne Modellreset. Vorheizen orientiert sich am Nutzungsbeginn."
+  },
+  {
+    "id": "AT-05",
+    "requirements": [
+      "TIM-01",
+      "TIM-02",
+      "TIM-03"
+    ],
+    "setup": "In zwei repräsentativen IANA-Zeitzonen Programmpunkte in übersprungene und wiederholte Ortszeiten legen. Einen Systemuhrsprung von mehr als 30 s einspeisen.",
+    "expected": "Zeitbänder folgen der festgelegten Semantik. Pumpenperioden behalten ihre konfigurierte Dauer. Kein doppelter Ereignisimpuls. Uhrsprung verwirft zukünftige Aufträge und führt zu sicherer Neuplanung."
+  },
+  {
+    "id": "AT-06",
+    "requirements": [
+      "OVR-01",
+      "OVR-02",
+      "OVR-03",
+      "OVR-04",
+      "OCC-01",
+      "OCC-02"
+    ],
+    "setup": "Zwei gleichrangige Partys, höhere Ausnahme, Schlafplan ohne Präsenz, Neustart und abgelaufene Ausnahme kombinieren.",
+    "expected": "Revision/Priorität entscheiden eindeutig. Schlafplan bleibt trotz negativer Präsenz gültig. Nach Ende gilt aktueller Wochenplan. Neustart verlängert keine Ausnahme und ignoriert keine Anlagenverriegelung."
+  },
+  {
+    "id": "AT-07",
+    "requirements": [
+      "ACT-01",
+      "ACT-02",
+      "ACT-03",
+      "ACT-04",
+      "ACT-05",
+      "ACT-06",
+      "ACT-07"
+    ],
+    "setup": "Adapter mit verzögerten Antworten, falscher Polarität und wiederholten Befehlen testen. Beide Pumpenmodi sowie unqualifizierte 0/100-Endpunkte prüfen.",
+    "expected": "Nur binäre Ventilbefehle. EXTERNAL_DUTY erzeugt keine zweite PWM. INTERNAL_PWM ohne qualifizierte Endpunkte gesperrt. Alte Bestätigungen und Wiederholungen ändern keine neue Generation."
+  },
+  {
+    "id": "AT-08",
+    "requirements": [
+      "PWM-01",
+      "PWM-02",
+      "PWM-03",
+      "PWM-04",
+      "PWM-05",
+      "PWM-06"
+    ],
+    "setup": "Duties 0/1/40/100 Prozent, unterschiedliche Ventilverzögerungen, Gruppenwechsel und Mindestlaufzeiten über 200 Perioden simulieren.",
+    "expected": "Jede Periode hat die konfigurierte Dauer. Höchstens ein Normalimpuls je Periode. Früher Start nur im passenden Anlagenprofil. Keine unzulässigen Kurzimpulse. Requested und realisierte Laufzeit stimmen oder Abweichung ist begründet."
+  },
+  {
+    "id": "AT-09",
+    "requirements": [
+      "HYD-01",
+      "HYD-02",
+      "HYD-03",
+      "HYD-04",
+      "HYD-05",
+      "HYD-06"
+    ],
+    "setup": "Profil ohne Nullförderfreigabe: Ein Raum fordert Wärme, seine Kreisöffnung erfüllt Mindestdurchfluss nicht. Andere Räume sind nahe Maximum. Während Ventilöffnung neuen Plan senden.",
+    "expected": "Nur zulässige Kombination oder sichtbare Nichterfüllbarkeit. Kein unzulässiges Zusatzheizen, keine erfundene Ventilposition. Externe PWM wird vor Gruppenwechsel sicher gestoppt."
+  },
+  {
+    "id": "AT-10",
+    "requirements": [
+      "SAFE-01",
+      "SAFE-02",
+      "SAFE-03",
+      "SAFE-04",
+      "SAFE-05",
+      "SAFE-06",
+      "SAFE-07",
+      "SAFE-08"
+    ],
+    "setup": "Übertemperatur, fehlenden kritischen Sensor, nicht bestätigtes Pumpen-Aus, Frostschutzanforderung und vollständigen HA-Ausfall jeweils in einem aktiven Impuls des qualifizierten Testaufbaus auslösen.",
+    "expected": "Grenzen dominieren. Abschaltauftrag bei laufender Integration binnen zwei Sekunden. Bei HA-Ausfall wirkt die qualifizierte Hardwarestrategie innerhalb ihrer festgelegten Frist. Erforderlicher Durchflussweg bleibt bis zum Pumpenstillstand erhalten."
+  },
+  {
+    "id": "AT-11",
+    "requirements": [
+      "RUN-01",
+      "RUN-02",
+      "RUN-03",
+      "RUN-04",
+      "RUN-05",
+      "RUN-06"
+    ],
+    "setup": "Optimierer beenden, Integration neu starten, abgelaufenen Plan erneut senden, Wetter und einzelne Luftqualitätssensoren ausfallen lassen.",
+    "expected": "Kein alter Impuls wird fortgesetzt. Interner FALLBACK nur mit gültigen Voraussetzungen. Wetter-/Luftqualitätsausfall deaktiviert nicht pauschal die Heizung. Gründe und Wiederfreigaben sind nachvollziehbar."
+  },
+  {
+    "id": "AT-12",
+    "requirements": [
+      "ARC-01",
+      "ARC-02",
+      "ARC-03",
+      "ARC-04",
+      "ARC-05",
+      "ARC-06"
+    ],
+    "setup": "Zweiten Controller starten und fremde Aktoränderungen injizieren. In OBSERVE Schreibaktionen überwachen. Dienstzugriff ohne Authentifizierung versuchen.",
+    "expected": "Nur Integration schreibt, OBSERVE nie. Konflikt wird erkannt und gegebenenfalls verriegelt. Alte Steuerung bleibt deaktiviert. Unauthentifizierter Dienstzugriff abgewiesen. Lokaler Betrieb ohne Internet funktioniert."
+  },
+  {
+    "id": "AT-13",
+    "requirements": [
+      "MOD-01",
+      "MOD-02",
+      "MOD-03",
+      "MOD-04",
+      "MOD-05",
+      "PHY-01",
+      "PHY-02",
+      "PHY-03",
+      "PHY-04"
+    ],
+    "setup": "Synthetische Gebäude mit schneller und langsamer Masse, Boden, Nachbarzone und offenen Raumkopplungen simulieren. Alle äußeren Quellen abschalten.",
+    "expected": "Passives Modell bleibt stabil und erhält interne Energiebilanzen. Keine negativen Kapazitäten/Leitwerte. Einheiten- und Integratorschritttests bestehen. Unbekannte absolute Skalierung wird ausgewiesen."
+  },
+  {
+    "id": "AT-14",
+    "requirements": [
+      "WAT-01",
+      "WAT-02",
+      "WAT-03",
+      "WAT-04",
+      "WAT-05",
+      "WAT-06"
+    ],
+    "setup": "Verzögerte Ventile, unterschiedliche Kreiswiderstände, warme Rückläufe bei Pumpenstillstand und einen ungemeldeten Vorlaufsprung simulieren.",
+    "expected": "Keine Wärmeleistung allein aus warmem stillstehendem Rücklauf. Verteilte Wärme wird nicht doppelt gezählt. Sensorverzögerung und tatsächlicher Vorlauf sind berücksichtigt. Sollwert bleibt getrennt."
+  },
+  {
+    "id": "AT-15",
+    "requirements": [
+      "IDN-01",
+      "IDN-02",
+      "IDN-03",
+      "IDN-04",
+      "IDN-05"
+    ],
+    "setup": "Zwei stets gemeinsam geschaltete Kreise, fehlenden Wärmezähler und unbekannte Nachbarwärme fitten. Danach isolierten Sensoroffset verändern.",
+    "expected": "Unidentifizierbare Einzeleffekte werden nicht scheinpräzise ausgegeben. Komplexität bleibt begrenzt. Offsetänderung erzeugt Diagnose/Unsicherheit und keinen unbemerkten globalen Gebäudeneufit."
+  },
+  {
+    "id": "AT-16",
+    "requirements": [
+      "SET-01",
+      "SET-02",
+      "SET-03",
+      "SET-04",
+      "SET-05",
+      "SET-06",
+      "SET-07"
+    ],
+    "setup": "Setup ohne kritischen Standortparameter abschließen wollen. Passives Lernen, ausdrücklich aktivierten Versuch und Bewohnerabbruch durchspielen.",
+    "expected": "Betroffene aktive Funktion bleibt gesperrt. Passives Lernen schaltet nichts. Versuche bleiben innerhalb freigegebener Grenzen und sind abbrechbar. Übernahmeprüfung wird dokumentiert."
+  },
+  {
+    "id": "AT-17",
+    "requirements": [
+      "EST-01",
+      "EST-02",
+      "EST-03",
+      "EST-04",
+      "EST-05",
+      "EST-06",
+      "EST-07"
+    ],
+    "setup": "Historische Messwerte zeitlich abspielen. 6-Stunden-Prognosen ohne Zwischenkorrektur speichern. Messlücke und Fensteröffnung hinzufügen.",
+    "expected": "Zeitlich korrekte Prognosen mit wachsender Unsicherheit und allen verlangten Metriken. Boden wird nach Lüften nicht auf Lufttemperatur gesetzt. Kein Zukunftswert gelangt in Prognose oder Initialisierung."
+  },
+  {
+    "id": "AT-18",
+    "requirements": [
+      "LRN-01",
+      "LRN-02",
+      "LRN-03",
+      "LRN-04",
+      "LRN-05",
+      "LRN-06",
+      "LRN-07",
+      "LRN-08"
+    ],
+    "setup": "Schlechteren Kandidaten, überangepasstes Modell, Sommerdaten ohne Anregung und einen echten Strukturwechsel testen.",
+    "expected": "Kein ungeprüfter Kandidat wird aktiv. Referenzsatz und Baselines erkennen Verschlechterung. Sommerdaten löschen keine Heizwirkung. Versionen, Freigaben und Rollback sind reproduzierbar."
+  },
+  {
+    "id": "AT-19",
+    "requirements": [
+      "MPC-01",
+      "MPC-02",
+      "MPC-03",
+      "MPC-04",
+      "MPC-05",
+      "MPC-06",
+      "MPC-07",
+      "MPC-08"
+    ],
+    "setup": "Morgendlichen Komfortsprung, verspätete Party, zu niedrigen manuellen Vorlauf und kalten Boden am Horizontende planen.",
+    "expected": "Vorheizen und Nachwärme sind sichtbar. Unerreichbarkeit wird beziffert. Anlagenlimits bleiben hart. Endspeicher wird berücksichtigt. Kein Mischerbefehl. Nominale Frist und Auslaufphase sind nachvollziehbar."
+  },
+  {
+    "id": "AT-20",
+    "requirements": [
+      "OPT-01",
+      "OPT-02",
+      "OPT-03",
+      "OPT-04",
+      "OPT-05",
+      "OPT-06",
+      "OPT-07"
+    ],
+    "setup": "Optimierung abbrechen, ungültigen Durchschnittsplan anbieten und identischen Snapshot mehrfach planen.",
+    "expected": "Nur hydraulisch validierter binärer Plan wird angenommen. Nach Zeitlimit bleibt gültiger Plan oder FALLBACK. Keine unnötigen Wechsel bei identischen Daten. Dienstabsturz beeinflusst keine aktiven Timer."
+  },
+  {
+    "id": "AT-21",
+    "requirements": [
+      "AIR-01",
+      "AIR-02",
+      "AIR-03",
+      "AIR-04",
+      "AIR-05",
+      "AIR-06",
+      "AIR-07",
+      "AIR-08",
+      "AIR-09"
+    ],
+    "setup": "Einen Lüftungshinweis ignorieren und danach ein Fenster öffnen und schließen. Außenluft mit höherer relativer und niedrigerer absoluter Feuchte, fehlende Außen-PM und verschiedene VOC-Indizes testen.",
+    "expected": "Prognostizierte Öffnung bleibt von beobachteter Episode getrennt. Trocknungspotenzial korrekt. Keine unbegründete PM-Verbesserung oder VOC-Umrechnung. Keine sofortige Vollheizung nach Lüften. Benachrichtigungen beachten Sperrzeit."
+  },
+  {
+    "id": "AT-22",
+    "requirements": [
+      "ENE-01",
+      "ENE-02",
+      "ENE-03",
+      "ENE-04",
+      "ENE-05",
+      "ENE-06",
+      "ENE-07",
+      "ENE-08"
+    ],
+    "setup": "Für eine synthetische Anlage manuelle Zählerstände mit Auflösung, Zählerreset, primären Durchfluss und einen unabhängig betriebenen mitgemessenen Verbraucher eingeben. Vergleich ohne Wärmezähler wiederholen.",
+    "expected": "Messgrenzen bleiben getrennt, negative Differenz wird erkannt. Keine sekundäre Kreisleistung aus Primärdurchfluss. Ohne Messgrundlage keine bestätigte kWh- oder Einsparprozentangabe."
+  },
+  {
+    "id": "AT-23",
+    "requirements": [
+      "API-01",
+      "API-02",
+      "API-03",
+      "API-04",
+      "API-05"
+    ],
+    "setup": "Falsche API-Version, alte Konfigurationsversion, NaN, doppelte event_id, fremde Aktionsnamen und fehlende Authentifizierung senden.",
+    "expected": "Typisierte Fehler ohne Aktorausgabe. Gültige Requests sind idempotent. Veraltete Pläne werden verworfen. Dienst kann keine beliebigen HA-Aktionen ausführen. Geheimnisse fehlen im Diagnoseexport."
+  },
+  {
+    "id": "AT-24",
+    "requirements": [
+      "UI-01",
+      "UI-02",
+      "UI-03",
+      "UI-04",
+      "UI-05",
+      "UI-06"
+    ],
+    "setup": "Neue Installation nur über UI einrichten. Programme und Ausnahmen bedienen, manuellen Vorlauf dokumentieren und Sensor entfernen.",
+    "expected": "Alle geforderten Bedienungen ohne YAML möglich. Tatsächliche Messung, Prognose und Schätzung unterscheidbar. Kein automatischer Mischer suggeriert. Änderungen und Gründe bleiben nachvollziehbar."
+  },
+  {
+    "id": "AT-25",
+    "requirements": [
+      "NFR-01",
+      "NFR-02",
+      "NFR-03",
+      "NFR-04",
+      "NFR-05",
+      "NFR-06",
+      "NFR-07",
+      "NFR-08",
+      "PAR-01"
+    ],
+    "setup": "Referenzlast unter Training betreiben, Speicherknappheit und fehlgeschlagene Migration simulieren. Backup auf frischer Instanz wiederherstellen.",
+    "expected": "Zeitlimits eingehalten, Aktorablauf nicht blockiert. Restore startet sicher. Programme/Modelle konsistent. Kein Datenabfluss ohne Konfiguration, keine still geänderten Defaults, dokumentierter Build reproduzierbar."
+  },
+  {
+    "id": "AT-26",
+    "requirements": [
+      "COM-01",
+      "COM-02",
+      "COM-03"
+    ],
+    "setup": "Ein Programm mit Nominal 21 °C und Offsets 0,7/0,4 K beginnt zur simulierten Zeit t₀. Fall A erreicht zum Start 20,3 °C und bleibt länger als zwei Stunden dort. Fall B erreicht innerhalb der Frist 20,9 °C. Fall C sagt durch zusätzliche Heizung 21,5 °C voraus.",
+    "expected": "A erfüllt das Startminimum, verfehlt aber die Nominalfrist. B erfüllt das Toleranzziel. C wird verworfen. Ein injizierter Solarüberschwinger wird erfasst und unterdrückt zusätzliche Wärme. Erneute Planung verlängert die Frist nicht."
+  },
+  {
+    "id": "AT-27",
+    "requirements": [
+      "COM-04",
+      "COM-05",
+      "COM-06"
+    ],
+    "setup": "Eine befristete Ausnahme mit raumabhängigen Aufschlägen endet zu t₁. Der Basisplan ändert sich während der Ausnahme und sein neues Maximum liegt beim Ende unter der bisherigen Untergrenze. Zusätzlich ein gültiges und ein ungültiges Schema-1-Programm migrieren.",
+    "expected": "Partywerte werden einmal aufgelöst. Vor t₁ darf bei erfüllten Auslaufbedingungen bis zur bisherigen Untergrenze ausgelaufen werden. Ab t₁ gilt der aktuelle Basisplan. Die unvermeidbare Überschreitung wird als Übergang dargestellt und verursacht keine weitere Aufladung. Gültige Bänder bleiben bei Migration exakt erhalten, ungültige Bestandsdaten bleiben unverändert gesperrt."
+  },
+  {
+    "id": "AT-28",
+    "requirements": [
+      "VNT-01",
+      "VNT-02",
+      "VNT-03"
+    ],
+    "setup": "Episoden von 1199 s, 1200 s und 1201 s mit Entprellung abspielen. Zwei Fenster überlappen, eine Schließflanke beginnt genau an der Schwelle. Realen Lufttemperaturabfall mit einem Vergleichsreplay ohne Lüftung prüfen. Während der Episode neu starten und grace_s ändern. Eine synthetische Raumgruppe aus drei verbundenen Räumen mit einem Fensterereignis in nur einem Raum sowohl mit Planer als auch mit lokalem FALLBACK auswerten.",
+    "expected": "Bis einschließlich 20:00 kein lüftungsbedingter Eingriff oder Kompensationsimpuls. Bei bestätigter Dauer 20:01 greift Absenkung. Entprellung verschiebt nicht den Startzeitpunkt. Bei bestätigter Schließflanke an 20:00 keine Langlüftung. Ein Timer pro Raum, Schwelle unverändert. Kein lüftungsbedingter Mehrbedarf in betroffenen Nachbarräumen, auch im FALLBACK. Kurzlüftungsanforderung entspricht dem Vergleich. Reale Messkurve bleibt erhalten."
+  },
+  {
+    "id": "AT-29",
+    "requirements": [
+      "VNT-04",
+      "VNT-05",
+      "VNT-06"
+    ],
+    "setup": "Langlüftung während Party, Untertemperatur, Schließen nach Partyende und anschließend warme Bodenmasse simulieren. Unvollständige Fensterhistorie und nicht rechtzeitige Erholung ergänzen.",
+    "expected": "Aktueller Nominalwert wird erst bei Langlüftung um 2 K abgesenkt, Offsets bleiben konstant. Beim Schließen gilt der aktuelle reguläre Plan. Keine Vollheizung durch Integralstau. Nachwärme berücksichtigt. Nach Erholungsfrist verbleibender Mangel sichtbar. Lüftung, Erholung, Normalbetrieb und unbekannte Zustände separat protokolliert."
+  },
+  {
+    "id": "AT-30",
+    "requirements": [
+      "MAT-01",
+      "MAT-02",
+      "MAT-03"
+    ],
+    "setup": "Drei Raumknoten mit Außenknoten, offener Verbindung und Tür, bekannten Volumina und Quellen simulieren. Einseitig eingegebenen Wärmeleitwert sowie gerichtete Luftströme prüfen.",
+    "expected": "Leitwerte werden symmetrisch validiert. Interne Wärmebilanz summiert zu null. Luftmassenbilanz pro Knoten geschlossen, keine doppelte Türkonvektion. CO₂-/Wärmebilanz stimmt mit analytischem Mischfall und Einheitenumrechnung überein. Unbekannte Verbindung bleibt als unbekannt sichtbar."
+  },
+  {
+    "id": "AT-31",
+    "requirements": [
+      "MAT-04",
+      "MAT-05",
+      "MAT-06"
+    ],
+    "setup": "Zwei offen verbundene Modellräume getrennt und als Luftzone rechnen, eine unsicher offenstehende Tür zu einem dritten Raum ergänzen. Einen Raum mit Fläche ohne bekannte Höhe, einen ohne Geometriedaten und zwei Außenöffnungen ohne bekannten Druckantrieb prüfen.",
+    "expected": "Zusammenfassung verdeckt keine obere Teilraumgrenze. Höhe 2,5 m ist als Annahme sichtbar. Ohne Volumen keine quantitative Luftwechselzahl. Meist offene Tür wird nicht als sicher offen behandelt. Querlüftung verwendet nachvollziehbaren Pfad und Unsicherheit, keine erfundene genaue Strömung."
+  },
+  {
+    "id": "AT-32",
+    "requirements": [
+      "ANT-01",
+      "ANT-02",
+      "ANT-03",
+      "ANT-04",
+      "ANT-05",
+      "ANT-06"
+    ],
+    "setup": "Kurze und ausreichende Historie, CO₂ ohne Öffnung, korrelierte Öffnungen, Routinewechsel und ausbleibendes vorhergesagtes Lüften testen. Verlustschätzung einmal mit, einmal ohne Energieskala.",
+    "expected": "Vor Mindestdaten kein aktiver Vorgriff. Kandidat übertrifft Zeitbaseline in chronologischer Prüfung. Sonst keine Übernahme. Budget maximal 0,2×Konfidenz×Erwartungsverlust. Kein-Lüften-Szenario hält T_max. Keine doppelte Energie, keine Öffnung ohne Ereignis, keine Wh ohne Anker und keine nachzuholende Schuld. Abschalten des Lernens/Vorgriffs wirksam."
+  },
+  {
+    "id": "AT-33",
+    "requirements": [
+      "DEF-01",
+      "DEF-02",
+      "DEF-03"
+    ],
+    "setup": "Alle optionalen Ventilzeiten entfernen. Einzelne Totzeit explizit null setzen. Lernkandidat bietet andere Zeiten. Nutzer fixiert einen Wert. Startstrategie variieren.",
+    "expected": "Versioniertes Ersatzprofil sichtbar, explizite null erhalten, unsichere mechanische Bereitschaft als Schätzung ausgewiesen. Fixierter Wert bleibt unverändert. Halbe Startverzögerung halbiert nicht die Ventiltotzeit. Eine anlagenspezifisch qualifizierte Nullförderfreigabe bleibt wirksam."
+  },
+  {
+    "id": "AT-34",
+    "requirements": [
+      "DEF-04",
+      "DEF-05",
+      "DEF-06"
+    ],
+    "setup": "Pumpenleistung, Volumen, Wärmeanker und Rohrlänge nacheinander entfernen. Ungültige Offsets, Fristen, NaN und Parameterupdate während Betrieb senden. Dann neu starten und migrieren.",
+    "expected": "Nur abhängige Fähigkeiten deaktiviert. Keine erfundenen Messwerte. Validierung weist ungültige Werte zurück. Änderungen atomar, laufende Episoden/Fristen konsistent, vorhandene Werte nicht still ersetzt. Schnittstellen und UI zeigen identische Quellen und Einschränkungen."
+  },
+  {
+    "id": "AT-35",
+    "requirements": [
+      "PMP-01",
+      "PMP-02"
+    ],
+    "setup": "Perioden von 15, 30 und 45 Minuten mit verschiedenen Duties und Aktormindestzeiten konfigurieren. Dieselbe Startanforderung mit einem qualifizierten Nullförderprofil und einem Profil ohne diese Freigabe prüfen.",
+    "expected": "Zulässige Laufzeiten entsprechen der konfigurierten tatsächlichen Periode. Jeder positive Impuls hält die Mindestlaufzeit ein. Das qualifizierte Profil erlaubt Pumpenstart ohne vollständig geöffnete Ventile. Das Profil ohne Freigabe wartet auf einen nachgewiesenen Durchflussweg. Übrige Anlagenlimits gelten in beiden Fällen."
+  },
+  {
+    "id": "AT-36",
+    "requirements": [
+      "PMP-03",
+      "PMP-04"
+    ],
+    "setup": "Alle vier Startstrategien mit sechs Minuten oberer Gesamtöffnungszeit durchspielen. Ohne belastbares Modell die adaptive Anfangsheuristik prüfen. Anschließend eine dreiminütige reale Totzeit und eine allmähliche Öffnung simulieren.",
+    "expected": "fractional mit Faktor 0,5 startet nach drei Minuten. Immediate ohne Aufschub, wait nach sechs Minuten. adaptive verwendet zunächst die gekennzeichnete Heuristik und später das geprüfte Modell. Kein Startfaktor verändert die physischen Ventilparameter. Pumpenlaufzeit vor nutzbarem Durchfluss wird nicht als volle Heizleistung bilanziert."
+  },
+  {
+    "id": "AT-37",
+    "requirements": [
+      "PMP-05",
+      "PMP-06"
+    ],
+    "setup": "Frühen Pumpenstart, spätere Teilöffnung und Voröffnung in einer Pause bei gleichem Komfort vergleichen. Gruppenwechsel bei laufender Pumpe und Periodenänderung während eines Impulses simulieren. Externe PWM mit unbekannter Phase und abweichender realer Periode anbieten.",
+    "expected": "Die Planung bewertet nutzbaren Wärmeeintrag und Energie gemeinsam. Bei gleichwertigem Komfort vermeidet sie unnütze Pumpenlaufzeit. Übergangswärme bleibt bilanziert. Periodenwechsel respektieren Mindestzeiten und erzeugen keine Zusatzimpulse. Externe Perioden-/Phasenunsicherheit wird sichtbar. Kein unbelegter Synchronisierungsstatus."
+  }
+]
