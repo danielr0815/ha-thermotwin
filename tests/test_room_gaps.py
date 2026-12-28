@@ -148,6 +148,109 @@ def test_recorder_contact_outage_does_not_create_an_observed_opening(journal):
     assert outcome["actual_opened"] is None
 
 
+def _restart_history(
+    store, binding, left, snapshot, right, *, outage="unavailable", recorder_recovered=True,
+    conflicting_recovery=None,
+):
+    state, unit = ("off", None) if binding["entity_id"] == WIN else ("100", "%")
+    identity = {key: binding[key] for key in ("entity_id", "signal_id", "source", "origin")}
+    received = timedelta(microseconds=553)
+    store.append_event(identity | dict(
+        state=None, unit=None, measurement_at=None, boundary=True, source_kind="ha_live",
+        event_at=rf.utc_text(snapshot), received_at=rf.utc_text(snapshot + received),
+    ))
+    events = [(left - MIN, state, unit), (left, outage, None)]
+    if right is not None:
+        journal_recovery = right if conflicting_recovery else right + timedelta(milliseconds=217)
+        event(store, binding, journal_recovery, conflicting_recovery or state, received=journal_recovery + received)
+        if recorder_recovered:
+            events.append((right, state, unit))
+    return {binding["signal_id"]: {"events": events}}
+
+
+@pytest.mark.parametrize("entity,outage", [(PUMP, "unavailable"), (VALVE, "unknown"), (WIN, "unavailable")])
+def test_recorder_outage_covers_empty_restart_snapshot_only_in_shadow(journal, entity, outage):
+    store, bindings = journal
+    shadow = _scheduled_profile() | {"shadow_joint": {"rolling": True, "stability": STABILITY}}
+    now = _show_shadow(store, bindings, shadow)
+    rf.tick(store, bindings.values(), NOW - HOUR, lambda: NOW - HOUR)
+    left = NOW - 40 * MIN + timedelta(milliseconds=176)
+    right = left + timedelta(seconds=52, milliseconds=361)
+    history = _restart_history(store, bindings[entity], left, right - timedelta(seconds=8), right, outage=outage)
+    if entity == WIN:
+        history[bindings[entity]["signal_id"]]["events"].insert(2, (right - timedelta(seconds=4), "unknown", None))
+    rf.tick(store, bindings.values(), NOW, lambda: NOW, history=history)
+
+    no_shadow = _scheduled_profile()
+    del no_shadow["zones"][ZONE]["shadow"]
+    _activate(store, bindings, no_shadow)
+    observed = rf.report(store, now, history=history)
+
+    _activate(store, bindings, shadow)
+    database = _database_contents(store)
+    report = rf.report(store, now, history=history)
+    zone = report["current"][ZONE]
+    assert report["shadow_gaps"] == dict(count=1, uncertain=0, max_seconds=52.361)
+    assert "shadow_diagnostics" not in report
+    assert zone["shadow_plan"] is not None
+    assert report["shadow_rolling"] is not None
+    assert report["shadow_stable"] is not None
+    raw = {key: value for key, value in zone.items() if key not in {"shadow", "shadow_plan"}}
+    assert raw == observed["current"][ZONE]
+    assert report["rows"] == observed["rows"]
+    if entity == WIN:
+        outcome, = [row for row in report["rows"] if row["horizon"] == 1 and row["settled"]]
+        assert outcome["actual_opened"] is None
+    assert _database_contents(store) == database
+
+
+@pytest.mark.parametrize("snapshot_offset,duration,outage,recorder_recovered", [
+    pytest.param(-8, 52, "unavailable", True, id="partially-covered"),
+    pytest.param(44, 52, "", True, id="unconfirmed"),
+    pytest.param(1793, 1801, "unavailable", True, id="too-long"),
+    pytest.param(44, None, "unavailable", False, id="still-open"),
+    pytest.param(44, 52, "unavailable", False, id="journal-only-recovery"),
+])
+def test_restart_snapshot_cannot_extend_or_replace_recorder_outage_evidence(
+    journal, snapshot_offset, duration, outage, recorder_recovered,
+):
+    store, bindings = journal
+    now = _show_shadow(store, bindings, _scheduled_profile() | {"shadow_joint": {"rolling": True}})
+    assert rf.report(store, now)["shadow_rolling"] is not None
+    left = NOW - 40 * MIN
+    right = None if duration is None else left + timedelta(seconds=duration)
+    history = _restart_history(
+        store, bindings[VALVE], left, left + timedelta(seconds=snapshot_offset), right,
+        outage=outage, recorder_recovered=recorder_recovered,
+    )
+
+    report = rf.report(store, now, history=history)
+    assert "shadow_gaps" not in report
+    assert report["current"][ZONE]["shadow_plan"] is None
+    assert report["shadow_rolling"] is None
+    assert any(row["entity_id"] == VALVE for row in report["shadow_diagnostics"])
+
+
+@pytest.mark.parametrize("recorder_recovered,conflicting_recovery", [
+    pytest.param(False, None, id="outage-continuation-with-journal-only-recovery"),
+    pytest.param(True, "on", id="conflicting-live-recovery"),
+])
+def test_restart_snapshot_needs_uncontested_recorder_recovery(journal, recorder_recovered, conflicting_recovery):
+    store, bindings = journal
+    now = _show_shadow(store, bindings, _scheduled_profile() | {"shadow_joint": {"rolling": True}})
+    left = NOW - 40 * MIN
+    right = left + timedelta(seconds=52)
+    history = _restart_history(
+        store, bindings[WIN], left, right - timedelta(seconds=8), right,
+        recorder_recovered=recorder_recovered, conflicting_recovery=conflicting_recovery,
+    )
+    if not recorder_recovered:
+        history[bindings[WIN]["signal_id"]]["events"].append((right - timedelta(seconds=4), "unknown", None))
+
+    report = rf.report(store, now, history=history)
+    assert "shadow_gaps" not in report
+
+
 @pytest.mark.parametrize("entity", [PUMP, VALVE, WIN, ROOM])
 def test_current_unavailable_state_still_blocks_shadow(journal, entity):
     store, bindings = journal

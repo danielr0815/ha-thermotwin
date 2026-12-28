@@ -1115,6 +1115,9 @@
     "custom_components/thermotwin/recorder_merge.py::merge",
     "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render",
     "custom_components/thermotwin/room_gaps.py::coverage_gaps",
-    "custom_components/thermotwin/room_forecast.py::_ShadowDiagnostics.coverage"
+    "custom_components/thermotwin/room_forecast.py::_ShadowDiagnostics.coverage",
+    "custom_components/thermotwin/room_gaps.py::_covered_by_recorder",
+    "custom_components/thermotwin/recorder_merge.py::_closed_raw_outages",
+    "custom_components/thermotwin/recorder_merge.py::_shadow_return_value"
   ]
 }

@@ -8484,5 +8484,38 @@
       "REQ-PLN-0014"
     ],
     "kind": "direkt"
+  },
+  {
+    "id": "TEST-00624",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_recorder_outage_covers_empty_restart_snapshot_only_in_shadow",
+    "expect": "Bei leerer Startmeldung innerhalb eines expliziten Recorder-Ausfalls bleibt die vollständige Lückendauer erkennbar. Einzelplan und beide Neuplanungen erholen sich ohne Änderung der Beobachtungsdaten oder Fensterbilanz.",
+    "related": [],
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00625",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_restart_snapshot_cannot_extend_or_replace_recorder_outage_evidence",
+    "expect": "Teilweise belegte, unbestätigte, überlange und offene Ausfälle bleiben trotz leerer Startmeldung gesperrt.",
+    "related": [],
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00626",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_restart_snapshot_needs_uncontested_recorder_recovery",
+    "expect": "Nach mehreren Ausfallmeldungen genügt eine Rückkehr allein im Journal nicht. Zeitgleiche gegensätzliche Recorder- und Livezustände dürfen die Schätzung nicht freigeben.",
+    "related": [],
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt"
   }
 ]

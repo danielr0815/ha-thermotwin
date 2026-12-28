@@ -260,7 +260,7 @@ Keine eigene Prüfkante.
 
 ## REQ-DAT-0003 · Messidentität beim Istabgleich beachten
 
-[REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L337) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L158)
+[REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L337) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L198)
 
 - direkt · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00356](nachweismatrix.md#TEST-00356) · [TEST-00358](nachweismatrix.md#TEST-00358)
 - thematisch · [TEST-00386](nachweismatrix.md#TEST-00386)
@@ -394,9 +394,9 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0014 · Geschätzte Messabschnitte im Heizplan
 
-[REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [`reconstruct`](../../../custom_components/thermotwin/room_gaps.py#L95) · [`_replacements`](../../../custom_components/thermotwin/room_gaps.py#L52) · [`_fully_on`](../../../custom_components/thermotwin/room_gaps.py#L39) · [`_outages`](../../../custom_components/thermotwin/room_gaps.py#L24) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L992) · [`_temperature`](../../../custom_components/thermotwin/room_forecast.py#L241) · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L905) · [`_shadow_at`](../../../custom_components/thermotwin/room_forecast.py#L766) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1151) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L158) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L686) · [`coverage_gaps`](../../../custom_components/thermotwin/room_gaps.py#L75) · [`_ShadowDiagnostics.coverage`](../../../custom_components/thermotwin/room_forecast.py#L676)
+[REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [`reconstruct`](../../../custom_components/thermotwin/room_gaps.py#L101) · [`_replacements`](../../../custom_components/thermotwin/room_gaps.py#L58) · [`_fully_on`](../../../custom_components/thermotwin/room_gaps.py#L45) · [`_outages`](../../../custom_components/thermotwin/room_gaps.py#L27) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L992) · [`_temperature`](../../../custom_components/thermotwin/room_forecast.py#L241) · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L905) · [`_shadow_at`](../../../custom_components/thermotwin/room_forecast.py#L766) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1151) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L198) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L686) · [`coverage_gaps`](../../../custom_components/thermotwin/room_gaps.py#L81) · [`_ShadowDiagnostics.coverage`](../../../custom_components/thermotwin/room_forecast.py#L676) · [`_covered_by_recorder`](../../../custom_components/thermotwin/room_gaps.py#L23) · [`_closed_raw_outages`](../../../custom_components/thermotwin/recorder_merge.py#L97) · [`_shadow_return_value`](../../../custom_components/thermotwin/recorder_merge.py#L83)
 
-- direkt · [TEST-00570](nachweismatrix.md#TEST-00570) · [TEST-00605](nachweismatrix.md#TEST-00605) · [TEST-00606](nachweismatrix.md#TEST-00606) · [TEST-00611](nachweismatrix.md#TEST-00611) · [TEST-00612](nachweismatrix.md#TEST-00612) · [TEST-00613](nachweismatrix.md#TEST-00613) · [TEST-00614](nachweismatrix.md#TEST-00614) · [TEST-00615](nachweismatrix.md#TEST-00615) · [TEST-00616](nachweismatrix.md#TEST-00616) · [TEST-00617](nachweismatrix.md#TEST-00617) · [TEST-00618](nachweismatrix.md#TEST-00618) · [TEST-00619](nachweismatrix.md#TEST-00619) · [TEST-00620](nachweismatrix.md#TEST-00620) · [TEST-00621](nachweismatrix.md#TEST-00621) · [TEST-00622](nachweismatrix.md#TEST-00622) · [TEST-00623](nachweismatrix.md#TEST-00623)
+- direkt · [TEST-00570](nachweismatrix.md#TEST-00570) · [TEST-00605](nachweismatrix.md#TEST-00605) · [TEST-00606](nachweismatrix.md#TEST-00606) · [TEST-00611](nachweismatrix.md#TEST-00611) · [TEST-00612](nachweismatrix.md#TEST-00612) · [TEST-00613](nachweismatrix.md#TEST-00613) · [TEST-00614](nachweismatrix.md#TEST-00614) · [TEST-00615](nachweismatrix.md#TEST-00615) · [TEST-00616](nachweismatrix.md#TEST-00616) · [TEST-00617](nachweismatrix.md#TEST-00617) · [TEST-00618](nachweismatrix.md#TEST-00618) · [TEST-00619](nachweismatrix.md#TEST-00619) · [TEST-00620](nachweismatrix.md#TEST-00620) · [TEST-00621](nachweismatrix.md#TEST-00621) · [TEST-00622](nachweismatrix.md#TEST-00622) · [TEST-00623](nachweismatrix.md#TEST-00623) · [TEST-00624](nachweismatrix.md#TEST-00624) · [TEST-00625](nachweismatrix.md#TEST-00625) · [TEST-00626](nachweismatrix.md#TEST-00626)
 
 <a id="SCH-01"></a>
 
@@ -2198,7 +2198,7 @@ Keine eigene Prüfkante.
 
 ## ADR-0002 · Recorder-Nachweis je Messbindung
 
-[ADR-0002](gesamt.md#ADR-0002) · [`LiveObserver._check_recorder_storage`](../../../custom_components/thermotwin/observe_live.py#L262) · [`LiveObserver._sample`](../../../custom_components/thermotwin/observe_live.py#L494) · [`LiveBuffer.append`](../../../custom_components/thermotwin/observe_live_buffer.py#L30) · [`RecorderHistory.async_probe`](../../../custom_components/thermotwin/recorder_history.py#L117) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L158) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L337)
+[ADR-0002](gesamt.md#ADR-0002) · [`LiveObserver._check_recorder_storage`](../../../custom_components/thermotwin/observe_live.py#L262) · [`LiveObserver._sample`](../../../custom_components/thermotwin/observe_live.py#L494) · [`LiveBuffer.append`](../../../custom_components/thermotwin/observe_live_buffer.py#L30) · [`RecorderHistory.async_probe`](../../../custom_components/thermotwin/recorder_history.py#L117) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L198) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L337)
 
 - direkt · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00356](nachweismatrix.md#TEST-00356) · [TEST-00357](nachweismatrix.md#TEST-00357) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00359](nachweismatrix.md#TEST-00359) · [TEST-00381](nachweismatrix.md#TEST-00381)
 - thematisch · [TEST-00379](nachweismatrix.md#TEST-00379) · [TEST-00386](nachweismatrix.md#TEST-00386)
@@ -2207,7 +2207,7 @@ Keine eigene Prüfkante.
 
 ## ADR-0003 · Prognose und Bestätigung trennen
 
-[ADR-0003](gesamt.md#ADR-0003) · [`ThermoTwinRoomForecastCard.renderHistory`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1302) · [`ThermoTwinRoomForecastCard.renderLegacy`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1315) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L788) · [`ModelForecast`](../../../custom_components/thermotwin/model_archive.py#L20) · [`ObserveStore.initialize_room_forecasts`](../../../custom_components/thermotwin/observe_store.py#L294) · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L325) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L158) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L992) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1151) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L337) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L46) · [`validate_v2`](../../../custom_components/thermotwin/room_profile.py#L166)
+[ADR-0003](gesamt.md#ADR-0003) · [`ThermoTwinRoomForecastCard.renderHistory`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1302) · [`ThermoTwinRoomForecastCard.renderLegacy`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1315) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L788) · [`ModelForecast`](../../../custom_components/thermotwin/model_archive.py#L20) · [`ObserveStore.initialize_room_forecasts`](../../../custom_components/thermotwin/observe_store.py#L294) · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L325) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L198) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L992) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1151) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L337) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L46) · [`validate_v2`](../../../custom_components/thermotwin/room_profile.py#L166)
 
 - CI · [CHECK-0006](nachweismatrix.md#CHECK-0006) · [CHECK-0021](nachweismatrix.md#CHECK-0021)
 - direkt · [TEST-00003](nachweismatrix.md#TEST-00003) · [TEST-00024](nachweismatrix.md#TEST-00024) · [TEST-00026](nachweismatrix.md#TEST-00026) · [TEST-00076](nachweismatrix.md#TEST-00076) · [TEST-00088](nachweismatrix.md#TEST-00088) · [TEST-00089](nachweismatrix.md#TEST-00089) · [TEST-00090](nachweismatrix.md#TEST-00090) · [TEST-00091](nachweismatrix.md#TEST-00091) · [TEST-00163](nachweismatrix.md#TEST-00163) · [TEST-00164](nachweismatrix.md#TEST-00164) · [TEST-00166](nachweismatrix.md#TEST-00166) · [TEST-00168](nachweismatrix.md#TEST-00168) · [TEST-00184](nachweismatrix.md#TEST-00184) · [TEST-00201](nachweismatrix.md#TEST-00201) · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00356](nachweismatrix.md#TEST-00356) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00382](nachweismatrix.md#TEST-00382) · [TEST-00385](nachweismatrix.md#TEST-00385) · [TEST-00394](nachweismatrix.md#TEST-00394) · [TEST-00395](nachweismatrix.md#TEST-00395) · [TEST-00398](nachweismatrix.md#TEST-00398) · [TEST-00399](nachweismatrix.md#TEST-00399) · [TEST-00400](nachweismatrix.md#TEST-00400) · [TEST-00401](nachweismatrix.md#TEST-00401)
@@ -9312,7 +9312,7 @@ Verwandt · [TEST-00611](nachweismatrix.md#TEST-00611) · [TEST-00612](nachweism
 
 ### TEST-00615 · test_room_gaps.py
 
-direkt · [`test_current_unavailable_state_still_blocks_shadow`](../../../tests/test_room_gaps.py#L151)
+direkt · [`test_current_unavailable_state_still_blocks_shadow`](../../../tests/test_room_gaps.py#L254)
 
 Bei noch ausstehender Rückkehr von Pumpe, Ventil, Kontakt oder Raumwert bleibt der Plan gesperrt. Spätere Daten zählen nicht.
 
@@ -9324,7 +9324,7 @@ Verwandt · [TEST-00611](nachweismatrix.md#TEST-00611)
 
 ### TEST-00616 · test_room_gaps.py
 
-direkt · [`test_differing_shadow_command_endpoints_transition_at_the_midpoint`](../../../tests/test_room_gaps.py#L241)
+direkt · [`test_differing_shadow_command_endpoints_transition_at_the_midpoint`](../../../tests/test_room_gaps.py#L344)
 
 Bei geänderten Pumpen- oder Ventilwerten zählt der unsichere Wechsel in der Mitte. Rohwerte bleiben unverändert.
 
@@ -9336,7 +9336,7 @@ Verwandt · [TEST-00617](nachweismatrix.md#TEST-00617)
 
 ### TEST-00617 · test_room_gaps.py
 
-direkt · [`test_differing_shadow_contact_endpoints_keep_the_whole_gap_open`](../../../tests/test_room_gaps.py#L256)
+direkt · [`test_differing_shadow_contact_endpoints_keep_the_whole_gap_open`](../../../tests/test_room_gaps.py#L359)
 
 Bei entgegengesetzten Kontaktzuständen in beiden Richtungen gilt das gesamte Intervall in der Schätzung als offen und erhöht unsicher.
 
@@ -9348,7 +9348,7 @@ Verwandt · [TEST-00616](nachweismatrix.md#TEST-00616)
 
 ### TEST-00618 · test_room_gaps.py
 
-direkt · [`test_shadow_temperature_interpolates_in_time_across_the_hour_boundary`](../../../tests/test_room_gaps.py#L265)
+direkt · [`test_shadow_temperature_interpolates_in_time_across_the_hour_boundary`](../../../tests/test_room_gaps.py#L368)
 
 Die Lufttemperatur geht mit dem zeitlich richtigen Anteil der linearen Schätzung in beide angrenzenden Stunden ein.
 
@@ -9360,7 +9360,7 @@ Verwandt · [TEST-00619](nachweismatrix.md#TEST-00619)
 
 ### TEST-00619 · test_room_gaps.py
 
-direkt · [`test_shadow_pipe_temperature_requires_proven_stable_flow`](../../../tests/test_room_gaps.py#L276)
+direkt · [`test_shadow_pipe_temperature_requires_proven_stable_flow`](../../../tests/test_room_gaps.py#L379)
 
 Für Vor- und Rücklauf genügt nur eine belegte volle Anforderung über die Einschwingzeit und den Ausfall. Stillstand, Wechsel, fehlende und zu späte Anforderung führen zu keiner Ergänzung.
 
@@ -9372,7 +9372,7 @@ Verwandt · [TEST-00618](nachweismatrix.md#TEST-00618)
 
 ### TEST-00620 · test_room_gaps.py
 
-direkt · [`test_shadow_rejects_gaps_without_an_explicit_unavailable_or_unknown_state`](../../../tests/test_room_gaps.py#L299)
+direkt · [`test_shadow_rejects_gaps_without_an_explicit_unavailable_or_unknown_state`](../../../tests/test_room_gaps.py#L402)
 
 Überalterte, fehlende, nicht verifizierte oder mehrdeutige Daten begründen keine Schätzung.
 
@@ -9384,7 +9384,7 @@ Verwandt · [TEST-00621](nachweismatrix.md#TEST-00621)
 
 ### TEST-00621 · test_room_gaps.py
 
-direkt · [`test_shadow_rejects_gaps_that_cross_a_binding_boundary`](../../../tests/test_room_gaps.py#L307)
+direkt · [`test_shadow_rejects_gaps_that_cross_a_binding_boundary`](../../../tests/test_room_gaps.py#L410)
 
 Eine Bindungsgrenze zwischen gleichen Randwerten verhindert die Modellergänzung.
 
@@ -9396,7 +9396,7 @@ Verwandt · [TEST-00620](nachweismatrix.md#TEST-00620)
 
 ### TEST-00622 · test_room_gaps.py
 
-direkt · [`test_shadow_uses_recorder_update_times_and_row_units_for_pinned_signal`](../../../tests/test_room_gaps.py#L171)
+direkt · [`test_shadow_uses_recorder_update_times_and_row_units_for_pinned_signal`](../../../tests/test_room_gaps.py#L274)
 
 Bei abweichender Signal-ID werden aktualisierte Zustände und wechselnde Einheiten ausgewertet. 300 s sind schätzbar, 1801 s sperren mit Zeitgrenzen und Entitätsname ohne Rohwerte. Das Journal bleibt unverändert.
 
@@ -9409,6 +9409,36 @@ Prüfbezug · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
 direkt · [`test_missing_rolling_command_frame_names_only_the_signal_with_an_outage`](../../../tests/test_room_gaps.py#L103)
 
 Bei 31 Minuten Ausfall eines einzelnen Befehls nennt die Stundendiagnose genau das betroffene Signal. Die fortlaufende Neuplanung bleibt gesperrt.
+
+Prüfbezug · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
+
+<a id="TEST-00624"></a>
+
+### TEST-00624 · test_room_gaps.py
+
+direkt · [`test_recorder_outage_covers_empty_restart_snapshot_only_in_shadow`](../../../tests/test_room_gaps.py#L171)
+
+Bei leerer Startmeldung innerhalb eines expliziten Recorder-Ausfalls bleibt die vollständige Lückendauer erkennbar. Einzelplan und beide Neuplanungen erholen sich ohne Änderung der Beobachtungsdaten oder Fensterbilanz.
+
+Prüfbezug · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
+
+<a id="TEST-00625"></a>
+
+### TEST-00625 · test_room_gaps.py
+
+direkt · [`test_restart_snapshot_cannot_extend_or_replace_recorder_outage_evidence`](../../../tests/test_room_gaps.py#L207)
+
+Teilweise belegte, unbestätigte, überlange und offene Ausfälle bleiben trotz leerer Startmeldung gesperrt.
+
+Prüfbezug · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
+
+<a id="TEST-00626"></a>
+
+### TEST-00626 · test_room_gaps.py
+
+direkt · [`test_restart_snapshot_needs_uncontested_recorder_recovery`](../../../tests/test_room_gaps.py#L234)
+
+Nach mehreren Ausfallmeldungen genügt eine Rückkehr allein im Journal nicht. Zeitgleiche gegensätzliche Recorder- und Livezustände dürfen die Schätzung nicht freigeben.
 
 Prüfbezug · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
 
@@ -9988,7 +10018,9 @@ Prüfbezug · [ARC-01](gesamt.md#ARC-01)
 - custom_components/thermotwin/project_maintenance.py · [`diagnostics`](../../../custom_components/thermotwin/project_maintenance.py#L55) · [NFR-04](gesamt.md#NFR-04)
 - custom_components/thermotwin/project_maintenance.py · [`maintain`](../../../custom_components/thermotwin/project_maintenance.py#L37) · [NFR-03](gesamt.md#NFR-03)
 - custom_components/thermotwin/recorder_history.py · [`RecorderHistory.async_probe`](../../../custom_components/thermotwin/recorder_history.py#L117) · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [ADR-0002](gesamt.md#ADR-0002)
-- custom_components/thermotwin/recorder_merge.py · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L158) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [ADR-0002](gesamt.md#ADR-0002) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/recorder_merge.py · [`_closed_raw_outages`](../../../custom_components/thermotwin/recorder_merge.py#L97) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
+- custom_components/thermotwin/recorder_merge.py · [`_shadow_return_value`](../../../custom_components/thermotwin/recorder_merge.py#L83) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
+- custom_components/thermotwin/recorder_merge.py · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L198) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [ADR-0002](gesamt.md#ADR-0002) · [ADR-0003](gesamt.md#ADR-0003)
 - custom_components/thermotwin/room_forecast.py · [`_ShadowDiagnostics.coverage`](../../../custom_components/thermotwin/room_forecast.py#L676) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
 - custom_components/thermotwin/room_forecast.py · [`_continuous_since`](../../../custom_components/thermotwin/room_forecast.py#L470) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
 - custom_components/thermotwin/room_forecast.py · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L992) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
@@ -10001,11 +10033,12 @@ Prüfbezug · [ARC-01](gesamt.md#ARC-01)
 - custom_components/thermotwin/room_forecast.py · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1151) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
 - custom_components/thermotwin/room_forecast.py · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L337) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [EST-04](gesamt.md#EST-04) · [ADR-0002](gesamt.md#ADR-0002) · [ADR-0003](gesamt.md#ADR-0003)
 - custom_components/thermotwin/room_forecast.py · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L46) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
-- custom_components/thermotwin/room_gaps.py · [`_fully_on`](../../../custom_components/thermotwin/room_gaps.py#L39) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
-- custom_components/thermotwin/room_gaps.py · [`_outages`](../../../custom_components/thermotwin/room_gaps.py#L24) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
-- custom_components/thermotwin/room_gaps.py · [`_replacements`](../../../custom_components/thermotwin/room_gaps.py#L52) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
-- custom_components/thermotwin/room_gaps.py · [`coverage_gaps`](../../../custom_components/thermotwin/room_gaps.py#L75) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
-- custom_components/thermotwin/room_gaps.py · [`reconstruct`](../../../custom_components/thermotwin/room_gaps.py#L95) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
+- custom_components/thermotwin/room_gaps.py · [`_covered_by_recorder`](../../../custom_components/thermotwin/room_gaps.py#L23) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
+- custom_components/thermotwin/room_gaps.py · [`_fully_on`](../../../custom_components/thermotwin/room_gaps.py#L45) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
+- custom_components/thermotwin/room_gaps.py · [`_outages`](../../../custom_components/thermotwin/room_gaps.py#L27) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
+- custom_components/thermotwin/room_gaps.py · [`_replacements`](../../../custom_components/thermotwin/room_gaps.py#L58) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
+- custom_components/thermotwin/room_gaps.py · [`coverage_gaps`](../../../custom_components/thermotwin/room_gaps.py#L81) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
+- custom_components/thermotwin/room_gaps.py · [`reconstruct`](../../../custom_components/thermotwin/room_gaps.py#L101) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
 - custom_components/thermotwin/room_heat_plan.py · [`_band`](../../../custom_components/thermotwin/room_heat_plan.py#L27) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
 - custom_components/thermotwin/room_heat_plan.py · [`_intervals`](../../../custom_components/thermotwin/room_heat_plan.py#L107) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
 - custom_components/thermotwin/room_heat_plan.py · [`_opening`](../../../custom_components/thermotwin/room_heat_plan.py#L34) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)

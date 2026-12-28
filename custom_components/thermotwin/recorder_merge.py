@@ -15,7 +15,8 @@ RECORDER_RAW = "recorder_raw"
 RECORDER_MEAN = "recorder_mean"
 RECORDER_HELD = "recorder_held"
 USABLE = {"confirmed", "held", "recorded", "measured", "derived"}
-EXPLICIT_OUTAGE = {"unknown", "unavailable", "indeterminate", "missing"}
+SHADOW_OUTAGE = {"unknown", "unavailable"}
+EXPLICIT_OUTAGE = SHADOW_OUTAGE | {"indeterminate", "missing"}
 UNVERIFIED = {"stale", "missing_prior", "missing_edge", "unverified_availability", "unverified_sample_age", "renamed"}
 
 
@@ -26,6 +27,7 @@ class RecorderEvidence:
     means: dict = field(default_factory=dict)
     blocked: dict = field(default_factory=dict)
     gap_bounds: dict = field(default_factory=dict)
+    shadow_raw_outages: dict = field(default_factory=dict)
 
 
 def _signature(sample):
@@ -76,6 +78,44 @@ def _raw_spans(recorded, binding, start, end):
                 if fresh_until < right:
                     span = replace(span, start=max(left, fresh_until), quality=RECORDER_HELD)
             yield span
+
+
+def _shadow_return_value(sample, kind):
+    if sample.value is None:
+        return False
+    if "temperature" in kind:
+        return sample.unit == "°C"
+    if kind == "window_contact":
+        return (sample.unit is None and sample.value in (0, 1)
+                or sample.unit == "%" and sample.value in (0, 100))
+    if kind in {"pump_command", "valve_command"}:
+        return (sample.unit in (None, "1") and 0 <= sample.value <= 1
+                or sample.unit == "%" and 0 <= sample.value <= 100)
+    return False
+
+
+def _closed_raw_outages(recorded, binding, start):
+    """Prove complete raw outage chains with a consistent Recorder recovery."""
+    journal = [sample for sample in binding.samples if sample.reason not in UNVERIFIED]
+    journal_times = [sample.at for sample in journal]
+    first_outage = None
+    for sample in recorded:
+        if sample.reason in SHADOW_OUTAGE:
+            if first_outage is None:
+                first_outage = sample.at
+            continue
+        if first_outage is None:
+            continue
+        left = max(start, first_outage)
+        first = bisect_left(journal_times, first_outage)
+        last = bisect_right(journal_times, sample.at)
+        if left < sample.at and _shadow_return_value(sample, binding.mapping["kind"]) and all(
+            live.reason == "missing"
+            or (live.reason in SHADOW_OUTAGE if live.at < sample.at else _signature(live) == _signature(sample))
+            for live in journal[first:last]
+        ):
+            yield left, sample.at
+        first_outage = None
 
 
 def _uncovered(raw, journal):
@@ -161,6 +201,7 @@ def merge(periods, selected, entry, end, evidence, *, samples=None):
     rows = sorted((row for row in entry.get("events", ()) if row[0] < end), key=lambda row: row[0])
     means = entry.get("means", {})
     usable, blocked, estimate_ranges, gap_bounds = [], [], [], []
+    shadow_raw_outages = []
     live_samples, recorder_samples = [], []
     for period in periods:
         mapping = period.binding.mapping
@@ -172,9 +213,12 @@ def merge(periods, selected, entry, end, evidence, *, samples=None):
                                 if period.start < utc(rename["at"]) < period.end), period.end]
         gap_bounds.extend(zip(cuts, cuts[1:]))
         raw, recorded = [], []
+        has_missing = any(sample.reason == "missing" for sample in period.binding.samples)
         for start, right, states in _raw_periods(period, entity, rows):
             estimate_ranges.append((start, right))
             raw.extend(_raw_spans(states, period.binding, start, right))
+            if has_missing:
+                shadow_raw_outages.extend(_closed_raw_outages(states, period.binding, start))
             recorded.extend(states)
         journal = list(_journal_spans(period.binding, recorded))
         observed = [s for s in journal if s.value is not None and s.quality in USABLE and s.origin == "observed"]
@@ -193,6 +237,7 @@ def merge(periods, selected, entry, end, evidence, *, samples=None):
         samples[alias] = _co2_observations(recorder_samples, live_samples, usable)
     evidence.blocked[alias] = blocked
     evidence.gap_bounds[alias] = gap_bounds
+    evidence.shadow_raw_outages[alias] = shadow_raw_outages
     if "temperature" in kind:
         for start, value in means.items():
             right = start + HOUR

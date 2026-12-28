@@ -5,12 +5,11 @@ from __future__ import annotations
 from datetime import timedelta
 
 from .observe_quality import _Span
-from .recorder_merge import RECORDER_HELD
+from .recorder_merge import RECORDER_HELD, SHADOW_OUTAGE
 
 SHORT_GAP = timedelta(minutes=5)
 MAX_GAP = timedelta(minutes=30)
 FLOW_SETTLE = timedelta(minutes=10)
-OUTAGE = {"unavailable", "unknown"}
 
 
 def command_value(span):
@@ -21,11 +20,18 @@ def command_value(span):
     return None
 
 
-def _outages(blocked):
-    """Coalesce adjacent explicit outages; unverified intervals interrupt them."""
+def _covered_by_recorder(start, end, recorder_outages):
+    return any(left <= start and end <= right for left, right in recorder_outages)
+
+
+def _outages(blocked, recorder_outages):
+    """Coalesce outages, including missing spans proved by bounded Recorder outages."""
     left = right = None
     for span in sorted(blocked, key=lambda span: span.start):
-        explicit = span.value is None and span.quality in OUTAGE
+        explicit = span.value is None and (
+            span.quality in SHADOW_OUTAGE
+            or span.quality == "missing" and _covered_by_recorder(span.start, span.end, recorder_outages)
+        )
         if right is not None and (span.start != right or not explicit):
             yield left, right
             left = right = None
@@ -118,7 +124,7 @@ def reconstruct(config, spans, evidence, start, end, *, diagnostic=None):
         by_end = {span.end: span for span in observed}
         by_start = {span.start: span for span in observed}
         estimated = []
-        for left, right in _outages(evidence.blocked[entity]):
+        for left, right in _outages(evidence.blocked[entity], evidence.shadow_raw_outages.get(entity, ())):
             if right <= start or end <= left:
                 continue
             before, after = by_end.get(left), by_start.get(right)

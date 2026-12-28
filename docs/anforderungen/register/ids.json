@@ -2870,6 +2870,15 @@
   "TEST-00623": {
     "initial": "tests/test_room_gaps.py::test_missing_rolling_command_frame_names_only_the_signal_with_an_outage"
   },
+  "TEST-00624": {
+    "initial": "tests/test_room_gaps.py::test_recorder_outage_covers_empty_restart_snapshot_only_in_shadow"
+  },
+  "TEST-00625": {
+    "initial": "tests/test_room_gaps.py::test_restart_snapshot_cannot_extend_or_replace_recorder_outage_evidence"
+  },
+  "TEST-00626": {
+    "initial": "tests/test_room_gaps.py::test_restart_snapshot_needs_uncontested_recorder_recovery"
+  },
   "TIM-01": {
     "initial": "Zeitzone und UTC-Zeitpunkte"
   },

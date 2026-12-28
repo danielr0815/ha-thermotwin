@@ -441,6 +441,8 @@ kein nachzuholender Lüftungsverlust.
 
 Ab 0.16.0 kann die geöffnete Prognosekarte nach Rückkehr der Signale beim nächsten Abruf wieder planen. Dazu prüft SHADOW die zwölf abgeschlossenen Stunden und die laufende Stunde. Ein kurzer Ausfall mit den HA-Zuständen `unknown` oder `unavailable` kann auch über eine Stundengrenze hinweg ausgewertet werden. Der letzte nutzbare Wert vor der Lücke und der erste danach müssen eindeutig zur gleichen Bindung gehören und zum Abruf bereits vorliegen.
 
+Ab 0.16.2 berücksichtigt SHADOW beim Start eine Besonderheit von Home Assistant. Während der Recorder bereits einen Ausfall meldet, kann die Integration beim Einlesen zunächst keinen Zustand vorfinden. Diese leere Startmeldung teilt einen im Recorder durchgehend belegten Ausfall nicht mehr in zwei Teile. Für die Zeitgrenze zählt die gesamte Dauer. Die Startmeldung allein belegt keinen Ausfall. Ohne gültigen Wert nach der Unterbrechung bleibt die Schätzung gesperrt.
+
 | Verlauf | Annahme für die Planung |
 |---|---|
 | Gleiche Pumpen-, Ventil- oder Fensterwerte | Zustand während des Ausfalls fortsetzen |

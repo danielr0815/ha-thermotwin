@@ -3487,6 +3487,15 @@
     "TEST-00623": {
       "initial": "tests/test_room_gaps.py::test_missing_rolling_command_frame_names_only_the_signal_with_an_outage"
     },
+    "TEST-00624": {
+      "initial": "tests/test_room_gaps.py::test_recorder_outage_covers_empty_restart_snapshot_only_in_shadow"
+    },
+    "TEST-00625": {
+      "initial": "tests/test_room_gaps.py::test_restart_snapshot_cannot_extend_or_replace_recorder_outage_evidence"
+    },
+    "TEST-00626": {
+      "initial": "tests/test_room_gaps.py::test_restart_snapshot_needs_uncontested_recorder_recovery"
+    },
     "TIM-01": {
       "initial": "Zeitzone und UTC-Zeitpunkte"
     },
@@ -13563,7 +13572,10 @@
         "custom_components/thermotwin/recorder_merge.py::merge",
         "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render",
         "custom_components/thermotwin/room_gaps.py::coverage_gaps",
-        "custom_components/thermotwin/room_forecast.py::_ShadowDiagnostics.coverage"
+        "custom_components/thermotwin/room_forecast.py::_ShadowDiagnostics.coverage",
+        "custom_components/thermotwin/room_gaps.py::_covered_by_recorder",
+        "custom_components/thermotwin/recorder_merge.py::_closed_raw_outages",
+        "custom_components/thermotwin/recorder_merge.py::_shadow_return_value"
       ],
       "tests": [
         "TEST-00570",
@@ -13581,7 +13593,10 @@
         "TEST-00620",
         "TEST-00621",
         "TEST-00622",
-        "TEST-00623"
+        "TEST-00623",
+        "TEST-00624",
+        "TEST-00625",
+        "TEST-00626"
       ],
       "title": "Geschätzte Messabschnitte im Heizplan",
       "uses": [
@@ -16890,7 +16905,9 @@
     "custom_components/thermotwin/project_maintenance.py::diagnostics": 55,
     "custom_components/thermotwin/project_maintenance.py::maintain": 37,
     "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_probe": 117,
-    "custom_components/thermotwin/recorder_merge.py::merge": 158,
+    "custom_components/thermotwin/recorder_merge.py::_closed_raw_outages": 97,
+    "custom_components/thermotwin/recorder_merge.py::_shadow_return_value": 83,
+    "custom_components/thermotwin/recorder_merge.py::merge": 198,
     "custom_components/thermotwin/room_forecast.py::_ShadowDiagnostics.coverage": 676,
     "custom_components/thermotwin/room_forecast.py::_continuous_since": 470,
     "custom_components/thermotwin/room_forecast.py::_evaluate": 992,
@@ -16903,11 +16920,12 @@
     "custom_components/thermotwin/room_forecast.py::report": 1151,
     "custom_components/thermotwin/room_forecast.py::tick": 337,
     "custom_components/thermotwin/room_forecast.py::validate_profile": 46,
-    "custom_components/thermotwin/room_gaps.py::_fully_on": 39,
-    "custom_components/thermotwin/room_gaps.py::_outages": 24,
-    "custom_components/thermotwin/room_gaps.py::_replacements": 52,
-    "custom_components/thermotwin/room_gaps.py::coverage_gaps": 75,
-    "custom_components/thermotwin/room_gaps.py::reconstruct": 95,
+    "custom_components/thermotwin/room_gaps.py::_covered_by_recorder": 23,
+    "custom_components/thermotwin/room_gaps.py::_fully_on": 45,
+    "custom_components/thermotwin/room_gaps.py::_outages": 27,
+    "custom_components/thermotwin/room_gaps.py::_replacements": 58,
+    "custom_components/thermotwin/room_gaps.py::coverage_gaps": 81,
+    "custom_components/thermotwin/room_gaps.py::reconstruct": 101,
     "custom_components/thermotwin/room_heat_plan.py::_band": 27,
     "custom_components/thermotwin/room_heat_plan.py::_intervals": 107,
     "custom_components/thermotwin/room_heat_plan.py::_opening": 34,
@@ -17535,6 +17553,9 @@
     "tests/test_room_gaps.py::test_differing_shadow_contact_endpoints_keep_the_whole_gap_open": "56c61cb094ccbc88ecc6d52ce445ba67aafb8d275a9550f64b5cf1801583ce26",
     "tests/test_room_gaps.py::test_missing_rolling_command_frame_names_only_the_signal_with_an_outage": "6fb62d8b97904d61e92bc911b3c0ba3800b873094ad45a029267b9649b7bd245",
     "tests/test_room_gaps.py::test_recorder_contact_outage_does_not_create_an_observed_opening": "fb9ed53f4c32164f6cf04fc024c4f1c506a38d9c958ee6d3e42f749d62aba2d2",
+    "tests/test_room_gaps.py::test_recorder_outage_covers_empty_restart_snapshot_only_in_shadow": "e1ab93d4e1783c40511774c72eb3d19f83ee0072cbab01cf5c5de7e4663b7ca4",
+    "tests/test_room_gaps.py::test_restart_snapshot_cannot_extend_or_replace_recorder_outage_evidence": "40b799c401bf3762c5761e7b3aded797a5a081c7c9580f0a4c8185c36f4596ab",
+    "tests/test_room_gaps.py::test_restart_snapshot_needs_uncontested_recorder_recovery": "93b50013444bf684a3e4cc6291cc740bc4780e4a60ec88ebeb88d69f214e54f2",
     "tests/test_room_gaps.py::test_shadow_gap_estimates_stay_out_of_observed_report_and_journal": "55493aa152ad4da168a3aab5814de00f38c5c6dd86cef4a5adc33a91da5af50c",
     "tests/test_room_gaps.py::test_shadow_pipe_temperature_requires_proven_stable_flow": "937121465c25c593267b4db1a257e5685cfe7feb0dea92db13b3c05cf0579de7",
     "tests/test_room_gaps.py::test_shadow_reconstructs_bounded_explicit_state_outages": "a56d6637d2e8fb7be5ec3da3f3f4d30caac73fa160feaeacd5b6ef2fa52c7764",
@@ -26758,7 +26779,7 @@
       "expect": "Bei noch ausstehender Rückkehr von Pumpe, Ventil, Kontakt oder Raumwert bleibt der Plan gesperrt. Spätere Daten zählen nicht.",
       "id": "TEST-00615",
       "kind": "direkt",
-      "line": 151,
+      "line": 254,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00611"
@@ -26772,7 +26793,7 @@
       "expect": "Bei geänderten Pumpen- oder Ventilwerten zählt der unsichere Wechsel in der Mitte. Rohwerte bleiben unverändert.",
       "id": "TEST-00616",
       "kind": "direkt",
-      "line": 241,
+      "line": 344,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00617"
@@ -26786,7 +26807,7 @@
       "expect": "Bei entgegengesetzten Kontaktzuständen in beiden Richtungen gilt das gesamte Intervall in der Schätzung als offen und erhöht unsicher.",
       "id": "TEST-00617",
       "kind": "direkt",
-      "line": 256,
+      "line": 359,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00616"
@@ -26800,7 +26821,7 @@
       "expect": "Die Lufttemperatur geht mit dem zeitlich richtigen Anteil der linearen Schätzung in beide angrenzenden Stunden ein.",
       "id": "TEST-00618",
       "kind": "direkt",
-      "line": 265,
+      "line": 368,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00619"
@@ -26814,7 +26835,7 @@
       "expect": "Für Vor- und Rücklauf genügt nur eine belegte volle Anforderung über die Einschwingzeit und den Ausfall. Stillstand, Wechsel, fehlende und zu späte Anforderung führen zu keiner Ergänzung.",
       "id": "TEST-00619",
       "kind": "direkt",
-      "line": 276,
+      "line": 379,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00618"
@@ -26828,7 +26849,7 @@
       "expect": "Überalterte, fehlende, nicht verifizierte oder mehrdeutige Daten begründen keine Schätzung.",
       "id": "TEST-00620",
       "kind": "direkt",
-      "line": 299,
+      "line": 402,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00621"
@@ -26842,7 +26863,7 @@
       "expect": "Eine Bindungsgrenze zwischen gleichen Randwerten verhindert die Modellergänzung.",
       "id": "TEST-00621",
       "kind": "direkt",
-      "line": 307,
+      "line": 410,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00620"
@@ -26856,7 +26877,7 @@
       "expect": "Bei abweichender Signal-ID werden aktualisierte Zustände und wechselnde Einheiten ausgewertet. 300 s sind schätzbar, 1801 s sperren mit Zeitgrenzen und Entitätsname ohne Rohwerte. Das Journal bleibt unverändert.",
       "id": "TEST-00622",
       "kind": "direkt",
-      "line": 171,
+      "line": 274,
       "path": "tests/test_room_gaps.py",
       "related": [],
       "requirements": [
@@ -26875,6 +26896,42 @@
         "REQ-PLN-0014"
       ],
       "symbol": "test_missing_rolling_command_frame_names_only_the_signal_with_an_outage"
+    },
+    "TEST-00624": {
+      "expect": "Bei leerer Startmeldung innerhalb eines expliziten Recorder-Ausfalls bleibt die vollständige Lückendauer erkennbar. Einzelplan und beide Neuplanungen erholen sich ohne Änderung der Beobachtungsdaten oder Fensterbilanz.",
+      "id": "TEST-00624",
+      "kind": "direkt",
+      "line": 171,
+      "path": "tests/test_room_gaps.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0014"
+      ],
+      "symbol": "test_recorder_outage_covers_empty_restart_snapshot_only_in_shadow"
+    },
+    "TEST-00625": {
+      "expect": "Teilweise belegte, unbestätigte, überlange und offene Ausfälle bleiben trotz leerer Startmeldung gesperrt.",
+      "id": "TEST-00625",
+      "kind": "direkt",
+      "line": 207,
+      "path": "tests/test_room_gaps.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0014"
+      ],
+      "symbol": "test_restart_snapshot_cannot_extend_or_replace_recorder_outage_evidence"
+    },
+    "TEST-00626": {
+      "expect": "Nach mehreren Ausfallmeldungen genügt eine Rückkehr allein im Journal nicht. Zeitgleiche gegensätzliche Recorder- und Livezustände dürfen die Schätzung nicht freigeben.",
+      "id": "TEST-00626",
+      "kind": "direkt",
+      "line": 234,
+      "path": "tests/test_room_gaps.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0014"
+      ],
+      "symbol": "test_restart_snapshot_needs_uncontested_recorder_recovery"
     }
   },
   "uses": {
