@@ -2864,6 +2864,12 @@
   "TEST-00621": {
     "initial": "tests/test_room_gaps.py::test_shadow_rejects_gaps_that_cross_a_binding_boundary"
   },
+  "TEST-00622": {
+    "initial": "tests/test_room_gaps.py::test_shadow_uses_recorder_update_times_and_row_units_for_pinned_signal"
+  },
+  "TEST-00623": {
+    "initial": "tests/test_room_gaps.py::test_missing_rolling_command_frame_names_only_the_signal_with_an_outage"
+  },
   "TIM-01": {
     "initial": "Zeitzone und UTC-Zeitpunkte"
   },

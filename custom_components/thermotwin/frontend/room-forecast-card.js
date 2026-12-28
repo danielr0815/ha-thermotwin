@@ -38,6 +38,18 @@ const strings = {
   lastReading: ["Letzte Messung", "Last reading"],
   recorder_mean: ["Schätzung mit Recorder-Stundenmitteln", "Estimate using Recorder hourly means"],
   reduced: ["Vereinfachte Prognose · Temperatur konstant angenommen", "Reduced forecast · temperature held constant"],
+  shadowDiagnostics: ["SHADOW · Gründe für die Planungssperre", "SHADOW · Planning restrictions"],
+  reason_missing_binding: ["Signal nicht zugeordnet", "Signal not mapped"],
+  reason_missing_recorder_raw: ["Keine Recorder-Rohwerte", "No raw Recorder readings"],
+  reason_history_gap: ["Verlauf unterbrochen", "History interrupted"],
+  reason_blocked_quality: ["Messwert nicht verwertbar", "Reading unusable"],
+  reason_invalid_unit: ["Einheit nicht verwertbar", "Unsupported unit"],
+  reason_missing_frame: ["Stundenwerte unvollständig", "Incomplete hourly inputs"],
+  reason_window_open: ["Fenster geöffnet", "Window open"],
+  reason_heating_active: ["Heizanforderung aktiv", "Heating demand active"],
+  reason_foreign_valve: ["Weiteres Ventil nicht sicher geschlossen", "Other valve not confirmed closed"],
+  reason_reconstruction_blocked: ["Lücke nicht schätzbar", "Gap cannot be estimated"],
+  reason_planner_blocked: ["Planungsvoraussetzung fehlt", "Planning prerequisite missing"],
   estimatedGaps: ["SHADOW · Geschätzte Signallücken", "SHADOW · Estimated signal gaps"],
   uncertainGaps: ["davon mit erhöhter Unsicherheit", "with higher uncertainty"],
   longestGap: ["längste Lücke", "longest gap"],
@@ -458,7 +470,7 @@ const css = `
   .shadow-comparison h4 { overflow-wrap:anywhere; }
   .shadow-baseline { max-width:32rem; }
   :is(.shadow-plan, .shadow-joint, .shadow-rolling, .shadow-stable) .facts { grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); }
-  .plan-intervals, :is(.shadow-joint, .shadow-rolling, .shadow-stable) .note { overflow-wrap:anywhere; }
+  .shadow-diagnostics, .plan-intervals, :is(.shadow-joint, .shadow-rolling, .shadow-stable) .note { overflow-wrap:anywhere; }
   .plan-intervals { padding-inline-start:18px; }
   .shadow-plan .plan-hours { max-height:30rem; overflow:auto; padding:2px; }
   .shadow-plan .plan-hour h5 { margin-top:10px; }
@@ -701,6 +713,18 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
         this.t("longestGap") + " " + format.positiveAmount(gaps.max_seconds, "s"),
         this.t("estimateOnly"),
       ].join(" · ")));
+    }
+    if (this.result.shadow_diagnostics?.length) {
+      const entries = styled("ul", "shadow-diagnostics");
+      for (const item of this.result.shadow_diagnostics) {
+        const row = node("li");
+        row.append(node("strong", item.entity_id), " · ", this.t("reason_" + item.reason) ?? item.reason);
+        if (item.start) row.append(" · ", timestamp(format.local, item.start));
+        if (item.end && item.end !== item.start) row.append(" – ", timestamp(format.local, item.end));
+        if (item.detail) row.append(node("div", item.detail));
+        entries.append(row);
+      }
+      this.content.append(details(this.t("shadowDiagnostics"), "shadow-diagnostics", entries));
     }
     for (const variant of ["stable", "rolling", "joint"]) {
       const key = `shadow_${variant}`;

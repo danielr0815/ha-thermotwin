@@ -6,7 +6,7 @@ from functools import partial
 import json
 import socket
 from threading import Event
-from time import monotonic
+from time import monotonic, sleep
 from zipfile import ZipFile
 
 import pytest
@@ -54,6 +54,7 @@ def test_shutdown_during_fit_and_history_import(tmp_path, monkeypatch):
     manifest = _history_fixture(tmp_path)
     base, blocks, _, _ = reference_blocks()
     fit_active, import_active, stop = Event(), Event(), Event()
+    import_progress = Event()
     accepted = []
     request = VirtualActuatorAdapter.request
     read_rows = history_import._read_rows
@@ -77,9 +78,15 @@ def test_shutdown_during_fit_and_history_import(tmp_path, monkeypatch):
 
     def trace_rows(*args):
         try:
-            for row in read_rows(*args):
-                import_active.set()
+            for index, row in enumerate(read_rows(*args)):
                 yield row
+                # Resuming the generator proves the importer consumed a row.
+                if not import_active.is_set():
+                    import_active.set()
+                    import_progress.set()
+                # Yield the CPU periodically on single-core runners.
+                if index % 32 == 0:
+                    sleep(0)
         finally:
             import_active.clear()
 
@@ -103,7 +110,7 @@ def test_shutdown_during_fit_and_history_import(tmp_path, monkeypatch):
             jobs.append(hass.async_add_executor_job(train))
             assert await asyncio.to_thread(fit_active.wait, 10)
             jobs.append(hass.async_add_executor_job(history_import.import_history, manifest))
-            assert await asyncio.to_thread(import_active.wait, 10)
+            assert await asyncio.to_thread(import_progress.wait, 10)
             monkeypatch.setattr(VirtualActuatorAdapter, "request", trace_command)
             started = monotonic()
             await runtime.async_controller("instruments", {"signals": {"interlock": True}}, 0, entry_id)

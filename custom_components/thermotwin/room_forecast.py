@@ -14,7 +14,7 @@ from .observe_quality import _collect, utc, utc_text
 from .recorder_merge import (
     EXPLICIT_OUTAGE, RECORDER_HELD, RECORDER_MEAN, RECORDER_RAW, USABLE, RecorderEvidence, merge,
 )
-from .room_gaps import command_value as _command_value, reconstruct
+from .room_gaps import command_value as _command_value, coverage_gaps, reconstruct
 from .room_heat_plan import heat_plan
 from .room_joint_plan import joint_plan
 from .room_rolling import rolling_plan
@@ -647,55 +647,226 @@ def _recorder_flags(config, zone, spans, anchor):
     return [RECORDER_RAW] if RECORDER_RAW in qualities else []
 
 
-def _shadow_at(config, zone, spans, selected, frames, hour, now, observed):
+class _ShadowDiagnostics:
+    def __init__(self, selected, evidence, history, now):
+        self.selected = selected
+        self.evidence = evidence
+        self.history = history
+        self.now = now
+        self.entries = set()
+
+    def add(self, entity, reason, start, end, *detail):
+        if entity is None:
+            return
+        self.entries.add((entity, reason, utc(start), utc(end), ";".join(detail)))
+
+    def report(self):
+        blockers = {}
+        for entity, reason, start, end, _ in self.entries:
+            if reason in {"history_gap", "missing_frame"}:
+                blockers.setdefault(entity, []).append((start, end))
+        rows = sorted(self.entries, key=lambda row: (row[0], row[2], row[3], row[1], row[4]))
+        return [
+            dict(entity_id=entity, reason=reason, start=utc_text(start), end=utc_text(end), detail=detail)
+            for entity, reason, start, end, detail in rows
+            if reason != "reconstruction_blocked"
+            or any(left < end and start < right for left, right in blockers.get(entity, ()))
+        ]
+
+    def coverage(self, entity, spans, start, end, gate, *, usable=None):
+        if entity is None:
+            return
+        if entity not in self.selected:
+            self.add(entity, "missing_binding", start, end, gate)
+            return
+        kind = self.selected[entity]["kind"]
+        if usable is None:
+            validator = _contact if kind == "window_contact" else _command_value
+            usable = lambda span: validator(span) is not None
+        observed = spans.get(entity, ())
+        gaps = list(coverage_gaps(observed, start, end, usable))
+        raw = self.history is None or any(
+            row[0] < self.now
+            for row in self.history.get(self.selected[entity]["signal_id"], {}).get("events", ())
+        )
+        for index, (left, right, before, after) in enumerate(gaps):
+            if index not in (0, len(gaps) - 1):
+                continue
+            detail = (gate, "first_last" if len(gaps) == 1 else "last" if index else "first",
+                      "before" if before else "no_before", "after" if after else "no_after")
+            self.add(entity, "history_gap", left, right, *detail)
+            if not raw:
+                self.add(entity, "missing_recorder_raw", left, right, gate)
+            for span in self.evidence.blocked.get(entity, ()):
+                if span.start < right and left < span.end:
+                    reason = "invalid_unit" if span.quality in {"missing_unit", "unsupported_unit"} else "blocked_quality"
+                    self.add(entity, reason, max(left, span.start), min(right, span.end), gate, span.quality)
+            for span in observed:
+                if span.start < right and left < span.end and not usable(span):
+                    units = {"°C"} if "temperature" in kind else {None, "%"}
+                    reason = "invalid_unit" if span.unit not in units else "blocked_quality"
+                    self.add(entity, reason, max(left, span.start), min(right, span.end), gate,
+                             "unusable_span" if reason == "invalid_unit" else
+                             RECORDER_HELD if span.quality == RECORDER_HELD else "invalid_state")
+
+
+def _celsius_span(span):
+    return span.unit == "°C"
+
+
+def _temperature_span(span):
+    return _celsius_span(span) and span.quality != RECORDER_HELD
+
+
+def _contact_span(span):
+    return _contact(span) is not None
+
+
+def _missing_shadow_frames(config, zone, frames, spans, hour, diagnostic, *, rolling=False):
+    pump = config["pump"]
+    own = {config["circuits"][key]["valve"] for key, part in zone["paths"].items() if part["own"]}
+    for lag, item in enumerate(frames, 1):
+        start = hour - lag * HOUR
+        end = start + HOUR
+        if item is None and (lag <= 3 or rolling):
+            for valve in own:
+                if _joint(spans, pump, valve, start) is None:
+                    pair = {pump, valve}
+                    missing = {entity for entity in pair if _joint(spans, entity, entity, start) is None}
+                    # Individual coverage can pass when gaps in the pair occur at different times.
+                    for entity in missing or pair:
+                        diagnostic.add(entity, "missing_frame", start, end, "frame_commands")
+                        diagnostic.coverage(entity, spans, start, end, "frame_commands")
+            continue
+        if lag > 3 or item is None:
+            continue
+        if item["indoor"] is None:
+            entity = zone["indoor"]
+            diagnostic.add(entity, "missing_frame", start, end, "frame_indoor")
+            diagnostic.coverage(entity, spans, start, end, "frame_indoor", usable=_celsius_span)
+        affected = set()
+        if item["opened"] is None:
+            affected = {w for w in zone["windows"] if _windows(spans, [w], start) is None}
+            if not affected:
+                # Only contacts with an actual gap can reduce simultaneous coverage.
+                affected = {w for w in zone["windows"] if next(
+                    coverage_gaps(spans.get(w, ()), start, end, _contact_span), None
+                ) is not None}
+        if lag == 1 and item["end_open"] is None:
+            affected.update(w for w in zone["windows"] if _window_at(spans, w, end) is None)
+        for window in affected:
+            diagnostic.add(window, "missing_frame", start, end, "frame_window")
+            diagnostic.coverage(window, spans, start, end, "frame_window")
+        if lag == 1 and item["outdoor"] is None:
+            for entity in (config["outdoor"], config["fallback_outdoor"]):
+                diagnostic.add(entity, "missing_frame", start, end, "frame_outdoor")
+                diagnostic.coverage(entity, spans, start, end, "frame_outdoor", usable=_celsius_span)
+
+
+def _shadow_at(config, zone, spans, selected, frames, hour, now, observed, diagnostic=None):
     pump = config["pump"]
     valves = {config["circuits"][key]["valve"] for key in zone["paths"]}
     own = {config["circuits"][key]["valve"] for key, part in zone["paths"].items() if part["own"]}
     required = {pump, *valves, zone["indoor"], *zone["windows"]}
     if not required <= selected.keys():
+        if diagnostic is not None:
+            for entity in required - selected.keys():
+                diagnostic.add(entity, "missing_binding", hour - 12 * HOUR, now, "shadow_required")
         return None
-    if any(_continuous_since(spans, e, hour) > hour - 12 * HOUR for e in {pump, *valves}):
+    start = hour - 12 * HOUR
+    missing = {e for e in {pump, *valves} if _continuous_since(spans, e, hour) > start}
+    if missing:
+        if diagnostic is not None:
+            for entity in missing:
+                diagnostic.coverage(entity, spans, start, hour, "shadow_commands")
         return None
     # The parallel-load feature uses all circuits in the most recent frame,
     # including valves whose routes do not cross this zone.
     if frames[0] and frames[0]["duty"] and any(
         model.get("parallel") for model in zone["shadow"]["baseline"].values()
     ):
-        for valve in {c["valve"] for c in config["circuits"].values()} - valves:
-            if valve not in selected or _continuous_since(spans, valve, hour) > hour - HOUR:
-                return None
-    for history, end in ((spans, hour), (observed, now)):
-        if any(_window_at(history, window, end) != 0 for window in zone["windows"]):
+        missing = {c["valve"] for c in config["circuits"].values()} - valves
+        missing = {v for v in missing if v not in selected or _continuous_since(spans, v, hour) > hour - HOUR}
+        if missing:
+            if diagnostic is not None:
+                for valve in missing:
+                    diagnostic.coverage(valve, spans, hour - HOUR, hour, "shadow_parallel")
+            return None
+    for history, end, gate in ((spans, hour, "shadow_boundary"), (observed, now, "shadow_current")):
+        windows = {w: state for w in zone["windows"] if (state := _window_at(history, w, end)) != 0}
+        if windows:
+            if diagnostic is not None:
+                for window, state in windows.items():
+                    if state is None:
+                        diagnostic.coverage(window, history, end - HOUR, end, gate)
+                    else:
+                        since = _continuous_since(history, window, end, 1)
+                        diagnostic.add(window, "window_open", max(since, end - HOUR), end, gate)
             return None
         demand = _demand(history, pump, end)
-        calls = [_demand(history, valve, end) for valve in own]
-        if demand is None or None in calls or demand and any(calls):
+        calls = {valve: _demand(history, valve, end) for valve in own}
+        if demand is None or None in calls.values() or demand and any(calls.values()):
+            if diagnostic is not None:
+                for entity, state in calls.items() | {(pump, demand)}:
+                    if state is None:
+                        diagnostic.coverage(entity, history, end - HOUR, end, gate)
+                    elif demand and state and any(calls.values()):
+                        diagnostic.add(entity, "heating_active", end, end, gate)
             return None
     # A short ventilation episode also invalidates this hour's comparison.
-    if any(_continuous_since(spans, w, now, 0) > hour for w in zone["windows"]):
+    recent = {w for w in zone["windows"] if _continuous_since(spans, w, now, 0) > hour}
+    if recent:
+        if diagnostic is not None:
+            for window in recent:
+                diagnostic.coverage(window, spans, hour, now, "shadow_elapsed")
+                for left, right, (span,) in _span_overlaps(spans, [window], hour, now):
+                    if _contact(span) == 1:
+                        diagnostic.add(window, "window_open", left, right, "shadow_elapsed")
         return None
     for valve in own:
         covered = 0.0
-        for (p, v), fraction in _hour_segments(spans, [pump, valve], hour):
+        for left, right, (p, v) in _span_overlaps(spans, [pump, valve], hour, hour + HOUR):
             a, b = _command_value(p), _command_value(v)
             if a is None or b is None or (a and b):
+                if diagnostic is not None:
+                    for entity, state in ((pump, a), (valve, b)):
+                        if state is None:
+                            diagnostic.coverage(entity, spans, left, right, "shadow_elapsed")
+                        elif a and b:
+                            diagnostic.add(entity, "heating_active", left, right, "shadow_elapsed")
                 return None
-            covered += fraction
+            covered += (right - left) / HOUR
         if covered + 1e-10 < (now - hour) / HOUR:
+            if diagnostic is not None:
+                for entity in (pump, valve):
+                    diagnostic.coverage(entity, spans, hour, now, "shadow_elapsed")
             return None
     if _reading(observed, zone["indoor"], now) is None:
+        if diagnostic is not None:
+            diagnostic.coverage(zone["indoor"], observed, now - HOUR, now, "shadow_current",
+                                usable=_temperature_span)
         return None
     features = thermal_features(frames, hour)
     if features is None:
+        if diagnostic is not None:
+            _missing_shadow_frames(config, zone, frames, spans, hour, diagnostic)
         return None
     return room_shadow.scenarios(zone["shadow"], config["circuits"], hour, frames[0]["indoor"], features)
 
 
-def _joint_ready(config, current, spans, hour, now):
+def _joint_ready(config, current, spans, hour, now, diagnostic=None):
     if any(zone.get("shadow_plan") is None for zone in current.values()):
         return False
     pump = config["pump"]
-    return _demand(spans, pump, hour) == 0 and _continuous_since(spans, pump, now, 0) <= hour
+    ready = _demand(spans, pump, hour) == 0 and _continuous_since(spans, pump, now, 0) <= hour
+    if not ready and diagnostic is not None:
+        diagnostic.coverage(pump, spans, hour - HOUR, now, "joint_pump")
+        for left, right, (span,) in _span_overlaps(spans, [pump], hour, now):
+            if _command_value(span):
+                diagnostic.add(pump, "heating_active", left, right, "joint_pump")
+        if _demand(spans, pump, hour):
+            diagnostic.add(pump, "heating_active", hour, hour, "joint_pump")
+    return ready
 
 
 def _command_history(spans, entity, now):
@@ -731,25 +902,46 @@ def _ventilation_recovery(spans, zone, now, indoor):
     return utc(closed_at), dip
 
 
-def _rolling_snapshot(config, zone, selected, spans, frames, hour, now, indoor, vent, observed):
+def _rolling_snapshot(config, zone, selected, spans, frames, hour, now, indoor, vent, observed, diagnostic=None):
     pump = config["pump"]
     valves = {c["valve"] for c in config["circuits"].values()}
     required = {pump, *valves, zone["indoor"], *zone["windows"]}
     if indoor is None or not required <= selected.keys() or not all(frames):
+        if diagnostic is not None:
+            for entity in required - selected.keys():
+                diagnostic.add(entity, "missing_binding", hour - 12 * HOUR, now, "rolling_required")
+            if indoor is None:
+                diagnostic.coverage(zone["indoor"], observed, now - HOUR, now, "rolling_current",
+                                    usable=_temperature_span)
+            if not all(frames):
+                _missing_shadow_frames(config, zone, frames, spans, hour, diagnostic, rolling=True)
         return None
-    if any(_continuous_since(spans, e, now) > hour - 12 * HOUR for e in {pump, *valves}):
+    start = hour - 12 * HOUR
+    missing = {e for e in {pump, *valves} if _continuous_since(spans, e, now) > start}
+    if missing:
+        if diagnostic is not None:
+            for entity in missing:
+                diagnostic.coverage(entity, spans, start, now, "rolling_commands")
         return None
     features = thermal_features(frames, hour)
     if features is None:
+        if diagnostic is not None:
+            _missing_shadow_frames(config, zone, frames, spans, hour, diagnostic, rolling=True)
         return None
     opened = recent = False
     for key in zone["windows"]:
         if _window_at(spans, key, hour) is None or _continuous_since(spans, key, now) > hour:
+            if diagnostic is not None:
+                start = hour - HOUR if _window_at(spans, key, hour) is None else hour
+                diagnostic.coverage(key, spans, start, now, "rolling_window")
             return None
         window_now = _window_at(observed, key, now)
         if window_now is None or any(
             _contact(s) is None for s in spans[key] if s.start < now and s.end > hour
         ):
+            if diagnostic is not None:
+                diagnostic.coverage(key, observed, now - HOUR, now, "rolling_current")
+                diagnostic.coverage(key, spans, hour, now, "rolling_window")
             return None
         opened |= bool(window_now)
         recent |= _continuous_since(spans, key, now, 0) > hour
@@ -784,13 +976,21 @@ def _rolling_snapshot(config, zone, selected, spans, frames, hour, now, indoor, 
             ((now - _continuous_since(observed, valve, now, 0)).total_seconds() for valve in valves - owned),
             default=None,
         )
+        if diagnostic is not None:
+            start = now - timedelta(minutes=stability["closing_minutes"])
+            for valve in valves - owned:
+                since = _continuous_since(observed, valve, now, 0)
+                if since > start:
+                    diagnostic.add(valve, "foreign_valve", start, now, "stable_closing")
+                    diagnostic.coverage(valve, observed, start, now, "stable_closing")
         if "ventilation_recovery_minutes" in stability:
             closed_at, dip = _ventilation_recovery(observed, zone, now, indoor)
             state.update(last_window_closed_at=closed_at, vent_dip_k=dip, vent_indoor_c=indoor)
     return state
 
 
-def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_inputs=None, shadow_gaps=None):
+def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_inputs=None,
+              shadow_gaps=None, shadow_diagnostics=None):
     samples = {}
     hour = anchor if history is None else anchor.replace(minute=0, second=0, microsecond=0)
     evidence = RecorderEvidence()
@@ -798,6 +998,7 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
     mean_use = set()
     shadow_hour = hour
     has_shadow = not issue and any("shadow" in zone for zone in config["zones"].values())
+    diagnostic = None
     if has_shadow:
         shadow_hour = utc(anchor).replace(minute=0, second=0, microsecond=0)
     spans = _spans(store, selected.values(), min(hour, shadow_hour) - 13 * HOUR, anchor, samples,
@@ -806,7 +1007,12 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
     shadow_spans = spans
     rebuilt = False
     if has_shadow:
-        shadow_spans, summary = reconstruct(config, spans, evidence, shadow_hour - 12 * HOUR, anchor)
+        if shadow_diagnostics is not None:
+            diagnostic = _ShadowDiagnostics(selected, evidence, history, anchor)
+        shadow_spans, summary = reconstruct(
+            config, spans, evidence, shadow_hour - 12 * HOUR, anchor,
+            diagnostic=diagnostic.add if diagnostic is not None else None,
+        )
         rebuilt = bool(summary["count"])
         if rebuilt and shadow_gaps is not None:
             shadow_gaps.update(summary)
@@ -882,7 +1088,8 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
                             measurement_key=_identity(signal), revision=revision,
                             gaps=_gaps(config, zone, selected, spans, evidence, hour))
         if not issue and "shadow" in zone:
-            shadow = _shadow_at(config, zone, shadow_spans, selected, shadow_frames[key], shadow_hour, anchor, spans)
+            shadow = _shadow_at(config, zone, shadow_spans, selected, shadow_frames[key],
+                                shadow_hour, anchor, spans, diagnostic)
             current[key]["shadow"] = shadow
             if "schedule" in zone["shadow"]:
                 current[key]["shadow_plan"] = None if shadow is None else heat_plan(
@@ -892,7 +1099,7 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
         if rolling_inputs is not None:
             rolling_inputs[key] = _rolling_snapshot(
                 config, zone, selected, shadow_spans, shadow_frames[key], shadow_hour,
-                utc(anchor), indoor, vent["3"], spans,
+                utc(anchor), indoor, vent["3"], spans, diagnostic,
             )
         if not issue or (not features and not reduced) or not signal:
             continue
@@ -932,8 +1139,12 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
                                windows_complete=len(window_states) == len(last))
                 rows.append(row)
     joint_hour = None
-    if not issue and "shadow_joint" in config and _joint_ready(config, current, shadow_spans, shadow_hour, utc(anchor)):
+    if not issue and "shadow_joint" in config and _joint_ready(
+        config, current, shadow_spans, shadow_hour, utc(anchor), diagnostic,
+    ):
         joint_hour = shadow_hour
+    if diagnostic is not None:
+        shadow_diagnostics.extend(diagnostic.report())
     return rows, current, joint_hour
 
 
@@ -959,8 +1170,10 @@ def report(store, now, history=None, weather_archive=None, *, previous_stable=No
         shadow_joint = config.get("shadow_joint", {})
         snapshots = {} if shadow_joint.get("rolling") else None
         shadow_gaps = {}
+        shadow_diagnostics = []
         _, result["current"], joint_hour = _evaluate(
-            store, config, selected, now, issue=False, history=history, rolling_inputs=snapshots, shadow_gaps=shadow_gaps,
+            store, config, selected, now, issue=False, history=history, rolling_inputs=snapshots,
+            shadow_gaps=shadow_gaps, shadow_diagnostics=shadow_diagnostics,
         )
         if shadow_gaps:
             result["shadow_gaps"] = shadow_gaps
@@ -981,4 +1194,8 @@ def report(store, now, history=None, weather_archive=None, *, previous_stable=No
             result["shadow_joint"] = None if joint_hour is None else joint_plan(
                 config=config, current=result["current"], hour=joint_hour, now=utc(now),
             )
+        if any(state.get("shadow_plan", state.get("shadow", True)) is None for state in result["current"].values()) or any(
+            result[key] is None for key in ("shadow_joint", "shadow_rolling", "shadow_stable") if key in result
+        ):
+            result["shadow_diagnostics"] = shadow_diagnostics
     return result

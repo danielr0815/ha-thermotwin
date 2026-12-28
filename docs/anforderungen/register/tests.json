@@ -8230,7 +8230,7 @@
     "id": "TEST-00605",
     "path": "tests/test_heating_panel.mjs",
     "symbol": "OBSERVE compares the passive SHADOW hour and floor heat in German at 320 pixels",
-    "expect": "Die deutsche Karte zeigt bei der Zeitumstellung die vier absoluten Blöcke, Änderungshäufigkeiten, negative Bodenwirkung, Minuten, die spätere bedingte Frist und die Defizite ohne Schreibaufruf. Die Anzeige erklärt den manuellen Richtwert nur im dafür aktivierten Profil. Die Karte nennt Anzahl, erhöhte Unsicherheit und maximale Dauer der geschätzten Signallücken.",
+    "expect": "Die deutsche Karte zeigt bei der Zeitumstellung die vier absoluten Blöcke, Änderungshäufigkeiten, negative Bodenwirkung, Minuten, die spätere bedingte Frist und die Defizite ohne Schreibaufruf. Die Anzeige erklärt den manuellen Richtwert nur im dafür aktivierten Profil. Die Karte nennt Anzahl, erhöhte Unsicherheit und maximale Dauer der geschätzten Signallücken. Die Karte zeigt die Planungssperre mit Entität, Zeitraum und Grund ohne Steueraufruf.",
     "related": [
       "TEST-00606",
       "TEST-00607"
@@ -8458,6 +8458,28 @@
     "related": [
       "TEST-00620"
     ],
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00622",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_shadow_uses_recorder_update_times_and_row_units_for_pinned_signal",
+    "expect": "Bei abweichender Signal-ID werden aktualisierte Zustände und wechselnde Einheiten ausgewertet. 300 s sind schätzbar, 1801 s sperren mit Zeitgrenzen und Entitätsname ohne Rohwerte. Das Journal bleibt unverändert.",
+    "related": [],
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00623",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_missing_rolling_command_frame_names_only_the_signal_with_an_outage",
+    "expect": "Bei 31 Minuten Ausfall eines einzelnen Befehls nennt die Stundendiagnose genau das betroffene Signal. Die fortlaufende Neuplanung bleibt gesperrt.",
+    "related": [],
     "requirements": [
       "REQ-PLN-0014"
     ],

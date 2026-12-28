@@ -1,10 +1,13 @@
 """Bounded estimates for SHADOW and their separation from OBSERVE evidence."""
 
-from datetime import timedelta
+from datetime import timedelta, timezone
 
 import pytest
 
-from custom_components.thermotwin import room_forecast as rf
+from homeassistant.components.recorder import history as ha_history
+from homeassistant.core import State
+
+from custom_components.thermotwin import recorder_history, room_forecast as rf
 from custom_components.thermotwin.observe_quality import _Span
 from custom_components.thermotwin.recorder_merge import RecorderEvidence
 from test_room_thermal import CONFIG, HOUR, MIN, NOW, ROOM, WIN, ZONE, event, journal
@@ -28,6 +31,7 @@ def test_shadow_reconstructs_bounded_explicit_state_outages(journal, entity, sec
     before = rf.report(store, now)
     assert before["current"][ZONE]["shadow_plan"] is not None
     assert "shadow_gaps" not in before
+    assert "shadow_diagnostics" not in before
 
     left = NOW - HOUR + 10 * MIN
     event(store, bindings[entity], left, "unavailable")
@@ -40,6 +44,7 @@ def test_shadow_reconstructs_bounded_explicit_state_outages(journal, entity, sec
         assert zone["shadow"] is None and zone["shadow_plan"] is None
     else:
         assert report["shadow_gaps"] == dict(count=1, uncertain=uncertain, max_seconds=seconds)
+        assert "shadow_diagnostics" not in report
         assert isinstance(report["shadow_gaps"]["max_seconds"], float)
         assert zone["shadow"] == before["current"][ZONE]["shadow"]
         assert zone["shadow_plan"] == before["current"][ZONE]["shadow_plan"]
@@ -61,6 +66,7 @@ def test_shadow_gap_estimates_stay_out_of_observed_report_and_journal(journal):
     before = rf.report(store, now)
     forecast, = [row for row in before["rows"] if row["horizon"] == 1]
     assert forecast["settled"] and forecast["actual"] is None
+    assert "shadow_diagnostics" not in before
 
     _activate(store, bindings, _scheduled_profile())
     database = _database_contents(store)
@@ -92,6 +98,31 @@ def test_closed_short_outages_restore_rolling_and_stable_shadow_in_real_report(j
     assert report["shadow_gaps"] == dict(count=3, uncertain=1, max_seconds=301)
     assert report["shadow_rolling"] is not None
     assert report["shadow_stable"] is not None
+
+
+@pytest.mark.parametrize("entity", [PUMP, VALVE], ids=["pump", "valve"])
+def test_missing_rolling_command_frame_names_only_the_signal_with_an_outage(journal, entity):
+    store, bindings = journal
+    now = _show_shadow(store, bindings, _scheduled_profile() | {"shadow_joint": {"rolling": True}})
+    assert rf.report(store, now)["shadow_rolling"] is not None
+
+    left = NOW - 2 * HOUR + 10 * MIN
+    right = left + 31 * MIN
+    event(store, bindings[entity], left, "unavailable")
+    event(store, bindings[entity], right, 100)
+    report = rf.report(store, now)
+
+    assert report["shadow_rolling"] is None
+    diagnostics = report["shadow_diagnostics"]
+    assert {row["entity_id"] for row in diagnostics} == {entity}
+    assert dict(
+        entity_id=entity, reason="missing_frame", start=rf.utc_text(NOW - 2 * HOUR),
+        end=rf.utc_text(NOW - HOUR), detail="frame_commands",
+    ) in diagnostics
+    assert dict(
+        entity_id=entity, reason="reconstruction_blocked", start=rf.utc_text(left),
+        end=rf.utc_text(right), detail="gap_too_long;before;after",
+    ) in diagnostics
 
 
 def test_recorder_contact_outage_does_not_create_an_observed_opening(journal):
@@ -130,6 +161,67 @@ def test_current_unavailable_state_still_blocks_shadow(journal, entity):
     assert "shadow_gaps" not in report
     assert report["current"][ZONE]["shadow"] is None
     assert report["current"][ZONE]["shadow_plan"] is None
+    assert bindings[entity]["signal_id"] != entity
+    assert dict(
+        entity_id=entity, reason="reconstruction_blocked", start=rf.utc_text(NOW + MIN),
+        end=rf.utc_text(now), detail="gap_open;before;no_after",
+    ) in report["shadow_diagnostics"]
+
+
+@pytest.mark.parametrize("seconds", [300, 1801], ids=["reconstructed", "blocked"])
+def test_shadow_uses_recorder_update_times_and_row_units_for_pinned_signal(journal, monkeypatch, seconds):
+    store, bindings = journal
+    now = _show_shadow(store, bindings, _scheduled_profile() | {
+        "shadow_joint": {"rolling": True, "stability": STABILITY},
+    })
+    signal = bindings[ROOM]["signal_id"]
+    assert signal != ROOM
+    rf.tick(store, bindings.values(), NOW - HOUR, lambda: NOW - HOUR)
+
+    left = NOW - 45 * MIN + timedelta(microseconds=451)
+    recovery = left + timedelta(seconds=seconds)
+    zone = timezone(HOUR)
+    rows = [
+        State(ROOM, "68", {"unit_of_measurement": "°F"}, last_updated=(left - MIN).astimezone(zone)),
+        State(ROOM, "unavailable", last_updated=left.astimezone(zone)),
+        State(ROOM, "unavailable", {"unit_of_measurement": "°C"},
+              last_changed=left.astimezone(zone), last_updated=(left + MIN).astimezone(zone)),
+        State(ROOM, "293.15", {"unit_of_measurement": "K"}, last_updated=recovery.astimezone(zone)),
+        State(ROOM, "distinctive private state", last_updated=now),
+    ]
+    monkeypatch.setattr(ha_history, "get_significant_states", lambda *a, **k: {ROOM: rows})
+    monkeypatch.setattr(recorder_history, "_read_predecessors", lambda *a: {})
+    target = recorder_history._Target(signal, ROOM, "test-registry-id", NOW - 48 * HOUR, True)
+    history = {}
+    recorder_history._read_events(None, [target], now - 24 * HOUR, now, history)
+    assert history == {signal: {"means": {}, "events": [
+        (left - MIN, "68", "°F"), (left, "unavailable", None),
+        (left + MIN, "unavailable", "°C"), (recovery, "293.15", "K"),
+    ]}}
+
+    rf.tick(store, bindings.values(), NOW, lambda: NOW, history=history)
+    before = _database_contents(store)
+    report = rf.report(store, now, history=history)
+    assert _database_contents(store) == before
+    outcome, = [row for row in report["rows"] if row["horizon"] == 1 and row["settled"]]
+    assert outcome["actual"] is None
+    if seconds == 300:
+        assert report["shadow_gaps"] == dict(count=1, uncertain=0, max_seconds=300)
+        assert "shadow_diagnostics" not in report
+        assert report["current"][ZONE]["shadow_plan"] is not None
+        assert report["shadow_rolling"] is not None
+        assert report["shadow_stable"] is not None
+    else:
+        assert dict(
+            entity_id=ROOM, reason="reconstruction_blocked", start=rf.utc_text(left),
+            end=rf.utc_text(recovery), detail="gap_too_long;before;after",
+        ) in report["shadow_diagnostics"]
+        assert all(signal != row["entity_id"] for row in report["shadow_diagnostics"])
+        assert "293.15" not in str(report["shadow_diagnostics"])
+        assert "distinctive private state" not in str(report["shadow_diagnostics"])
+        assert report["current"][ZONE]["shadow_plan"] is None
+        assert report["shadow_rolling"] is None
+        assert report["shadow_stable"] is None
 
 
 def _span(left, right, value, unit, quality="confirmed"):

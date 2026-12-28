@@ -14,6 +14,14 @@ const forecastCard = await readFile(new URL(
 const html = `<!doctype html><meta name="viewport" content="width=device-width">
   <title>Heating panel test</title><script type="module" src="/heating-panel.js"></script>`;
 
+// Isolate disclosure actions from the panel's independent two-second status poll.
+async function startInteractionTrace(page) {
+  return page.evaluate(() => {
+    clearInterval(document.querySelector("thermotwin-panel").poll);
+    return window.calls;
+  });
+}
+
 async function withPanel(mode, scenario) {
   let browser;
   try {
@@ -731,7 +739,7 @@ test("OBSERVE compares independent passive valve-group pulses on a narrow screen
     const summary = comparison.getByText("Passiver Impulsvergleich", {exact: true});
     await summary.waitFor();
     assert.equal(await comparison.getAttribute("open"), null);
-    const before = await page.evaluate(() => window.calls);
+    const before = await startInteractionTrace(page);
     await summary.focus();
     await summary.press("Enter");
     await comparison.getByText("Vorläufige Modellschätzung ohne Ansteuerung.").waitFor();
@@ -819,7 +827,7 @@ test("OBSERVE shows the 24-hour passive SHADOW heating plan on a narrow screen",
     const summary = panel.getByText("Passiver SHADOW-Heizplan", {exact: true});
     await summary.waitFor();
     assert.equal(await panel.getAttribute("open"), null);
-    const before = await page.evaluate(() => window.calls);
+    const before = await startInteractionTrace(page);
     await summary.focus();
     await summary.press("Enter");
     await panel.getByText("Vorläufige Modellschätzung ohne aktiven Heizbefehl.").waitFor();
@@ -966,7 +974,7 @@ test("OBSERVE shows the passive joint SHADOW plan above individual plans at 320 
     await summary.waitFor();
     assert.equal(await joint.getAttribute("open"), null);
     assert.ok(await joint.evaluate(element => element.nextElementSibling.matches(".zone")));
-    const before = await page.evaluate(() => window.calls);
+    const before = await startInteractionTrace(page);
     await summary.press("Enter");
     await joint.getByText("Vorläufige Modellschätzung ohne aktiven Heizbefehl.").waitFor();
     await joint.getByText(/Konstantdruck.*Durchflüsse.*addiert/).waitFor();
@@ -1095,7 +1103,7 @@ test("OBSERVE shows passive rolling updates with requested state and modelled al
     await summary.waitFor();
     assert.ok(await rolling.evaluate(element => element.nextElementSibling.dataset.detail === "shadow_joint"));
     assert.equal(await rolling.getAttribute("open"), null);
-    const before = await page.evaluate(() => window.calls);
+    const before = await startInteractionTrace(page);
     await summary.press("Enter");
     assert.equal(await joint.getAttribute("open"), null);
     await rolling.getByText("Vorläufige Modellschätzung ohne aktiven Heizbefehl.").waitFor();
@@ -1233,7 +1241,7 @@ test("OBSERVE compares the passive stabilised and rolling plans in German at 320
     await summary.waitFor();
     assert.ok(await stable.evaluate(element => element.nextElementSibling.dataset.detail === "shadow_rolling"));
     assert.equal(await stable.getAttribute("open"), null);
-    const before = await page.evaluate(() => window.calls);
+    const before = await startInteractionTrace(page);
     await summary.press("Enter");
     assert.equal(await rolling.getAttribute("open"), null);
     await stable.getByText(/dasselbe Öffnungs- und Schließverhalten.*Pumpe und jede Ventilgruppe/).waitFor();
@@ -1376,6 +1384,8 @@ test("OBSERVE compares the passive SHADOW hour and floor heat in German at 320 p
     gap_before_k: 0.21, gap_after_k: 0.06, preheat_minutes: 15, probability: 0.825,
   };
   const report = {configured: true, profile: {schema_version: 2}, rows: [], shadow_stable: stablePlan,
+    shadow_diagnostics: [{entity_id: "number.test_pump", reason: "history_gap", detail: "unavailable",
+      start: "2026-10-25T01:00:00Z", end: "2026-10-25T01:00:28Z"}],
     shadow_gaps: {count: 4, uncertain: 1, max_seconds: 331.25},
     shadow_rolling: shadowRollingFixture(), current: {study: {name: "Arbeitszimmer"}, hall: {name: "Flur"}}};
   await withPanel({language: "de", admin: true, forecastResult: report}, async page => {
@@ -1386,7 +1396,12 @@ test("OBSERVE compares the passive SHADOW hour and floor heat in German at 320 p
     await summary.waitFor();
     assert.match(await card.locator(".shadow-gaps").innerText(),
       /Geschätzte Signallücken 4 .*erhöhter Unsicherheit 1 .*längste Lücke 331,3 s .*Messdaten bleiben unverändert/);
-    const before = await page.evaluate(() => window.calls);
+    const before = await startInteractionTrace(page);
+    await card.getByText("SHADOW · Gründe für die Planungssperre", {exact: true}).click();
+    const reasons = card.locator(".shadow-diagnostics");
+    assert.match(await reasons.innerText(), /number.test_pump · Verlauf unterbrochen/);
+    assert.match(await reasons.innerText(), /unavailable/);
+    assert.equal(await reasons.locator("time").last().getAttribute("datetime"), "2026-10-25T01:00:28Z");
     await summary.press("Enter");
     await stable.getByText(/1\.500 ppm nur als Orientierung.*geschlossenem Fenster.*keine Heizpause.*vom Fensterkontakt bestätigten Schließung/).waitFor();
     const hour = stable.locator(".stable-hour");

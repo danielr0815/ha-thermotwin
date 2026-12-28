@@ -72,7 +72,27 @@ def _replacements(kind, left, right, before, after):
                  if start < end), uncertain
 
 
-def reconstruct(config, spans, evidence, start, end):
+def coverage_gaps(observed, start, end, usable):
+    """Find uncovered intervals and whether comparable evidence surrounds them."""
+    cursor = start
+    before = False
+    for span in observed:
+        if not usable(span):
+            continue
+        if span.end <= start:
+            before = True
+            continue
+        if cursor < min(span.start, end):
+            yield cursor, min(span.start, end), before, True
+        if span.end >= end:
+            return
+        cursor = max(cursor, span.end)
+        before = True
+    if cursor < end:
+        yield cursor, end, before, False
+
+
+def reconstruct(config, spans, evidence, start, end, *, diagnostic=None):
     """Return a separate model history and report every reconstructed signal outage."""
     circuits = config["circuits"].values()
     valves = {circuit["valve"] for circuit in circuits}
@@ -90,33 +110,54 @@ def reconstruct(config, spans, evidence, start, end):
 
     shadow = dict(spans)
     summary = {"count": 0, "uncertain": 0, "max_seconds": 0.0}
-    for entity, kind in kinds.items():
-        observed = spans.get(entity)
-        if not observed or not evidence.blocked.get(entity):
+    for entity in sorted(kinds.keys() - {None}):
+        kind = kinds[entity]
+        observed = spans.get(entity, ())
+        if not evidence.blocked.get(entity):
             continue
         by_end = {span.end: span for span in observed}
         by_start = {span.start: span for span in observed}
         estimated = []
         for left, right in _outages(evidence.blocked[entity]):
-            duration = right - left
-            if right <= start or end <= right or not timedelta(0) < duration <= MAX_GAP:
+            if right <= start or end <= left:
                 continue
-            if left not in by_end or right not in by_start or not any(
+            before, after = by_end.get(left), by_start.get(right)
+
+            def blocked(detail):
+                if diagnostic is not None:
+                    diagnostic(entity, "reconstruction_blocked", max(left, start), min(right, end),
+                               detail, "before" if before else "no_before", "after" if after else "no_after")
+
+            duration = right - left
+            if end <= right:
+                blocked("gap_open")
+                continue
+            if not timedelta(0) < duration <= MAX_GAP:
+                blocked("gap_too_long")
+                continue
+            if before is None or after is None:
+                blocked("missing_adjacent_evidence")
+                continue
+            if not any(
                 lower < left and right < upper for lower, upper in evidence.gap_bounds.get(entity, ())
             ):
+                blocked("binding_boundary")
                 continue
             if entity in pipe_valves:
                 settled = left - FLOW_SETTLE
                 if not _fully_on(spans.get(pump, ()), settled, right) or not any(
                     _fully_on(spans.get(valve, ()), settled, right) for valve in pipe_valves[entity]
                 ):
+                    blocked("flow_unverified")
                     continue
-            replacement, uncertain = _replacements(kind, left, right, by_end[left], by_start[right])
+            replacement, uncertain = _replacements(kind, left, right, before, after)
             if replacement:
                 estimated.extend(replacement)
                 summary["count"] += 1
                 summary["uncertain"] += uncertain
                 summary["max_seconds"] = max(summary["max_seconds"], duration.total_seconds())
+            else:
+                blocked("incompatible_adjacent_evidence")
         if estimated:
             shadow[entity] = sorted([*observed, *estimated], key=lambda span: span.start)
     return shadow, summary

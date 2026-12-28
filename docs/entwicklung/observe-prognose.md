@@ -454,3 +454,11 @@ Ab 0.16.0 kann die geöffnete Prognosekarte nach Rückkehr der Signale beim näc
 Über 30 Minuten bleiben die jeweiligen Werte unbekannt. Die normale Prüfung entscheidet je Eingangsgröße, ob ein Plan möglich bleibt. Ein fehlender optionaler Rohrwert kann zum Beispiel die Referenzspreizung erfordern. Eine ungeklärte Unterbrechung der erforderlichen Befehlshistorie sperrt die gemeinsame Neuplanung. Auch bei einer aktuellen Störung muss zuerst ein gültiger Wert zurückkehren. Die Karte kann daher zugleich rekonstruierte Abschnitte und einen gesperrten Plan anzeigen.
 
 Ein während des Ausfalls vollständig abgeschlossener Schaltvorgang kann trotz gleicher Randwerte unentdeckt bleiben. Die [Regel für Messabschnitte](../anforderungen/generiert/gesamt.md#REQ-PLN-0014) gilt ausschließlich für die passive Planung. Tatsächliche Messlücken bleiben in der Diagnose erkennbar. CO₂-Werte, bestätigte Fensterereignisse und die Istwerte zur Prognoseprüfung werden aus beobachteten Daten bestimmt.
+
+### Sperrgründe in SHADOW
+
+In der Prognosekarte öffnet **SHADOW · Gründe für die Planungssperre** eine Liste mit Signal, betroffenem Zeitraum und Ursache. Die Anzeige verwendet die Zeitzone von Home Assistant. Für die Fehlersuche zuerst die gemeinsame Pumpe, danach Ventile, Fenster und die Stundenwerte der Lufttemperatur prüfen. Die Anzahl der Recorder-Signale beschreibt den Speicherweg. Sie belegt keine durchgängige Messhistorie.
+
+Der administrative Bericht kann dazu `shadow_diagnostics` liefern. Jeder Eintrag enthält die Entitätsreferenz des Profils (`entity_id`), eine Kategorie (`reason`), Zeitgrenzen in UTC (`start`, `end`) und technische Hinweise (`detail`). Bei mehreren Lücken eines Signals werden für die Abdeckungsprüfung die erste und letzte genannt. Ein laufender Ausfall hat noch keinen bestätigten Folgewert. Ein Wechsel der Signalbindung kann die Überbrückung auch bei gleichen Messwerten verhindern. Aktive Heizanforderungen und offene Fenster können den Vergleich bei ruhender Anlage ausschließen, während eine fortlaufende Neuplanung möglich bleibt.
+
+Die Diagnose verändert weder Messwerte noch Planungsvoraussetzungen. Die Liste enthält lokale Entitätsnamen und Zeitangaben. Diese vor dem Teilen eines Fehlerberichts anonymisieren.
