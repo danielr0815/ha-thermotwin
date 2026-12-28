@@ -81,10 +81,24 @@ def test_current_window_suspends_only_affected_zone_and_recovers_after_closure(j
 def test_rolling_blocks_missing_evidence_and_unobserved_intermediate_segments(journal, key):
     store, bindings = journal
     _refresh(store, bindings)
+    value = {PUMP: 40, VALVE: 100, WIN: "off", ROOM: 20}[key]
     event(store, bindings[key], NOW + MIN, "unavailable")
-    if key != ROOM:
-        event(store, bindings[key], NOW + 3 * MIN, "off" if key == WIN else 100)
-    assert rf.report(store, NOW + 5 * MIN)["shadow_rolling"] is None
+    open_gap = rf.report(store, NOW + 2 * MIN)
+    assert open_gap["shadow_rolling"] is None
+    assert "shadow_gaps" not in open_gap
+
+    event(store, bindings[key], NOW + 3 * MIN, value)
+    recovered = rf.report(store, NOW + 5 * MIN)
+    assert recovered["shadow_rolling"] is not None
+    assert recovered["shadow_gaps"] == dict(count=1, uncertain=0, max_seconds=120.0)
+
+    event(store, bindings[key], NOW + 9 * MIN, "unavailable")
+    event(store, bindings[key], NOW + 40 * MIN, value)
+    long_gap = rf.report(store, NOW + 42 * MIN)
+    assert long_gap["shadow_gaps"] == recovered["shadow_gaps"]
+    # A fresh room reading suffices during the ongoing hour. Commands and
+    # window states also need a continuous history through that hour.
+    assert (long_gap["shadow_rolling"] is not None) == (key == ROOM)
 
 
 def test_sparse_weather_combines_only_known_hours_with_existing_slab_response(journal, monkeypatch):

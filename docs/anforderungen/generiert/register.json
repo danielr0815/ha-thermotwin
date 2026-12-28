@@ -13530,7 +13530,7 @@
     },
     "REQ-PLN-0014": {
       "area": "PLN",
-      "body": "SHADOW muss kurze, ausdrücklich als unbekannt oder nicht verfügbar gemeldete Ausfälle mit verwertbaren Werten derselben Bindung an beiden Rändern für die Modellrechnung überbrücken und Schätzungen kennzeichnen.\n\n**Abnahme** Bei gleichen Befehlen oder Kontakten gilt bis einschließlich fünf Minuten der eingerahmte Zustand. Bis einschließlich 30 Minuten ist die Fortsetzung mit erhöhter Unsicherheit zulässig. Unterschiedliche Befehle wechseln in der Mitte, unterschiedliche Kontakte zählen während der Lücke als offen. Beide Fälle gelten auch bei kurzen Lücken als erhöht unsicher. Temperaturen werden zeitlinear geschätzt, Rohrtemperaturen nur bei belegtem, eingeschwungenem Fluss. Längere Ausfälle, Bindungswechsel und ein fehlender aktueller Rand bleiben ungefüllt. Die Anzeige nennt Anzahl, längste Dauer und Zahl der erhöht unsicheren Schätzungen. Recorder, Journal, Messabgleich, reale Fensterereignisse und Steuerung bleiben von der Rekonstruktion unberührt.",
+      "body": "SHADOW muss kurze, ausdrücklich als unbekannt oder nicht verfügbar gemeldete Ausfälle mit verwertbaren Werten derselben Bindung an beiden Rändern für die Modellrechnung überbrücken und Schätzungen kennzeichnen.\n\n**Abnahme** Bei gleichen Befehlen oder Kontakten gilt bis einschließlich fünf Minuten der eingerahmte Zustand. Bis einschließlich 30 Minuten ist die Fortsetzung mit erhöhter Unsicherheit zulässig. Unterschiedliche Befehle wechseln in der Mitte, unterschiedliche Kontakte zählen während der Lücke als offen. Beide Fälle gelten auch bei kurzen Lücken als erhöht unsicher. Temperaturen werden zeitlinear geschätzt, Rohrtemperaturen nur bei belegtem, eingeschwungenem Fluss. Längere Ausfälle, Bindungswechsel und ein fehlender aktueller Rand bleiben ungefüllt. Diese Modellannahmen gelten auch für die Pumpenruhe und die bisherige Lauf- oder Pausendauer in der Planung. Für nicht mitgeplante Ventile muss die Schließzeit weiterhin lückenlos beobachtet sein. Die Anzeige nennt Anzahl, längste Dauer und Zahl der erhöht unsicheren Schätzungen. Recorder, Journal, Messabgleich, reale Fensterereignisse und Steuerung bleiben von der Rekonstruktion unberührt.",
       "checks": [],
       "children": [],
       "decisions": [],
@@ -13558,6 +13558,7 @@
         "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render"
       ],
       "tests": [
+        "TEST-00570",
         "TEST-00605",
         "TEST-00606",
         "TEST-00611",
@@ -17556,7 +17557,7 @@
     "tests/test_room_rolling.py::test_opening_across_hour_boundary_has_no_second_dip": "48f45949c85dc44b289d33ea26ec67c74ac8062aa408fcf4046d5841038c5e92",
     "tests/test_room_rolling.py::test_overflow_in_elapsed_contributions_blocks_only_comparison": "429d0b91f3586571a4e89189838578ba876209359093f008857d4af6ecc0707e",
     "tests/test_room_rolling.py::test_parallel_replan_honors_contact_forecast_and_shared_limits_together": "e21cef166aaae31d564e34e7e956f4425c58bf90621b7614b8c316bcc1570deb",
-    "tests/test_room_rolling.py::test_rolling_blocks_missing_evidence_and_unobserved_intermediate_segments": "2be91c1a346c398eec198cf6e4a1d9798a8614c8b29022f17d78f8ed5a825de3",
+    "tests/test_room_rolling.py::test_rolling_blocks_missing_evidence_and_unobserved_intermediate_segments": "61df8b0fb1a8e45cff4f00fe9c162389e8eb16bddcf41dfa367f1db54930740b",
     "tests/test_room_rolling.py::test_rolling_is_boolean_opt_in_and_does_not_change_forecast_revision_or_journal": "4fac284ca01b6e8639bc5b7bcfee019b555eab1c3de5aa5735cae09e677a28c0",
     "tests/test_room_rolling.py::test_sparse_weather_combines_only_known_hours_with_existing_slab_response": "667f7427bafc994901a7aa7ac4a8c57a8482a45e1c4547f0df17b22b4d862864",
     "tests/test_room_stability.py::test_closing_group_requires_flow_headroom_and_transfers_heat_only_if_pump_continues": "d199d0f504ce722c88c3bcf13d5d37c14f9b3d6c41a0635e30318bc496e3bdfd",
@@ -26073,16 +26074,18 @@
       "symbol": "test_current_window_suspends_only_affected_zone_and_recovers_after_closure"
     },
     "TEST-00570": {
-      "expect": "Ein fehlender Raumwert oder eine zwischenzeitliche Lücke in Kontakt, Pumpe oder Ventil verhindert die gemeinsame Neuplanung.",
+      "expect": "Während eines Ausfalls bleibt die Neuplanung gesperrt. Zwei Minuten bis zur gleichen Rückmeldung erlauben die gekennzeichnete Schätzung. 31 Minuten bleiben ungefüllt und sperren bei Pumpe, Ventil und Kontakt. Ein frischer Raumwert genügt wieder in der laufenden Stunde.",
       "id": "TEST-00570",
       "kind": "direkt",
       "line": 80,
       "path": "tests/test_room_rolling.py",
       "related": [
-        "TEST-00568"
+        "TEST-00568",
+        "TEST-00613"
       ],
       "requirements": [
-        "REQ-PLN-0008"
+        "REQ-PLN-0008",
+        "REQ-PLN-0014"
       ],
       "symbol": "test_rolling_blocks_missing_evidence_and_unobserved_intermediate_segments"
     },
@@ -26090,7 +26093,7 @@
       "expect": "Zwei vorhandene Wetterstunden beeinflussen die erwarteten Stundenmittel anteilig. Der bereits modellierte Bodeninhalt wirkt einmal, bei Wetterausfall bleibt die Basis erhalten.",
       "id": "TEST-00571",
       "kind": "direkt",
-      "line": 90,
+      "line": 104,
       "path": "tests/test_room_rolling.py",
       "related": [
         "TEST-00564"
@@ -26104,7 +26107,7 @@
       "expect": "Drei Zonen mit offener, angekündigter und unbekannter Lüftung teilen das Gruppenlimit. Eine fehlende Zone sperrt den Vergleich.",
       "id": "TEST-00572",
       "kind": "direkt",
-      "line": 116,
+      "line": 130,
       "path": "tests/test_room_rolling.py",
       "related": [
         "TEST-00569"
@@ -26118,7 +26121,7 @@
       "expect": "Ein über die Ankerstunde reichendes Lüften senkt die berechnete Temperatur während und nach der Öffnung nur einmal von 20 auf 18 °C.",
       "id": "TEST-00573",
       "kind": "direkt",
-      "line": 141,
+      "line": 155,
       "path": "tests/test_room_rolling.py",
       "related": [
         "TEST-00569"
@@ -26132,7 +26135,7 @@
       "expect": "Ein arithmetischer Überlauf durch extreme Verstärkungen sperrt den optionalen Vergleich.",
       "id": "TEST-00574",
       "kind": "direkt",
-      "line": 158,
+      "line": 172,
       "path": "tests/test_room_rolling.py",
       "related": [
         "TEST-00568"
@@ -26714,7 +26717,8 @@
       "line": 77,
       "path": "tests/test_room_gaps.py",
       "related": [
-        "TEST-00611"
+        "TEST-00611",
+        "TEST-00570"
       ],
       "requirements": [
         "REQ-PLN-0014"

@@ -7754,12 +7754,14 @@
     "id": "TEST-00570",
     "path": "tests/test_room_rolling.py",
     "symbol": "test_rolling_blocks_missing_evidence_and_unobserved_intermediate_segments",
-    "expect": "Ein fehlender Raumwert oder eine zwischenzeitliche Lücke in Kontakt, Pumpe oder Ventil verhindert die gemeinsame Neuplanung.",
+    "expect": "Während eines Ausfalls bleibt die Neuplanung gesperrt. Zwei Minuten bis zur gleichen Rückmeldung erlauben die gekennzeichnete Schätzung. 31 Minuten bleiben ungefüllt und sperren bei Pumpe, Ventil und Kontakt. Ein frischer Raumwert genügt wieder in der laufenden Stunde.",
     "related": [
-      "TEST-00568"
+      "TEST-00568",
+      "TEST-00613"
     ],
     "requirements": [
-      "REQ-PLN-0008"
+      "REQ-PLN-0008",
+      "REQ-PLN-0014"
     ],
     "kind": "direkt"
   },
@@ -8348,7 +8350,8 @@
     "symbol": "test_closed_short_outages_restore_rolling_and_stable_shadow_in_real_report",
     "expect": "Nach drei geschlossenen Ausfällen zeigen beide Neuplanungen wieder Ergebnisse und der Bericht weist die längere Schätzung gesondert aus.",
     "related": [
-      "TEST-00611"
+      "TEST-00611",
+      "TEST-00570"
     ],
     "requirements": [
       "REQ-PLN-0014"

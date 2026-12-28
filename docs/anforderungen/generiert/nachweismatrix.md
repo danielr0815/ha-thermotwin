@@ -396,7 +396,7 @@ Keine eigene Prüfkante.
 
 [REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [`reconstruct`](../../../custom_components/thermotwin/room_gaps.py#L75) · [`_replacements`](../../../custom_components/thermotwin/room_gaps.py#L52) · [`_fully_on`](../../../custom_components/thermotwin/room_gaps.py#L39) · [`_outages`](../../../custom_components/thermotwin/room_gaps.py#L24) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L793) · [`_temperature`](../../../custom_components/thermotwin/room_forecast.py#L241) · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L734) · [`_shadow_at`](../../../custom_components/thermotwin/room_forecast.py#L650) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L940) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L158) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L674)
 
-- direkt · [TEST-00605](nachweismatrix.md#TEST-00605) · [TEST-00606](nachweismatrix.md#TEST-00606) · [TEST-00611](nachweismatrix.md#TEST-00611) · [TEST-00612](nachweismatrix.md#TEST-00612) · [TEST-00613](nachweismatrix.md#TEST-00613) · [TEST-00614](nachweismatrix.md#TEST-00614) · [TEST-00615](nachweismatrix.md#TEST-00615) · [TEST-00616](nachweismatrix.md#TEST-00616) · [TEST-00617](nachweismatrix.md#TEST-00617) · [TEST-00618](nachweismatrix.md#TEST-00618) · [TEST-00619](nachweismatrix.md#TEST-00619) · [TEST-00620](nachweismatrix.md#TEST-00620) · [TEST-00621](nachweismatrix.md#TEST-00621)
+- direkt · [TEST-00570](nachweismatrix.md#TEST-00570) · [TEST-00605](nachweismatrix.md#TEST-00605) · [TEST-00606](nachweismatrix.md#TEST-00606) · [TEST-00611](nachweismatrix.md#TEST-00611) · [TEST-00612](nachweismatrix.md#TEST-00612) · [TEST-00613](nachweismatrix.md#TEST-00613) · [TEST-00614](nachweismatrix.md#TEST-00614) · [TEST-00615](nachweismatrix.md#TEST-00615) · [TEST-00616](nachweismatrix.md#TEST-00616) · [TEST-00617](nachweismatrix.md#TEST-00617) · [TEST-00618](nachweismatrix.md#TEST-00618) · [TEST-00619](nachweismatrix.md#TEST-00619) · [TEST-00620](nachweismatrix.md#TEST-00620) · [TEST-00621](nachweismatrix.md#TEST-00621)
 
 <a id="SCH-01"></a>
 
@@ -8774,17 +8774,17 @@ Verwandt · [TEST-00572](nachweismatrix.md#TEST-00572) · [TEST-00573](nachweism
 
 direkt · [`test_rolling_blocks_missing_evidence_and_unobserved_intermediate_segments`](../../../tests/test_room_rolling.py#L80)
 
-Ein fehlender Raumwert oder eine zwischenzeitliche Lücke in Kontakt, Pumpe oder Ventil verhindert die gemeinsame Neuplanung.
+Während eines Ausfalls bleibt die Neuplanung gesperrt. Zwei Minuten bis zur gleichen Rückmeldung erlauben die gekennzeichnete Schätzung. 31 Minuten bleiben ungefüllt und sperren bei Pumpe, Ventil und Kontakt. Ein frischer Raumwert genügt wieder in der laufenden Stunde.
 
-Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+Prüfbezug · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
 
-Verwandt · [TEST-00568](nachweismatrix.md#TEST-00568)
+Verwandt · [TEST-00568](nachweismatrix.md#TEST-00568) · [TEST-00613](nachweismatrix.md#TEST-00613)
 
 <a id="TEST-00571"></a>
 
 ### TEST-00571 · test_room_rolling.py
 
-direkt · [`test_sparse_weather_combines_only_known_hours_with_existing_slab_response`](../../../tests/test_room_rolling.py#L90)
+direkt · [`test_sparse_weather_combines_only_known_hours_with_existing_slab_response`](../../../tests/test_room_rolling.py#L104)
 
 Zwei vorhandene Wetterstunden beeinflussen die erwarteten Stundenmittel anteilig. Der bereits modellierte Bodeninhalt wirkt einmal, bei Wetterausfall bleibt die Basis erhalten.
 
@@ -8796,7 +8796,7 @@ Verwandt · [TEST-00564](nachweismatrix.md#TEST-00564)
 
 ### TEST-00572 · test_room_rolling.py
 
-direkt · [`test_parallel_replan_honors_contact_forecast_and_shared_limits_together`](../../../tests/test_room_rolling.py#L116)
+direkt · [`test_parallel_replan_honors_contact_forecast_and_shared_limits_together`](../../../tests/test_room_rolling.py#L130)
 
 Drei Zonen mit offener, angekündigter und unbekannter Lüftung teilen das Gruppenlimit. Eine fehlende Zone sperrt den Vergleich.
 
@@ -8808,7 +8808,7 @@ Verwandt · [TEST-00569](nachweismatrix.md#TEST-00569)
 
 ### TEST-00573 · test_room_rolling.py
 
-direkt · [`test_opening_across_hour_boundary_has_no_second_dip`](../../../tests/test_room_rolling.py#L141)
+direkt · [`test_opening_across_hour_boundary_has_no_second_dip`](../../../tests/test_room_rolling.py#L155)
 
 Ein über die Ankerstunde reichendes Lüften senkt die berechnete Temperatur während und nach der Öffnung nur einmal von 20 auf 18 °C.
 
@@ -8820,7 +8820,7 @@ Verwandt · [TEST-00569](nachweismatrix.md#TEST-00569)
 
 ### TEST-00574 · test_room_rolling.py
 
-direkt · [`test_overflow_in_elapsed_contributions_blocks_only_comparison`](../../../tests/test_room_rolling.py#L158)
+direkt · [`test_overflow_in_elapsed_contributions_blocks_only_comparison`](../../../tests/test_room_rolling.py#L172)
 
 Ein arithmetischer Überlauf durch extreme Verstärkungen sperrt den optionalen Vergleich.
 
@@ -9294,7 +9294,7 @@ Nach drei geschlossenen Ausfällen zeigen beide Neuplanungen wieder Ergebnisse u
 
 Prüfbezug · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
 
-Verwandt · [TEST-00611](nachweismatrix.md#TEST-00611)
+Verwandt · [TEST-00611](nachweismatrix.md#TEST-00611) · [TEST-00570](nachweismatrix.md#TEST-00570)
 
 <a id="TEST-00614"></a>
 
