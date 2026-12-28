@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from bisect import bisect_left
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from math import isfinite
+from time import monotonic
 
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, EVENT_STATE_CHANGED, UnitOfTemperature
 from homeassistant.helpers import entity_registry as er
@@ -20,6 +22,9 @@ _LOGGER = logging.getLogger(__name__)
 _WINDOW = timedelta(hours=24)
 _HOUR = timedelta(hours=1)
 _CACHE_AGE = timedelta(seconds=30)
+_FULL_REFRESH = timedelta(minutes=30)
+_COMMIT_OVERLAP = timedelta(minutes=2)
+_PROOF_LEASE = timedelta(seconds=90)
 _QUERY_TIMEOUT = 5
 _PREDECESSOR_BATCH = 100
 _TEMPERATURES = {"room_temperature", "outdoor_temperature", "supply_temperature", "return_temperature"}
@@ -35,6 +40,37 @@ class _Target:
     config_version: int = 1
 
 
+@dataclass(frozen=True)
+class _Query:
+    recorder: object
+    targets: dict[str, _Target]
+    end: datetime
+    revision: int
+    started: float
+    future: asyncio.Future
+    forecast_kinds: dict[str, str] | None = None
+
+    def matches(self, recorder, targets, revision, forecast_kinds=None):
+        return (
+            self.recorder is recorder and self.targets == targets and self.revision == revision
+            and self.forecast_kinds == forecast_kinds
+        )
+
+
+@dataclass(frozen=True)
+class _Snapshot:
+    query: _Query
+    history: dict
+    raw_complete: bool
+    full_started: float
+
+
+@dataclass(frozen=True)
+class _Proof:
+    query: _Query
+    proven: set[str]
+
+
 def _hour(at):
     return at.replace(minute=0, second=0, microsecond=0)
 
@@ -46,8 +82,12 @@ class RecorderHistory:
         self.hass = hass
         self.entry_id = entry_id
         self._snapshot = None
-        self._job = None
+        self._history_job = None
+        self._history_revision = 0
+        self._proof_job = None
+        self._proof_revision = 0
         self._proof = None
+        self.status = "unavailable"
 
     def clear(self):
         self.invalidate_snapshot()
@@ -55,21 +95,27 @@ class RecorderHistory:
 
     def invalidate_snapshot(self):
         self._snapshot = None
+        self._history_revision += 1
+        self.status = "unavailable"
 
     def invalidate_proof(self):
         self._proof = None
+        self._proof_revision += 1
 
     def supports_live(self, binding):
         recorder = self.hass.data.get(DATA_INSTANCE)
+        if self._proof or self._proof_job or self._snapshot or self._history_job:
+            self._invalidate_changed_scopes(recorder, {binding["signal_id"]: binding}, single=True)
         proof = self._proof
-        target = proof[1].get(binding["signal_id"]) if proof and proof[0] is recorder else None
         return bool(
-            target is not None and self._recording(recorder) and target == self._target(recorder, binding)
+            proof and binding["signal_id"] in proof.proven
+            and monotonic() - proof.query.started <= _PROOF_LEASE.total_seconds()
         )
 
     def forget_live(self, signal_id):
-        if self._proof:
-            self._proof[1].pop(signal_id, None)
+        if self._proof and signal_id in self._proof.proven:
+            self._proof.proven.discard(signal_id)
+            self._proof_revision += 1
 
     def _target(self, recorder, binding):
         if not (
@@ -96,76 +142,195 @@ class RecorderHistory:
             binding.get("config_version", 1),
         )
 
-    def _live_targets(self, recorder, bindings, end):
-        return tuple(
-            target for binding in bindings.values()
-            if (target := self._target(recorder, binding)) is not None and target.identity_start < end
-        )
-
-    def _forecast_targets(self, recorder, profile, bindings, end):
+    @staticmethod
+    def _forecast_kinds(profile):
         expected = room_forecast.required_entities(profile)
-        targets = []
-        for entity, signal in sorted(profile["signal_ids"].items()):
-            binding = bindings.get(signal)
-            if not binding or binding["kind"] != expected.get(entity):
-                continue
-            target = self._target(recorder, binding)
-            if target is not None and target.identity_start < end:
-                targets.append(target)
-        return tuple(targets)
+        return {signal: expected[entity] for entity, signal in profile["signal_ids"].items() if entity in expected}
+
+    def _targets(self, recorder, bindings, end, forecast_kinds=None):
+        return {
+            signal: target for signal, binding in bindings.items()
+            if (forecast_kinds is None or forecast_kinds.get(signal) == binding["kind"])
+            and (target := self._target(recorder, binding)) is not None and target.identity_start < end
+        }
+
+    def _scope_changed(self, query, recorder, bindings, *, single):
+        if query.recorder is not recorder or not self._current(recorder):
+            return True
+        if query.forecast_kinds is None and not self._recording(recorder):
+            return True
+        actual = self._targets(recorder, bindings, query.end, query.forecast_kinds)
+        if single:
+            return any(actual.get(signal) != query.targets.get(signal) for signal in bindings)
+        return actual != query.targets
+
+    def _invalidate_changed_scopes(self, recorder, bindings, *, single=False):
+        # Every observation can disqualify an older query, even if its scope later returns.
+        history = self._history_job[0] if self._history_job else None
+        proof = self._proof_job
+        if (
+            self._snapshot and self._scope_changed(self._snapshot.query, recorder, bindings, single=single)
+            or history and history.revision == self._history_revision
+            and self._scope_changed(history, recorder, bindings, single=single)
+        ):
+            self.invalidate_snapshot()
+        if (
+            self._proof and self._scope_changed(self._proof.query, recorder, bindings, single=single)
+            or proof and proof.revision == self._proof_revision
+            and self._scope_changed(proof, recorder, bindings, single=single)
+        ):
+            self.invalidate_proof()
 
     async def async_probe(self, bindings, end):
         """Verify an actual Recorder row for each eligible live measurement."""
         recorder = self.hass.data.get(DATA_INSTANCE)
+        self._invalidate_changed_scopes(recorder, bindings)
         if not self._recording(recorder):
             self.invalidate_proof()
             return
-        targets = self._live_targets(recorder, bindings, end)
+        targets = self._targets(recorder, bindings, end)
         if not targets:
             self.invalidate_proof()
             return
-        if self._job is not None and not self._job.done():
-            # A previous query has timed out and is still occupying the executor job.
-            self.invalidate_proof()
+        job = self._proof_job
+        if job is not None:
+            if (
+                job.revision == self._proof_revision and not job.matches(recorder, targets, self._proof_revision)
+            ):
+                # Returning to the original scope cannot validate a job that crossed a scope change.
+                self.invalidate_proof()
+            if not job.future.done():
+                return
+            self._proof_job = None
+            if (
+                job.matches(recorder, targets, self._proof_revision)
+                and timedelta(0) <= end - job.end <= _PROOF_LEASE
+                and monotonic() - job.started <= _PROOF_LEASE.total_seconds()
+                and self._store_proof(job)
+            ):
+                return
+        job = self._proof_job = self._submit(
+            recorder, targets, end, self._proof_revision, _read_proof, recorder, tuple(targets.values()), end
+        )
+        if job is None:
+            self._proof = None
             return
-        entities = await self._async_query(recorder, _read_proof, recorder, targets, end)
-        if entities is None or not self._recording(recorder):
-            self.invalidate_proof()
-            return
-        proven = {target for target in targets if target.entity_id in entities}
-        self._proof = recorder, {
-            target.signal_id: target
-            for target in self._live_targets(recorder, bindings, end) if target in proven
-        }
+        await asyncio.wait((job.future,), timeout=_QUERY_TIMEOUT)
+        if self._proof_job is job and job.future.done():
+            self._invalidate_changed_scopes(self.hass.data.get(DATA_INSTANCE), bindings)
+            self._proof_job = None
+            self._store_proof(job)
+
+    def _store_proof(self, job):
+        if job.revision != self._proof_revision or not self._recording(job.recorder):
+            return False
+        entities = self._result(job)
+        if entities is None:
+            self._proof = None
+            return False
+        self._proof = _Proof(job, {signal for signal, target in job.targets.items() if target.entity_id in entities})
+        return True
 
     async def async_read(self, profile, bindings, end, *, exact=False):
         recorder = self.hass.data.get(DATA_INSTANCE)
+        self._invalidate_changed_scopes(recorder, bindings)
         if profile is None or profile.get("schema_version") != 2 or not self._current(recorder):
             self.invalidate_snapshot()
             return {}
-        targets = self._forecast_targets(recorder, profile, bindings, end)
+        forecast_kinds = self._forecast_kinds(profile)
+        targets = self._targets(recorder, bindings, end, forecast_kinds)
         if not targets:
             self.invalidate_snapshot()
             return {}
-        if self._snapshot:
-            saved_recorder, saved_targets, saved_end, history = self._snapshot
-            if saved_recorder is recorder and saved_targets == targets and (
-                saved_end == end
-                or not exact and _hour(saved_end) == _hour(end) and timedelta(0) < end - saved_end <= _CACHE_AGE
+        pending = self._history_job
+        if pending is not None:
+            job, _ = pending
+            if (
+                job.revision == self._history_revision
+                and not job.matches(recorder, targets, self._history_revision, forecast_kinds)
             ):
-                return history
-        self.invalidate_snapshot()
-        if self._job is not None and not self._job.done():
-            # A timed-out job may still be running in Recorder's thread pool.
+                self.invalidate_snapshot()
+        revision = self._history_revision
+        snapshot = self._snapshot
+        if snapshot and not snapshot.query.matches(recorder, targets, revision, forecast_kinds):
+            snapshot = self._snapshot = None
+        if snapshot and self._fresh(snapshot, end, exact=exact):
+            self.status = "ready"
+            return snapshot.history
+        if pending is not None:
+            job, full_started = pending
+            if not job.future.done():
+                self.status = "loading"
+                return {}
+            self._history_job = None
+            if job.matches(recorder, targets, revision, forecast_kinds) and job.end <= end:
+                recovered = self._store_snapshot(job, full_started)
+                if recovered is not None:
+                    snapshot = recovered
+                    if self._fresh(snapshot, end, exact=True):
+                        self.status = "ready"
+                        return snapshot.history
+
+        seed, overlap = self._seed(snapshot, recorder, end)
+        job = self._submit(
+            recorder, targets, end, revision, _read, self.hass, tuple(targets.values()), end, seed, overlap,
+            forecast_kinds=forecast_kinds,
+        )
+        if job is None:
+            self.status = "error"
             return {}
-        history = await self._async_query(recorder, _read, self.hass, targets, end)
+        full_started = seed.full_started if seed is not None else job.started
+        pending = self._history_job = (job, full_started)
+        self.status = "loading"
+        await asyncio.wait((job.future,), timeout=_QUERY_TIMEOUT)
+        if self._history_job is not pending:
+            return {}
+        if not job.future.done():
+            if revision == self._history_revision:
+                self.status = "timeout"
+            return {}
+        self._invalidate_changed_scopes(self.hass.data.get(DATA_INSTANCE), bindings)
+        self._history_job = None
         if (
-            history is None or not self._current(recorder)
-            or targets != self._forecast_targets(recorder, profile, bindings, end)
+            revision != self._history_revision or not self._current(recorder)
+            or forecast_kinds != self._forecast_kinds(profile)
         ):
+            if revision == self._history_revision:
+                self.invalidate_snapshot()
             return {}
-        self._snapshot = recorder, targets, end, history
-        return history
+        snapshot = self._store_snapshot(job, full_started)
+        self.status = "ready" if snapshot and snapshot.raw_complete else "error"
+        return snapshot.history if snapshot is not None else {}
+
+    @staticmethod
+    def _fresh(snapshot, end, *, exact):
+        saved = snapshot.query
+        return snapshot.raw_complete and monotonic() - saved.started <= _CACHE_AGE.total_seconds() and (
+            saved.end == end
+            or not exact and _hour(saved.end) == _hour(end)
+            and timedelta(0) < end - saved.end <= _CACHE_AGE
+        )
+
+    @staticmethod
+    def _seed(snapshot, recorder, end):
+        overlap = max(_COMMIT_OVERLAP, timedelta(seconds=2 * getattr(recorder, "commit_interval", 0)))
+        if (
+            snapshot is not None and snapshot.raw_complete
+            and end - _WINDOW < snapshot.query.end - overlap <= end - overlap
+            and monotonic() - snapshot.full_started <= _FULL_REFRESH.total_seconds()
+        ):
+            return snapshot, overlap
+        return None, overlap
+
+    def _store_snapshot(self, job, full_started):
+        result = self._result(job)
+        if result is None:
+            return None
+        history, raw_complete = result
+        snapshot = _Snapshot(job, history, raw_complete, full_started)
+        if raw_complete:
+            self._snapshot = snapshot
+        return snapshot
 
     def _current(self, recorder):
         return recorder is self.hass.data.get(DATA_INSTANCE) and self._ready(recorder)
@@ -175,12 +340,21 @@ class RecorderHistory:
             self._current(recorder) and recorder.recording and EVENT_STATE_CHANGED not in recorder.exclude_event_types
         )
 
-    async def _async_query(self, recorder, query, *args):
+    @staticmethod
+    def _submit(recorder, targets, end, revision, query, *args, forecast_kinds=None):
         try:
-            self._job = job = recorder.async_add_executor_job(query, *args)
-            job.add_done_callback(_consume_error)
-            done, _ = await asyncio.wait((job,), timeout=_QUERY_TIMEOUT)
-            return job.result() if done and not job.cancelled() else None
+            started = monotonic()
+            future = recorder.async_add_executor_job(query, *args)
+            future.add_done_callback(_consume_error)
+            return _Query(recorder, targets, end, revision, started, future, forecast_kinds)
+        except Exception:
+            _LOGGER.debug("Recorder history query unavailable")
+            return None
+
+    @staticmethod
+    def _result(job):
+        try:
+            return None if job.future.cancelled() else job.future.result()
         except Exception:
             _LOGGER.debug("Recorder history query unavailable")
             return None
@@ -198,12 +372,19 @@ def _consume_error(future):
         future.exception()
 
 
-def _read(hass, targets, end):
+def _read(hass, targets, end, seed=None, overlap=_COMMIT_OVERLAP):
     """Run on Recorder's executor. Keep only the values needed by the model."""
     start = end - _WINDOW
     result = {}
+    raw_complete = False
     try:
-        _read_events(hass, targets, start, end, result)
+        if seed is None:
+            raw_complete = _read_events(hass, targets, start, end, result)
+        else:
+            refresh = seed.query.end - overlap
+            _read_events(hass, targets, refresh, end, result, include_predecessor=False)
+            _prepend_cached_events(seed.history, start, refresh, result)
+            raw_complete = True
     except Exception:
         result.clear()
         _LOGGER.debug("Recorder state history unavailable for room forecasts")
@@ -211,10 +392,10 @@ def _read(hass, targets, end):
         _read_means(hass, targets, start, end, result)
     except Exception:
         _LOGGER.debug("Recorder hourly statistics unavailable for room forecasts")
-    return result
+    return result, raw_complete
 
 
-def _read_events(hass, targets, start, end, result):
+def _read_events(hass, targets, start, end, result, *, include_predecessor=True):
     from homeassistant.components.recorder.history import get_significant_states
 
     states = get_significant_states(
@@ -239,11 +420,13 @@ def _read_events(hass, targets, start, end, result):
             signal = result.setdefault(target.signal_id, {"events": [], "means": {}})
             signal["events"] = sorted(events, key=lambda event: event[0])
 
+    if not include_predecessor:
+        return True
     try:
         predecessors = _read_predecessors(hass, targets, start)
     except Exception:
         _LOGGER.debug("Recorder forecast predecessors unavailable")
-        return
+        return False
     for target in targets:
         previous = [
             event for event in predecessors.get(target.entity_id, ())
@@ -252,6 +435,20 @@ def _read_events(hass, targets, start, end, result):
         if previous:
             signal = result.setdefault(target.signal_id, {"events": [], "means": {}})
             signal["events"][:0] = previous
+    return True
+
+
+def _prepend_cached_events(history, start, refresh, result):
+    """Keep retained raw rows and their true predecessor before the moving window."""
+    for signal_id, signal in history.items():
+        events = signal["events"]
+        first = bisect_left(events, start, key=lambda event: event[0])
+        last = bisect_left(events, refresh, lo=first, key=lambda event: event[0])
+        if first:
+            first = bisect_left(events, events[first - 1][0], hi=first, key=lambda event: event[0])
+        if first < last:
+            combined = result.setdefault(signal_id, {"events": [], "means": {}})
+            combined["events"][:0] = events[first:last]
 
 
 def _predecessor_batches(targets, end):

@@ -71,7 +71,7 @@ async function withPanel(mode, scenario) {
           }
           if (["thermotwin/observe", "thermotwin/observe_bind"].includes(message.type)) {
             return {mode: "OBSERVE", start: "2026-01-05T05:30:00Z", end: "2026-01-05T06:30:00Z",
-              bindings: [], quality: {}, meters: {readings: [], intervals: []},
+              bindings: forecastResult?.bindings ?? [], quality: forecastResult?.quality ?? {}, meters: {readings: [], intervals: []},
               forecasts: {status: "missing"}, physical_control_enabled: false};
           }
           if (message.type === "thermotwin/save") {
@@ -1522,6 +1522,41 @@ test("OBSERVE shows missing SHADOW hour history and floor estimates in English a
       assert.ok(await stable.evaluate(element => element.scrollWidth <= element.clientWidth));
     });
   }
+});
+
+test("OBSERVE shows report age and edits a single entity expiry", async () => {
+  const bindings = [
+    {entity_id: "sensor.air", signal_id: "air", enabled: true, kind: "room_temperature", max_age_seconds: 900},
+    {entity_id: "number.pump", signal_id: "pump", enabled: true, kind: "pump_command"},
+    {entity_id: "sensor.pipe", signal_id: "pipe", enabled: true, kind: "return_temperature"},
+  ];
+  const quality = {
+    air: {freshness: {status: "stale", age_seconds: 950, warning_seconds: 300,
+      last_report_at: "2026-01-05T05:10:00Z", last_change_at: "2026-01-05T05:00:00Z"}},
+    pump: {freshness: {status: "available", state_status: "unchanged"}},
+    pipe: {heating_relevance: "pump_command_off", freshness: {status: "unavailable"}},
+  };
+  await withPanel({language: "de", admin: true, forecastResult: {
+    configured: false, profile: null, rows: [], bindings, quality, recorder_status: "timeout",
+  }}, async page => {
+    const air = page.getByRole("row").filter({hasText: "sensor.air"});
+    await air.getByText("Veraltet ab 900 s", {exact: true}).waitFor();
+    await air.getByText(/Letzte Meldung/).waitFor();
+    await air.getByText(/Letzte beobachtete Änderung/).waitFor();
+    await page.getByText(/Recorder-Abfrage dauert länger/).waitFor();
+    await page.getByRole("row").filter({hasText: "number.pump"}).filter({hasText: "Unverändert"}).waitFor();
+    await page.getByText(/Keine Pumpenanforderung · Durchfluss unbelegt/).waitFor();
+    await air.getByRole("button").click();
+    const age = page.getByLabel("Maximales Messwertalter (s)");
+    assert.equal(await age.inputValue(), "900");
+    for (const value of ["0", "1800", ""]) {
+      await age.fill(value);
+      await page.getByRole("button", {name: "Bindung speichern"}).click();
+    }
+    const writes = await page.evaluate(() => window.calls.filter(c => c.type === "thermotwin/observe_bind"));
+    assert.deepEqual(writes.map(c => [c.binding.entity_id, c.binding.max_age_seconds]),
+      [["sensor.air", 1800], ["sensor.air", undefined]]);
+  });
 });
 
 test("OBSERVE signal bindings offer CO₂ and power with their units", async () => {

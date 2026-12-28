@@ -30,6 +30,9 @@ const strings = {
   recorder_raw: ["Messverlauf aus dem Recorder", "Measurement history from Recorder"],
   storage: ["Messsignale", "Measurement signals"],
   journal: ["ThermoTwin-Journal", "ThermoTwin journal"],
+  historyLoading: ["Recorder-Verlauf wird geladen.", "Loading Recorder history."],
+  historyTimeout: ["Recorder-Abfrage dauert länger. Der Verlauf fehlt in dieser Berechnung.", "Recorder query is taking longer. This calculation lacks its history."],
+  historyMissing: ["Recorder-Verlauf derzeit nicht abrufbar.", "Recorder history is currently unavailable."],
   storageHint: [
     "Bei Signalen mit bestätigtem Recorder-Verlauf hält ThermoTwin neue Live-Meldungen nur vorübergehend im Arbeitsspeicher. Für die übrigen Signale führt es das Journal weiter. Die Zählung umfasst aktive Messsignale ohne Wettervorhersagen.",
     "For signals with verified Recorder history, ThermoTwin buffers new live readings in memory. It keeps logging the remaining signals in its journal. Counts include active measurement signals and exclude weather forecasts.",
@@ -704,6 +707,11 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       const label = [this.t("storage"), `HA Recorder ${storage.recorder_signals}`,
         `${this.t("journal")} ${storage.journal_signals}`].join(" · ");
       this.content.append(details(label, "storage", styled("p", "note", this.t("storageHint"))));
+    }
+    const status = this.result.recorder_status;
+    if (status && status !== "ready") {
+      const key = status === "timeout" ? "historyTimeout" : status === "loading" ? "historyLoading" : "historyMissing";
+      this.content.append(styled("p", "note", this.t(key)));
     }
     const gaps = this.result.shadow_gaps;
     if (gaps?.count > 0) {

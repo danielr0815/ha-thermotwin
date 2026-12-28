@@ -8517,5 +8517,120 @@
       "REQ-PLN-0014"
     ],
     "kind": "direkt"
+  },
+  {
+    "id": "TEST-00627",
+    "path": "tests/test_observe_quality.py",
+    "symbol": "test_configured_temperature_age_replaces_implicit_cadence_in_coverage_and_freshness",
+    "expect": "Eine explizite Temperaturfrist von 600 Sekunden überstimmt die automatische Warnschwelle von 300 Sekunden auch für die Minutenabdeckung.",
+    "requirements": [
+      "REQ-DAT-0004",
+      "DAT-03"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00628",
+    "path": "tests/test_observe_quality.py",
+    "symbol": "test_persistent_commands_preserve_state_reports_expiry_and_unavailability",
+    "expect": "Unveränderte Befehle bleiben bei belegter Erfassung gültig. Expliziter Ablauf, erneute Meldung, Zustandswechsel und Ausfall bleiben unterscheidbar.",
+    "requirements": [
+      "REQ-DAT-0004"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00629",
+    "path": "tests/test_observe_quality.py",
+    "symbol": "test_pipe_relevance_uses_only_unambiguous_observed_pump_off_without_masking_temperature",
+    "expect": "Nur ein eindeutiges beobachtetes Pumpensignal begründet den Hinweis zur Pumpenruhe. Temperaturwert und Lücke bleiben erhalten.",
+    "requirements": [
+      "REQ-DAT-0004"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00630",
+    "path": "tests/test_heating_panel.mjs",
+    "symbol": "OBSERVE shows report age and edits a single entity expiry",
+    "expect": "Die Anzeige unterscheidet Alter, Änderung, letzte Meldung, Pumpenruhe und Recorder-Verzögerung. Nur der bearbeitete Sensor erhält die positive Frist oder die Rücksetzung. Null wird abgelehnt.",
+    "requirements": [
+      "REQ-DAT-0004",
+      "REQ-DAT-0005"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00631",
+    "path": "tests/test_recorder_history.py",
+    "symbol": "test_late_history_refreshes_only_the_tail_before_a_new_exact_cutoff",
+    "expect": "Nach Zeitüberschreitung wird der neuere Abschnitt bis zum exakten Stichtag erneut gelesen und mit passender Historie kombiniert.",
+    "requirements": [
+      "REQ-DAT-0005"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00632",
+    "path": "tests/test_recorder_history.py",
+    "symbol": "test_late_history_cannot_restore_an_obsolete_snapshot",
+    "expect": "Späte Resultate einer ungültig gewordenen Abfrage dürfen den früheren Verlauf nicht wiederherstellen.",
+    "requirements": [
+      "REQ-DAT-0005"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00633",
+    "path": "tests/test_recorder_history.py",
+    "symbol": "test_late_storage_proof_is_independent_and_its_lease_expires",
+    "expect": "Die Bestätigung der Recorder-Speicherung ist unabhängig von der laufenden Historienabfrage und läuft zeitlich begrenzt ab.",
+    "requirements": [
+      "REQ-DAT-0001",
+      "REQ-DAT-0002"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00634",
+    "path": "tests/test_recorder_history.py",
+    "symbol": "test_tail_failure_cannot_return_prior_history_for_a_new_cutoff",
+    "expect": "Wenn der neuere Abschnitt nicht abgerufen werden kann, ersetzt kein veralteter Stand das Ergebnis zum neuen Stichtag.",
+    "requirements": [
+      "REQ-DAT-0005"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00635",
+    "path": "tests/test_recorder_history.py",
+    "symbol": "test_observed_scope_change_disqualifies_late_history_and_proof_after_return",
+    "expect": "Auch ein zwischenzeitlicher Filter- oder Recorderwechsel entwertet beide laufenden Abfragen bei unverändertem zweitem Signal. Nach Rückkehr ist ein neuer Nachweis erforderlich.",
+    "requirements": [
+      "REQ-DAT-0005",
+      "REQ-DAT-0001"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00636",
+    "path": "tests/test_recorder_history.py",
+    "symbol": "test_observed_scope_change_drops_cached_evidence_and_preserves_profile_independence",
+    "expect": "Beobachtete Filteränderungen entwerten gespeicherte Ergebnisse unabhängig vom beobachtenden Pfad. Ein reiner Profilwechsel bewahrt den Speichernachweis.",
+    "requirements": [
+      "REQ-DAT-0005",
+      "REQ-DAT-0001"
+    ],
+    "kind": "direkt",
+    "related": []
   }
 ]

@@ -246,3 +246,29 @@ status: verbindlich
 SHADOW muss kurze, ausdrücklich als unbekannt oder nicht verfügbar gemeldete Ausfälle mit verwertbaren Werten derselben Bindung an beiden Rändern für die Modellrechnung überbrücken und Schätzungen kennzeichnen.
 
 **Abnahme** Bei gleichen Befehlen oder Kontakten gilt bis einschließlich fünf Minuten der eingerahmte Zustand. Bis einschließlich 30 Minuten ist die Fortsetzung mit erhöhter Unsicherheit zulässig. Unterschiedliche Befehle wechseln in der Mitte, unterschiedliche Kontakte zählen während der Lücke als offen. Beide Fälle gelten auch bei kurzen Lücken als erhöht unsicher. Temperaturen werden zeitlinear geschätzt, Rohrtemperaturen nur bei belegtem, eingeschwungenem Fluss. Längere Ausfälle, Bindungswechsel und ein fehlender aktueller Rand bleiben ungefüllt. Diese Modellannahmen gelten auch für die Pumpenruhe und die bisherige Lauf- oder Pausendauer in der Planung. Für nicht mitgeplante Ventile muss die Schließzeit weiterhin lückenlos beobachtet sein. Die Anzeige nennt Anzahl, längste Dauer und Zahl der erhöht unsicheren Schätzungen. Recorder, Journal, Messabgleich, reale Fensterereignisse und Steuerung bleiben von der Rekonstruktion unberührt.
+
+## REQ-DAT-0004 · Frist je Messbindung
+
+```yaml
+area: DAT
+origin: SRC-0004
+scope: OBSERVE-Datenqualität je Entität
+status: verbindlich
+```
+
+Eine positive Frist in Sekunden je Bindung bestimmt, ab welchem Alter die Messung als veraltet erscheint. Ohne explizite Frist gilt die automatische Warnschwelle für kontinuierliche Messgrößen. Kontakte und Stellbefehle behalten bei belegter Erfassung ihren Zustand bis zur Änderung oder Unterbrechung.
+
+**Abnahme** Eine Frist von 600 s überstimmt eine automatische Schwelle von 300 s. Leeren stellt die Automatik wieder her. Eine erneute Meldung desselben Wertes ist keine Änderung. Unverfügbarkeit und fehlende Abdeckung bleiben sichtbar. Ein Hinweis zur Pumpenruhe unterscheidet Befehl und Rückmeldung und belässt den Rohrmesswert unverändert.
+
+## REQ-DAT-0005 · Verspätete Recorder-Abfrage
+
+```yaml
+area: DAT
+origin: SRC-0004
+scope: Historienabruf für Schema 2
+status: verbindlich
+```
+
+Ein verspätetes Ergebnis darf nur für dieselbe Recorder-Instanz, passende aktive Bindungen und den zulässigen Zeitbereich wiederverwendet werden. Die Prognosekarte zeigt eine Abfrageverzögerung unabhängig von der Speicherroute.
+
+**Abnahme** Eine verspätete Antwort wird für einen neueren exakten Stichtag um den erneut gelesenen letzten Abschnitt ergänzt. Nach Wechsel der Identität, des Filters oder der Recorder-Instanz wird die alte Antwort verworfen. Ein fehlgeschlagener Abruf liefert keine erfundene Historie.

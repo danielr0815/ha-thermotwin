@@ -26,6 +26,8 @@ _BINARY = {
     "door_contact",
 }
 _FEEDBACK = {"pump_feedback", "valve_feedback", "heat_feedback"}
+_STATE_KINDS = {"pump_command", "valve_command", "window_contact"}
+_PIPE_TEMPERATURES = {"supply_temperature", "return_temperature"}
 _BINARY_VALUES = {
     "on": 1,
     "off": 0,
@@ -126,6 +128,13 @@ def _normalize(event: dict, mapping: dict) -> _Sample:
         )
     if event.get("quality") in ("missing", "unavailable"):
         return _Sample(at, event, None, unit, event["quality"])
+    if event.get("measurement_at") is not None:
+        try:
+            measured_at = utc(event["measurement_at"])
+        except ValueError:
+            return _Sample(at, event, None, unit, "invalid_measurement_time")
+        if measured_at > at:
+            return _Sample(at, event, None, unit, "invalid_measurement_time")
     value_type = _type(mapping)
     if value_type == "binary":
         value = _BINARY_VALUES.get(str(raw).strip().lower())
@@ -134,13 +143,6 @@ def _normalize(event: dict, mapping: dict) -> _Sample:
         return _Sample(at, event, None, unit, "unsupported_value_type")
     if isinstance(raw, bool):
         return _Sample(at, event, None, unit, "invalid_value")
-    if event.get("measurement_at") is not None:
-        try:
-            measured_at = utc(event["measurement_at"])
-        except ValueError:
-            return _Sample(at, event, None, unit, "invalid_measurement_time")
-        if measured_at > at:
-            return _Sample(at, event, None, unit, "invalid_measurement_time")
     try:
         value = float(raw)
     except (TypeError, ValueError, OverflowError):
@@ -274,12 +276,20 @@ def _append_span(spans: list[_Span], candidate: _Span, start: datetime, end: dat
         spans.append(candidate)
 
 
-def _binary_spans(samples, coverage, start, end):
+def _fresh_until(sample, start, end, max_age):
+    measured = sample.measurement_at
+    if max_age is None or (end - measured).total_seconds() <= max_age:
+        return end
+    return max(start, measured + timedelta(seconds=max_age))
+
+
+def _binary_spans(samples, coverage, start, end, max_age):
     spans = []
     edges = []
     previous = None
     for sample in [*samples, None]:
         boundary = min(sample.at, end) if sample is not None else end
+        state_read = sample is not None and (sample.snapshot or sample.event.get("event_role") == "report")
         previous_known = False
         conflict = False
         if previous is not None:
@@ -295,11 +305,12 @@ def _binary_spans(samples, coverage, start, end):
                 and confirmed_from <= sample.at <= capture_until
                 and capture_until > confirmed_from
             ):
-                old = _old_binary(sample)
-                conflict = (sample.snapshot and sample.value is not None and sample.value != previous.value) or (
+                old = None if state_read else _old_binary(sample)
+                conflict = (state_read and sample.value is not None and sample.value != previous.value) or (
                     old is not None and old != previous.value
                 )
             if previous_known and not conflict:
+                fresh_until = _fresh_until(previous, confirmed_from, confirmed_until, max_age)
                 _append_span(
                     spans,
                     _Span(previous.at, min(boundary, confirmed_from), None, None, "unverified_availability"),
@@ -308,10 +319,11 @@ def _binary_spans(samples, coverage, start, end):
                 )
                 _append_span(
                     spans,
-                    _Span(confirmed_from, confirmed_until, previous.value, None, "confirmed", previous.lineage[2]),
+                    _Span(confirmed_from, fresh_until, previous.value, None, "confirmed", previous.lineage[2]),
                     start,
                     end,
                 )
+                _append_span(spans, _Span(fresh_until, confirmed_until, None, None, "stale"), start, end)
                 gap_start, reason = max(min(boundary, confirmed_from), confirmed_until), "unverified_availability"
                 if (
                     confirmed_until < boundary
@@ -325,7 +337,7 @@ def _binary_spans(samples, coverage, start, end):
                 gap_start = min(previous.at, boundary)
                 reason = "missing_edge" if conflict else previous.reason or "unconfirmed_state"
             _append_span(spans, _Span(gap_start, boundary, None, None, reason), start, end)
-        if sample and start <= sample.at < end and sample.value is not None and not sample.snapshot:
+        if sample and start <= sample.at < end and sample.value is not None and not state_read:
             old = _old_binary(sample)
             explicit_old = old is not None
             contiguous = (
@@ -381,7 +393,8 @@ def _binary_spans(samples, coverage, start, end):
 
 def _analog_spans(samples, mapping, coverage, hold, start, end):
     spans = []
-    interpolation = _seconds(mapping.get("interpolation_max_gap_seconds"))
+    step = mapping["kind"] in _STATE_KINDS
+    interpolation = None if step else _seconds(mapping.get("interpolation_max_gap_seconds"))
     for index, sample in enumerate(samples):
         if sample.at >= end:
             break
@@ -394,8 +407,9 @@ def _analog_spans(samples, mapping, coverage, hold, start, end):
             continue
         origin = sample.lineage[2]
         connected_from, connected_until = sample.at, boundary
-        live = sample.event.get("source_kind") == "ha_live"
-        if live:
+        source_kind = sample.event.get("source_kind")
+        live = source_kind == "ha_live"
+        if live or (step and source_kind == "ha_rest"):
             evidence_start, evidence_end = _continuous_window(coverage, sample)
             connected_from = min(boundary, evidence_start)
             connected_until = min(boundary, evidence_end)
@@ -430,7 +444,7 @@ def _analog_spans(samples, mapping, coverage, hold, start, end):
             continue
         quality = sample.event.get("quality", "measured")
         quality = "held" if quality in {"measured", "recorded", "held"} else quality
-        fresh_until = max(connected_from, min(connected_until, sample.measurement_at + timedelta(seconds=hold)))
+        fresh_until = _fresh_until(sample, connected_from, connected_until, hold)
         _append_span(
             spans, _Span(sample.at, connected_from, None, sample.unit, "unverified_availability"), start, end
         )
@@ -454,6 +468,7 @@ class _Binding:
     intervals: list[float]
     warning: float | None
     max_age: float | None
+    hold: float | None
     available_origins: set[str]
 
 
@@ -489,9 +504,13 @@ def _collect_version(mapping, events, coverage, start, end):
     # Recorder or live state evidence for the same binding.
     if any(sample.event.get("source_kind") != "ha_csv" for sample in samples):
         samples = [sample for sample in samples if sample.event.get("source_kind") != "ha_csv"]
+    value_type = _type(mapping)
+    persistent = value_type == "binary" or mapping["kind"] in _STATE_KINDS
+    max_age = _seconds(mapping.get("max_age_seconds"))
     state_samples = []
     for sample in _resolve_order(samples):
-        if _type(mapping) != "binary" and sample.snapshot and sample.event.get("measurement_at") is None:
+        must_verify_time = not persistent or (max_age is not None and sample.event.get("source_kind") == "ha_rest")
+        if must_verify_time and sample.snapshot and sample.event.get("measurement_at") is None:
             # Query-start values prove what was stored, without proving when it was measured.
             if (
                 state_samples
@@ -507,10 +526,10 @@ def _collect_version(mapping, events, coverage, start, end):
     cadence = (
         expected if expected is not None else (median(measurement_intervals) if measurement_intervals else None)
     )
-    if expected is None and _type(mapping) == "binary":
+    if expected is None and persistent:
         cadence = None
-    warning = max(300, 3 * cadence) if cadence is not None else (300 if _type(mapping) == "continuous" else None)
-    max_age = _seconds(mapping.get("max_age_seconds"))
+    warning = max(300, 3 * cadence) if cadence is not None else (None if persistent else 300)
+    hold = max_age if max_age is not None or persistent else warning
     resolved_samples = list(state_samples)
     if renames:
         rename_instants = {utc(rename["at"]) for rename in renames}
@@ -520,13 +539,12 @@ def _collect_version(mapping, events, coverage, start, end):
     if state_samples and state_samples[0].at > start:
         state_samples.insert(0, _Sample(start, {}, None, None, "missing_prior"))
     signal_coverage = _coverage(coverage)
-    if _type(mapping) == "binary":
-        spans, edges = _binary_spans(state_samples, signal_coverage, start, end)
+    if value_type == "binary":
+        spans, edges = _binary_spans(state_samples, signal_coverage, start, end, hold)
     else:
-        hold = min(warning or 300, max_age) if max_age is not None else warning or 300
         spans, edges = _analog_spans(state_samples, mapping, signal_coverage, hold, start, end), []
     return _Binding(
-        mapping, resolved_samples, spans, edges, renames, measurement_intervals, warning, max_age, origins
+        mapping, resolved_samples, spans, edges, renames, measurement_intervals, warning, max_age, hold, origins
     )
 
 
@@ -659,37 +677,88 @@ def _pwm(edges: list[dict], spans: list[_Span]) -> dict | None:
     return {"status": "hypothesis", "period_seconds": typical, "observed_periods": len(durations)}
 
 
-def _freshness(binding: _Binding, end: datetime) -> dict:
+def _state_change_at(binding: _Binding, start: datetime) -> str | None:
+    for sample in reversed(binding.samples):
+        if sample.at < start:
+            break
+        if (
+            sample.value is None
+            or sample.snapshot
+            or sample.event.get("event_role") == "report"
+            or sample.event.get("quality", "measured") not in {"measured", "recorded"}
+        ):
+            continue
+        if _type(binding.mapping) == "binary":
+            old = _old_binary(sample)
+            current = sample.value
+        else:
+            raw = sample.event.get("old_state")
+            if isinstance(raw, dict):
+                raw = raw.get("state")
+            if raw is None or isinstance(raw, bool):
+                continue
+            try:
+                old = float(raw)
+                current = float(sample.event.get("value", sample.event.get("state")))
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if not isfinite(old):
+                continue
+        if old is not None and old != current:
+            return utc_text(sample.at)
+    return None
+
+
+def _freshness(binding: _Binding, start: datetime, end: datetime) -> dict:
     last = binding.samples[-1] if binding.samples else None
     binary = _type(binding.mapping) == "binary"
+    persistent = binary or binding.mapping["kind"] in _STATE_KINDS
     latest = None
     if last:
-        if binary:
-            latest = last.at
-        elif last.value is not None:
+        if last.value is not None:
             latest = last.measurement_at
+        elif binary:
+            latest = last.at
     age = (end - latest).total_seconds() if latest is not None else None
-    limits = [limit for limit in (binding.warning, binding.max_age) if limit is not None]
     tail = binding.spans[-1] if binding.spans and binding.spans[-1].end >= end else None
     if tail is None:
         status = "missing"
     elif tail.value is None or tail.quality in _NON_USABLE:
         status = tail.quality
-    elif not binary and limits and age is not None and age >= min(limits):
+    elif binding.hold is not None and age is not None and age >= binding.hold:
         status = "stale"
     else:
-        status = "available" if binary else "fresh"
-    return {
+        status = "available" if persistent else "fresh"
+    last_report = max(
+        (
+            sample.measurement_at
+            for sample in binding.samples
+            if sample.value is not None
+            and sample.event.get("quality", "measured") in _OBSERVED_STATE_QUALITY
+            and (not sample.snapshot or sample.event.get("measurement_at") is not None)
+        ),
+        default=None,
+    )
+    report = {
         "status": status,
         "age_seconds": age,
         "warning_seconds": binding.warning,
         "max_age_seconds": binding.max_age,
+        "last_change_at": _state_change_at(binding, start),
+        "last_report_at": utc_text(last_report) if last_report is not None else None,
         "critical_max_age_missing": (
             "temperature" in binding.mapping["kind"]
             and binding.mapping.get("critical", False)
             and binding.max_age is None
         ),
     }
+    if persistent:
+        report["state_status"] = {
+            "available": "unchanged",
+            "stale": "aged",
+            "unavailable": "unavailable",
+        }.get(status)
+    return report
 
 
 def _binding_report(binding: _Binding, start: datetime, end: datetime) -> dict:
@@ -734,7 +803,7 @@ def _binding_report(binding: _Binding, start: datetime, end: datetime) -> dict:
         "usable_seconds": usable,
         "missing_seconds": (end - start).total_seconds() - covered,
         "gaps": gaps,
-        "freshness": _freshness(binding, end),
+        "freshness": _freshness(binding, start, end),
         "latest": {
             "at": utc_text(latest.at if _type(mapping) == "binary" else latest.measurement_at),
             "value": latest.value,
@@ -808,6 +877,35 @@ def _timeline_report(timeline: _Timeline, start: datetime, end: datetime) -> dic
         unverified_config_events=timeline.unverified,
     )
     return report
+
+
+def _pipe_relevance(timelines: dict, reports: dict, end: datetime) -> None:
+    pumps = defaultdict(list)
+    for key, report in reports.items():
+        if report["kind"] in {"pump_command", "pump_feedback"} and timelines[key].periods:
+            pumps[report["source"]].append(key)
+    for report in reports.values():
+        if report["kind"] not in _PIPE_TEMPERATURES:
+            continue
+        report["heating_relevance"] = "unknown"
+        candidates = pumps[report["source"]]
+        if len(candidates) != 1:
+            continue
+        key = candidates[0]
+        period = timelines[key].periods[-1]
+        binding = period.binding
+        if (
+            period.end != end
+            or reports[key]["freshness"]["status"] != "available"
+            or not binding.spans
+        ):
+            continue
+        tail = binding.spans[-1]
+        if tail.value == 0 and tail.origin == "observed":
+            if binding.mapping["kind"] == "pump_command":
+                report["heating_relevance"] = "pump_command_off"
+            elif binding.mapping.get("confirmed") is True:
+                report["heating_relevance"] = "pump_off"
 
 
 def _minute_signal(binding: _Binding, start: datetime, end: datetime, index: int) -> tuple[dict, int]:
@@ -1071,11 +1169,13 @@ def build_quality_report(
     """Summarize bound signals. Completeness and retention have independent evidence."""
     start, end = _bounds(start, end)
     bindings = _collect(mappings, events, coverage, start, end)
+    reports = {signal: _timeline_report(timeline, start, end) for signal, timeline in bindings.items()}
+    _pipe_relevance(bindings, reports, end)
     return {
         "schema_version": 1,
         "start": utc_text(start),
         "end": utc_text(end),
-        "bindings": {signal: _timeline_report(timeline, start, end) for signal, timeline in bindings.items()},
+        "bindings": reports,
         "retention": {
             "configured_days": retention_days,
             "covers_365_days_by_configuration": None if retention_days is None else retention_days >= 365,

@@ -753,6 +753,12 @@
   "REQ-DAT-0003": {
     "initial": "Messidentität beim Istabgleich beachten"
   },
+  "REQ-DAT-0004": {
+    "initial": "Frist je Messbindung"
+  },
+  "REQ-DAT-0005": {
+    "initial": "Verspätete Recorder-Abfrage"
+  },
   "REQ-DAT-0100": {
     "initial": "Normalisiertes Ereignisschema"
   },
@@ -2878,6 +2884,36 @@
   },
   "TEST-00626": {
     "initial": "tests/test_room_gaps.py::test_restart_snapshot_needs_uncontested_recorder_recovery"
+  },
+  "TEST-00627": {
+    "initial": "tests/test_observe_quality.py::test_configured_temperature_age_replaces_implicit_cadence_in_coverage_and_freshness"
+  },
+  "TEST-00628": {
+    "initial": "tests/test_observe_quality.py::test_persistent_commands_preserve_state_reports_expiry_and_unavailability"
+  },
+  "TEST-00629": {
+    "initial": "tests/test_observe_quality.py::test_pipe_relevance_uses_only_unambiguous_observed_pump_off_without_masking_temperature"
+  },
+  "TEST-00630": {
+    "initial": "tests/test_heating_panel.mjs::OBSERVE shows report age and edits a single entity expiry"
+  },
+  "TEST-00631": {
+    "initial": "tests/test_recorder_history.py::test_late_history_refreshes_only_the_tail_before_a_new_exact_cutoff"
+  },
+  "TEST-00632": {
+    "initial": "tests/test_recorder_history.py::test_late_history_cannot_restore_an_obsolete_snapshot"
+  },
+  "TEST-00633": {
+    "initial": "tests/test_recorder_history.py::test_late_storage_proof_is_independent_and_its_lease_expires"
+  },
+  "TEST-00634": {
+    "initial": "tests/test_recorder_history.py::test_tail_failure_cannot_return_prior_history_for_a_new_cutoff"
+  },
+  "TEST-00635": {
+    "initial": "tests/test_recorder_history.py::test_observed_scope_change_disqualifies_late_history_and_proof_after_return"
+  },
+  "TEST-00636": {
+    "initial": "tests/test_recorder_history.py::test_observed_scope_change_drops_cached_evidence_and_preserves_profile_independence"
   },
   "TIM-01": {
     "initial": "Zeitzone und UTC-Zeitpunkte"

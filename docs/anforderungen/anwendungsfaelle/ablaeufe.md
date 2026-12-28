@@ -43,7 +43,7 @@ requirements: [CFG-01, CFG-02, CFG-03, CFG-04, CFG-05, SYS-05, PAR-01, DEF-01, D
 ## UC-0003 · Messsignale beobachten
 
 ```yaml
-requirements: [DAT-01, DAT-02, DAT-03, DAT-04, HIS-01, HIS-03, NFR-04, REQ-DAT-0001, REQ-DAT-0002, REQ-SAFE-0001]
+requirements: [DAT-01, DAT-02, DAT-03, DAT-04, HIS-01, HIS-03, NFR-04, REQ-DAT-0001, REQ-DAT-0002, REQ-DAT-0004, REQ-DAT-0005, REQ-SAFE-0001]
 ```
 
 **Akteur** Berechtigter Betreiber

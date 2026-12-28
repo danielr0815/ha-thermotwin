@@ -93,7 +93,8 @@ def test_reads_scoped_events_and_only_completed_temperature_means():
         patch.object(statistics, "get_metadata", return_value=meta) as meta_api,
         patch.object(statistics, "statistics_during_period", return_value=means) as stats_api,
     ):
-        result = source._read(None, targets, ANCHOR)
+        result, complete = source._read(None, targets, ANCHOR)
+    assert complete
     raw_api.assert_called_once_with(
         None, start - timedelta(microseconds=1), ANCHOR, entity_ids=[PUMP, ROOM],
         include_start_time_state=False, significant_changes_only=False,
@@ -122,7 +123,7 @@ def test_unsuitable_statistics_and_private_errors_are_ignored(caplog, unsupporte
         patch.object(statistics, "statistics_during_period") as stats_api,
         caplog.at_level("DEBUG"),
     ):
-        assert source._read(None, targets, ANCHOR) == {}
+        assert source._read(None, targets, ANCHOR) == ({}, False)
     stats_api.assert_not_called()
     assert "private value" not in caplog.text
 
@@ -145,10 +146,10 @@ def test_cache_exact_cutoff_and_registry_change_during_query():
         adapter = source.RecorderHistory(hass, "thermotwin")
         value = {"room-id": {"events": [], "means": {ANCHOR - HOUR: 20.0}}}
 
-        def submit(_function, _hass, targets, end):
+        def submit(_function, _hass, targets, end, _seed, _overlap):
             calls.append((targets, end))
             future = asyncio.get_running_loop().create_future()
-            future.set_result(value)
+            future.set_result((value, True))
             return future
 
         recorder.async_add_executor_job = submit
@@ -201,6 +202,293 @@ def test_query_timeout_does_not_queue_another_query(monkeypatch):
     asyncio.run(exercise())
 
 
+def test_late_history_refreshes_only_the_tail_before_a_new_exact_cutoff(monkeypatch):
+    async def exercise():
+        loop = asyncio.get_running_loop()
+        ready = loop.create_future()
+        ready.set_result(True)
+        pending = loop.create_future()
+        new_end = ANCHOR + timedelta(minutes=3)
+        old_start = ANCHOR - 24 * HOUR
+        refresh = ANCHOR - timedelta(minutes=2)
+        fresh = new_end - timedelta(seconds=2)
+        calls = []
+
+        def submit(function, hass, targets, end, seed, overlap):
+            calls.append((end, seed, overlap))
+            if len(calls) == 1:
+                return pending
+            future = loop.create_future()
+            future.set_result(function(hass, targets, end, seed, overlap))
+            return future
+
+        recorder = SimpleNamespace(
+            async_db_ready=ready, enabled=True, entity_filter=None, async_add_executor_job=submit,
+        )
+        adapter = source.RecorderHistory(SimpleNamespace(data={DATA_INSTANCE: recorder}), "thermotwin")
+        bindings = {"room-id": binding(ROOM, "room-id", "room_temperature")}
+        with (
+            patch.object(er, "async_get", return_value=SimpleNamespace(async_get=lambda _: registered(ROOM))),
+            patch.object(history, "get_significant_states", return_value={
+                ROOM: [state(ROOM, refresh, "unavailable"), state(ROOM, fresh, "24", "°C")],
+            }) as raw_api,
+            patch.object(source, "_read_predecessors") as prior_api,
+            patch.object(source, "_read_means") as means_api,
+        ):
+            assert await adapter.async_read(PROFILE, bindings, ANCHOR, exact=True) == {}
+            assert adapter.status == "timeout"
+            assert await adapter.async_read(PROFILE, bindings, new_end, exact=True) == {}
+            assert adapter.status == "loading"
+            assert len(calls) == 1
+            pending.set_result(({"room-id": {"events": [
+                (old_start, "18", "°C"), (old_start + timedelta(minutes=1), "19", "°C"),
+                (old_start + timedelta(minutes=1), "68", "°F"),
+                (old_start + HOUR, "20", "°C"), (refresh, "23", "°C"),
+            ], "means": {old_start: 18.0}}}, True))
+            assert await adapter.async_read(PROFILE, bindings, new_end, exact=True) == {
+                "room-id": {"events": [
+                    (old_start + timedelta(minutes=1), "19", "°C"),
+                    (old_start + timedelta(minutes=1), "68", "°F"),
+                    (old_start + HOUR, "20", "°C"),
+                    (refresh, "unavailable", None), (fresh, "24", "°C"),
+                ], "means": {}},
+            }
+            assert adapter.status == "ready"
+            assert len(calls) == 2 and calls[-1][1].query.end == ANCHOR
+            raw_api.assert_called_once_with(
+                adapter.hass, refresh - timedelta(microseconds=1), new_end, entity_ids=[ROOM],
+                include_start_time_state=False, significant_changes_only=False,
+            )
+            means_api.assert_called_once()
+            prior_api.assert_not_called()
+
+    monkeypatch.setattr(source, "_QUERY_TIMEOUT", 0.01)
+    asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("change", ["invalidate", "revision", "recorder", "filter", "registry"])
+def test_late_history_cannot_restore_an_obsolete_snapshot(monkeypatch, change):
+    async def exercise():
+        loop = asyncio.get_running_loop()
+        ready = loop.create_future()
+        ready.set_result(True)
+        pending = loop.create_future()
+        current = loop.create_future()
+        current.set_result(({}, True))
+        submit = Mock(side_effect=[pending, current])
+        recorder = SimpleNamespace(
+            async_db_ready=ready, enabled=True, entity_filter=None, async_add_executor_job=submit,
+        )
+        hass = SimpleNamespace(data={DATA_INSTANCE: recorder})
+        adapter = source.RecorderHistory(hass, "thermotwin")
+        entries = {ROOM: registered(ROOM)}
+        bindings = {"room-id": binding(ROOM, "room-id", "room_temperature")}
+        with patch.object(er, "async_get", return_value=SimpleNamespace(async_get=entries.get)):
+            assert await adapter.async_read(PROFILE, bindings, ANCHOR) == {}
+            if change == "invalidate":
+                adapter.invalidate_snapshot()
+            elif change == "revision":
+                bindings["room-id"]["config_version"] = 2
+            elif change == "recorder":
+                hass.data[DATA_INSTANCE] = SimpleNamespace(**vars(recorder))
+            elif change == "filter":
+                recorder.entity_filter = lambda _: False
+            else:
+                entries[ROOM] = registered(ROOM, id="replacement")
+            pending.set_result(({"room-id": {"events": [(ANCHOR - HOUR, "99", "°C")], "means": {}}}, True))
+            assert await adapter.async_read(PROFILE, bindings, ANCHOR) == {}
+            if change in {"filter", "registry"}:
+                submit.assert_called_once()
+                assert adapter.status == "unavailable"
+            else:
+                assert submit.call_count == 2 and submit.call_args.args[-2] is None
+                assert adapter.status == "ready"
+
+    monkeypatch.setattr(source, "_QUERY_TIMEOUT", 0.01)
+    asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("change", ["filter", "recorder"])
+@pytest.mark.parametrize("observed_by", ["probe", "read", "live"])
+def test_observed_scope_change_disqualifies_late_history_and_proof_after_return(monkeypatch, change, observed_by):
+    async def exercise():
+        loop = asyncio.get_running_loop()
+        ready = loop.create_future()
+        ready.set_result(True)
+        old_history, old_proof, current_history, current_proof = (loop.create_future() for _ in range(4))
+        old_rows = {"room-id": {"events": [(ANCHOR - HOUR, "99", "°C")], "means": {}}}
+        current_rows = {"room-id": {"events": [(ANCHOR - HOUR, "21", "°C")], "means": {}}}
+        current_history.set_result((current_rows, True))
+        current_proof.set_result({PUMP})
+        submit = Mock(side_effect=[old_history, old_proof, current_history, current_proof])
+        recorder = SimpleNamespace(
+            async_db_ready=ready, enabled=True, recording=True, entity_filter=None,
+            exclude_event_types=set(), async_add_executor_job=submit,
+        )
+        hass = SimpleNamespace(data={DATA_INSTANCE: recorder})
+        adapter = source.RecorderHistory(hass, "thermotwin")
+        entries = {entity: registered(entity) for entity in (ROOM, PUMP)}
+        bindings = {
+            "room-id": binding(ROOM, "room-id", "room_temperature"),
+            "pump-id": binding(PUMP, "pump-id", "pump_command"),
+        }
+        with patch.object(er, "async_get", return_value=SimpleNamespace(async_get=entries.get)):
+            assert await adapter.async_read(PROFILE, bindings, ANCHOR, exact=True) == {}
+            await adapter.async_probe(bindings, ANCHOR)
+            if change == "filter":
+                recorder.entity_filter = lambda entity: entity != ROOM
+            else:
+                hass.data[DATA_INSTANCE] = SimpleNamespace(**vars(recorder))
+
+            if observed_by == "probe":
+                await adapter.async_probe(bindings, ANCHOR)
+            elif observed_by == "read":
+                assert await adapter.async_read(PROFILE, bindings, ANCHOR, exact=True) == {}
+                assert adapter.status == "loading"
+            else:
+                assert not adapter.supports_live(bindings["room-id"])
+            assert submit.call_count == 2
+            assert not old_history.done() and not old_proof.done()
+
+            recorder.entity_filter = None
+            hass.data[DATA_INSTANCE] = recorder
+            old_history.set_result((old_rows, True))
+            old_proof.set_result({ROOM, PUMP})
+            assert await adapter.async_read(PROFILE, bindings, ANCHOR, exact=True) == current_rows
+            assert adapter.status == "ready"
+            await adapter.async_probe(bindings, ANCHOR)
+            assert not adapter.supports_live(bindings["room-id"])
+            assert adapter.supports_live(bindings["pump-id"])
+            assert [call.args[0] for call in submit.call_args_list] == [
+                source._read, source._read_proof, source._read, source._read_proof,
+            ]
+
+    monkeypatch.setattr(source, "_QUERY_TIMEOUT", 0.01)
+    asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("observed_by", ["probe", "read", "live"])
+def test_observed_scope_change_drops_cached_evidence_and_preserves_profile_independence(observed_by):
+    async def exercise():
+        loop = asyncio.get_running_loop()
+        ready = loop.create_future()
+        ready.set_result(True)
+        old_rows = {"room-id": {"events": [(ANCHOR - HOUR, "99", "°C")], "means": {}}}
+        current_rows = {"room-id": {"events": [(ANCHOR - HOUR, "21", "°C")], "means": {}}}
+        raw_count = 0
+
+        def submit(function, *_args):
+            nonlocal raw_count
+            future = loop.create_future()
+            if function is source._read:
+                rows = {}
+                if any(target.signal_id == "room-id" for target in _args[1]):
+                    raw_count += 1
+                    rows = old_rows if raw_count <= 3 else current_rows
+                future.set_result((rows, True))
+            else:
+                future.set_result({ROOM, PUMP} if recorder.entity_filter is None else {PUMP})
+            return future
+
+        recorder = SimpleNamespace(
+            async_db_ready=ready, enabled=True, recording=True, entity_filter=None,
+            exclude_event_types=set(), async_add_executor_job=submit,
+        )
+        adapter = source.RecorderHistory(SimpleNamespace(data={DATA_INSTANCE: recorder}), "thermotwin")
+        entries = {entity: registered(entity) for entity in (ROOM, PUMP)}
+        bindings = {
+            "room-id": binding(ROOM, "room-id", "room_temperature"),
+            "pump-id": binding(PUMP, "pump-id", "pump_command"),
+        }
+        with patch.object(er, "async_get", return_value=SimpleNamespace(async_get=entries.get)):
+            await adapter.async_probe(bindings, ANCHOR)
+            assert await adapter.async_read(PROFILE, bindings, ANCHOR, exact=True) == old_rows
+            for profile in (PROFILE | {"signal_ids": {ROOM: "room-id"}}, PROFILE):
+                assert await adapter.async_read(profile, bindings, ANCHOR, exact=True) == old_rows
+                assert adapter.supports_live(bindings["room-id"])
+                assert adapter.supports_live(bindings["pump-id"])
+            recorder.entity_filter = lambda entity: entity != ROOM
+            if observed_by == "probe":
+                await adapter.async_probe(bindings, ANCHOR)
+            elif observed_by == "read":
+                await adapter.async_read(PROFILE, bindings, ANCHOR, exact=True)
+            else:
+                assert not adapter.supports_live(bindings["room-id"])
+
+            recorder.entity_filter = None
+            assert not adapter.supports_live(bindings["room-id"])
+            assert await adapter.async_read(PROFILE, bindings, ANCHOR, exact=True) == current_rows
+
+    asyncio.run(exercise())
+
+
+def test_tail_failure_cannot_return_prior_history_for_a_new_cutoff():
+    async def exercise():
+        loop = asyncio.get_running_loop()
+        ready = loop.create_future()
+        ready.set_result(True)
+        history_rows = {"room-id": {"events": [(ANCHOR - HOUR, "22", "°C")], "means": {}}}
+        initial, failed, recovered = (loop.create_future() for _ in range(3))
+        initial.set_result((history_rows, True))
+        failed.set_exception(RuntimeError())
+        recovered.set_result(({}, True))
+        submit = Mock(side_effect=[initial, failed, recovered])
+        recorder = SimpleNamespace(
+            async_db_ready=ready, enabled=True, entity_filter=None, async_add_executor_job=submit,
+        )
+        adapter = source.RecorderHistory(SimpleNamespace(data={DATA_INSTANCE: recorder}), "thermotwin")
+        bindings = {"room-id": binding(ROOM, "room-id", "room_temperature")}
+        with patch.object(er, "async_get", return_value=SimpleNamespace(async_get=lambda _: registered(ROOM))):
+            assert await adapter.async_read(PROFILE, bindings, ANCHOR) == history_rows
+            assert await adapter.async_read(PROFILE, bindings, ANCHOR + timedelta(minutes=2)) == {}
+            assert adapter.status == "error"
+            assert await adapter.async_read(PROFILE, bindings, ANCHOR + timedelta(minutes=3)) == {}
+            assert adapter.status == "ready"
+        assert [call.args[-2] is not None for call in submit.call_args_list] == [False, True, True]
+
+    asyncio.run(exercise())
+
+
+def test_late_storage_proof_is_independent_and_its_lease_expires(monkeypatch):
+    async def exercise():
+        loop = asyncio.get_running_loop()
+        ready = loop.create_future()
+        ready.set_result(True)
+        proof, raw = loop.create_future(), loop.create_future()
+        submit = Mock(side_effect=[raw, proof])
+        recorder = SimpleNamespace(
+            async_db_ready=ready, enabled=True, recording=True, entity_filter=None,
+            exclude_event_types=set(), async_add_executor_job=submit,
+        )
+        adapter = source.RecorderHistory(SimpleNamespace(data={DATA_INSTANCE: recorder}), "thermotwin")
+        bindings = {"room-id": binding(ROOM, "room-id", "room_temperature")}
+        bound = bindings["room-id"]
+        with patch.object(er, "async_get", return_value=SimpleNamespace(async_get=lambda _: registered(ROOM))):
+            assert await adapter.async_read(PROFILE, bindings, ANCHOR) == {}
+            await adapter.async_probe(bindings, ANCHOR)
+            assert not raw.done() and not proof.done()
+            assert [call.args[0] for call in submit.call_args_list] == [source._read, source._read_proof]
+            assert not adapter.supports_live(bound)
+            proof.set_result({ROOM})
+            await adapter.async_probe(bindings, ANCHOR + timedelta(minutes=1))
+            assert submit.call_count == 2
+            assert adapter.supports_live(bound)
+            monkeypatch.setattr(source, "monotonic", lambda: 10 + source._PROOF_LEASE.total_seconds() + 1)
+            assert not adapter.supports_live(bound)
+            monkeypatch.setattr(source, "monotonic", lambda: 10)
+            assert adapter.supports_live(bound)
+            recorder.recording = False
+            assert not adapter.supports_live(bound)
+            recorder.recording = True
+            assert not adapter.supports_live(bound | {"config_version": 2})
+            assert not adapter.supports_live(bound)
+            raw.set_result(({}, True))
+
+    monkeypatch.setattr(source, "_QUERY_TIMEOUT", 0.01)
+    monkeypatch.setattr(source, "monotonic", lambda: 10)
+    asyncio.run(exercise())
+
+
 def test_queries_real_recorder_in_isolated_home_assistant(tmp_path, caplog):
     async def exercise():
         hass = HomeAssistant(str(tmp_path))
@@ -240,6 +528,9 @@ def test_queries_real_recorder_in_isolated_home_assistant(tmp_path, caplog):
             assert not adapter.supports_live(bindings["outdoor-id"])
             assert not adapter.supports_live(bindings["room-id"] | {"registry_id": "replacement"})
             assert not adapter.supports_live(bindings["room-id"] | {"kind": "weather_forecast"})
+            assert not adapter.supports_live(bindings["room-id"])
+            await adapter.async_probe(bindings, cutoff)
+            assert adapter.supports_live(bindings["room-id"])
 
             result = await adapter.async_read(PROFILE, bindings, cutoff, exact=True)
             assert [(value, unit) for _, value, unit in result["room-id"]["events"]] == [

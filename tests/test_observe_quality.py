@@ -471,3 +471,125 @@ def test_coverage_denominator_spans_all_versions_and_freshness_uses_latest():
     assert result["gaps"] == [{"start": instant(0), "end": instant(3540), "reason": "missing"}]
     assert result["freshness"]["status"] == "fresh"
     assert result["latest"]["value"] == 20
+
+
+def test_configured_temperature_age_replaces_implicit_cadence_in_coverage_and_freshness():
+    maps = [
+        mapping("default", "room_temperature", expected_interval_seconds=60),
+        mapping("extended", "room_temperature", expected_interval_seconds=60, max_age_seconds=600),
+    ]
+    events = [
+        event("default", 0, 20, old_state="19", unit="°C", source_kind="ha_live"),
+        event("extended", 0, 68, old_state="67", unit="°F", source_kind="ha_live"),
+        event("extended", 500, 68, unit="°F", source_kind="ha_live", boundary=True, measurement_at=instant(0)),
+    ]
+    windows = [coverage(key, 0, 720) for key in ("default", "extended")]
+    bindings = build_quality_report(maps, events, instant(0), instant(540), coverage=windows)["bindings"]
+    assert bindings["default"]["covered_seconds"] == 300
+    assert bindings["default"]["freshness"]["status"] == "stale"
+    assert bindings["extended"]["covered_seconds"] == 540
+    assert bindings["extended"]["freshness"]["status"] == "fresh"
+    bindings = build_quality_report(maps, events, instant(0), instant(720), coverage=windows)["bindings"]
+    result = bindings["extended"]
+    assert result["usable_seconds"] == 600
+    assert result["freshness"]["status"] == "stale"
+    assert result["freshness"]["max_age_seconds"] == 600
+    assert result["freshness"]["last_change_at"] == instant(0)
+    assert result["freshness"]["last_report_at"] == instant(0)
+    assert result["versions"][-1]["freshness"] == result["freshness"]
+    assert result["latest"]["value"] == 20
+    assert result["gaps"] == [{"start": instant(600), "end": instant(720), "reason": "stale"}]
+    minute = next(iter_minutes(maps, events, instant(540), instant(600), coverage=windows))
+    assert minute["signals"]["extended"]["value"] == 20
+    assert minute["signals"]["default"]["value"] is None
+
+
+def test_persistent_commands_preserve_state_reports_expiry_and_unavailability():
+    maps = [
+        mapping("pump", "pump_command"),
+        mapping("valve", "valve_command", value_type="continuous", interpolation_max_gap_seconds=900),
+        mapping("window", "window_contact", value_type="continuous", interpolation_max_gap_seconds=900),
+        mapping("aged", "valve_command", max_age_seconds=120),
+    ]
+    events = [
+        event("pump", 0, "on", old_state="off"),
+        event("pump", 400, "on", old_state="off", event_role="report"),
+        event("pump", 500, "on", boundary=True, measurement_at=instant(400)),
+        event("valve", 0, 30, old_state="0", unit="%", source_kind="ha_live"),
+        event("valve", 600, 70, old_state="30", unit="%", source_kind="ha_live"),
+        event("valve", 660, "unavailable", source_kind="ha_live"),
+        event("window", 0, 0, unit="%", source_kind="ha_live"),
+        event("window", 600, 100, old_state="0", unit="%", source_kind="ha_live"),
+        event("aged", 0, "off", measurement_at=instant(-60), boundary=True),
+    ]
+    windows = [coverage(key, 0, 720) for key in ("pump", "valve", "window", "aged")]
+    bindings = build_quality_report(maps, events, instant(0), instant(720), coverage=windows)["bindings"]
+    assert bindings["pump"]["usable_seconds"] == 720
+    assert bindings["pump"]["freshness"]["state_status"] == "unchanged"
+    assert bindings["pump"]["freshness"]["last_change_at"] == instant(0)
+    assert bindings["pump"]["freshness"]["last_report_at"] == instant(400)
+    assert bindings["valve"]["usable_seconds"] == 660
+    assert bindings["valve"]["freshness"]["state_status"] == "unavailable"
+    assert bindings["valve"]["freshness"]["last_change_at"] == instant(600)
+    assert bindings["valve"]["freshness"]["last_report_at"] == instant(600)
+    assert bindings["valve"]["gaps"] == [{"start": instant(660), "end": instant(720), "reason": "unavailable"}]
+    assert bindings["window"]["usable_seconds"] == 720
+    assert bindings["window"]["freshness"]["state_status"] == "unchanged"
+    assert bindings["window"]["gaps"] == []
+    assert bindings["aged"]["usable_seconds"] == 60
+    assert bindings["aged"]["freshness"]["state_status"] == "aged"
+    assert bindings["aged"]["freshness"]["last_change_at"] is None
+    assert bindings["aged"]["freshness"]["last_report_at"] == instant(-60)
+    signals = next(iter_minutes(maps, events, instant(480), instant(540), coverage=windows))["signals"]
+    assert signals["valve"]["value"] == 30
+    assert signals["window"]["value"] == 0
+
+    rest_kinds = ("pump_command", "valve_command", "window_contact")
+    rest_maps = [mapping(kind, kind, value_type="continuous") for kind in rest_kinds]
+    rest_events = [event(kind, 0, 0, unit="%", source_kind="ha_rest") for kind in rest_kinds]
+    rest_windows = [coverage(kind, 0, 30) for kind in rest_kinds]
+    for certified in (rest_windows, []):
+        report = build_quality_report(rest_maps, rest_events, instant(0), instant(3600), coverage=certified)
+        covered = 30 if certified else 0
+        for result in report["bindings"].values():
+            assert result["usable_seconds"] == covered
+            assert result["freshness"]["status"] == "unverified_availability"
+            assert result["gaps"] == [
+                {"start": instant(covered), "end": instant(3600), "reason": "unverified_availability"}
+            ]
+            assert result["latest"]["value"] == 0
+
+    snapshot_maps = [rest_maps[0] | {"max_age_seconds": 120}]
+    snapshot_events = [rest_events[0] | {"boundary": True}]
+    snapshot_windows = [coverage("pump_command", 0, 60)]
+    report = build_quality_report(snapshot_maps, snapshot_events, instant(0), instant(60), coverage=snapshot_windows)
+    snapshot = report["bindings"]["pump_command"]
+    assert snapshot["usable_seconds"] == 0
+    assert snapshot["freshness"]["status"] == "unverified_sample_age"
+    assert snapshot["freshness"]["last_report_at"] is None
+
+
+@pytest.mark.parametrize(
+    ("kind", "state", "origin", "complete", "second_pump", "expected"),
+    [
+        ("pump_feedback", "off", "observed", True, False, "pump_off"),
+        ("pump_command", "off", "observed", True, False, "pump_command_off"),
+        ("pump_feedback", "on", "observed", True, False, "unknown"),
+        ("pump_feedback", "off", "synthetic", True, False, "unknown"),
+        ("pump_feedback", "off", "observed", False, False, "unknown"),
+        ("pump_feedback", "off", "observed", True, True, "unknown"),
+    ],
+)
+def test_pipe_relevance_uses_only_unambiguous_observed_pump_off_without_masking_temperature(
+    kind, state, origin, complete, second_pump, expected
+):
+    maps = [mapping("pump", kind, confirmed=True), mapping("pipe", "return_temperature", max_age_seconds=300)]
+    if second_pump:
+        maps.append(mapping("other_pump", "pump_command"))
+    events = [event("pump", 0, state, origin=origin), event("pipe", 0, 26, unit="°C")]
+    windows = [coverage("pump", 0, 600, origin=origin, complete=complete)]
+    result = build_quality_report(maps, events, instant(0), instant(600), coverage=windows)["bindings"]["pipe"]
+    assert result["heating_relevance"] == expected
+    assert result["latest"]["value"] == 26
+    assert result["usable_seconds"] == 300
+    assert result["gaps"] == [{"start": instant(300), "end": instant(600), "reason": "stale"}]

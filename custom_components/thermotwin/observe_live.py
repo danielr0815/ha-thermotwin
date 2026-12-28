@@ -337,6 +337,8 @@ class LiveObserver:
                 report = await project_job(
                     self.hass, partial(room_forecast.report, **options), self.report_store, now,
                 )
+                if (report.get("profile") or {}).get("schema_version") == 2:
+                    report["recorder_status"] = self.recorder_history.status
                 self._sync_recorder_routes()
                 active = {key for key in self.since if self.bindings[key]["kind"] != "weather_forecast"}
                 recorder_signals = len(active & self._recorder_signals)

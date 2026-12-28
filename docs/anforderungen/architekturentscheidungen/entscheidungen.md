@@ -21,7 +21,7 @@ requirements: [REQ-SAFE-0001, ARC-02, SET-03]
 ## ADR-0002 · Recorder-Nachweis je Messbindung
 
 ```yaml
-requirements: [REQ-DAT-0001, REQ-DAT-0002, REQ-DAT-0003]
+requirements: [REQ-DAT-0001, REQ-DAT-0002, REQ-DAT-0003, REQ-DAT-0004, REQ-DAT-0005]
 ```
 
 **Status** Gültig seit 0.14.0

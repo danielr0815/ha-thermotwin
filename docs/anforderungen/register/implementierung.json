@@ -1119,5 +1119,18 @@
     "custom_components/thermotwin/room_gaps.py::_covered_by_recorder",
     "custom_components/thermotwin/recorder_merge.py::_closed_raw_outages",
     "custom_components/thermotwin/recorder_merge.py::_shadow_return_value"
+  ],
+  "REQ-DAT-0004": [
+    "custom_components/thermotwin/observe_live.py::LiveObserver.async_bind",
+    "custom_components/thermotwin/observe_quality.py::_freshness",
+    "custom_components/thermotwin/observe_quality.py::_pipe_relevance",
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.updateObservation",
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.saveObservationBinding"
+  ],
+  "REQ-DAT-0005": [
+    "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_read",
+    "custom_components/thermotwin/recorder_history.py::_prepend_cached_events",
+    "custom_components/thermotwin/observe_live.py::LiveObserver.async_room_forecast",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render"
   ]
 }

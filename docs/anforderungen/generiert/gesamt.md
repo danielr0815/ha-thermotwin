@@ -365,7 +365,7 @@ Kontext oder Prüfabschnitt ohne eigene Regel-ID.
 
 **Ergebnis** Zählung und Signalstatus lassen sich auch ohne Modell ablesen.
 
-[Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [DAT-01](gesamt.md#DAT-01) · [DAT-02](gesamt.md#DAT-02) · [DAT-03](gesamt.md#DAT-03) · [DAT-04](gesamt.md#DAT-04) · [HIS-01](gesamt.md#HIS-01) · [HIS-03](gesamt.md#HIS-03) · [NFR-04](gesamt.md#NFR-04) · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [REQ-DAT-0002](gesamt.md#REQ-DAT-0002) · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001)
+[Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [DAT-01](gesamt.md#DAT-01) · [DAT-02](gesamt.md#DAT-02) · [DAT-03](gesamt.md#DAT-03) · [DAT-04](gesamt.md#DAT-04) · [HIS-01](gesamt.md#HIS-01) · [HIS-03](gesamt.md#HIS-03) · [NFR-04](gesamt.md#NFR-04) · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [REQ-DAT-0002](gesamt.md#REQ-DAT-0002) · [REQ-DAT-0004](gesamt.md#REQ-DAT-0004) · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005) · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001)
 
 <a id="UC-0004"></a>
 
@@ -1491,6 +1491,42 @@ SHADOW muss kurze, ausdrücklich als unbekannt oder nicht verfügbar gemeldete A
 Anwendungsfälle · [UC-0005](gesamt.md#UC-0005)
 
 Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-DAT-0004"></a>
+
+#### REQ-DAT-0004 · Frist je Messbindung
+
+*verbindlich · DAT · OBSERVE-Datenqualität je Entität*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-DAT-0004)
+
+Eine positive Frist in Sekunden je Bindung bestimmt, ab welchem Alter die Messung als veraltet erscheint. Ohne explizite Frist gilt die automatische Warnschwelle für kontinuierliche Messgrößen. Kontakte und Stellbefehle behalten bei belegter Erfassung ihren Zustand bis zur Änderung oder Unterbrechung.
+
+**Abnahme** Eine Frist von 600 s überstimmt eine automatische Schwelle von 300 s. Leeren stellt die Automatik wieder her. Eine erneute Meldung desselben Wertes ist keine Änderung. Unverfügbarkeit und fehlende Abdeckung bleiben sichtbar. Ein Hinweis zur Pumpenruhe unterscheidet Befehl und Rückmeldung und belässt den Rohrmesswert unverändert.
+
+Anwendungsfälle · [UC-0003](gesamt.md#UC-0003)
+
+Entscheidungen · [ADR-0002](gesamt.md#ADR-0002)
+
+Abnahme · —
+
+<a id="REQ-DAT-0005"></a>
+
+#### REQ-DAT-0005 · Verspätete Recorder-Abfrage
+
+*verbindlich · DAT · Historienabruf für Schema 2*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-DAT-0005)
+
+Ein verspätetes Ergebnis darf nur für dieselbe Recorder-Instanz, passende aktive Bindungen und den zulässigen Zeitbereich wiederverwendet werden. Die Prognosekarte zeigt eine Abfrageverzögerung unabhängig von der Speicherroute.
+
+**Abnahme** Eine verspätete Antwort wird für einen neueren exakten Stichtag um den erneut gelesenen letzten Abschnitt ergänzt. Nach Wechsel der Identität, des Filters oder der Recorder-Instanz wird die alte Antwort verworfen. Ein fehlgeschlagener Abruf liefert keine erfundene Historie.
+
+Anwendungsfälle · [UC-0003](gesamt.md#UC-0003)
+
+Entscheidungen · [ADR-0002](gesamt.md#ADR-0002)
 
 Abnahme · —
 
@@ -5594,7 +5630,7 @@ Abnahme · [AT-24](gesamt.md#AT-24) · [AT-34](gesamt.md#AT-34)
 
 **Fundstelle** SRC-0004, § Auswertung, 0b0e27e und ecd73f8
 
-[Quelle](../../../docs/anforderungen/architekturentscheidungen/entscheidungen.md) · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [REQ-DAT-0002](gesamt.md#REQ-DAT-0002) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003)
+[Quelle](../../../docs/anforderungen/architekturentscheidungen/entscheidungen.md) · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [REQ-DAT-0002](gesamt.md#REQ-DAT-0002) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-DAT-0004](gesamt.md#REQ-DAT-0004) · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005)
 
 [Implementierung und Prüfbezüge](nachweismatrix.md#ADR-0002)
 

@@ -339,13 +339,24 @@
       "requirements": [
         "REQ-DAT-0001",
         "REQ-DAT-0002",
-        "REQ-DAT-0003"
+        "REQ-DAT-0003",
+        "REQ-DAT-0004",
+        "REQ-DAT-0005"
       ],
       "symbols": [
+        "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.saveObservationBinding",
+        "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.updateObservation",
+        "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render",
         "custom_components/thermotwin/observe_live.py::LiveObserver._check_recorder_storage",
         "custom_components/thermotwin/observe_live.py::LiveObserver._sample",
+        "custom_components/thermotwin/observe_live.py::LiveObserver.async_bind",
+        "custom_components/thermotwin/observe_live.py::LiveObserver.async_room_forecast",
         "custom_components/thermotwin/observe_live_buffer.py::LiveBuffer.append",
+        "custom_components/thermotwin/observe_quality.py::_freshness",
+        "custom_components/thermotwin/observe_quality.py::_pipe_relevance",
         "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_probe",
+        "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_read",
+        "custom_components/thermotwin/recorder_history.py::_prepend_cached_events",
         "custom_components/thermotwin/recorder_merge.py::merge",
         "custom_components/thermotwin/room_forecast.py::tick"
       ],
@@ -357,7 +368,17 @@
         "TEST-00359",
         "TEST-00379",
         "TEST-00381",
-        "TEST-00386"
+        "TEST-00386",
+        "TEST-00627",
+        "TEST-00628",
+        "TEST-00629",
+        "TEST-00630",
+        "TEST-00631",
+        "TEST-00632",
+        "TEST-00633",
+        "TEST-00634",
+        "TEST-00635",
+        "TEST-00636"
       ],
       "title": "Recorder-Nachweis je Messbindung"
     },
@@ -1369,6 +1390,12 @@
     },
     "REQ-DAT-0003": {
       "initial": "Messidentität beim Istabgleich beachten"
+    },
+    "REQ-DAT-0004": {
+      "initial": "Frist je Messbindung"
+    },
+    "REQ-DAT-0005": {
+      "initial": "Verspätete Recorder-Abfrage"
     },
     "REQ-DAT-0100": {
       "initial": "Normalisiertes Ereignisschema"
@@ -3495,6 +3522,36 @@
     },
     "TEST-00626": {
       "initial": "tests/test_room_gaps.py::test_restart_snapshot_needs_uncontested_recorder_recovery"
+    },
+    "TEST-00627": {
+      "initial": "tests/test_observe_quality.py::test_configured_temperature_age_replaces_implicit_cadence_in_coverage_and_freshness"
+    },
+    "TEST-00628": {
+      "initial": "tests/test_observe_quality.py::test_persistent_commands_preserve_state_reports_expiry_and_unavailability"
+    },
+    "TEST-00629": {
+      "initial": "tests/test_observe_quality.py::test_pipe_relevance_uses_only_unambiguous_observed_pump_off_without_masking_temperature"
+    },
+    "TEST-00630": {
+      "initial": "tests/test_heating_panel.mjs::OBSERVE shows report age and edits a single entity expiry"
+    },
+    "TEST-00631": {
+      "initial": "tests/test_recorder_history.py::test_late_history_refreshes_only_the_tail_before_a_new_exact_cutoff"
+    },
+    "TEST-00632": {
+      "initial": "tests/test_recorder_history.py::test_late_history_cannot_restore_an_obsolete_snapshot"
+    },
+    "TEST-00633": {
+      "initial": "tests/test_recorder_history.py::test_late_storage_proof_is_independent_and_its_lease_expires"
+    },
+    "TEST-00634": {
+      "initial": "tests/test_recorder_history.py::test_tail_failure_cannot_return_prior_history_for_a_new_cutoff"
+    },
+    "TEST-00635": {
+      "initial": "tests/test_recorder_history.py::test_observed_scope_change_disqualifies_late_history_and_proof_after_return"
+    },
+    "TEST-00636": {
+      "initial": "tests/test_recorder_history.py::test_observed_scope_change_drops_cached_evidence_and_preserves_profile_independence"
     },
     "TIM-01": {
       "initial": "Zeitzone und UTC-Zeitpunkte"
@@ -8353,7 +8410,8 @@
         "TEST-00338",
         "TEST-00352",
         "TEST-00355",
-        "TEST-00392"
+        "TEST-00392",
+        "TEST-00627"
       ],
       "title": "Frischebewertung und Ausfallzeit",
       "uses": [
@@ -12452,7 +12510,10 @@
         "TEST-00358",
         "TEST-00359",
         "TEST-00379",
-        "TEST-00381"
+        "TEST-00381",
+        "TEST-00633",
+        "TEST-00635",
+        "TEST-00636"
       ],
       "title": "Recorder unabhängig vom Modell prüfen",
       "uses": [
@@ -12484,7 +12545,8 @@
       "tests": [
         "TEST-00357",
         "TEST-00358",
-        "TEST-00359"
+        "TEST-00359",
+        "TEST-00633"
       ],
       "title": "Doppelte Messreihen verhindern",
       "uses": [
@@ -12524,6 +12586,79 @@
       "title": "Messidentität beim Istabgleich beachten",
       "uses": [
         "UC-0005"
+      ]
+    },
+    "REQ-DAT-0004": {
+      "area": "DAT",
+      "body": "Eine positive Frist in Sekunden je Bindung bestimmt, ab welchem Alter die Messung als veraltet erscheint. Ohne explizite Frist gilt die automatische Warnschwelle für kontinuierliche Messgrößen. Kontakte und Stellbefehle behalten bei belegter Erfassung ihren Zustand bis zur Änderung oder Unterbrechung.\n\n**Abnahme** Eine Frist von 600 s überstimmt eine automatische Schwelle von 300 s. Leeren stellt die Automatik wieder her. Eine erneute Meldung desselben Wertes ist keine Änderung. Unverfügbarkeit und fehlende Abdeckung bleiben sichtbar. Ein Hinweis zur Pumpenruhe unterscheidet Befehl und Rückmeldung und belässt den Rohrmesswert unverändert.",
+      "checks": [],
+      "children": [],
+      "decisions": [
+        "ADR-0002"
+      ],
+      "evidence": [
+        "direkt"
+      ],
+      "id": "REQ-DAT-0004",
+      "origin": "SRC-0004",
+      "path": "docs/anforderungen/fachbereiche/aktuell.md",
+      "scenarios": [],
+      "scope": "OBSERVE-Datenqualität je Entität",
+      "source": "SRC-0004",
+      "status": "verbindlich",
+      "symbols": [
+        "custom_components/thermotwin/observe_live.py::LiveObserver.async_bind",
+        "custom_components/thermotwin/observe_quality.py::_freshness",
+        "custom_components/thermotwin/observe_quality.py::_pipe_relevance",
+        "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.updateObservation",
+        "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.saveObservationBinding"
+      ],
+      "tests": [
+        "TEST-00627",
+        "TEST-00628",
+        "TEST-00629",
+        "TEST-00630"
+      ],
+      "title": "Frist je Messbindung",
+      "uses": [
+        "UC-0003"
+      ]
+    },
+    "REQ-DAT-0005": {
+      "area": "DAT",
+      "body": "Ein verspätetes Ergebnis darf nur für dieselbe Recorder-Instanz, passende aktive Bindungen und den zulässigen Zeitbereich wiederverwendet werden. Die Prognosekarte zeigt eine Abfrageverzögerung unabhängig von der Speicherroute.\n\n**Abnahme** Eine verspätete Antwort wird für einen neueren exakten Stichtag um den erneut gelesenen letzten Abschnitt ergänzt. Nach Wechsel der Identität, des Filters oder der Recorder-Instanz wird die alte Antwort verworfen. Ein fehlgeschlagener Abruf liefert keine erfundene Historie.",
+      "checks": [],
+      "children": [],
+      "decisions": [
+        "ADR-0002"
+      ],
+      "evidence": [
+        "direkt"
+      ],
+      "id": "REQ-DAT-0005",
+      "origin": "SRC-0004",
+      "path": "docs/anforderungen/fachbereiche/aktuell.md",
+      "scenarios": [],
+      "scope": "Historienabruf für Schema 2",
+      "source": "SRC-0004",
+      "status": "verbindlich",
+      "symbols": [
+        "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_read",
+        "custom_components/thermotwin/recorder_history.py::_prepend_cached_events",
+        "custom_components/thermotwin/observe_live.py::LiveObserver.async_room_forecast",
+        "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render"
+      ],
+      "tests": [
+        "TEST-00630",
+        "TEST-00631",
+        "TEST-00632",
+        "TEST-00634",
+        "TEST-00635",
+        "TEST-00636"
+      ],
+      "title": "Verspätete Recorder-Abfrage",
+      "uses": [
+        "UC-0003"
       ]
     },
     "REQ-DAT-0100": {
@@ -16780,33 +16915,35 @@
     "custom_components/thermotwin/fallback_windows.py::WindowState.restore": 137,
     "custom_components/thermotwin/fallback_windows.py::WindowState.set_contact": 64,
     "custom_components/thermotwin/fallback_windows.py::_Contact.advance": 21,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.controllerProfile": 1734,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.controllerSafetyProfile": 1792,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.controllerSignals": 1670,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.learningView": 2262,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.modelView": 2060,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.overrideCard": 3074,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.overrides": 3052,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.planningView": 926,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.programs": 2782,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.t": 667,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.topology": 2894,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.updateController": 1840,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.week": 2661,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render": 686,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderHistory": 1302,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderLegacy": 1315,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderRollingZone": 1121,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadow": 866,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowJoint": 907,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlan": 1139,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlanHour": 1194,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStability": 1007,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityFloor": 1092,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityHour": 1060,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityRecovery": 1045,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderZone": 788,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::formats": 517,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.controllerProfile": 1756,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.controllerSafetyProfile": 1814,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.controllerSignals": 1692,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.learningView": 2284,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.modelView": 2082,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.overrideCard": 3096,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.overrides": 3074,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.planningView": 934,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.programs": 2804,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.saveObservationBinding": 1430,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.t": 675,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.topology": 2916,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.updateController": 1862,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.updateObservation": 1326,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.week": 2683,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render": 689,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderHistory": 1310,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderLegacy": 1323,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderRollingZone": 1129,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadow": 874,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowJoint": 915,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlan": 1147,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlanHour": 1202,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStability": 1015,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityFloor": 1100,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityHour": 1068,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityRecovery": 1053,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderZone": 796,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::formats": 520,
     "custom_components/thermotwin/learning_data.py::LearningManifest": 263,
     "custom_components/thermotwin/learning_evaluation.py::evaluate_candidate": 349,
     "custom_components/thermotwin/learning_evaluation.py::fit_candidate": 188,
@@ -16842,15 +16979,18 @@
     "custom_components/thermotwin/observe_forecast.py::ForecastArchive.as_of": 141,
     "custom_components/thermotwin/observe_forecast.py::hourly_weather": 16,
     "custom_components/thermotwin/observe_live.py::LiveObserver._check_recorder_storage": 262,
-    "custom_components/thermotwin/observe_live.py::LiveObserver._renamed": 358,
-    "custom_components/thermotwin/observe_live.py::LiveObserver._sample": 494,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._renamed": 360,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._sample": 496,
+    "custom_components/thermotwin/observe_live.py::LiveObserver.async_bind": 210,
     "custom_components/thermotwin/observe_live.py::LiveObserver.async_room_forecast": 319,
     "custom_components/thermotwin/observe_live.py::LiveObserver.async_start": 101,
-    "custom_components/thermotwin/observe_live.py::LiveObserver.async_stop": 617,
+    "custom_components/thermotwin/observe_live.py::LiveObserver.async_stop": 619,
     "custom_components/thermotwin/observe_live_buffer.py::LiveBuffer.append": 30,
     "custom_components/thermotwin/observe_meter.py::MeterJournal": 18,
-    "custom_components/thermotwin/observe_quality.py::build_quality_report": 1068,
-    "custom_components/thermotwin/observe_quality.py::fuse_temperatures": 872,
+    "custom_components/thermotwin/observe_quality.py::_freshness": 712,
+    "custom_components/thermotwin/observe_quality.py::_pipe_relevance": 882,
+    "custom_components/thermotwin/observe_quality.py::build_quality_report": 1166,
+    "custom_components/thermotwin/observe_quality.py::fuse_temperatures": 970,
     "custom_components/thermotwin/observe_store.py::ObserveStore.append_events": 473,
     "custom_components/thermotwin/observe_store.py::ObserveStore.initialize_room_forecasts": 294,
     "custom_components/thermotwin/observe_store.py::ObserveStore.raw_event": 611,
@@ -16904,7 +17044,9 @@
     "custom_components/thermotwin/project_data.py::project_job": 33,
     "custom_components/thermotwin/project_maintenance.py::diagnostics": 55,
     "custom_components/thermotwin/project_maintenance.py::maintain": 37,
-    "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_probe": 117,
+    "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_probe": 184,
+    "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_read": 234,
+    "custom_components/thermotwin/recorder_history.py::_prepend_cached_events": 441,
     "custom_components/thermotwin/recorder_merge.py::_closed_raw_outages": 97,
     "custom_components/thermotwin/recorder_merge.py::_shadow_return_value": 83,
     "custom_components/thermotwin/recorder_merge.py::merge": 198,
@@ -17067,6 +17209,7 @@
     "tests/test_heating_panel.mjs::OBSERVE shows configured long temperature horizons by zone and archived measurement identity": "e85935388ad6797a93812a1a4735ffe9955534dbde79928ec4f1ba9a7131b826",
     "tests/test_heating_panel.mjs::OBSERVE shows missing SHADOW hour history and floor estimates in English at 320 pixels": "86a3549684bbb83869062bbcf314e225c531c5007eb6f0c2e8818d087c65c462",
     "tests/test_heating_panel.mjs::OBSERVE shows passive rolling updates with requested state and modelled alternatives at 320 pixels": "988ba71b1ea2bda9d49a24a1f194e6e75929b6bda94103af4e5b31830598389c",
+    "tests/test_heating_panel.mjs::OBSERVE shows report age and edits a single entity expiry": "11ba84100d83bed33dffd35351c0cf6ebc4322cc7eff91363277ba94b9a008e5",
     "tests/test_heating_panel.mjs::OBSERVE shows the 24-hour passive SHADOW heating plan on a narrow screen": "99be35ef813d39da806f2ff7bdd171963e795c30da2761a1efb0d3d3cc757348",
     "tests/test_heating_panel.mjs::OBSERVE shows the passive joint SHADOW plan above individual plans at 320 pixels": "4bb130260be01a386e906a791553c620ce04c07e977e3303156f1784c9118bce",
     "tests/test_heating_panel.mjs::OBSERVE signal bindings offer CO₂ and power with their units": "c299696e88b856d98fbf6b162befe747db2d07244899511683aa3ddc55a06429",
@@ -17383,6 +17526,7 @@
     "tests/test_observe_quality.py::test_binary_gap_and_snapshots_never_invent_a_switch_time": "636431aa2d88ee011fb7ed61ad8fee2d6322fafcca713defaf7f8cd760145217",
     "tests/test_observe_quality.py::test_certified_query_anchor_supports_only_the_logical_window": "ead6c5b24a2a8b2df5b1e7a73bc7079a7464ac321ecf7d32f689651002d5089a",
     "tests/test_observe_quality.py::test_changed_reconnect_snapshot_retains_the_earlier_proven_run_time": "7f937ce95ba5082233b4efac2136d8d4929544f4e814efcbe6a00865dd282e20",
+    "tests/test_observe_quality.py::test_configured_temperature_age_replaces_implicit_cadence_in_coverage_and_freshness": "31fd2856ea4c0340a6f47259a8b50d262a71781b38dc5829a5eb8bc94eca4b40",
     "tests/test_observe_quality.py::test_coverage_denominator_spans_all_versions_and_freshness_uses_latest": "ef5f0ae5b6a323bcce96bc343e4d8a4f477e77a422772cd0e631efd011146c86",
     "tests/test_observe_quality.py::test_csv_availability_and_duty_commands_do_not_prove_pump_runtime": "8c7664d7ef8fd4e9e3b67bbbf38d9bee8cd01b091c28185ccd6b9ac06396a57f",
     "tests/test_observe_quality.py::test_exact_flanks_and_unchanged_contact_cross_window_boundaries": "0cfef0d83432f3cf8d5dd60ff5eac2fec659941396e2c2536ff1bc96e9b77773",
@@ -17393,6 +17537,8 @@
     "tests/test_observe_quality.py::test_mapping_revisions_do_not_turn_historical_commands_into_feedback": "77c70765911c59e6503f6e7dd3ed33b5c4d6fc203bd67e7610511bf2a8978969",
     "tests/test_observe_quality.py::test_numeric_samples_require_a_unit_unless_explicitly_dimensionless": "a960fb35c5563bd249aa17244362cadd1dc343732db61e28ed6528b4f719f5ad",
     "tests/test_observe_quality.py::test_optional_short_analog_interpolation_and_snapshot_age": "9fa78df3ae5d320625920da896e26a5479dd44e7b9a9d305c58497c1a42a9e2d",
+    "tests/test_observe_quality.py::test_persistent_commands_preserve_state_reports_expiry_and_unavailability": "439e275291ce00faa04def565c5f21b4bca6a98eeb6227d19a8c1b310e2b96eb",
+    "tests/test_observe_quality.py::test_pipe_relevance_uses_only_unambiguous_observed_pump_off_without_masking_temperature": "ad81f511c1300d96e1238972b3baca891c5576528fb85317606dae271e50ff0d",
     "tests/test_observe_quality.py::test_pwm_hypothesis_uses_only_contiguous_confirmed_cycles": "abdf3f905e1c57d5b778ea5cc3314e51d7a0adbb4c338b427ba9c7cc13b01cc0",
     "tests/test_observe_quality.py::test_reconnecting_with_an_old_temperature_does_not_refresh_it": "cca63c38d9b18781d4d700fce1b33048ca77b75242a5d44eff379111d441713f",
     "tests/test_observe_quality.py::test_report_export_forecasts_only_include_selected_source_and_weather_bindings": "e95f10cb612c4cb7c2d18dc42bcfa927d2af7de7dc43a8ba646d7d183579d6f1",
@@ -17505,11 +17651,17 @@
     "tests/test_profiles.py::ProfileTest.test_useful_opening_uncertainty_accepts_bound_below_full_travel": "e0bdcc7a456c843bcc5aecd37089f7960906794cea79339ff337dd805b8f8a30",
     "tests/test_profiles.py::ProfileTest.test_useful_opening_uncertainty_rejects_bound_above_full_travel": "01467ca00e8ba6355aab6c35ac8401948c677394e6a93cbcd98552768f506d48",
     "tests/test_profiles.py::ProfileTest.test_useful_opening_uncertainty_rejects_full_travel": "a2243ef70f12c11dd4f706e3dbaa4b9e9eb98cc7178e93a1c82a7d46620a2be6",
-    "tests/test_recorder_history.py::test_cache_exact_cutoff_and_registry_change_during_query": "d01538f0562e7de1db2afef008da2493aa9a4d86f8cf5022adf44116dea4125a",
-    "tests/test_recorder_history.py::test_queries_real_recorder_in_isolated_home_assistant": "b75bf8aa721505cb3676d78c7bd0eaa71ecdc552c7ec8adee20bf43fdf185ee6",
+    "tests/test_recorder_history.py::test_cache_exact_cutoff_and_registry_change_during_query": "6b324bcad736e617e052551cdf1370306c28265745486cff61d2923dc691cbe9",
+    "tests/test_recorder_history.py::test_late_history_cannot_restore_an_obsolete_snapshot": "f0d7b147ab9e8614b212ad2882d29bd91b8a1622faf0a389b53ba03708d1c558",
+    "tests/test_recorder_history.py::test_late_history_refreshes_only_the_tail_before_a_new_exact_cutoff": "44377a1673588b714a340364f3d5c11b5f8ec0f1d8b7ab5c37aca414e1258119",
+    "tests/test_recorder_history.py::test_late_storage_proof_is_independent_and_its_lease_expires": "80ef7e0a42669676afaf7330375a303a2f20286e185f61a7a132ccc185f76860",
+    "tests/test_recorder_history.py::test_observed_scope_change_disqualifies_late_history_and_proof_after_return": "fa84265478d49c519e15eb9aae4943447b1f5c0a725134bca3e6115b37324061",
+    "tests/test_recorder_history.py::test_observed_scope_change_drops_cached_evidence_and_preserves_profile_independence": "3fb00b21001199060a3f39978a8a181ea429aa7419058ad7d41bcc66facc6a73",
+    "tests/test_recorder_history.py::test_queries_real_recorder_in_isolated_home_assistant": "6bf358c1f704ba959b6bf7e3173fc7041410ac51c3dc6b2e38939c0c5364ef04",
     "tests/test_recorder_history.py::test_query_timeout_does_not_queue_another_query": "b66a1b0d5be48ba6c959708ea16cbe367592b6569bb1c3d3c4e8e9e8f6719ff5",
-    "tests/test_recorder_history.py::test_reads_scoped_events_and_only_completed_temperature_means": "310ca2925384be64d798d09c5f85a69571d22ba25ed2d4ae0636efc31cf17a0d",
-    "tests/test_recorder_history.py::test_unsuitable_statistics_and_private_errors_are_ignored": "803f91505ea0e828211cc74c4885dc74920208376dd67a20e4a6942e6e7a9a42",
+    "tests/test_recorder_history.py::test_reads_scoped_events_and_only_completed_temperature_means": "da6bf8645069059ad738f79dc6a873ce91f7adf56ecaa4e3202f86b03839bfc4",
+    "tests/test_recorder_history.py::test_tail_failure_cannot_return_prior_history_for_a_new_cutoff": "cebb1bc41bd8ac26ed24aa90519cead31cc88572af434180954d03f3a7a5e8a7",
+    "tests/test_recorder_history.py::test_unsuitable_statistics_and_private_errors_are_ignored": "d7a54d702a83e52c42e7682a29fbfd099708103773d3c0f47021ff7758831c3e",
     "tests/test_recorder_merge.py::test_a_mean_for_unused_fallback_does_not_change_forecast_quality": "1b8c44130bbf823e65dd086722b3bfdd61c95ab5c72c2ec56f6c214461e1da2e",
     "tests/test_recorder_merge.py::test_an_explicit_contact_outage_requires_reduced_persistence": "7996249ad20bf65d8fff51160a152b1532422ba4cb48ddf84b825a613a64e806",
     "tests/test_recorder_merge.py::test_journal_overlay_does_not_duplicate_or_revive_conflicting_recorder_hold": "60166d85d8e2dca830c3b79a6b6840f01728d192936b19c98247d0f08d8a2c78",
@@ -18075,7 +18227,7 @@
       "expect": "Die Bindungsoberfläche bietet CO₂ in ppm und Leistung in W an, sendet beide mit dem gewählten Signaltyp und zeigt den Recorder-Speicherort auch ohne Prognoseprofil.",
       "id": "TEST-00027",
       "kind": "direkt",
-      "line": 1527,
+      "line": 1562,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00026"
@@ -23330,7 +23482,7 @@
       "expect": "Ungeeignete Statistikdaten werden nicht als Temperaturquelle abgefragt. Private Inhalte aus Fehlerinformationen erscheinen nicht im Log.",
       "id": "TEST-00378",
       "kind": "direkt",
-      "line": 110,
+      "line": 111,
       "path": "tests/test_recorder_history.py",
       "related": [],
       "requirements": [
@@ -23342,7 +23494,7 @@
       "expect": "Ungeeignete Profile und Bindungen lösen keine Abfrage aus. Passende Daten werden kurz zwischengespeichert, Stichtagsabfragen lesen exakt und eine zwischenzeitliche Registrierungsänderung entwertet das Resultat.",
       "id": "TEST-00379",
       "kind": "thematisch",
-      "line": 130,
+      "line": 131,
       "path": "tests/test_recorder_history.py",
       "related": [
         "TEST-00377",
@@ -23357,7 +23509,7 @@
       "expect": "Nach Timeout bleibt die laufende Recorder-Abfrage kontrolliert bestehen. Erneute Anfragen warten ohne zweite Warteschlangenaufgabe mit leerem Resultat.",
       "id": "TEST-00380",
       "kind": "direkt",
-      "line": 179,
+      "line": 180,
       "path": "tests/test_recorder_history.py",
       "related": [
         "TEST-00379"
@@ -23371,7 +23523,7 @@
       "expect": "Der echte Recorder liefert Rohverlauf und geprüfte Statistik für die registrierte Raumidentität. Unaufgezeichnete Sensoren, ausgetauschte Registrierungs-ID und Prognosebindung gelten nicht als Recorder-Livequelle.",
       "id": "TEST-00381",
       "kind": "direkt",
-      "line": 204,
+      "line": 492,
       "path": "tests/test_recorder_history.py",
       "related": [
         "TEST-00377"
@@ -25147,7 +25299,7 @@
       "expect": "Das Panel unterscheidet den erforderlichen Fließweg nach Profil und wechselt erst bei bestätigtem Stillstand zur Rücksetzprüfung. Bei gleichzeitigem Interlock bleiben der ursprüngliche Grund und die profilspezifische Maßnahme sichtbar.",
       "id": "TEST-00503",
       "kind": "direkt",
-      "line": 1547,
+      "line": 1582,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00471"
@@ -25161,7 +25313,7 @@
       "expect": "Der virtuelle Messwert trägt die konfigurierte Quelle und die aktuelle Simulationszeit. Der Ausfall übermittelt einen leeren Nachweis.",
       "id": "TEST-00504",
       "kind": "direkt",
-      "line": 1588,
+      "line": 1623,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00490"
@@ -26932,6 +27084,131 @@
         "REQ-PLN-0014"
       ],
       "symbol": "test_restart_snapshot_needs_uncontested_recorder_recovery"
+    },
+    "TEST-00627": {
+      "expect": "Eine explizite Temperaturfrist von 600 Sekunden überstimmt die automatische Warnschwelle von 300 Sekunden auch für die Minutenabdeckung.",
+      "id": "TEST-00627",
+      "kind": "direkt",
+      "line": 476,
+      "path": "tests/test_observe_quality.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0004",
+        "DAT-03"
+      ],
+      "symbol": "test_configured_temperature_age_replaces_implicit_cadence_in_coverage_and_freshness"
+    },
+    "TEST-00628": {
+      "expect": "Unveränderte Befehle bleiben bei belegter Erfassung gültig. Expliziter Ablauf, erneute Meldung, Zustandswechsel und Ausfall bleiben unterscheidbar.",
+      "id": "TEST-00628",
+      "kind": "direkt",
+      "line": 507,
+      "path": "tests/test_observe_quality.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0004"
+      ],
+      "symbol": "test_persistent_commands_preserve_state_reports_expiry_and_unavailability"
+    },
+    "TEST-00629": {
+      "expect": "Nur ein eindeutiges beobachtetes Pumpensignal begründet den Hinweis zur Pumpenruhe. Temperaturwert und Lücke bleiben erhalten.",
+      "id": "TEST-00629",
+      "kind": "direkt",
+      "line": 572,
+      "path": "tests/test_observe_quality.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0004"
+      ],
+      "symbol": "test_pipe_relevance_uses_only_unambiguous_observed_pump_off_without_masking_temperature"
+    },
+    "TEST-00630": {
+      "expect": "Die Anzeige unterscheidet Alter, Änderung, letzte Meldung, Pumpenruhe und Recorder-Verzögerung. Nur der bearbeitete Sensor erhält die positive Frist oder die Rücksetzung. Null wird abgelehnt.",
+      "id": "TEST-00630",
+      "kind": "direkt",
+      "line": 1527,
+      "path": "tests/test_heating_panel.mjs",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0004",
+        "REQ-DAT-0005"
+      ],
+      "symbol": "OBSERVE shows report age and edits a single entity expiry"
+    },
+    "TEST-00631": {
+      "expect": "Nach Zeitüberschreitung wird der neuere Abschnitt bis zum exakten Stichtag erneut gelesen und mit passender Historie kombiniert.",
+      "id": "TEST-00631",
+      "kind": "direkt",
+      "line": 205,
+      "path": "tests/test_recorder_history.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0005"
+      ],
+      "symbol": "test_late_history_refreshes_only_the_tail_before_a_new_exact_cutoff"
+    },
+    "TEST-00632": {
+      "expect": "Späte Resultate einer ungültig gewordenen Abfrage dürfen den früheren Verlauf nicht wiederherstellen.",
+      "id": "TEST-00632",
+      "kind": "direkt",
+      "line": 269,
+      "path": "tests/test_recorder_history.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0005"
+      ],
+      "symbol": "test_late_history_cannot_restore_an_obsolete_snapshot"
+    },
+    "TEST-00633": {
+      "expect": "Die Bestätigung der Recorder-Speicherung ist unabhängig von der laufenden Historienabfrage und läuft zeitlich begrenzt ab.",
+      "id": "TEST-00633",
+      "kind": "direkt",
+      "line": 452,
+      "path": "tests/test_recorder_history.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0001",
+        "REQ-DAT-0002"
+      ],
+      "symbol": "test_late_storage_proof_is_independent_and_its_lease_expires"
+    },
+    "TEST-00634": {
+      "expect": "Wenn der neuere Abschnitt nicht abgerufen werden kann, ersetzt kein veralteter Stand das Ergebnis zum neuen Stichtag.",
+      "id": "TEST-00634",
+      "kind": "direkt",
+      "line": 425,
+      "path": "tests/test_recorder_history.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0005"
+      ],
+      "symbol": "test_tail_failure_cannot_return_prior_history_for_a_new_cutoff"
+    },
+    "TEST-00635": {
+      "expect": "Auch ein zwischenzeitlicher Filter- oder Recorderwechsel entwertet beide laufenden Abfragen bei unverändertem zweitem Signal. Nach Rückkehr ist ein neuer Nachweis erforderlich.",
+      "id": "TEST-00635",
+      "kind": "direkt",
+      "line": 311,
+      "path": "tests/test_recorder_history.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0005",
+        "REQ-DAT-0001"
+      ],
+      "symbol": "test_observed_scope_change_disqualifies_late_history_and_proof_after_return"
+    },
+    "TEST-00636": {
+      "expect": "Beobachtete Filteränderungen entwerten gespeicherte Ergebnisse unabhängig vom beobachtenden Pfad. Ein reiner Profilwechsel bewahrt den Speichernachweis.",
+      "id": "TEST-00636",
+      "kind": "direkt",
+      "line": 370,
+      "path": "tests/test_recorder_history.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0005",
+        "REQ-DAT-0001"
+      ],
+      "symbol": "test_observed_scope_change_drops_cached_evidence_and_preserves_profile_independence"
     }
   },
   "uses": {
@@ -26990,6 +27267,8 @@
         "NFR-04",
         "REQ-DAT-0001",
         "REQ-DAT-0002",
+        "REQ-DAT-0004",
+        "REQ-DAT-0005",
         "REQ-SAFE-0001"
       ],
       "title": "Messsignale beobachten"

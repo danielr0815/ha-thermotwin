@@ -425,6 +425,14 @@ const words = {
   observeEditBinding: ["Bearbeiten", "Edit"], observeNewBinding: ["Neue Bindung", "New binding"],
   observeBindingSaved: ["Bindung gespeichert.", "Binding saved."],
   observeEntity: ["HA-Entität", "HA entity"], observeKind: ["Signalart", "Signal type"],
+  observeUnchanged: ["Unverändert", "Unchanged"],
+  observeLastReport: ["Letzte Meldung", "Last report"],
+  observeChanged: ["Letzte beobachtete Änderung", "Last observed change"],
+  observeAgeLimit: ["Veraltet ab", "Stale after"],
+  observeNoExpiry: ["Zustand bis zur Änderung oder Unterbrechung", "State holds until a change or interruption"],
+  observeAgeHint: ["Positive Sekunden je Entität. Leer übernimmt die automatische Frist. Bei Fensterkontakten und Stellbefehlen gilt ohne Frist der letzte verfügbare Zustand. Die Frist bewertet die Datenqualität. Sie erzeugt keine Messung.", "Positive seconds per entity. Leave blank for automatic expiry. Without a limit, contacts and commands retain their last available state. The limit rates data quality and does not create readings."],
+  observePumpOff: ["Pumpe aus · keine Durchflussbewertung", "Pump off · flow not evaluated"],
+  observePumpIdle: ["Keine Pumpenanforderung · Durchfluss unbelegt", "No pump request · flow unverified"],
   observeMaxAge: ["Maximales Messwertalter (s)", "Maximum reading age (s)"],
   observeNeedsMaxAge: ["Ausfallgrenze fehlt", "Maximum reading age missing"],
   observeCoverage: ["Abdeckung", "Coverage"], observeFreshness: ["Frische", "Freshness"],
@@ -1328,7 +1336,14 @@ class ThermoTwinPanel extends HTMLElement {
       const quality = result.quality[binding.signal_id];
       const freshness = quality?.freshness;
       const latest = quality?.latest;
-      const status = freshnessLabels[freshness?.status] ?? "observeUnknown";
+      const status = freshness?.state_status === "unchanged" ? "observeUnchanged"
+        : freshnessLabels[freshness?.status] ?? "observeUnknown";
+      const limit = binding.max_age_seconds ?? freshness?.warning_seconds;
+      const limitText = Number.isFinite(limit)
+        ? this.t("observeAgeLimit") + " " + this.formatNumber(limit, " s")
+        : freshness?.state_status === "unchanged" ? this.t("observeNoExpiry") : "";
+      const relevance = quality?.heating_relevance === "pump_off" ? "observePumpOff"
+        : quality?.heating_relevance === "pump_command_off" ? "observePumpIdle" : "";
       const age = Number.isFinite(freshness?.age_seconds)
         ? `${this.t("observeLatestAge")} ${this.formatNumber(freshness.age_seconds, " s")}` : "";
       const source = binding.source === "simulation" || binding.origin === "synthetic" ? "observeSynthetic" : "observeLocal";
@@ -1350,6 +1365,12 @@ class ThermoTwinPanel extends HTMLElement {
         node("div", {}, Number.isFinite(coverage) ? this.formatNumber(coverage * 100, " %") : "—",
           partial ? node("div", {class: "hint"}, this.t("observeSince"), " ", this.observationTime(quality.start)) : ""),
         node("div", {}, this.t(status), age ? node("div", {class: "hint"}, age) : "",
+          limitText ? node("div", {class: "hint"}, limitText) : "",
+          freshness?.last_report_at ? node("div", {class: "hint"}, this.t("observeLastReport"), " · ",
+            this.observationTime(freshness.last_report_at)) : "",
+          freshness?.last_change_at ? node("div", {class: "hint"}, this.t("observeChanged"), " · ",
+            this.observationTime(freshness.last_change_at)) : "",
+          relevance ? node("div", {class: "hint"}, this.t(relevance)) : "",
           freshness?.critical_max_age_missing ? node("div", {class: "hint danger"}, this.t("observeNeedsMaxAge")) : "",
           quality?.confirmation_required ? node("div", {class: "hint"}, this.t("observeConfirm")) : ""),
         Number.isFinite(quality?.gaps?.length) ? quality.gaps.length : "—", edit];
@@ -1400,6 +1421,7 @@ class ThermoTwinPanel extends HTMLElement {
       this.select(this.t("observeKind"), binding.kind, kinds, value => { binding.kind = value; }),
       roomField,
       this.number("observeMaxAge", binding, "max_age_seconds", true, {optional: true, minimum: 0})),
+    this.hint("observeAgeHint"),
     node("div", {class: "actions stack"},
       this.checkbox(this.t("observeEnabled"), binding.enabled, enabled => { binding.enabled = enabled; }),
       this.observationBindButton, reset));
