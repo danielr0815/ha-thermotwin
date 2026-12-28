@@ -405,7 +405,7 @@ Kontext oder Prüfabschnitt ohne eigene Regel-ID.
 
 **Ergebnis** Ausgabe und Nachmessung bleiben getrennt nachvollziehbar.
 
-[Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [EST-04](gesamt.md#EST-04) · [EST-06](gesamt.md#EST-06) · [UI-05](gesamt.md#UI-05) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+[Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [EST-04](gesamt.md#EST-04) · [EST-06](gesamt.md#EST-06) · [UI-05](gesamt.md#UI-05) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
 
 <a id="UC-0006"></a>
 
@@ -1469,6 +1469,24 @@ Abnahme · —
 Der stabilisierte Vorschlag muss bei manuellem Lüften die gemessenen Kontakte für Heizpausen und Erholungsfristen verwenden. Das Erreichen des CO₂-Richtwerts ist nur ein Hinweis.
 
 **Abnahme** Bei sonst identischer Messlage und gleichem Vorplan darf ein früherer, späterer, fälliger oder fehlender CO₂-Hinweis die Pumpen- und Gruppenauswahl der nächsten Stunde nicht verändern. Auch der nächste Vergleich bleibt davon unbeeinflusst. Eine vorsorgliche Verschiebung außerhalb dieses Fensters erhöht weder die Minuten je Gruppe noch die Laufzeit oder Laufblockzahl der Pumpe. Eine erwartete Öffnung erzeugt keine eigene Anforderung. Der bedingte Vergleich rechnet für die angenommenen Lüftungsblöcke keine neue Wärme an. Die beobachtete Öffnung sperrt den Raum. Erst die bestätigte Schließung beginnt die Erholungsfrist.
+
+Anwendungsfälle · [UC-0005](gesamt.md#UC-0005)
+
+Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-PLN-0014"></a>
+
+#### REQ-PLN-0014 · Geschätzte Messabschnitte im Heizplan
+
+*verbindlich · PLN · Passiver SHADOW-Vergleich in OBSERVE*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0014)
+
+SHADOW muss kurze, ausdrücklich als unbekannt oder nicht verfügbar gemeldete Ausfälle mit verwertbaren Werten derselben Bindung an beiden Rändern für die Modellrechnung überbrücken und Schätzungen kennzeichnen.
+
+**Abnahme** Bei gleichen Befehlen oder Kontakten gilt bis einschließlich fünf Minuten der eingerahmte Zustand. Bis einschließlich 30 Minuten ist die Fortsetzung mit erhöhter Unsicherheit zulässig. Unterschiedliche Befehle wechseln in der Mitte, unterschiedliche Kontakte zählen während der Lücke als offen. Beide Fälle gelten auch bei kurzen Lücken als erhöht unsicher. Temperaturen werden zeitlinear geschätzt, Rohrtemperaturen nur bei belegtem, eingeschwungenem Fluss. Längere Ausfälle, Bindungswechsel und ein fehlender aktueller Rand bleiben ungefüllt. Die Anzeige nennt Anzahl, längste Dauer und Zahl der erhöht unsicheren Schätzungen. Recorder, Journal, Messabgleich, reale Fensterereignisse und Steuerung bleiben von der Rekonstruktion unberührt.
 
 Anwendungsfälle · [UC-0005](gesamt.md#UC-0005)
 

@@ -152,7 +152,8 @@ def test_open_unknown_window_or_active_heat_suppresses_shadow_at_both_snapshots(
     event(store, bindings[entity], NOW + MIN, value)
     assert _state(store, NOW + 2 * MIN)["shadow"] is None
     event(store, bindings[entity], NOW + 3 * MIN, "off" if entity == WIN else 0)
-    assert _state(store, NOW + 4 * MIN)["shadow"] is None
+    recovered = _state(store, NOW + 4 * MIN)["shadow"]
+    assert (recovered is not None) == (entity == WIN and value == "unavailable")
     assert _state(store)["shadow"] is not None
 
 
@@ -163,7 +164,7 @@ def test_missing_command_history_suppresses_shadow_even_with_temperature_forecas
     event(store, bindings[PUMP], NOW - MIN, 0)
     assert _state(store)["shadow"] is not None
     event(store, bindings[entity], NOW - 10 * HOUR + MIN, "unavailable")
-    event(store, bindings[entity], NOW - 10 * HOUR + 2 * MIN, 100)
+    event(store, bindings[entity], NOW - 10 * HOUR + 32 * MIN, 100)
     result = issue(store, bindings)
     assert result["rows"]
     assert result["current"][ZONE]["shadow"] is None
@@ -187,7 +188,7 @@ def test_unbound_transit_path_does_not_make_an_optimistic_shadow(journal, case):
                                  "end": NOW.isoformat(), "complete": True, "source_kind": "ha_live"}])
             event(store, binding, NOW - HOUR, 100)
             if case == "parallel_gap":
-                event(store, binding, NOW - 30 * MIN, "unavailable")
+                event(store, binding, NOW - 45 * MIN, "unavailable")
                 event(store, binding, NOW - 12 * MIN, 100)
     _activate(store, bindings, raw)
     result = issue(store, bindings)

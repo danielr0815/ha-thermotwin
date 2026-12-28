@@ -1376,6 +1376,7 @@ test("OBSERVE compares the passive SHADOW hour and floor heat in German at 320 p
     gap_before_k: 0.21, gap_after_k: 0.06, preheat_minutes: 15, probability: 0.825,
   };
   const report = {configured: true, profile: {schema_version: 2}, rows: [], shadow_stable: stablePlan,
+    shadow_gaps: {count: 4, uncertain: 1, max_seconds: 331.25},
     shadow_rolling: shadowRollingFixture(), current: {study: {name: "Arbeitszimmer"}, hall: {name: "Flur"}}};
   await withPanel({language: "de", admin: true, forecastResult: report}, async page => {
     await page.setViewportSize({width: 320, height: 900});
@@ -1383,6 +1384,8 @@ test("OBSERVE compares the passive SHADOW hour and floor heat in German at 320 p
     const stable = card.locator(".shadow-stable");
     const summary = stable.getByText("Passive stabilisierte Neuplanung", {exact: true});
     await summary.waitFor();
+    assert.match(await card.locator(".shadow-gaps").innerText(),
+      /Geschätzte Signallücken 4 .*erhöhter Unsicherheit 1 .*längste Lücke 331,3 s .*Messdaten bleiben unverändert/);
     const before = await page.evaluate(() => window.calls);
     await summary.press("Enter");
     await stable.getByText(/1\.500 ppm nur als Orientierung.*geschlossenem Fenster.*keine Heizpause.*vom Fensterkontakt bestätigten Schließung/).waitFor();
@@ -1453,12 +1456,16 @@ test("OBSERVE shows missing SHADOW hour history and floor estimates in English a
     current: {study: {name: "Study"}}};
   for (const showHour of [true, false]) {
     const forecastResult = structuredClone(report);
+    if (showHour) forecastResult.shadow_gaps = {count: 2, uncertain: 0, max_seconds: 21};
     if (showHour) forecastResult.shadow_stable.stability.manual_ventilation = true;
     else delete forecastResult.shadow_stable.stability.hour_comparison;
     await withPanel({language: "en", admin: true, forecastResult}, async page => {
       await page.setViewportSize({width: 320, height: 900});
       const stable = page.locator("thermotwin-room-forecast .shadow-stable");
       await stable.getByText("Passive stabilised heating plan", {exact: true}).press("Enter");
+      const notice = page.locator("thermotwin-room-forecast .shadow-gaps");
+      if (showHour) assert.match(await notice.innerText(), /Estimated signal gaps 2 .*higher uncertainty 0 .*longest gap 21 s/);
+      else assert.equal(await notice.count(), 0);
       const manualNote = stable.getByText(/1,500 ppm CO₂ is only a guide.*does not impose a heating pause while the window is closed.*window contact confirms closure/);
       const hour = stable.locator(".stable-hour");
       if (showHour) {

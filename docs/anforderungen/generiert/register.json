@@ -1445,6 +1445,9 @@
     "REQ-PLN-0013": {
       "initial": "Manuelles Lüften nach Fensterkontakt"
     },
+    "REQ-PLN-0014": {
+      "initial": "Geschätzte Messabschnitte im Heizplan"
+    },
     "REQ-PLN-0100": {
       "initial": "Kriterien für automatische Modellübernahme"
     },
@@ -3444,6 +3447,39 @@
     },
     "TEST-00610": {
       "initial": "tests/test_room_reserve.py::test_manual_off_grid_opening_does_not_credit_an_overlapping_bridge"
+    },
+    "TEST-00611": {
+      "initial": "tests/test_room_gaps.py::test_shadow_reconstructs_bounded_explicit_state_outages"
+    },
+    "TEST-00612": {
+      "initial": "tests/test_room_gaps.py::test_shadow_gap_estimates_stay_out_of_observed_report_and_journal"
+    },
+    "TEST-00613": {
+      "initial": "tests/test_room_gaps.py::test_closed_short_outages_restore_rolling_and_stable_shadow_in_real_report"
+    },
+    "TEST-00614": {
+      "initial": "tests/test_room_gaps.py::test_recorder_contact_outage_does_not_create_an_observed_opening"
+    },
+    "TEST-00615": {
+      "initial": "tests/test_room_gaps.py::test_current_unavailable_state_still_blocks_shadow"
+    },
+    "TEST-00616": {
+      "initial": "tests/test_room_gaps.py::test_differing_shadow_command_endpoints_transition_at_the_midpoint"
+    },
+    "TEST-00617": {
+      "initial": "tests/test_room_gaps.py::test_differing_shadow_contact_endpoints_keep_the_whole_gap_open"
+    },
+    "TEST-00618": {
+      "initial": "tests/test_room_gaps.py::test_shadow_temperature_interpolates_in_time_across_the_hour_boundary"
+    },
+    "TEST-00619": {
+      "initial": "tests/test_room_gaps.py::test_shadow_pipe_temperature_requires_proven_stable_flow"
+    },
+    "TEST-00620": {
+      "initial": "tests/test_room_gaps.py::test_shadow_rejects_gaps_without_an_explicit_unavailable_or_unknown_state"
+    },
+    "TEST-00621": {
+      "initial": "tests/test_room_gaps.py::test_shadow_rejects_gaps_that_cross_a_binding_boundary"
     },
     "TIM-01": {
       "initial": "Zeitzone und UTC-Zeitpunkte"
@@ -13492,6 +13528,55 @@
         "UC-0005"
       ]
     },
+    "REQ-PLN-0014": {
+      "area": "PLN",
+      "body": "SHADOW muss kurze, ausdrücklich als unbekannt oder nicht verfügbar gemeldete Ausfälle mit verwertbaren Werten derselben Bindung an beiden Rändern für die Modellrechnung überbrücken und Schätzungen kennzeichnen.\n\n**Abnahme** Bei gleichen Befehlen oder Kontakten gilt bis einschließlich fünf Minuten der eingerahmte Zustand. Bis einschließlich 30 Minuten ist die Fortsetzung mit erhöhter Unsicherheit zulässig. Unterschiedliche Befehle wechseln in der Mitte, unterschiedliche Kontakte zählen während der Lücke als offen. Beide Fälle gelten auch bei kurzen Lücken als erhöht unsicher. Temperaturen werden zeitlinear geschätzt, Rohrtemperaturen nur bei belegtem, eingeschwungenem Fluss. Längere Ausfälle, Bindungswechsel und ein fehlender aktueller Rand bleiben ungefüllt. Die Anzeige nennt Anzahl, längste Dauer und Zahl der erhöht unsicheren Schätzungen. Recorder, Journal, Messabgleich, reale Fensterereignisse und Steuerung bleiben von der Rekonstruktion unberührt.",
+      "checks": [],
+      "children": [],
+      "decisions": [],
+      "evidence": [
+        "direkt"
+      ],
+      "id": "REQ-PLN-0014",
+      "origin": "SRC-0004",
+      "path": "docs/anforderungen/fachbereiche/aktuell.md",
+      "scenarios": [],
+      "scope": "Passiver SHADOW-Vergleich in OBSERVE",
+      "source": "SRC-0004",
+      "status": "verbindlich",
+      "symbols": [
+        "custom_components/thermotwin/room_gaps.py::reconstruct",
+        "custom_components/thermotwin/room_gaps.py::_replacements",
+        "custom_components/thermotwin/room_gaps.py::_fully_on",
+        "custom_components/thermotwin/room_gaps.py::_outages",
+        "custom_components/thermotwin/room_forecast.py::_evaluate",
+        "custom_components/thermotwin/room_forecast.py::_temperature",
+        "custom_components/thermotwin/room_forecast.py::_rolling_snapshot",
+        "custom_components/thermotwin/room_forecast.py::_shadow_at",
+        "custom_components/thermotwin/room_forecast.py::report",
+        "custom_components/thermotwin/recorder_merge.py::merge",
+        "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render"
+      ],
+      "tests": [
+        "TEST-00605",
+        "TEST-00606",
+        "TEST-00611",
+        "TEST-00612",
+        "TEST-00613",
+        "TEST-00614",
+        "TEST-00615",
+        "TEST-00616",
+        "TEST-00617",
+        "TEST-00618",
+        "TEST-00619",
+        "TEST-00620",
+        "TEST-00621"
+      ],
+      "title": "Geschätzte Messabschnitte im Heizplan",
+      "uses": [
+        "UC-0005"
+      ]
+    },
     "REQ-PLN-0100": {
       "area": "PLN",
       "body": "Ein Kandidat muss alle Plausibilitätsprüfungen bestehen, kritische Zonen ohne relevante Verschlechterung prognostizieren, sich verbessern oder bei geringerem Umfang gleichwertig sein und mindestens sieben fehlerfreie Beobachtungstage bestehen. Bei unzureichenden Daten bleibt er ungeprüft.\n\n**Abnahme** Kandidaten mit jeweils fehlendem Kriterium bleiben inaktiv. Eine Freigabe enthält Belege für alle Kriterien.",
@@ -16682,20 +16767,20 @@
     "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.topology": 2894,
     "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.updateController": 1840,
     "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.week": 2661,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render": 669,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderHistory": 1264,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderLegacy": 1277,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderRollingZone": 1083,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadow": 828,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowJoint": 869,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlan": 1101,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlanHour": 1156,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStability": 969,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityFloor": 1054,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityHour": 1022,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityRecovery": 1007,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderZone": 750,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::formats": 500,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render": 674,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderHistory": 1278,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderLegacy": 1291,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderRollingZone": 1097,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadow": 842,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowJoint": 883,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlan": 1115,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlanHour": 1170,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStability": 983,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityFloor": 1068,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityHour": 1036,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityRecovery": 1021,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderZone": 764,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::formats": 505,
     "custom_components/thermotwin/learning_data.py::LearningManifest": 263,
     "custom_components/thermotwin/learning_evaluation.py::evaluate_candidate": 349,
     "custom_components/thermotwin/learning_evaluation.py::fit_candidate": 188,
@@ -16794,17 +16879,22 @@
     "custom_components/thermotwin/project_maintenance.py::diagnostics": 55,
     "custom_components/thermotwin/project_maintenance.py::maintain": 37,
     "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_probe": 117,
-    "custom_components/thermotwin/recorder_merge.py::merge": 157,
-    "custom_components/thermotwin/room_forecast.py::_continuous_since": 475,
-    "custom_components/thermotwin/room_forecast.py::_evaluate": 798,
-    "custom_components/thermotwin/room_forecast.py::_issue": 309,
-    "custom_components/thermotwin/room_forecast.py::_joint_ready": 700,
-    "custom_components/thermotwin/room_forecast.py::_rolling_snapshot": 740,
-    "custom_components/thermotwin/room_forecast.py::_shadow_at": 655,
-    "custom_components/thermotwin/room_forecast.py::_ventilation_recovery": 716,
-    "custom_components/thermotwin/room_forecast.py::report": 936,
-    "custom_components/thermotwin/room_forecast.py::tick": 342,
-    "custom_components/thermotwin/room_forecast.py::validate_profile": 45,
+    "custom_components/thermotwin/recorder_merge.py::merge": 158,
+    "custom_components/thermotwin/room_forecast.py::_continuous_since": 470,
+    "custom_components/thermotwin/room_forecast.py::_evaluate": 793,
+    "custom_components/thermotwin/room_forecast.py::_issue": 304,
+    "custom_components/thermotwin/room_forecast.py::_joint_ready": 694,
+    "custom_components/thermotwin/room_forecast.py::_rolling_snapshot": 734,
+    "custom_components/thermotwin/room_forecast.py::_shadow_at": 650,
+    "custom_components/thermotwin/room_forecast.py::_temperature": 241,
+    "custom_components/thermotwin/room_forecast.py::_ventilation_recovery": 710,
+    "custom_components/thermotwin/room_forecast.py::report": 940,
+    "custom_components/thermotwin/room_forecast.py::tick": 337,
+    "custom_components/thermotwin/room_forecast.py::validate_profile": 46,
+    "custom_components/thermotwin/room_gaps.py::_fully_on": 39,
+    "custom_components/thermotwin/room_gaps.py::_outages": 24,
+    "custom_components/thermotwin/room_gaps.py::_replacements": 52,
+    "custom_components/thermotwin/room_gaps.py::reconstruct": 75,
     "custom_components/thermotwin/room_heat_plan.py::_band": 27,
     "custom_components/thermotwin/room_heat_plan.py::_intervals": 107,
     "custom_components/thermotwin/room_heat_plan.py::_opening": 34,
@@ -16936,7 +17026,7 @@
     "tests/test_ha_integration.py::HeatingSimulationHATest.test_reload_and_restart_keep_window_and_end_inflight_pulse": "b40f7d8ed85ade080d29b73825d39864f30f53a7a2577d0435136228d8a057ef",
     "tests/test_ha_integration.py::HeatingSimulationHATest.test_switch_legacy_entry_to_passive_observation": "b7e4785cb404d011e0d9f37f8b950cdb76f1777a9d31ca88a7ccce4fd8f44989",
     "tests/test_heating_panel.mjs::OBSERVE compares independent passive valve-group pulses on a narrow screen": "db493bb50cab32108bd68bbd904c6beb76c7ab048a73001acc0d886dd288aec1",
-    "tests/test_heating_panel.mjs::OBSERVE compares the passive SHADOW hour and floor heat in German at 320 pixels": "0a3c551329044a16ed2cc64ed5e4f3ae5cdb5c118ef88022acb3526c2e766e93",
+    "tests/test_heating_panel.mjs::OBSERVE compares the passive SHADOW hour and floor heat in German at 320 pixels": "6cb05b7b51338c60d1d4ebf349edf12c8b6c54e2dfed82e17bc375f8d975a12a",
     "tests/test_heating_panel.mjs::OBSERVE compares the passive stabilised and rolling plans in German at 320 pixels": "c3a0f2a1579d83dee93e41e522c6761b535f4933bafa90789840f8b74f92a622",
     "tests/test_heating_panel.mjs::OBSERVE distinguishes absent and blocked rolling plans and shows full archived weather coverage in English": "a0120510a1b2878a4d4014ef2a1d9777bf4b6d92a2027a0361bef4b243a2a975",
     "tests/test_heating_panel.mjs::OBSERVE distinguishes absent, blocked and available stabilised plans in English at 320 pixels": "1493d316201bc2c30bab4de3a8135bf0f2c4a3ab152f8e8194f38b0df2f68801",
@@ -16944,7 +17034,7 @@
     "tests/test_heating_panel.mjs::OBSERVE distinguishes blocked and absent SHADOW heating plans and unquantified openings": "8681bb311568d681be2ba7bdc364274a42ffa0beda12625e5938d000c32981cb",
     "tests/test_heating_panel.mjs::OBSERVE distinguishes unavailable passive pulse comparisons from old profiles": "904874f6627f1610adebe78256c47cab7cab388dfd9d3c655db3e0e3d70421f6",
     "tests/test_heating_panel.mjs::OBSERVE shows configured long temperature horizons by zone and archived measurement identity": "e85935388ad6797a93812a1a4735ffe9955534dbde79928ec4f1ba9a7131b826",
-    "tests/test_heating_panel.mjs::OBSERVE shows missing SHADOW hour history and floor estimates in English at 320 pixels": "eafaf138eef87db02c6057acaff5e43aa280c971053162c0b3c32b1954028567",
+    "tests/test_heating_panel.mjs::OBSERVE shows missing SHADOW hour history and floor estimates in English at 320 pixels": "86a3549684bbb83869062bbcf314e225c531c5007eb6f0c2e8818d087c65c462",
     "tests/test_heating_panel.mjs::OBSERVE shows passive rolling updates with requested state and modelled alternatives at 320 pixels": "7c4fc1483e32cb8c5222796de409ce3b6a64060ecc5fb48b3c4f03a4a0dd994c",
     "tests/test_heating_panel.mjs::OBSERVE shows the 24-hour passive SHADOW heating plan on a narrow screen": "66b8cff4f6293fa13118c3b2f764f0c10c6716f3ba7ffcc07eb750c46e3d5a68",
     "tests/test_heating_panel.mjs::OBSERVE shows the passive joint SHADOW plan above individual plans at 320 pixels": "516fc52213a1f2ce894e3035220646b65332f55a96fdedb374bafe534a793c1a",
@@ -17426,6 +17516,17 @@
     "tests/test_room_forecast.py::test_late_recovery_preserves_a_known_hour_mean": "fc53ffc64679cdb9e34cb0ee184fcc7064000ec67a642071b54a36fd8d300fb3",
     "tests/test_room_forecast.py::test_profile_pins_signal_across_entity_rename_and_rejects_rebinding": "7df5cb0913b0e699d27d37181b2bdd06b4466665a872e018cd0a546c59e7bbf1",
     "tests/test_room_forecast.py::test_profile_rejects_nonfinite_coefficients_and_wrong_roles": "6460f834929e5d3415b53fc94b756372b208dcf815dfdc6e4ba94de8a07b5507",
+    "tests/test_room_gaps.py::test_closed_short_outages_restore_rolling_and_stable_shadow_in_real_report": "ac1cd77fd39f6241b88f1232424a170d35e363c2695a109b3b18848d2da49f0a",
+    "tests/test_room_gaps.py::test_current_unavailable_state_still_blocks_shadow": "78da44eff7af680df6f385cd34b43ee013d7c322bfe018095997b1863603838b",
+    "tests/test_room_gaps.py::test_differing_shadow_command_endpoints_transition_at_the_midpoint": "a2553e85a9c3262b192c640b604dee94e4cec400e61fc75f89407fbc9b5e9505",
+    "tests/test_room_gaps.py::test_differing_shadow_contact_endpoints_keep_the_whole_gap_open": "56c61cb094ccbc88ecc6d52ce445ba67aafb8d275a9550f64b5cf1801583ce26",
+    "tests/test_room_gaps.py::test_recorder_contact_outage_does_not_create_an_observed_opening": "fb9ed53f4c32164f6cf04fc024c4f1c506a38d9c958ee6d3e42f749d62aba2d2",
+    "tests/test_room_gaps.py::test_shadow_gap_estimates_stay_out_of_observed_report_and_journal": "d28fe91f031c0e27a51f7a85d9709e7cfdc754b75c678e0d13660f939984175b",
+    "tests/test_room_gaps.py::test_shadow_pipe_temperature_requires_proven_stable_flow": "937121465c25c593267b4db1a257e5685cfe7feb0dea92db13b3c05cf0579de7",
+    "tests/test_room_gaps.py::test_shadow_reconstructs_bounded_explicit_state_outages": "fc13de465ea26ea0caa8f694ec51c5f86287bbc2b36a2efe967e236fe38f346c",
+    "tests/test_room_gaps.py::test_shadow_rejects_gaps_that_cross_a_binding_boundary": "fa9f186985584a2c57bc92c3f15303d16107044f70e4e1bbd27875210150cbcb",
+    "tests/test_room_gaps.py::test_shadow_rejects_gaps_without_an_explicit_unavailable_or_unknown_state": "7741b4871f53419ba126d9ee2489b0e75bbf53d234a4e217f65cf0b1f7903603",
+    "tests/test_room_gaps.py::test_shadow_temperature_interpolates_in_time_across_the_hour_boundary": "82814fb777584a13d3f2fafbe78d14b0b9d71847c92f4483205fb233a1c04c4d",
     "tests/test_room_heat_plan.py::test_missing_air_observations_and_unusable_dip_are_explicit": "c73902e5a2c1c25be6ac8c0defc9c07a31a8a292596c5f2c8aa091d63c054a83",
     "tests/test_room_heat_plan.py::test_one_opening_recovery_and_dry_maximum": "86833290b040b94832f4ef0a0c032a71962f2309d6bf6a49021a86b90fcbccbc",
     "tests/test_room_heat_plan.py::test_plan_preserves_five_means_and_interpolates_only_between_them": "288c418e5a4ee67ad7213df38538eef632ce992fb41612c28bc1d833f889cef3",
@@ -17492,13 +17593,13 @@
     "tests/test_room_ventilation.py::test_reversal_and_single_spike_do_not_project_crossing": "a921722d56df00dfa43853576ddad7b9f3afdea8d60868632d708013e559542d",
     "tests/test_room_ventilation.py::test_supported_horizons_and_distinct_pooled_opening_source": "45f77e1c64bb0c3809f41b9ecd7a24828a6f983ec3bcc1720ea37557a1a78176",
     "tests/test_shadow.py::test_anchor_uses_completed_hours_before_and_after_hour_rollover": "b739ab30a6b0546a5b967052e13b90550249d509ab1f7af67f06e7a7ed7e9d7c",
-    "tests/test_shadow.py::test_missing_command_history_suppresses_shadow_even_with_temperature_forecast": "e5bddcd3852a1078048d82f366dc497faa14bf0a705d7316e95fec755b3fa08f",
-    "tests/test_shadow.py::test_open_unknown_window_or_active_heat_suppresses_shadow_at_both_snapshots": "c59568ff633edeffff146d2f1ddaf0673a240c9b3289e853034317d4206e3c3a",
+    "tests/test_shadow.py::test_missing_command_history_suppresses_shadow_even_with_temperature_forecast": "11aabee87eec6b208be18c163c1b02251c9a8a79ec14bee5864438d3f7386a80",
+    "tests/test_shadow.py::test_open_unknown_window_or_active_heat_suppresses_shadow_at_both_snapshots": "47b4919821384e08965d40914e7730398c241f3324cafedcb027dd422af2695e",
     "tests/test_shadow.py::test_response_edges_delay_linearity_and_tail": "f233db0bea0b05fae66a48f6eccfa2a1086662efed6648fff6e04d86ed79602f",
     "tests/test_shadow.py::test_response_is_mean_of_causal_serial_stores": "9e32425f81df97b73fb3e6fec26bb06f6048746d345cebe1c10dd2552c78dc36",
     "tests/test_shadow.py::test_shadow_profile_rejects_missing_models_invalid_gains_and_duplicate_valves": "8fa099d032d3afa82feb708cbe10daec85883003438dd0b732a0a03e8fe8b83c",
     "tests/test_shadow.py::test_shared_valve_once_and_shadow_stays_out_of_forecast_journal": "56f2f037be3503d02b4784f8bfaae91738fe97925e5860d3dc4421e254547267",
-    "tests/test_shadow.py::test_unbound_transit_path_does_not_make_an_optimistic_shadow": "12fa9d1445b61facd3c959b5b1ad68eac7254dca593d47bbdc2fdd1a8e63e282",
+    "tests/test_shadow.py::test_unbound_transit_path_does_not_make_an_optimistic_shadow": "1091e4ec1e16601ac0b0a0749d6282502859bdbe4f560ae075aa190dc3ea1597",
     "tests/test_shadow_schedule.py::test_shadow_schedule_is_opt_in_and_only_computed_during_report": "7cd5e7721b39fb63e5d6a202623989180a807c69530c8cf87478573a68923909",
     "tests/test_shadow_schedule.py::test_shadow_schedule_normalizes_and_preserves_a_daily_comfort_band": "92ce9d4fb4b0e02453960f65c9e1ec7aa126f53cd77feb2a0ef88cfe80eb5183",
     "tests/test_shadow_schedule.py::test_shadow_schedule_rejects_invalid_timezones_and_periods": "70dbc6a0a11d0bfb7883e2b5129c065a11732f71b56a8a2ebe7d68d3a62edcd0",
@@ -17938,7 +18039,7 @@
       "expect": "Die Bindungsoberfläche bietet CO₂ in ppm und Leistung in W an, sendet beide mit dem gewählten Signaltyp und zeigt den Recorder-Speicherort auch ohne Prognoseprofil.",
       "id": "TEST-00027",
       "kind": "direkt",
-      "line": 1505,
+      "line": 1512,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00026"
@@ -25010,7 +25111,7 @@
       "expect": "Das Panel unterscheidet den erforderlichen Fließweg nach Profil und wechselt erst bei bestätigtem Stillstand zur Rücksetzprüfung. Bei gleichzeitigem Interlock bleiben der ursprüngliche Grund und die profilspezifische Maßnahme sichtbar.",
       "id": "TEST-00503",
       "kind": "direkt",
-      "line": 1525,
+      "line": 1532,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00471"
@@ -25024,7 +25125,7 @@
       "expect": "Der virtuelle Messwert trägt die konfigurierte Quelle und die aktuelle Simulationszeit. Der Ausfall übermittelt einen leeren Nachweis.",
       "id": "TEST-00504",
       "kind": "direkt",
-      "line": 1566,
+      "line": 1573,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00490"
@@ -25312,7 +25413,7 @@
       "symbol": "test_anchor_uses_completed_hours_before_and_after_hour_rollover"
     },
     "TEST-00525": {
-      "expect": "Bei offenem oder unklarem Fensterkontakt sowie aktiver Heizanforderung bleibt die Szenarioausgabe leer. Auch bereits beendete Ereignisse seit dem Modellstart sperren den Vergleich.",
+      "expect": "Gesperrt bei offenem oder unklarem Fenster und bei eigener Heizanforderung. Nach kurzer Störung mit geschlossenem Kontakt an beiden Rändern wird der Vergleich wieder möglich.",
       "id": "TEST-00525",
       "kind": "direkt",
       "line": 145,
@@ -25328,10 +25429,10 @@
       "symbol": "test_open_unknown_window_or_active_heat_suppresses_shadow_at_both_snapshots"
     },
     "TEST-00526": {
-      "expect": "Eine kurze Lücke in der Pumpen- oder Ventilhistorie verhindert Szenarien, während die normale Temperaturprognose verfügbar bleibt.",
+      "expect": "Ein Ausfall von 31 Minuten bei Pumpe oder Ventil sperrt die Szenarien. Die Temperaturprognose bleibt verfügbar.",
       "id": "TEST-00526",
       "kind": "direkt",
-      "line": 159,
+      "line": 160,
       "path": "tests/test_shadow.py",
       "related": [
         "TEST-00527",
@@ -25343,10 +25444,10 @@
       "symbol": "test_missing_command_history_suppresses_shadow_even_with_temperature_forecast"
     },
     "TEST-00527": {
-      "expect": "Ein nicht beobachteter Ventilbefehl eines durchlaufenden Kreises verhindert die Szenarioausgabe. Die normale Temperaturprognose bleibt verfügbar.",
+      "expect": "Ein unbeobachteter Durchgangskreis oder ein 33-minütiger Ausfall eines erforderlichen Parallelbefehls sperrt den Vergleich bei verfügbarer Temperaturprognose.",
       "id": "TEST-00527",
       "kind": "direkt",
-      "line": 172,
+      "line": 173,
       "path": "tests/test_shadow.py",
       "related": [
         "TEST-00526"
@@ -26481,7 +26582,7 @@
       "symbol": "test_missing_forecast_inputs_do_not_manufacture_a_reserve"
     },
     "TEST-00605": {
-      "expect": "Die deutsche Karte zeigt bei der Zeitumstellung die vier absoluten Blöcke, Änderungshäufigkeiten, negative Bodenwirkung, Minuten, die spätere bedingte Frist und die Defizite ohne Schreibaufruf. Die Anzeige erklärt den manuellen Richtwert nur im dafür aktivierten Profil.",
+      "expect": "Die deutsche Karte zeigt bei der Zeitumstellung die vier absoluten Blöcke, Änderungshäufigkeiten, negative Bodenwirkung, Minuten, die spätere bedingte Frist und die Defizite ohne Schreibaufruf. Die Anzeige erklärt den manuellen Richtwert nur im dafür aktivierten Profil. Die Karte nennt Anzahl, erhöhte Unsicherheit und maximale Dauer der geschätzten Signallücken.",
       "id": "TEST-00605",
       "kind": "direkt",
       "line": 1366,
@@ -26493,15 +26594,16 @@
       "requirements": [
         "REQ-PLN-0011",
         "REQ-PLN-0012",
-        "REQ-PLN-0013"
+        "REQ-PLN-0013",
+        "REQ-PLN-0014"
       ],
       "symbol": "OBSERVE compares the passive SHADOW hour and floor heat in German at 320 pixels"
     },
     "TEST-00606": {
-      "expect": "Die englische Karte unterscheidet unbekannte Vergleiche, Nullwerte und fehlende Wahrscheinlichkeiten. Beide Optionen sind unabhängig darstellbar. Es gibt keine Heizbefehle. Die Anzeige erklärt den manuellen Richtwert nur im dafür aktivierten Profil.",
+      "expect": "Die englische Karte unterscheidet unbekannte Vergleiche, Nullwerte und fehlende Wahrscheinlichkeiten. Beide Optionen sind unabhängig darstellbar. Es gibt keine Heizbefehle. Die Anzeige erklärt den manuellen Richtwert nur im dafür aktivierten Profil. Die Karte nennt Anzahl, erhöhte Unsicherheit und maximale Dauer der geschätzten Signallücken.",
       "id": "TEST-00606",
       "kind": "direkt",
-      "line": 1438,
+      "line": 1441,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00605",
@@ -26510,7 +26612,8 @@
       "requirements": [
         "REQ-PLN-0011",
         "REQ-PLN-0012",
-        "REQ-PLN-0013"
+        "REQ-PLN-0013",
+        "REQ-PLN-0014"
       ],
       "symbol": "OBSERVE shows missing SHADOW hour history and floor estimates in English at 320 pixels"
     },
@@ -26573,6 +26676,163 @@
         "REQ-PLN-0013"
       ],
       "symbol": "test_manual_off_grid_opening_does_not_credit_an_overlapping_bridge"
+    },
+    "TEST-00611": {
+      "expect": "Für Pumpe, Ventil und Kontakt bleiben 300 s ohne erhöhte Unsicherheit. 301 und 1800 s werden markiert, 1801 s bleiben ungefüllt. Verwertbare Schätzungen erhalten die ursprünglichen Szenarien.",
+      "id": "TEST-00611",
+      "kind": "direkt",
+      "line": 23,
+      "path": "tests/test_room_gaps.py",
+      "related": [
+        "TEST-00614",
+        "TEST-00615",
+        "TEST-00613"
+      ],
+      "requirements": [
+        "REQ-PLN-0014"
+      ],
+      "symbol": "test_shadow_reconstructs_bounded_explicit_state_outages"
+    },
+    "TEST-00612": {
+      "expect": "Der bestätigte Istwert bleibt bei Messausfall aus. Der passive Bericht verändert weder Rohbefund noch Messjournal oder Prognosezeilen.",
+      "id": "TEST-00612",
+      "kind": "direkt",
+      "line": 48,
+      "path": "tests/test_room_gaps.py",
+      "related": [
+        "TEST-00614"
+      ],
+      "requirements": [
+        "REQ-PLN-0014"
+      ],
+      "symbol": "test_shadow_gap_estimates_stay_out_of_observed_report_and_journal"
+    },
+    "TEST-00613": {
+      "expect": "Nach drei geschlossenen Ausfällen zeigen beide Neuplanungen wieder Ergebnisse und der Bericht weist die längere Schätzung gesondert aus.",
+      "id": "TEST-00613",
+      "kind": "direkt",
+      "line": 77,
+      "path": "tests/test_room_gaps.py",
+      "related": [
+        "TEST-00611"
+      ],
+      "requirements": [
+        "REQ-PLN-0014"
+      ],
+      "symbol": "test_closed_short_outages_restore_rolling_and_stable_shadow_in_real_report"
+    },
+    "TEST-00614": {
+      "expect": "Ein unterbrochener Recorder-Kontaktverlauf darf keine beobachtete Fensteröffnung vortäuschen.",
+      "id": "TEST-00614",
+      "kind": "direkt",
+      "line": 97,
+      "path": "tests/test_room_gaps.py",
+      "related": [
+        "TEST-00611",
+        "TEST-00612"
+      ],
+      "requirements": [
+        "REQ-PLN-0014"
+      ],
+      "symbol": "test_recorder_contact_outage_does_not_create_an_observed_opening"
+    },
+    "TEST-00615": {
+      "expect": "Bei noch ausstehender Rückkehr von Pumpe, Ventil, Kontakt oder Raumwert bleibt der Plan gesperrt. Spätere Daten zählen nicht.",
+      "id": "TEST-00615",
+      "kind": "direkt",
+      "line": 120,
+      "path": "tests/test_room_gaps.py",
+      "related": [
+        "TEST-00611"
+      ],
+      "requirements": [
+        "REQ-PLN-0014"
+      ],
+      "symbol": "test_current_unavailable_state_still_blocks_shadow"
+    },
+    "TEST-00616": {
+      "expect": "Bei geänderten Pumpen- oder Ventilwerten zählt der unsichere Wechsel in der Mitte. Rohwerte bleiben unverändert.",
+      "id": "TEST-00616",
+      "kind": "direkt",
+      "line": 149,
+      "path": "tests/test_room_gaps.py",
+      "related": [
+        "TEST-00617"
+      ],
+      "requirements": [
+        "REQ-PLN-0014"
+      ],
+      "symbol": "test_differing_shadow_command_endpoints_transition_at_the_midpoint"
+    },
+    "TEST-00617": {
+      "expect": "Bei entgegengesetzten Kontaktzuständen in beiden Richtungen gilt das gesamte Intervall in der Schätzung als offen und erhöht unsicher.",
+      "id": "TEST-00617",
+      "kind": "direkt",
+      "line": 164,
+      "path": "tests/test_room_gaps.py",
+      "related": [
+        "TEST-00616"
+      ],
+      "requirements": [
+        "REQ-PLN-0014"
+      ],
+      "symbol": "test_differing_shadow_contact_endpoints_keep_the_whole_gap_open"
+    },
+    "TEST-00618": {
+      "expect": "Die Lufttemperatur geht mit dem zeitlich richtigen Anteil der linearen Schätzung in beide angrenzenden Stunden ein.",
+      "id": "TEST-00618",
+      "kind": "direkt",
+      "line": 173,
+      "path": "tests/test_room_gaps.py",
+      "related": [
+        "TEST-00619"
+      ],
+      "requirements": [
+        "REQ-PLN-0014"
+      ],
+      "symbol": "test_shadow_temperature_interpolates_in_time_across_the_hour_boundary"
+    },
+    "TEST-00619": {
+      "expect": "Für Vor- und Rücklauf genügt nur eine belegte volle Anforderung über die Einschwingzeit und den Ausfall. Stillstand, Wechsel, fehlende und zu späte Anforderung führen zu keiner Ergänzung.",
+      "id": "TEST-00619",
+      "kind": "direkt",
+      "line": 184,
+      "path": "tests/test_room_gaps.py",
+      "related": [
+        "TEST-00618"
+      ],
+      "requirements": [
+        "REQ-PLN-0014"
+      ],
+      "symbol": "test_shadow_pipe_temperature_requires_proven_stable_flow"
+    },
+    "TEST-00620": {
+      "expect": "Überalterte, fehlende, nicht verifizierte oder mehrdeutige Daten begründen keine Schätzung.",
+      "id": "TEST-00620",
+      "kind": "direkt",
+      "line": 207,
+      "path": "tests/test_room_gaps.py",
+      "related": [
+        "TEST-00621"
+      ],
+      "requirements": [
+        "REQ-PLN-0014"
+      ],
+      "symbol": "test_shadow_rejects_gaps_without_an_explicit_unavailable_or_unknown_state"
+    },
+    "TEST-00621": {
+      "expect": "Eine Bindungsgrenze zwischen gleichen Randwerten verhindert die Modellergänzung.",
+      "id": "TEST-00621",
+      "kind": "direkt",
+      "line": 215,
+      "path": "tests/test_room_gaps.py",
+      "related": [
+        "TEST-00620"
+      ],
+      "requirements": [
+        "REQ-PLN-0014"
+      ],
+      "symbol": "test_shadow_rejects_gaps_that_cross_a_binding_boundary"
     }
   },
   "uses": {
@@ -26672,7 +26932,8 @@
         "REQ-PLN-0010",
         "REQ-PLN-0011",
         "REQ-PLN-0012",
-        "REQ-PLN-0013"
+        "REQ-PLN-0013",
+        "REQ-PLN-0014"
       ],
       "title": "Passive Raumprognose vergleichen"
     },

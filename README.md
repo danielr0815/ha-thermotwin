@@ -45,6 +45,8 @@ Ab Version 0.15.0 kann OBSERVE mit einem entsprechend eingerichteten Profil auch
 
 Bei [manuellem Lüften](docs/entwicklung/observe-prognose.md#manuelles-lüften) sind 1.500 ppm CO₂ ein Richtwert. Die Fensterkontakte bestimmen, wann die Planung eine Heizpause und die anschließende Erholung berücksichtigt. Die [Stundenplanung](docs/entwicklung/observe-prognose.md#stundenvergleich-und-bodenwärme) vergleicht vier aufeinanderfolgende Viertelstunden. Diese Optionen bleiben bei einem Update ohne Profiländerung inaktiv.
 
+Ab 0.16.0 kann SHADOW [kurze Messlücken](docs/entwicklung/observe-prognose.md#kurze-messlücken-in-shadow) nach einem Neustart für die Heizplanung überbrücken. Die Karte weist geschätzte Abschnitte und ihre Unsicherheit aus. Die Messdaten bleiben unverändert.
+
 ### Bestehende Simulation auf OBSERVE umstellen
 
 Ab v0.9.0 unter **Einstellungen → Geräte & Dienste → ThermoTwin → ⋮ → Neu konfigurieren** den Wechsel zu **OBSERVE** bestätigen. ThermoTwin behält das Messjournal und die Zuordnungen zu echten Entitäten und entfernt seine virtuellen Entitäten. Die Betriebsart lässt sich über diesen Dialog einmalig umstellen.

@@ -233,3 +233,16 @@ status: verbindlich
 Der stabilisierte Vorschlag muss bei manuellem Lüften die gemessenen Kontakte für Heizpausen und Erholungsfristen verwenden. Das Erreichen des CO₂-Richtwerts ist nur ein Hinweis.
 
 **Abnahme** Bei sonst identischer Messlage und gleichem Vorplan darf ein früherer, späterer, fälliger oder fehlender CO₂-Hinweis die Pumpen- und Gruppenauswahl der nächsten Stunde nicht verändern. Auch der nächste Vergleich bleibt davon unbeeinflusst. Eine vorsorgliche Verschiebung außerhalb dieses Fensters erhöht weder die Minuten je Gruppe noch die Laufzeit oder Laufblockzahl der Pumpe. Eine erwartete Öffnung erzeugt keine eigene Anforderung. Der bedingte Vergleich rechnet für die angenommenen Lüftungsblöcke keine neue Wärme an. Die beobachtete Öffnung sperrt den Raum. Erst die bestätigte Schließung beginnt die Erholungsfrist.
+
+## REQ-PLN-0014 · Geschätzte Messabschnitte im Heizplan
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: Passiver SHADOW-Vergleich in OBSERVE
+status: verbindlich
+```
+
+SHADOW muss kurze, ausdrücklich als unbekannt oder nicht verfügbar gemeldete Ausfälle mit verwertbaren Werten derselben Bindung an beiden Rändern für die Modellrechnung überbrücken und Schätzungen kennzeichnen.
+
+**Abnahme** Bei gleichen Befehlen oder Kontakten gilt bis einschließlich fünf Minuten der eingerahmte Zustand. Bis einschließlich 30 Minuten ist die Fortsetzung mit erhöhter Unsicherheit zulässig. Unterschiedliche Befehle wechseln in der Mitte, unterschiedliche Kontakte zählen während der Lücke als offen. Beide Fälle gelten auch bei kurzen Lücken als erhöht unsicher. Temperaturen werden zeitlinear geschätzt, Rohrtemperaturen nur bei belegtem, eingeschwungenem Fluss. Längere Ausfälle, Bindungswechsel und ein fehlender aktueller Rand bleiben ungefüllt. Die Anzeige nennt Anzahl, längste Dauer und Zahl der erhöht unsicheren Schätzungen. Recorder, Journal, Messabgleich, reale Fensterereignisse und Steuerung bleiben von der Rekonstruktion unberührt.

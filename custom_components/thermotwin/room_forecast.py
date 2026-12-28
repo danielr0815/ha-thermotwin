@@ -14,6 +14,7 @@ from .observe_quality import _collect, utc, utc_text
 from .recorder_merge import (
     EXPLICIT_OUTAGE, RECORDER_HELD, RECORDER_MEAN, RECORDER_RAW, USABLE, RecorderEvidence, merge,
 )
+from .room_gaps import command_value as _command_value, reconstruct
 from .room_heat_plan import heat_plan
 from .room_joint_plan import joint_plan
 from .room_rolling import rolling_plan
@@ -239,19 +240,13 @@ def _hour_segments(spans, entities, start):
 
 def _temperature(spans, entity, start):
     weighted, coverage = 0.0, 0.0
-    for (sample,), fraction in _hour_segments(spans, [entity], start):
+    for left, right, (sample,) in _span_overlaps(spans, [entity], start, start + HOUR):
         if sample.unit == "°C":
-            weighted += sample.value * fraction
+            fraction = (right - left) / HOUR
+            weighted += (sample.value * fraction if sample.end_value is None
+                         else sample.integral(left, right) / HOUR.total_seconds())
             coverage += fraction
     return weighted / coverage if coverage >= 0.95 - 1e-9 else None
-
-
-def _command_value(span):
-    if span.unit is None and 0 <= span.value <= 1:
-        return span.value
-    if span.unit == "%" and 0 <= span.value <= 100:
-        return span.value / 100
-    return None
 
 
 def _commands(spans, profile, zone, start):
@@ -652,7 +647,7 @@ def _recorder_flags(config, zone, spans, anchor):
     return [RECORDER_RAW] if RECORDER_RAW in qualities else []
 
 
-def _shadow_at(config, zone, spans, selected, frames, hour, now):
+def _shadow_at(config, zone, spans, selected, frames, hour, now, observed):
     pump = config["pump"]
     valves = {config["circuits"][key]["valve"] for key in zone["paths"]}
     own = {config["circuits"][key]["valve"] for key, part in zone["paths"].items() if part["own"]}
@@ -669,15 +664,14 @@ def _shadow_at(config, zone, spans, selected, frames, hour, now):
         for valve in {c["valve"] for c in config["circuits"].values()} - valves:
             if valve not in selected or _continuous_since(spans, valve, hour) > hour - HOUR:
                 return None
-    for end in {hour, now}:
-        if any(_window_at(spans, window, end) != 0 for window in zone["windows"]):
+    for history, end in ((spans, hour), (observed, now)):
+        if any(_window_at(history, window, end) != 0 for window in zone["windows"]):
             return None
-        demand = _demand(spans, pump, end)
-        calls = [_demand(spans, valve, end) for valve in own]
+        demand = _demand(history, pump, end)
+        calls = [_demand(history, valve, end) for valve in own]
         if demand is None or None in calls or demand and any(calls):
             return None
-    # A short episode that has already ended also invalidates the comparison
-    # anchored to the beginning of this hour. Never bridge a missing segment.
+    # A short ventilation episode also invalidates this hour's comparison.
     if any(_continuous_since(spans, w, now, 0) > hour for w in zone["windows"]):
         return None
     for valve in own:
@@ -689,7 +683,7 @@ def _shadow_at(config, zone, spans, selected, frames, hour, now):
             covered += fraction
         if covered + 1e-10 < (now - hour) / HOUR:
             return None
-    if _reading(spans, zone["indoor"], now) is None:
+    if _reading(observed, zone["indoor"], now) is None:
         return None
     features = thermal_features(frames, hour)
     if features is None:
@@ -737,7 +731,7 @@ def _ventilation_recovery(spans, zone, now, indoor):
     return utc(closed_at), dip
 
 
-def _rolling_snapshot(config, zone, selected, spans, frames, hour, now, indoor, vent):
+def _rolling_snapshot(config, zone, selected, spans, frames, hour, now, indoor, vent, observed):
     pump = config["pump"]
     valves = {c["valve"] for c in config["circuits"].values()}
     required = {pump, *valves, zone["indoor"], *zone["windows"]}
@@ -752,19 +746,20 @@ def _rolling_snapshot(config, zone, selected, spans, frames, hour, now, indoor, 
     for key in zone["windows"]:
         if _window_at(spans, key, hour) is None or _continuous_since(spans, key, now) > hour:
             return None
-        if _window_at(spans, key, now) is None or any(
+        window_now = _window_at(observed, key, now)
+        if window_now is None or any(
             _contact(s) is None for s in spans[key] if s.start < now and s.end > hour
         ):
             return None
-        opened |= bool(_window_at(spans, key, now))
+        opened |= bool(window_now)
         recent |= _continuous_since(spans, key, now, 0) > hour
     last = frames[0]
     recovering = recent or last["opened"] or last["end_open"]
     active, elapsed = [], []
-    demand = _demand(spans, pump, now)
+    demand = _demand(observed, pump, now)
     for group in zone["shadow"]["groups"]:
         valve = config["circuits"][group]["valve"]
-        if demand and _demand(spans, valve, now):
+        if demand and _demand(observed, valve, now):
             active.append(group)
         for (p, v), _ in _hour_segments(spans, [pump, valve], hour):
             left, right = max(hour, p.start, v.start), min(now, p.end, v.end)
@@ -786,29 +781,37 @@ def _rolling_snapshot(config, zone, selected, spans, frames, hour, now, indoor, 
         owned = {config["circuits"][k]["valve"] for z in config["zones"].values()
                  for k in z["shadow"]["groups"]}
         state["other_closed_seconds"] = min(
-            ((now - _continuous_since(spans, valve, now, 0)).total_seconds() for valve in valves - owned),
+            ((now - _continuous_since(observed, valve, now, 0)).total_seconds() for valve in valves - owned),
             default=None,
         )
         if "ventilation_recovery_minutes" in stability:
-            closed_at, dip = _ventilation_recovery(spans, zone, now, indoor)
+            closed_at, dip = _ventilation_recovery(observed, zone, now, indoor)
             state.update(last_window_closed_at=closed_at, vent_dip_k=dip, vent_indoor_c=indoor)
     return state
 
 
-def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_inputs=None):
+def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_inputs=None, shadow_gaps=None):
     samples = {}
     hour = anchor if history is None else anchor.replace(minute=0, second=0, microsecond=0)
     evidence = RecorderEvidence()
     journal = {}
     mean_use = set()
     shadow_hour = hour
-    if not issue and any("shadow" in zone for zone in config["zones"].values()):
+    has_shadow = not issue and any("shadow" in zone for zone in config["zones"].values())
+    if has_shadow:
         shadow_hour = utc(anchor).replace(minute=0, second=0, microsecond=0)
     spans = _spans(store, selected.values(), min(hour, shadow_hour) - 13 * HOUR, anchor, samples,
                    history=history, evidence=evidence, journal_only=journal)
     frames_by_zone = _frames(config, spans, hour, evidence.means, mean_use)
-    shadow_frames = (frames_by_zone if shadow_hour == hour
-                     else _frames(config, spans, shadow_hour, evidence.means))
+    shadow_spans = spans
+    rebuilt = False
+    if has_shadow:
+        shadow_spans, summary = reconstruct(config, spans, evidence, shadow_hour - 12 * HOUR, anchor)
+        rebuilt = bool(summary["count"])
+        if rebuilt and shadow_gaps is not None:
+            shadow_gaps.update(summary)
+    shadow_frames = (_frames(config, shadow_spans, shadow_hour, evidence.means)
+                     if rebuilt or shadow_hour != hour else frames_by_zone)
     # The revision identifies the issued temperature model and its inputs.
     forecast_config = {k: v for k, v in config.items() if k != "shadow_joint"} | {"zones": {
         key: {k: v for k, v in zone.items() if k != "shadow"} for key, zone in config["zones"].items()
@@ -879,7 +882,7 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
                             measurement_key=_identity(signal), revision=revision,
                             gaps=_gaps(config, zone, selected, spans, evidence, hour))
         if not issue and "shadow" in zone:
-            shadow = _shadow_at(config, zone, spans, selected, shadow_frames[key], shadow_hour, anchor)
+            shadow = _shadow_at(config, zone, shadow_spans, selected, shadow_frames[key], shadow_hour, anchor, spans)
             current[key]["shadow"] = shadow
             if "schedule" in zone["shadow"]:
                 current[key]["shadow_plan"] = None if shadow is None else heat_plan(
@@ -888,7 +891,8 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
                 )
         if rolling_inputs is not None:
             rolling_inputs[key] = _rolling_snapshot(
-                config, zone, selected, spans, shadow_frames[key], shadow_hour, utc(anchor), indoor, vent["3"],
+                config, zone, selected, shadow_spans, shadow_frames[key], shadow_hour,
+                utc(anchor), indoor, vent["3"], spans,
             )
         if not issue or (not features and not reduced) or not signal:
             continue
@@ -928,7 +932,7 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
                                windows_complete=len(window_states) == len(last))
                 rows.append(row)
     joint_hour = None
-    if not issue and "shadow_joint" in config and _joint_ready(config, current, spans, shadow_hour, utc(anchor)):
+    if not issue and "shadow_joint" in config and _joint_ready(config, current, shadow_spans, shadow_hour, utc(anchor)):
         joint_hour = shadow_hour
     return rows, current, joint_hour
 
@@ -954,9 +958,12 @@ def report(store, now, history=None, weather_archive=None, *, previous_stable=No
         selected = _selected(config, bindings)
         shadow_joint = config.get("shadow_joint", {})
         snapshots = {} if shadow_joint.get("rolling") else None
+        shadow_gaps = {}
         _, result["current"], joint_hour = _evaluate(
-            store, config, selected, now, issue=False, history=history, rolling_inputs=snapshots,
+            store, config, selected, now, issue=False, history=history, rolling_inputs=snapshots, shadow_gaps=shadow_gaps,
         )
+        if shadow_gaps:
+            result["shadow_gaps"] = shadow_gaps
         if snapshots is not None:
             hour = utc(now).replace(minute=0, second=0, microsecond=0)
             result["shadow_rolling"] = rolling_plan(

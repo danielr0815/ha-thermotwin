@@ -38,6 +38,11 @@ const strings = {
   lastReading: ["Letzte Messung", "Last reading"],
   recorder_mean: ["Schätzung mit Recorder-Stundenmitteln", "Estimate using Recorder hourly means"],
   reduced: ["Vereinfachte Prognose · Temperatur konstant angenommen", "Reduced forecast · temperature held constant"],
+  estimatedGaps: ["SHADOW · Geschätzte Signallücken", "SHADOW · Estimated signal gaps"],
+  uncertainGaps: ["davon mit erhöhter Unsicherheit", "with higher uncertainty"],
+  longestGap: ["längste Lücke", "longest gap"],
+  estimateOnly: ["Nur für die Planung. Die Messdaten bleiben unverändert.",
+    "For planning only. Measurements remain unchanged."],
   gaps: ["Lücken im Messverlauf", "Gaps in measurement history"],
   missing_binding: ["Sensor nicht zugeordnet", "Sensor not linked"],
   explicit_outage: ["Sensor nicht verfügbar", "Sensor unavailable"],
@@ -687,6 +692,15 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       const label = [this.t("storage"), `HA Recorder ${storage.recorder_signals}`,
         `${this.t("journal")} ${storage.journal_signals}`].join(" · ");
       this.content.append(details(label, "storage", styled("p", "note", this.t("storageHint"))));
+    }
+    const gaps = this.result.shadow_gaps;
+    if (gaps?.count > 0) {
+      this.content.append(styled("p", "note shadow-gaps", [
+        this.t("estimatedGaps") + " " + format.number(gaps.count, ""),
+        this.t("uncertainGaps") + " " + format.number(gaps.uncertain, ""),
+        this.t("longestGap") + " " + format.positiveAmount(gaps.max_seconds, "s"),
+        this.t("estimateOnly"),
+      ].join(" · ")));
     }
     for (const variant of ["stable", "rolling", "joint"]) {
       const key = `shadow_${variant}`;

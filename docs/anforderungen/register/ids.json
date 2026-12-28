@@ -828,6 +828,9 @@
   "REQ-PLN-0013": {
     "initial": "Manuelles Lüften nach Fensterkontakt"
   },
+  "REQ-PLN-0014": {
+    "initial": "Geschätzte Messabschnitte im Heizplan"
+  },
   "REQ-PLN-0100": {
     "initial": "Kriterien für automatische Modellübernahme"
   },
@@ -2827,6 +2830,39 @@
   },
   "TEST-00610": {
     "initial": "tests/test_room_reserve.py::test_manual_off_grid_opening_does_not_credit_an_overlapping_bridge"
+  },
+  "TEST-00611": {
+    "initial": "tests/test_room_gaps.py::test_shadow_reconstructs_bounded_explicit_state_outages"
+  },
+  "TEST-00612": {
+    "initial": "tests/test_room_gaps.py::test_shadow_gap_estimates_stay_out_of_observed_report_and_journal"
+  },
+  "TEST-00613": {
+    "initial": "tests/test_room_gaps.py::test_closed_short_outages_restore_rolling_and_stable_shadow_in_real_report"
+  },
+  "TEST-00614": {
+    "initial": "tests/test_room_gaps.py::test_recorder_contact_outage_does_not_create_an_observed_opening"
+  },
+  "TEST-00615": {
+    "initial": "tests/test_room_gaps.py::test_current_unavailable_state_still_blocks_shadow"
+  },
+  "TEST-00616": {
+    "initial": "tests/test_room_gaps.py::test_differing_shadow_command_endpoints_transition_at_the_midpoint"
+  },
+  "TEST-00617": {
+    "initial": "tests/test_room_gaps.py::test_differing_shadow_contact_endpoints_keep_the_whole_gap_open"
+  },
+  "TEST-00618": {
+    "initial": "tests/test_room_gaps.py::test_shadow_temperature_interpolates_in_time_across_the_hour_boundary"
+  },
+  "TEST-00619": {
+    "initial": "tests/test_room_gaps.py::test_shadow_pipe_temperature_requires_proven_stable_flow"
+  },
+  "TEST-00620": {
+    "initial": "tests/test_room_gaps.py::test_shadow_rejects_gaps_without_an_explicit_unavailable_or_unknown_state"
+  },
+  "TEST-00621": {
+    "initial": "tests/test_room_gaps.py::test_shadow_rejects_gaps_that_cross_a_binding_boundary"
   },
   "TIM-01": {
     "initial": "Zeitzone und UTC-Zeitpunkte"

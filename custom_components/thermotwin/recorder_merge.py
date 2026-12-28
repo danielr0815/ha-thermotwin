@@ -25,6 +25,7 @@ class RecorderEvidence:
 
     means: dict = field(default_factory=dict)
     blocked: dict = field(default_factory=dict)
+    gap_bounds: dict = field(default_factory=dict)
 
 
 def _signature(sample):
@@ -159,12 +160,17 @@ def merge(periods, selected, entry, end, evidence, *, samples=None):
     alias, entity, kind = (selected[key] for key in ("input_entity", "entity_id", "kind"))
     rows = sorted((row for row in entry.get("events", ()) if row[0] < end), key=lambda row: row[0])
     means = entry.get("means", {})
-    usable, blocked, estimate_ranges = [], [], []
+    usable, blocked, estimate_ranges, gap_bounds = [], [], [], []
     live_samples, recorder_samples = [], []
     for period in periods:
         mapping = period.binding.mapping
         if mapping["kind"] != kind or not mapping.get("enabled", True):
             continue
+        # A binding revision or rename during an outage can invalidate a
+        # comparison even when the signal ID and the outer values agree.
+        cuts = [period.start, *(utc(rename["at"]) for rename in period.binding.renames
+                                if period.start < utc(rename["at"]) < period.end), period.end]
+        gap_bounds.extend(zip(cuts, cuts[1:]))
         raw, recorded = [], []
         for start, right, states in _raw_periods(period, entity, rows):
             estimate_ranges.append((start, right))
@@ -186,6 +192,7 @@ def merge(periods, selected, entry, end, evidence, *, samples=None):
     if samples is not None and kind == "co2":
         samples[alias] = _co2_observations(recorder_samples, live_samples, usable)
     evidence.blocked[alias] = blocked
+    evidence.gap_bounds[alias] = gap_bounds
     if "temperature" in kind:
         for start, value in means.items():
             right = start + HOUR

@@ -7139,7 +7139,7 @@
     "id": "TEST-00525",
     "path": "tests/test_shadow.py",
     "symbol": "test_open_unknown_window_or_active_heat_suppresses_shadow_at_both_snapshots",
-    "expect": "Bei offenem oder unklarem Fensterkontakt sowie aktiver Heizanforderung bleibt die Szenarioausgabe leer. Auch bereits beendete Ereignisse seit dem Modellstart sperren den Vergleich.",
+    "expect": "Gesperrt bei offenem oder unklarem Fenster und bei eigener Heizanforderung. Nach kurzer Störung mit geschlossenem Kontakt an beiden Rändern wird der Vergleich wieder möglich.",
     "requirements": [
       "REQ-PLN-0005"
     ],
@@ -7154,7 +7154,7 @@
     "id": "TEST-00526",
     "path": "tests/test_shadow.py",
     "symbol": "test_missing_command_history_suppresses_shadow_even_with_temperature_forecast",
-    "expect": "Eine kurze Lücke in der Pumpen- oder Ventilhistorie verhindert Szenarien, während die normale Temperaturprognose verfügbar bleibt.",
+    "expect": "Ein Ausfall von 31 Minuten bei Pumpe oder Ventil sperrt die Szenarien. Die Temperaturprognose bleibt verfügbar.",
     "requirements": [
       "REQ-PLN-0005"
     ],
@@ -7168,7 +7168,7 @@
     "id": "TEST-00527",
     "path": "tests/test_shadow.py",
     "symbol": "test_unbound_transit_path_does_not_make_an_optimistic_shadow",
-    "expect": "Ein nicht beobachteter Ventilbefehl eines durchlaufenden Kreises verhindert die Szenarioausgabe. Die normale Temperaturprognose bleibt verfügbar.",
+    "expect": "Ein unbeobachteter Durchgangskreis oder ein 33-minütiger Ausfall eines erforderlichen Parallelbefehls sperrt den Vergleich bei verfügbarer Temperaturprognose.",
     "requirements": [
       "REQ-PLN-0005"
     ],
@@ -8228,7 +8228,7 @@
     "id": "TEST-00605",
     "path": "tests/test_heating_panel.mjs",
     "symbol": "OBSERVE compares the passive SHADOW hour and floor heat in German at 320 pixels",
-    "expect": "Die deutsche Karte zeigt bei der Zeitumstellung die vier absoluten Blöcke, Änderungshäufigkeiten, negative Bodenwirkung, Minuten, die spätere bedingte Frist und die Defizite ohne Schreibaufruf. Die Anzeige erklärt den manuellen Richtwert nur im dafür aktivierten Profil.",
+    "expect": "Die deutsche Karte zeigt bei der Zeitumstellung die vier absoluten Blöcke, Änderungshäufigkeiten, negative Bodenwirkung, Minuten, die spätere bedingte Frist und die Defizite ohne Schreibaufruf. Die Anzeige erklärt den manuellen Richtwert nur im dafür aktivierten Profil. Die Karte nennt Anzahl, erhöhte Unsicherheit und maximale Dauer der geschätzten Signallücken.",
     "related": [
       "TEST-00606",
       "TEST-00607"
@@ -8236,7 +8236,8 @@
     "requirements": [
       "REQ-PLN-0011",
       "REQ-PLN-0012",
-      "REQ-PLN-0013"
+      "REQ-PLN-0013",
+      "REQ-PLN-0014"
     ],
     "kind": "direkt"
   },
@@ -8244,7 +8245,7 @@
     "id": "TEST-00606",
     "path": "tests/test_heating_panel.mjs",
     "symbol": "OBSERVE shows missing SHADOW hour history and floor estimates in English at 320 pixels",
-    "expect": "Die englische Karte unterscheidet unbekannte Vergleiche, Nullwerte und fehlende Wahrscheinlichkeiten. Beide Optionen sind unabhängig darstellbar. Es gibt keine Heizbefehle. Die Anzeige erklärt den manuellen Richtwert nur im dafür aktivierten Profil.",
+    "expect": "Die englische Karte unterscheidet unbekannte Vergleiche, Nullwerte und fehlende Wahrscheinlichkeiten. Beide Optionen sind unabhängig darstellbar. Es gibt keine Heizbefehle. Die Anzeige erklärt den manuellen Richtwert nur im dafür aktivierten Profil. Die Karte nennt Anzahl, erhöhte Unsicherheit und maximale Dauer der geschätzten Signallücken.",
     "related": [
       "TEST-00605",
       "TEST-00607"
@@ -8252,7 +8253,8 @@
     "requirements": [
       "REQ-PLN-0011",
       "REQ-PLN-0012",
-      "REQ-PLN-0013"
+      "REQ-PLN-0013",
+      "REQ-PLN-0014"
     ],
     "kind": "direkt"
   },
@@ -8309,6 +8311,152 @@
     ],
     "requirements": [
       "REQ-PLN-0013"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00611",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_shadow_reconstructs_bounded_explicit_state_outages",
+    "expect": "Für Pumpe, Ventil und Kontakt bleiben 300 s ohne erhöhte Unsicherheit. 301 und 1800 s werden markiert, 1801 s bleiben ungefüllt. Verwertbare Schätzungen erhalten die ursprünglichen Szenarien.",
+    "related": [
+      "TEST-00614",
+      "TEST-00615",
+      "TEST-00613"
+    ],
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00612",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_shadow_gap_estimates_stay_out_of_observed_report_and_journal",
+    "expect": "Der bestätigte Istwert bleibt bei Messausfall aus. Der passive Bericht verändert weder Rohbefund noch Messjournal oder Prognosezeilen.",
+    "related": [
+      "TEST-00614"
+    ],
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00613",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_closed_short_outages_restore_rolling_and_stable_shadow_in_real_report",
+    "expect": "Nach drei geschlossenen Ausfällen zeigen beide Neuplanungen wieder Ergebnisse und der Bericht weist die längere Schätzung gesondert aus.",
+    "related": [
+      "TEST-00611"
+    ],
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00614",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_recorder_contact_outage_does_not_create_an_observed_opening",
+    "expect": "Ein unterbrochener Recorder-Kontaktverlauf darf keine beobachtete Fensteröffnung vortäuschen.",
+    "related": [
+      "TEST-00611",
+      "TEST-00612"
+    ],
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00615",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_current_unavailable_state_still_blocks_shadow",
+    "expect": "Bei noch ausstehender Rückkehr von Pumpe, Ventil, Kontakt oder Raumwert bleibt der Plan gesperrt. Spätere Daten zählen nicht.",
+    "related": [
+      "TEST-00611"
+    ],
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00616",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_differing_shadow_command_endpoints_transition_at_the_midpoint",
+    "expect": "Bei geänderten Pumpen- oder Ventilwerten zählt der unsichere Wechsel in der Mitte. Rohwerte bleiben unverändert.",
+    "related": [
+      "TEST-00617"
+    ],
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00617",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_differing_shadow_contact_endpoints_keep_the_whole_gap_open",
+    "expect": "Bei entgegengesetzten Kontaktzuständen in beiden Richtungen gilt das gesamte Intervall in der Schätzung als offen und erhöht unsicher.",
+    "related": [
+      "TEST-00616"
+    ],
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00618",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_shadow_temperature_interpolates_in_time_across_the_hour_boundary",
+    "expect": "Die Lufttemperatur geht mit dem zeitlich richtigen Anteil der linearen Schätzung in beide angrenzenden Stunden ein.",
+    "related": [
+      "TEST-00619"
+    ],
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00619",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_shadow_pipe_temperature_requires_proven_stable_flow",
+    "expect": "Für Vor- und Rücklauf genügt nur eine belegte volle Anforderung über die Einschwingzeit und den Ausfall. Stillstand, Wechsel, fehlende und zu späte Anforderung führen zu keiner Ergänzung.",
+    "related": [
+      "TEST-00618"
+    ],
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00620",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_shadow_rejects_gaps_without_an_explicit_unavailable_or_unknown_state",
+    "expect": "Überalterte, fehlende, nicht verifizierte oder mehrdeutige Daten begründen keine Schätzung.",
+    "related": [
+      "TEST-00621"
+    ],
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00621",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_shadow_rejects_gaps_that_cross_a_binding_boundary",
+    "expect": "Eine Bindungsgrenze zwischen gleichen Randwerten verhindert die Modellergänzung.",
+    "related": [
+      "TEST-00620"
+    ],
+    "requirements": [
+      "REQ-PLN-0014"
     ],
     "kind": "direkt"
   }

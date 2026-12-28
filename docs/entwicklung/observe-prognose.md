@@ -160,7 +160,7 @@ Das folgende Fragment zeigt zwei optionale Rechengrenzen mit fiktiven Testwerten
 
 ### Planung und Ablesung
 
-Alle Zonen müssen zum selben Modellstart auswertbar sein. Der Pumpenbefehl muss am Stundenanker und bis zum Abruf durchgehend als aus belegt sein. Ein fehlender Verlauf sperrt die gemeinsame Rechnung. Die Zone mit der größten offenen Abweichung zur jeweiligen Zielstunde erhält zuerst einen geeigneten freien Viertelstundenblock. Die Suche prüft die Mindestziele chronologisch vor den fälligen Nominalzielen. Eine Zone belegt höchstens eine Gruppe pro Block. Sie verwendet die Fensterprognose ihres Einzelplans. Die Grenzen für Anzahl und Durchfluss gelten bereits bei der Auswahl.
+Alle Zonen müssen zum selben Modellstart auswertbar sein. Der Pumpenbefehl muss am Stundenanker und bis zum Abruf durchgehend als aus belegt sein. Eine nach der [Lückenprüfung](#kurze-messlücken-in-shadow) verbleibende Unterbrechung des Pumpenverlaufs sperrt die gemeinsame Rechnung. Die Zone mit der größten offenen Abweichung zur jeweiligen Zielstunde erhält zuerst einen geeigneten freien Viertelstundenblock. Die Suche prüft die Mindestziele chronologisch vor den fälligen Nominalzielen. Eine Zone belegt höchstens eine Gruppe pro Block. Sie verwendet die Fensterprognose ihres Einzelplans. Die Grenzen für Anzahl und Durchfluss gelten bereits bei der Auswahl.
 
 Die Wärmebeiträge laufen nach dem Ende des 24-Stunden-Plans bis Stunde 48 weiter. Für Stunden 25 bis 48 bleibt die unbeheizte Basis der 24. Stunde konstant. Es kommen weder neue Heizintervalle noch weitere Lüftungen hinzu. Die Obergrenzen folgen weiterhin dem lokalen Tagesprogramm. Auch bei ausbleibender Lüftung darf im Stundenmittel keine neue oder höhere Überschreitung entstehen. Eine Überschreitung allein durch die Basis bleibt sichtbar. Die Nachlaufspitze in K beschreibt nur den zusätzlichen Beitrag der geplanten Intervalle. Der Folgezeitraum ist eine Modellprüfung der Restwärme und keine validierte Vorhersage des Wetters oder der Raumtemperatur am nächsten Tag.
 
@@ -192,9 +192,9 @@ nach dem Anker, die Nachlaufkontrolle nach 48 Stunden.
 * Die letzten zwölf abgeschlossenen Stunden liefern die Heizvorgeschichte.
   `slab_wh_m2` ist der modellierte Bodeninhalt aus eigenen und durchlaufenden
   Leitungen am Anker. Sein Temperatureinfluss steckt bereits in den angepassten
-  Merkmalen. Seitdem zählt pro Ventil nur der beobachtete zeitliche Überlapp
+  Merkmalen. Seitdem zählt pro Ventil die beobachtete oder nach der Lückenprüfung rekonstruierte zeitliche Überschneidung
   mit der Pumpe, gewichtet mit beiden Anforderungsanteilen. `elapsed_delta_k`
-  zeigt dessen zusätzliche Wirkung bis Stunde 48. Ein Teillastanteil ist kein
+  zeigt deren zusätzliche Wirkung bis Stunde 48. Ein Teillastanteil ist kein
   Beleg für die Schaltphase oder den tatsächlichen Durchfluss.
 * Aus dem lokalen Wetterarchiv wird bei genau einer aktiven beobachteten
   lokalen Wetterbindung die zum Abruf bekannte Fassung je exakter Zielstunde
@@ -216,7 +216,7 @@ nach dem Anker, die Nachlaufkontrolle nach 48 Stunden.
   Der aktuelle Raumwert muss auch zwischen diesen Zeitpunkten gültig sein.
   Eine bevorstehende CO₂-Lüftung wird wie im Tagesplan berücksichtigt. Die
   Obergrenze gilt auch bei ausbleibender zukünftiger Lüftung.
-* Bei fehlender Pflichtmessung oder Lücke in der notwendigen Befehlsfolge
+* Bei fehlender Pflichtmessung oder einer verbleibenden Lücke in der notwendigen Befehlsfolge
   ist `shadow_rolling` null. CO₂ und Wetter sind optional. `baseline_c`
   je Zone enthält 48 Stundenmittel ohne weitere Heizanforderung vor einer
   möglichen künftigen Lüftung. `delta_k` enthält nur den neu berechneten
@@ -284,7 +284,7 @@ im selben Objekt beibehalten.
   die mittleren Öffnungsgrade aller eigenen Wege bei modellierter Pumpenlaufzeit.
   Laufblöcke können Fortsetzungen sein. Sie sind keine gemessenen Schaltzahlen.
   Ist ein eigenständig angefordertes Ventil keiner geplanten Zone zugeordnet,
-  muss dessen Befehl für mindestens die ganze Schließzeit auf null stehen.
+  muss dessen Befehl für mindestens die ganze Schließzeit ohne Schätzung auf null stehen.
   Sonst bleibt der stabilisierte Vergleich gesperrt. Nebenabgänge an einem
   gemeinsamen Ventil bleiben Teil der zugehörigen Gruppe. Eine zu kurze
   Anforderung wird auch bei gesperrter Pumpe als Unterbrechung ausgewiesen,
@@ -436,3 +436,21 @@ zusätzlichen Pumpenminuten, Pumpenläufe oder Ventilminuten je Gruppe.
 Messwerte, Schaltanforderungen, Wetter und Kontakte dürfen eine
 Neuplanung weiterhin verändern. Bei ausbleibender Öffnung entsteht
 kein nachzuholender Lüftungsverlust.
+
+## Kurze Messlücken in SHADOW
+
+Ab 0.16.0 kann die geöffnete Prognosekarte nach Rückkehr der Signale beim nächsten Abruf wieder planen. Dazu prüft SHADOW die zwölf abgeschlossenen Stunden und die laufende Stunde. Ein kurzer Ausfall mit den HA-Zuständen `unknown` oder `unavailable` kann auch über eine Stundengrenze hinweg ausgewertet werden. Der letzte nutzbare Wert vor der Lücke und der erste danach müssen eindeutig zur gleichen Bindung gehören und zum Abruf bereits vorliegen.
+
+| Verlauf | Annahme für die Planung |
+|---|---|
+| Gleiche Pumpen-, Ventil- oder Fensterwerte | Zustand während des Ausfalls fortsetzen |
+| Verschiedene Pumpen- oder Ventilwerte | Einen Wechsel in der Mitte annehmen |
+| Unterschiedliche Fensterwerte | Den ganzen unsicheren Abschnitt als offen behandeln. Keine bestätigte Schließung daraus ableiten |
+| Raum-, Flur- oder Außentemperatur | Zwischen geeigneten Temperaturwerten zeitlinear interpolieren |
+| Gemischter Vorlauf oder Rücklauf | Nur bei durchgehend belegter voller Pumpen- und passender Ventilanforderung seit mindestens zehn Minuten vor der Lücke interpolieren |
+
+Über fünf bis einschließlich 30 Minuten oder bei wechselnden Befehlen und Kontakten meldet die Karte erhöhte Unsicherheit. Die Zählung bezieht sich auf einzelne Signale. Ein einziger Neustart kann deshalb mehrere Lücken erzeugen. Die Angabe in Sekunden bezeichnet die längste rekonstruierte Lücke. Ohne Schätzungen entfällt der Hinweis. Der optionale Berichtsabschnitt `shadow_gaps` enthält `count`, `uncertain` und `max_seconds`.
+
+Über 30 Minuten bleiben die jeweiligen Werte unbekannt. Die normale Prüfung entscheidet je Eingangsgröße, ob ein Plan möglich bleibt. Ein fehlender optionaler Rohrwert kann zum Beispiel die Referenzspreizung erfordern. Eine ungeklärte Unterbrechung der erforderlichen Befehlshistorie sperrt die gemeinsame Neuplanung. Auch bei einer aktuellen Störung muss zuerst ein gültiger Wert zurückkehren. Die Karte kann daher zugleich rekonstruierte Abschnitte und einen gesperrten Plan anzeigen.
+
+Ein während des Ausfalls vollständig abgeschlossener Schaltvorgang kann trotz gleicher Randwerte unentdeckt bleiben. Die [Regel für Messabschnitte](../anforderungen/generiert/gesamt.md#REQ-PLN-0014) gilt ausschließlich für die passive Planung. Tatsächliche Messlücken bleiben in der Diagnose erkennbar. CO₂-Werte, bestätigte Fensterereignisse und die Istwerte zur Prognoseprüfung werden aus beobachteten Daten bestimmt.

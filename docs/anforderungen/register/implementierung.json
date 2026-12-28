@@ -1101,5 +1101,18 @@
     "custom_components/thermotwin/room_recovery.py::recovery_target",
     "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStability",
     "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityFloor"
+  ],
+  "REQ-PLN-0014": [
+    "custom_components/thermotwin/room_gaps.py::reconstruct",
+    "custom_components/thermotwin/room_gaps.py::_replacements",
+    "custom_components/thermotwin/room_gaps.py::_fully_on",
+    "custom_components/thermotwin/room_gaps.py::_outages",
+    "custom_components/thermotwin/room_forecast.py::_evaluate",
+    "custom_components/thermotwin/room_forecast.py::_temperature",
+    "custom_components/thermotwin/room_forecast.py::_rolling_snapshot",
+    "custom_components/thermotwin/room_forecast.py::_shadow_at",
+    "custom_components/thermotwin/room_forecast.py::report",
+    "custom_components/thermotwin/recorder_merge.py::merge",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render"
   ]
 }
