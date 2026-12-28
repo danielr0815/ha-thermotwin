@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     SimulationConfigEntry = ConfigEntry[SimulationRuntime | LiveObserver]
 
 PLATFORMS = ("sensor", "binary_sensor", "switch", "select", "button")
+OBSERVE_PLATFORMS = ("sensor",)
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
@@ -61,7 +62,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: SimulationConfigEntry) -
     if observe_only:
         entry.runtime_data = observer
         await panel.async_register(hass)
-        await observer.async_start()
+        try:
+            await hass.config_entries.async_forward_entry_setups(entry, OBSERVE_PLATFORMS)
+            await observer.async_start()
+        except BaseException:
+            await hass.config_entries.async_unload_platforms(entry, OBSERVE_PLATFORMS)
+            raise
         entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, observer.async_stop))
         _remove_simulation_entities(hass, entry.entry_id)
         return True
@@ -133,6 +139,15 @@ async def async_unload_entry(hass: HomeAssistant, entry: SimulationConfigEntry) 
 
     runtime = entry.runtime_data
     if isinstance(runtime, LiveObserver):
+        runtime.async_pause_shadow_diagnostics()
+        try:
+            unloaded = await hass.config_entries.async_unload_platforms(entry, OBSERVE_PLATFORMS)
+        except BaseException:
+            runtime.async_resume_shadow_diagnostics()
+            raise
+        if not unloaded:
+            runtime.async_resume_shadow_diagnostics()
+            return False
         await runtime.async_stop()
         return True
     runtime.async_stop_timer()

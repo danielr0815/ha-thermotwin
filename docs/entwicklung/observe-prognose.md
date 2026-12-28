@@ -475,3 +475,34 @@ Die Diagnose verändert weder Messwerte noch Planungsvoraussetzungen. Die Liste 
 * Eine fortgeschriebene Recorder-Temperatur kann historische Eingaben für eine gekennzeichnete Schätzung liefern. Sie ersetzt weder den aktuellen Raumfühler für die Neuplanung noch die Bestätigung eines späteren Istwerts.
 
 Die Zählung unter **Messsignale** zeigt, wo ThermoTwin Daten speichert. Die Prognosekarte meldet einen verzögerten oder fehlgeschlagenen Abruf des Verlaufs zusätzlich. Bei einem verspäteten Abruf prüft ThermoTwin vor der Wiederverwendung Recorder, Entitäten und Bindungsversionen. Es liest den jüngsten Abschnitt mit Überlappung nach und lädt den Verlauf regelmäßig vollständig neu. Während einer Störung kann die Planung bis zur nächsten erfolgreichen Abfrage gesperrt bleiben. Bei einer anhaltenden Sperre zuerst die betroffenen Entitäten und Zeiträume unter **SHADOW · Gründe für die Planungssperre** prüfen.
+
+## SHADOW im Recorder
+
+Ab 0.18.0 prüft OBSERVE ein eingerichtetes SHADOW-Profil auch bei geschlossenem Dashboard. Die Diagnose läuft in Home Assistant. Sie benötigt weder einen geöffneten Browser noch einen externen Rechner. Es werden keine Schaltbefehle gesendet.
+
+1. Nach dem Neustart unter **Einstellungen → Geräte & Dienste → Entitäten** nach ThermoTwin und SHADOW filtern. Den Zeitstempel des letzten Durchlaufs prüfen.
+2. Unter **Verlauf** diesen Zeitstempel, die Planstatus der gewünschten Zonen und ihre Sperrgründe auswählen. Gesamtplan, fortlaufende und stabilisierte Neuplanung getrennt betrachten. Die unabhängigen Einzelpläne können während eines laufenden Heizvorgangs gesperrt sein, obwohl die Neuplanung weiterläuft.
+3. Für auffällige Zeiträume den Messstatus und die letzte Meldung des betreffenden Signals hinzufügen. Das Messwertalter in Sekunden ergibt sich aus dem Auswertungszeitpunkt abzüglich der letzten Meldung. Die Frist gilt pro Bindung. Einen fehlenden Zeitstempel als unbekannt behandeln. Unveränderte Befehle ohne Frist laufen nicht allein durch Zeitablauf ab.
+4. Bei einer Recorder-Auswahlliste sicherstellen, dass die Diagnoseentitäten aufgezeichnet werden. Über **Verlauf** prüfen, ob aufeinanderfolgende Durchläufe sichtbar sind. Bereits ausgeschlossene oder abgelaufene Daten lassen sich nicht rückwirkend herstellen.
+
+Der Verlauf enthält lokale Entitätsnamen und Zeitpunkte. Exporte können Rückschlüsse auf Anwesenheit und Lüftungen erlauben. Bewahre sie privat auf. Die Aufbewahrungsdauer und Ausschlüsse des HA-Recorders gelten auch für diese Diagnose.
+
+### Den Verlauf lesen
+
+Der Hintergrundlauf prüft alle fünf Minuten. **ThermoTwin SHADOW last run** markiert die Berechnung. Ein unveränderter Planstatus kann über mehrere erfolgreiche Prüfungen bestehen bleiben. Fehlen erwartete Durchläufe, die Lücke gesondert markieren. Kurze Sperren zwischen zwei Prüfungen können unentdeckt bleiben.
+
+| Zustand des Plans | Bedeutung |
+| --- | --- |
+| `ready` | Der Plan konnte berechnet werden. |
+| `blocked` | Die Voraussetzungen für diesen Plan waren nicht erfüllt. |
+| `window_paused` | Eine Fensteröffnung betrifft die Planung. Die übrigen Zonen können weiterlaufen. |
+| `blocked_window_paused` | Zusätzlich zum offenen Fenster liegt eine weitere Sperre vor. |
+| `error` | Bei der Berechnung trat ein Fehler auf. |
+
+Die zugehörige Entität **blocker** zeigt den vorrangigen Grund und, soweit bekannt, die Entität. Weitere Gründe stehen in den Attributen des Planstatus. Der CSV-Export des HA-Verlaufs enthält Zustände und Zeitpunkte. Die Attribute können zusätzlich in Home Assistant eingesehen werden.
+
+Bei einem Messsignal bezeichnet **last report** den letzten erfassten Meldezeitpunkt. **quality** beschreibt die Verwertbarkeit zum Prüfzeitpunkt. Die Diagnose speichert keine Kopie des Temperaturwerts. Für einen Vergleich mit der gemessenen Temperatur die ursprüngliche Entität im Verlauf einblenden.
+
+Eine explizite Altersgrenze hat Vorrang. Für Temperaturen ohne feste Frist verwendet die Hintergrunddiagnose das Dreifache des erwarteten Meldeabstands, mindestens 300 Sekunden. Ohne konfigurierten Meldeabstand verwendet sie den Median der letzten bis zu 32 gültigen Live-Intervalle seit dem Start der Erfassung. Solange diese fehlen, gelten 300 Sekunden. Das Panel kann durch sein anderes Auswertungsfenster eine abweichende automatische Frist anzeigen. Bei CO₂ gilt ohne feste Frist die Berichtsgrenze des Lüftungsmodells. Ein fehlender oder ungültiger Messwert bleibt auch vor Fristablauf erkennbar.
+
+Die stabilisierte Hintergrundplanung vergleicht mit dem letzten Hintergrundlauf. Die Karte hat eine eigene Folge von Abrufen. Darum können die Vergleichspläne voneinander abweichen. Nach einem Neustart beginnt die Stabilisierung erneut. Bei einer Umbenennung der Quelle bleibt die Diagnose über die Signalidentität zugeordnet. Das Attribut `entity_id` zeigt die aktuelle Quelle.

@@ -1120,6 +1120,13 @@
     "custom_components/thermotwin/recorder_merge.py::_closed_raw_outages",
     "custom_components/thermotwin/recorder_merge.py::_shadow_return_value"
   ],
+  "REQ-PLN-0015": [
+    "custom_components/thermotwin/observe_live.py::LiveObserver._start_shadow_diagnostics",
+    "custom_components/thermotwin/observe_live.py::LiveObserver._refresh_shadow_diagnostics",
+    "custom_components/thermotwin/observe_shadow_diagnostics.py::ShadowDiagnostics.signal_rows",
+    "custom_components/thermotwin/observe_shadow_diagnostics.py::plan_rows",
+    "custom_components/thermotwin/__init__.py::async_setup_entry"
+  ],
   "REQ-DAT-0004": [
     "custom_components/thermotwin/observe_live.py::LiveObserver.async_bind",
     "custom_components/thermotwin/observe_quality.py::_freshness",

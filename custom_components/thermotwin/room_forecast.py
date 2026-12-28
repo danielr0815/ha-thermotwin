@@ -648,27 +648,31 @@ def _recorder_flags(config, zone, spans, anchor):
 
 
 class _ShadowDiagnostics:
-    def __init__(self, selected, evidence, history, now):
+    def __init__(self, selected, evidence, history, now, *, scoped=False):
         self.selected = selected
         self.evidence = evidence
         self.history = history
         self.now = now
         self.entries = set()
+        self.scoped = scoped
+        self.scope = ("", "")
 
     def add(self, entity, reason, start, end, *detail):
         if entity is None:
             return
-        self.entries.add((entity, reason, utc(start), utc(end), ";".join(detail)))
+        scope = self.scope if self.scoped else ("", "")
+        self.entries.add((entity, reason, utc(start), utc(end), ";".join(detail), scope))
 
     def report(self):
         blockers = {}
-        for entity, reason, start, end, _ in self.entries:
+        for entity, reason, start, end, _, _ in self.entries:
             if reason in {"history_gap", "missing_frame"}:
                 blockers.setdefault(entity, []).append((start, end))
-        rows = sorted(self.entries, key=lambda row: (row[0], row[2], row[3], row[1], row[4]))
+        rows = sorted(self.entries, key=lambda row: (row[0], row[2], row[3], row[1], row[4], row[5]))
         return [
             dict(entity_id=entity, reason=reason, start=utc_text(start), end=utc_text(end), detail=detail)
-            for entity, reason, start, end, detail in rows
+            | (dict(level=scope[0], zone=scope[1]) if self.scoped else {})
+            for entity, reason, start, end, detail, scope in rows
             if reason != "reconstruction_blocked"
             or any(left < end and start < right for left, right in blockers.get(entity, ()))
         ]
@@ -990,7 +994,7 @@ def _rolling_snapshot(config, zone, selected, spans, frames, hour, now, indoor, 
 
 
 def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_inputs=None,
-              shadow_gaps=None, shadow_diagnostics=None):
+              shadow_gaps=None, shadow_diagnostics=None, scoped_diagnostics=False):
     samples = {}
     hour = anchor if history is None else anchor.replace(minute=0, second=0, microsecond=0)
     evidence = RecorderEvidence()
@@ -1008,7 +1012,7 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
     rebuilt = False
     if has_shadow:
         if shadow_diagnostics is not None:
-            diagnostic = _ShadowDiagnostics(selected, evidence, history, anchor)
+            diagnostic = _ShadowDiagnostics(selected, evidence, history, anchor, scoped=scoped_diagnostics)
         shadow_spans, summary = reconstruct(
             config, spans, evidence, shadow_hour - 12 * HOUR, anchor,
             diagnostic=diagnostic.add if diagnostic is not None else None,
@@ -1088,6 +1092,8 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
                             measurement_key=_identity(signal), revision=revision,
                             gaps=_gaps(config, zone, selected, spans, evidence, hour))
         if not issue and "shadow" in zone:
+            if diagnostic is not None:
+                diagnostic.scope = ("zone", key)
             shadow = _shadow_at(config, zone, shadow_spans, selected, shadow_frames[key],
                                 shadow_hour, anchor, spans, diagnostic)
             current[key]["shadow"] = shadow
@@ -1097,6 +1103,8 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
                     groups=zone["shadow"]["groups"], hour=shadow_hour, now=anchor, ventilation=vent["3"],
                 )
         if rolling_inputs is not None:
+            if diagnostic is not None:
+                diagnostic.scope = ("rolling", key)
             rolling_inputs[key] = _rolling_snapshot(
                 config, zone, selected, shadow_spans, shadow_frames[key], shadow_hour,
                 utc(anchor), indoor, vent["3"], spans, diagnostic,
@@ -1139,6 +1147,8 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
                                windows_complete=len(window_states) == len(last))
                 rows.append(row)
     joint_hour = None
+    if diagnostic is not None:
+        diagnostic.scope = ("joint", "")
     if not issue and "shadow_joint" in config and _joint_ready(
         config, current, shadow_spans, shadow_hour, utc(anchor), diagnostic,
     ):
@@ -1148,9 +1158,9 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
     return rows, current, joint_hour
 
 
-def report(store, now, history=None, weather_archive=None, *, previous_stable=None):
-    config = store.room_forecast_profile()
-    rows = store.room_forecast_rows(utc_text(now - 48 * HOUR))
+def report(store, now, history=None, weather_archive=None, *, previous_stable=None, diagnostic_profile=None):
+    config = diagnostic_profile if diagnostic_profile is not None else store.room_forecast_profile()
+    rows = [] if diagnostic_profile is not None else store.room_forecast_rows(utc_text(now - 48 * HOUR))
     public = ("zone", "name", "horizon", "issued_at", "target_start", "target_end", "predicted", "actual",
               "settled", "revision", "comparison", "persistence", "quiet", "ventilation", "provisional",
               "quality", "mode", "outside_source", "actual_opened")
@@ -1174,6 +1184,7 @@ def report(store, now, history=None, weather_archive=None, *, previous_stable=No
         _, result["current"], joint_hour = _evaluate(
             store, config, selected, now, issue=False, history=history, rolling_inputs=snapshots,
             shadow_gaps=shadow_gaps, shadow_diagnostics=shadow_diagnostics,
+            scoped_diagnostics=diagnostic_profile is not None,
         )
         if shadow_gaps:
             result["shadow_gaps"] = shadow_gaps

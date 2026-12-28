@@ -47,6 +47,8 @@ Bei [manuellem Lüften](docs/entwicklung/observe-prognose.md#manuelles-lüften) 
 
 Ab 0.16.0 kann SHADOW [kurze Messlücken](docs/entwicklung/observe-prognose.md#kurze-messlücken-in-shadow) nach einem Neustart für die Heizplanung überbrücken. Die Karte weist geschätzte Abschnitte und ihre Unsicherheit aus. Die Messdaten bleiben unverändert. Bei gesperrten Plänen zeigt die Prognosekarte ab 0.16.1 die betroffenen Signale und Zeiträume an.
 
+Ab 0.18.0 erfasst Home Assistant bei eingerichtetem SHADOW-Profil die [Planverfügbarkeit und Messwertalter](docs/entwicklung/observe-prognose.md#shadow-im-recorder) auch bei geschlossenem Dashboard. Für eine spätere Auswertung muss der Recorder die Diagnosesensoren einschließen.
+
 ### Bestehende Simulation auf OBSERVE umstellen
 
 Ab v0.9.0 unter **Einstellungen → Geräte & Dienste → ThermoTwin → ⋮ → Neu konfigurieren** den Wechsel zu **OBSERVE** bestätigen. ThermoTwin behält das Messjournal und die Zuordnungen zu echten Entitäten und entfernt seine virtuellen Entitäten. Die Betriebsart lässt sich über diesen Dialog einmalig umstellen.

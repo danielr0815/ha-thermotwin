@@ -270,6 +270,13 @@ def _measurement_interval(samples: list[_Sample]) -> list[float]:
     return gaps
 
 
+def measurement_warning_seconds(cadence: float | None, *, persistent: bool) -> float | None:
+    """Use three reporting intervals with a floor for nonpersistent measurements."""
+    if cadence is not None:
+        return max(300, 3 * cadence)
+    return None if persistent else 300
+
+
 def _append_span(spans: list[_Span], candidate: _Span, start: datetime, end: datetime) -> None:
     # Keep the original bounds for a linear integral. Consumers clip only when measuring.
     if candidate.start < end and start < candidate.end and candidate.start < candidate.end:
@@ -528,7 +535,7 @@ def _collect_version(mapping, events, coverage, start, end):
     )
     if expected is None and persistent:
         cadence = None
-    warning = max(300, 3 * cadence) if cadence is not None else (None if persistent else 300)
+    warning = measurement_warning_seconds(cadence, persistent=persistent)
     hold = max_age if max_age is not None or persistent else warning
     resolved_samples = list(state_samples)
     if renames:

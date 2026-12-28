@@ -6,13 +6,13 @@ Ein direkter Teilnachweis ist keine Gesamtabnahme. CI bezeichnet ein Verfahren, 
 
 [P0-Prüfstand einschließlich abgeschlossener Fälle](p0.md)
 
-Testdefinitionen insgesamt · 636
+Testdefinitionen insgesamt · 640
 
-- Testdefinitionen · direkt · 583
+- Testdefinitionen · direkt · 587
 - Testdefinitionen · infrastruktur · 16
 - Testdefinitionen · thematisch · 37
 - Regeln · CI · 17
-- Regeln · direkt · 230
+- Regeln · direkt · 231
 - Regeln · extern · 10
 - Regeln · manuell · 8
 - Regeln · ohne Zuordnung · 19

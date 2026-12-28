@@ -405,7 +405,7 @@ Kontext oder Prüfabschnitt ohne eigene Regel-ID.
 
 **Ergebnis** Ausgabe und Nachmessung bleiben getrennt nachvollziehbar.
 
-[Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [EST-04](gesamt.md#EST-04) · [EST-06](gesamt.md#EST-06) · [UI-05](gesamt.md#UI-05) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
+[Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [EST-04](gesamt.md#EST-04) · [EST-06](gesamt.md#EST-06) · [UI-05](gesamt.md#UI-05) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [REQ-PLN-0015](gesamt.md#REQ-PLN-0015)
 
 <a id="UC-0006"></a>
 
@@ -1487,6 +1487,24 @@ Abnahme · —
 SHADOW muss kurze, ausdrücklich als unbekannt oder nicht verfügbar gemeldete Ausfälle mit verwertbaren Werten derselben Bindung an beiden Rändern für die Modellrechnung überbrücken und Schätzungen kennzeichnen.
 
 **Abnahme** Bei gleichen Befehlen oder Kontakten gilt bis einschließlich fünf Minuten der eingerahmte Zustand. Bis einschließlich 30 Minuten ist die Fortsetzung mit erhöhter Unsicherheit zulässig. Unterschiedliche Befehle wechseln in der Mitte, unterschiedliche Kontakte zählen während der Lücke als offen. Beide Fälle gelten auch bei kurzen Lücken als erhöht unsicher. Temperaturen werden zeitlinear geschätzt, Rohrtemperaturen nur bei belegtem, eingeschwungenem Fluss. Längere Ausfälle, Bindungswechsel und ein fehlender aktueller Rand bleiben ungefüllt. Diese Modellannahmen gelten auch für die Pumpenruhe und die bisherige Lauf- oder Pausendauer in der Planung. Für nicht mitgeplante Ventile muss die Schließzeit weiterhin lückenlos beobachtet sein. Die Anzeige nennt Anzahl, längste Dauer und Zahl der erhöht unsicheren Schätzungen. Recorder, Journal, Messabgleich, reale Fensterereignisse und Steuerung bleiben von der Rekonstruktion unberührt.
+
+Anwendungsfälle · [UC-0005](gesamt.md#UC-0005)
+
+Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-PLN-0015"></a>
+
+#### REQ-PLN-0015 · Passive SHADOW-Diagnose im Hintergrund
+
+*verbindlich · PLN · OBSERVE-Diagnosesensoren in Home Assistant*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0015)
+
+OBSERVE muss den Status der konfigurierten Einzel- und Gesamtpläne einschließlich fortlaufender und stabilisierter Planung auch ohne geöffnetes Panel regelmäßig berechnen. Lesbare Diagnosesensoren stellen Planstatus, Blockiergründe, Fensterpause, Rechenzeitpunkt und Meldungs- und Ablauffristen der angebundenen Messsignale bereit. Das Entladen des Eintrags beendet die Aktualisierung und veröffentlicht keine begonnenen Ergebnisse mehr. Eine fehlgeschlagene Einrichtung hinterlässt keine aktiven Diagnoseaufgaben.
+
+**Abnahme** Mit vollständigen Daten zeigen die vier konfigurierten Varianten ihren Status. Eine beobachtete Fensteröffnung erscheint als Fensterpause. Eine unveränderte Messmeldung aktualisiert ihren tatsächlichen Meldezeitpunkt und die berechnete Frist. Nach Fristüberschreitung wird das Signal als veraltet ausgewiesen. Rechenzeitpunkt, Messmeldezeitpunkte und primäre Blockiergründe sind als Sensorzustände für den HA-Verlaufs-CSV-Export verfügbar. Die Berechnung braucht keinen Panelabruf, legt keine zusätzlichen Prognoseausgaben an und ruft keine Stellbefehle auf.
 
 Anwendungsfälle · [UC-0005](gesamt.md#UC-0005)
 

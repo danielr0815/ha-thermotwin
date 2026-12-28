@@ -8632,5 +8632,60 @@
     ],
     "kind": "direkt",
     "related": []
+  },
+  {
+    "id": "TEST-00637",
+    "path": "tests/test_shadow_diagnostics.py",
+    "symbol": "test_background_diagnostics_run_each_configured_plan_and_show_window_pause",
+    "expect": "Der Hintergrundlauf berechnet alle vier konfigurierten Planvarianten und weist die aktuelle Fensterpause mit Entität aus. Der Lauf erzeugt weder Prognoseausgaben noch Stellbefehle.",
+    "related": [
+      "TEST-00638"
+    ],
+    "requirements": [
+      "REQ-PLN-0015",
+      "REQ-SAFE-0001"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00638",
+    "path": "tests/test_shadow_diagnostics.py",
+    "symbol": "test_home_assistant_schedules_diagnostics_and_exports_real_report_and_expiry",
+    "expect": "Der echte HA-Eintrag startet und beendet die periodische Diagnose. Primärgrund und letzte Meldung sind Sensorzustände. Die Qualitätsentität zeigt die Frist. Eine unveränderte Meldung verschiebt die Frist. Explizite und automatische Fristen werden bei Ablauf erreicht. Eine Fensteröffnung mit 100 % bleibt neben einem Datenblocker sichtbar. Ein Fensterwert von 1 % ist ungültig. Beim Entladen enden die Berichte der Diagnosesensoren ohne Stellbefehle.",
+    "related": [
+      "TEST-00637"
+    ],
+    "requirements": [
+      "REQ-PLN-0015",
+      "REQ-SAFE-0001",
+      "REQ-DAT-0004"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00639",
+    "path": "tests/test_shadow_diagnostics.py",
+    "symbol": "test_observe_forward_failure_leaves_no_diagnostics_or_project_lease",
+    "expect": "Ein beim HA-Plattformaufbau fehlgeschlagener Eintrag hinterlässt keine Beobachter, Diagnoseaufgaben, Diagnosesensoren oder Projektsperre.",
+    "related": [
+      "TEST-00640"
+    ],
+    "requirements": [
+      "REQ-PLN-0015"
+    ],
+    "kind": "direkt"
+  },
+  {
+    "id": "TEST-00640",
+    "path": "tests/test_shadow_diagnostics.py",
+    "symbol": "test_observe_unloads_without_publishing_an_inflight_calculation",
+    "expect": "Beim Entladen wartet HA auf die laufende Diagnoseberechnung. Nach Beginn des Entladens wird ihr Ergebnis nicht mehr als Diagnose veröffentlicht.",
+    "related": [
+      "TEST-00639"
+    ],
+    "requirements": [
+      "REQ-PLN-0015"
+    ],
+    "kind": "direkt"
   }
 ]

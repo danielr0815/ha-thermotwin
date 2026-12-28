@@ -13,8 +13,11 @@ from homeassistant.components.sensor import (
 from homeassistant.const import PERCENTAGE, UnitOfTemperature, UnitOfTime
 from homeassistant.core import callback
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.entity import EntityCategory
 
 from .entity import SimulationEntity
+from .observe_live import LiveObserver
+from .observe_shadow_diagnostics import DiagnosticRow, ShadowDiagnostics
 from .runtime import SimulationRuntime
 
 if TYPE_CHECKING:
@@ -111,11 +114,14 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Expose the current snapshot as Home Assistant measurements."""
+    runtime = entry.runtime_data
+    if isinstance(runtime, LiveObserver):
+        _setup_shadow_sensors(entry, runtime.shadow_diagnostics, async_add_entities)
+        return
     async_add_entities(
         SimulationSensor(entry.runtime_data, entry.entry_id, description)
         for description in SENSORS
     )
-    runtime = entry.runtime_data
     registry = er.async_get(hass)
     known: dict[tuple[str, str], str] = {}
     revision = -1
@@ -149,6 +155,60 @@ async def async_setup_entry(
 
     sync_configured_entities()
     entry.async_on_unload(runtime.async_add_listener(sync_configured_entities))
+
+
+def _setup_shadow_sensors(entry, diagnostics, async_add_entities):
+    known = set()
+
+    @callback
+    def sync_shadow_entities():
+        added = [ShadowDiagnosticSensor(diagnostics, entry.entry_id, key, row)
+                 for key, row in diagnostics.rows.items() if key not in known]
+        if added:
+            known.update(diagnostics.rows)
+            async_add_entities(added)
+
+    sync_shadow_entities()
+    entry.async_on_unload(diagnostics.async_add_listener(sync_shadow_entities))
+
+
+class ShadowDiagnosticSensor(SensorEntity):
+    """Read-only output with a stable identity across source entity renames."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_should_poll = False
+
+    def __init__(self, diagnostics: ShadowDiagnostics, entry_id: str, key: str, row: DiagnosticRow):
+        self._diagnostics = diagnostics
+        self._key = key
+        self._row = row
+        self._attr_unique_id = f"{entry_id}_shadow_{key}"
+        self._attr_name = row.name
+        if row.timestamp:
+            self._attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    @property
+    def available(self):
+        return self._row is not None
+
+    @property
+    def native_value(self):
+        return self._row.value if self._row is not None else None
+
+    @property
+    def extra_state_attributes(self):
+        return self._row.attributes if self._row is not None else None
+
+    async def async_added_to_hass(self):
+        self._row = self._diagnostics.rows.get(self._key)
+        self.async_on_remove(self._diagnostics.async_add_listener(self._async_shadow_updated))
+
+    @callback
+    def _async_shadow_updated(self):
+        row = self._diagnostics.rows.get(self._key)
+        if row != self._row:
+            self._row = row
+            self.async_write_ha_state()
 
 
 class ConfiguredSensor(SimulationEntity, SensorEntity):

@@ -327,7 +327,9 @@
         "TEST-00284",
         "TEST-00285",
         "TEST-00326",
-        "TEST-00358"
+        "TEST-00358",
+        "TEST-00637",
+        "TEST-00638"
       ],
       "title": "Betriebsarten getrennt starten"
     },
@@ -378,7 +380,8 @@
         "TEST-00633",
         "TEST-00634",
         "TEST-00635",
-        "TEST-00636"
+        "TEST-00636",
+        "TEST-00638"
       ],
       "title": "Recorder-Nachweis je Messbindung"
     },
@@ -1474,6 +1477,9 @@
     },
     "REQ-PLN-0014": {
       "initial": "Geschätzte Messabschnitte im Heizplan"
+    },
+    "REQ-PLN-0015": {
+      "initial": "Passive SHADOW-Diagnose im Hintergrund"
     },
     "REQ-PLN-0100": {
       "initial": "Kriterien für automatische Modellübernahme"
@@ -3552,6 +3558,18 @@
     },
     "TEST-00636": {
       "initial": "tests/test_recorder_history.py::test_observed_scope_change_drops_cached_evidence_and_preserves_profile_independence"
+    },
+    "TEST-00637": {
+      "initial": "tests/test_shadow_diagnostics.py::test_background_diagnostics_run_each_configured_plan_and_show_window_pause"
+    },
+    "TEST-00638": {
+      "initial": "tests/test_shadow_diagnostics.py::test_home_assistant_schedules_diagnostics_and_exports_real_report_and_expiry"
+    },
+    "TEST-00639": {
+      "initial": "tests/test_shadow_diagnostics.py::test_observe_forward_failure_leaves_no_diagnostics_or_project_lease"
+    },
+    "TEST-00640": {
+      "initial": "tests/test_shadow_diagnostics.py::test_observe_unloads_without_publishing_an_inflight_calculation"
     },
     "TIM-01": {
       "initial": "Zeitzone und UTC-Zeitpunkte"
@@ -12617,7 +12635,8 @@
         "TEST-00627",
         "TEST-00628",
         "TEST-00629",
-        "TEST-00630"
+        "TEST-00630",
+        "TEST-00638"
       ],
       "title": "Frist je Messbindung",
       "uses": [
@@ -13738,6 +13757,40 @@
         "UC-0005"
       ]
     },
+    "REQ-PLN-0015": {
+      "area": "PLN",
+      "body": "OBSERVE muss den Status der konfigurierten Einzel- und Gesamtpläne einschließlich fortlaufender und stabilisierter Planung auch ohne geöffnetes Panel regelmäßig berechnen. Lesbare Diagnosesensoren stellen Planstatus, Blockiergründe, Fensterpause, Rechenzeitpunkt und Meldungs- und Ablauffristen der angebundenen Messsignale bereit. Das Entladen des Eintrags beendet die Aktualisierung und veröffentlicht keine begonnenen Ergebnisse mehr. Eine fehlgeschlagene Einrichtung hinterlässt keine aktiven Diagnoseaufgaben.\n\n**Abnahme** Mit vollständigen Daten zeigen die vier konfigurierten Varianten ihren Status. Eine beobachtete Fensteröffnung erscheint als Fensterpause. Eine unveränderte Messmeldung aktualisiert ihren tatsächlichen Meldezeitpunkt und die berechnete Frist. Nach Fristüberschreitung wird das Signal als veraltet ausgewiesen. Rechenzeitpunkt, Messmeldezeitpunkte und primäre Blockiergründe sind als Sensorzustände für den HA-Verlaufs-CSV-Export verfügbar. Die Berechnung braucht keinen Panelabruf, legt keine zusätzlichen Prognoseausgaben an und ruft keine Stellbefehle auf.",
+      "checks": [],
+      "children": [],
+      "decisions": [],
+      "evidence": [
+        "direkt"
+      ],
+      "id": "REQ-PLN-0015",
+      "origin": "SRC-0004",
+      "path": "docs/anforderungen/fachbereiche/aktuell.md",
+      "scenarios": [],
+      "scope": "OBSERVE-Diagnosesensoren in Home Assistant",
+      "source": "SRC-0004",
+      "status": "verbindlich",
+      "symbols": [
+        "custom_components/thermotwin/observe_live.py::LiveObserver._start_shadow_diagnostics",
+        "custom_components/thermotwin/observe_live.py::LiveObserver._refresh_shadow_diagnostics",
+        "custom_components/thermotwin/observe_shadow_diagnostics.py::ShadowDiagnostics.signal_rows",
+        "custom_components/thermotwin/observe_shadow_diagnostics.py::plan_rows",
+        "custom_components/thermotwin/__init__.py::async_setup_entry"
+      ],
+      "tests": [
+        "TEST-00637",
+        "TEST-00638",
+        "TEST-00639",
+        "TEST-00640"
+      ],
+      "title": "Passive SHADOW-Diagnose im Hintergrund",
+      "uses": [
+        "UC-0005"
+      ]
+    },
     "REQ-PLN-0100": {
       "area": "PLN",
       "body": "Ein Kandidat muss alle Plausibilitätsprüfungen bestehen, kritische Zonen ohne relevante Verschlechterung prognostizieren, sich verbessern oder bei geringerem Umfang gleichwertig sein und mindestens sieben fehlerfreie Beobachtungstage bestehen. Bei unzureichenden Daten bleibt er ungeprüft.\n\n**Abnahme** Kandidaten mit jeweils fehlendem Kriterium bleiben inaktiv. Eine Freigabe enthält Belege für alle Kriterien.",
@@ -13872,7 +13925,9 @@
         "TEST-00012",
         "TEST-00069",
         "TEST-00113",
-        "TEST-00358"
+        "TEST-00358",
+        "TEST-00637",
+        "TEST-00638"
       ],
       "title": "Aktorzugriff in OBSERVE sperren",
       "uses": [
@@ -16826,8 +16881,8 @@
     }
   },
   "symbols": {
-    "custom_components/thermotwin/__init__.py::async_remove_entry": 153,
-    "custom_components/thermotwin/__init__.py::async_setup_entry": 30,
+    "custom_components/thermotwin/__init__.py::async_remove_entry": 168,
+    "custom_components/thermotwin/__init__.py::async_setup_entry": 31,
     "custom_components/thermotwin/actuation.py::Sequencer._change_state": 331,
     "custom_components/thermotwin/actuation.py::Sequencer._choose": 1036,
     "custom_components/thermotwin/actuation.py::Sequencer._continue_at_boundary": 1103,
@@ -16978,19 +17033,23 @@
     "custom_components/thermotwin/observe_forecast.py::ForecastArchive._as_of_many": 149,
     "custom_components/thermotwin/observe_forecast.py::ForecastArchive.as_of": 141,
     "custom_components/thermotwin/observe_forecast.py::hourly_weather": 16,
-    "custom_components/thermotwin/observe_live.py::LiveObserver._check_recorder_storage": 262,
-    "custom_components/thermotwin/observe_live.py::LiveObserver._renamed": 360,
-    "custom_components/thermotwin/observe_live.py::LiveObserver._sample": 496,
-    "custom_components/thermotwin/observe_live.py::LiveObserver.async_bind": 210,
-    "custom_components/thermotwin/observe_live.py::LiveObserver.async_room_forecast": 319,
-    "custom_components/thermotwin/observe_live.py::LiveObserver.async_start": 101,
-    "custom_components/thermotwin/observe_live.py::LiveObserver.async_stop": 619,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._check_recorder_storage": 282,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._refresh_shadow_diagnostics": 331,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._renamed": 467,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._sample": 606,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._start_shadow_diagnostics": 302,
+    "custom_components/thermotwin/observe_live.py::LiveObserver.async_bind": 230,
+    "custom_components/thermotwin/observe_live.py::LiveObserver.async_room_forecast": 426,
+    "custom_components/thermotwin/observe_live.py::LiveObserver.async_start": 120,
+    "custom_components/thermotwin/observe_live.py::LiveObserver.async_stop": 736,
     "custom_components/thermotwin/observe_live_buffer.py::LiveBuffer.append": 30,
     "custom_components/thermotwin/observe_meter.py::MeterJournal": 18,
-    "custom_components/thermotwin/observe_quality.py::_freshness": 712,
-    "custom_components/thermotwin/observe_quality.py::_pipe_relevance": 882,
-    "custom_components/thermotwin/observe_quality.py::build_quality_report": 1166,
-    "custom_components/thermotwin/observe_quality.py::fuse_temperatures": 970,
+    "custom_components/thermotwin/observe_quality.py::_freshness": 719,
+    "custom_components/thermotwin/observe_quality.py::_pipe_relevance": 889,
+    "custom_components/thermotwin/observe_quality.py::build_quality_report": 1173,
+    "custom_components/thermotwin/observe_quality.py::fuse_temperatures": 977,
+    "custom_components/thermotwin/observe_shadow_diagnostics.py::ShadowDiagnostics.signal_rows": 85,
+    "custom_components/thermotwin/observe_shadow_diagnostics.py::plan_rows": 218,
     "custom_components/thermotwin/observe_store.py::ObserveStore.append_events": 473,
     "custom_components/thermotwin/observe_store.py::ObserveStore.initialize_room_forecasts": 294,
     "custom_components/thermotwin/observe_store.py::ObserveStore.raw_event": 611,
@@ -17050,16 +17109,16 @@
     "custom_components/thermotwin/recorder_merge.py::_closed_raw_outages": 97,
     "custom_components/thermotwin/recorder_merge.py::_shadow_return_value": 83,
     "custom_components/thermotwin/recorder_merge.py::merge": 198,
-    "custom_components/thermotwin/room_forecast.py::_ShadowDiagnostics.coverage": 676,
+    "custom_components/thermotwin/room_forecast.py::_ShadowDiagnostics.coverage": 680,
     "custom_components/thermotwin/room_forecast.py::_continuous_since": 470,
-    "custom_components/thermotwin/room_forecast.py::_evaluate": 992,
+    "custom_components/thermotwin/room_forecast.py::_evaluate": 996,
     "custom_components/thermotwin/room_forecast.py::_issue": 304,
-    "custom_components/thermotwin/room_forecast.py::_joint_ready": 857,
-    "custom_components/thermotwin/room_forecast.py::_rolling_snapshot": 905,
-    "custom_components/thermotwin/room_forecast.py::_shadow_at": 766,
+    "custom_components/thermotwin/room_forecast.py::_joint_ready": 861,
+    "custom_components/thermotwin/room_forecast.py::_rolling_snapshot": 909,
+    "custom_components/thermotwin/room_forecast.py::_shadow_at": 770,
     "custom_components/thermotwin/room_forecast.py::_temperature": 241,
-    "custom_components/thermotwin/room_forecast.py::_ventilation_recovery": 881,
-    "custom_components/thermotwin/room_forecast.py::report": 1151,
+    "custom_components/thermotwin/room_forecast.py::_ventilation_recovery": 885,
+    "custom_components/thermotwin/room_forecast.py::report": 1161,
     "custom_components/thermotwin/room_forecast.py::tick": 337,
     "custom_components/thermotwin/room_forecast.py::validate_profile": 46,
     "custom_components/thermotwin/room_gaps.py::_covered_by_recorder": 23,
@@ -17788,6 +17847,10 @@
     "tests/test_shadow.py::test_shadow_profile_rejects_missing_models_invalid_gains_and_duplicate_valves": "8fa099d032d3afa82feb708cbe10daec85883003438dd0b732a0a03e8fe8b83c",
     "tests/test_shadow.py::test_shared_valve_once_and_shadow_stays_out_of_forecast_journal": "56f2f037be3503d02b4784f8bfaae91738fe97925e5860d3dc4421e254547267",
     "tests/test_shadow.py::test_unbound_transit_path_does_not_make_an_optimistic_shadow": "1091e4ec1e16601ac0b0a0749d6282502859bdbe4f560ae075aa190dc3ea1597",
+    "tests/test_shadow_diagnostics.py::test_background_diagnostics_run_each_configured_plan_and_show_window_pause": "e0f180ca84e44e1d9d5e3e0a837d0be4c34114aa72e025575ffe30ec0c008ef9",
+    "tests/test_shadow_diagnostics.py::test_home_assistant_schedules_diagnostics_and_exports_real_report_and_expiry": "8436eb5b04f9dc77f767731f8d6fb10859d05ef481e91c75df19a17fee232e3e",
+    "tests/test_shadow_diagnostics.py::test_observe_forward_failure_leaves_no_diagnostics_or_project_lease": "fe59a81c06c49086b2f5980cdacb09857298269aaa42c6745e41548c80fa2594",
+    "tests/test_shadow_diagnostics.py::test_observe_unloads_without_publishing_an_inflight_calculation": "cfb4bd4cbcc727d8225d531d6f12b2bf92682679a56ea9fefc79af262c957125",
     "tests/test_shadow_schedule.py::test_shadow_schedule_is_opt_in_and_only_computed_during_report": "7cd5e7721b39fb63e5d6a202623989180a807c69530c8cf87478573a68923909",
     "tests/test_shadow_schedule.py::test_shadow_schedule_normalizes_and_preserves_a_daily_comfort_band": "92ce9d4fb4b0e02453960f65c9e1ec7aa126f53cd77feb2a0ef88cfe80eb5183",
     "tests/test_shadow_schedule.py::test_shadow_schedule_rejects_invalid_timezones_and_periods": "70dbc6a0a11d0bfb7883e2b5129c065a11732f71b56a8a2ebe7d68d3a62edcd0",
@@ -27209,6 +27272,65 @@
         "REQ-DAT-0001"
       ],
       "symbol": "test_observed_scope_change_drops_cached_evidence_and_preserves_profile_independence"
+    },
+    "TEST-00637": {
+      "expect": "Der Hintergrundlauf berechnet alle vier konfigurierten Planvarianten und weist die aktuelle Fensterpause mit Entität aus. Der Lauf erzeugt weder Prognoseausgaben noch Stellbefehle.",
+      "id": "TEST-00637",
+      "kind": "direkt",
+      "line": 39,
+      "path": "tests/test_shadow_diagnostics.py",
+      "related": [
+        "TEST-00638"
+      ],
+      "requirements": [
+        "REQ-PLN-0015",
+        "REQ-SAFE-0001"
+      ],
+      "symbol": "test_background_diagnostics_run_each_configured_plan_and_show_window_pause"
+    },
+    "TEST-00638": {
+      "expect": "Der echte HA-Eintrag startet und beendet die periodische Diagnose. Primärgrund und letzte Meldung sind Sensorzustände. Die Qualitätsentität zeigt die Frist. Eine unveränderte Meldung verschiebt die Frist. Explizite und automatische Fristen werden bei Ablauf erreicht. Eine Fensteröffnung mit 100 % bleibt neben einem Datenblocker sichtbar. Ein Fensterwert von 1 % ist ungültig. Beim Entladen enden die Berichte der Diagnosesensoren ohne Stellbefehle.",
+      "id": "TEST-00638",
+      "kind": "direkt",
+      "line": 103,
+      "path": "tests/test_shadow_diagnostics.py",
+      "related": [
+        "TEST-00637"
+      ],
+      "requirements": [
+        "REQ-PLN-0015",
+        "REQ-SAFE-0001",
+        "REQ-DAT-0004"
+      ],
+      "symbol": "test_home_assistant_schedules_diagnostics_and_exports_real_report_and_expiry"
+    },
+    "TEST-00639": {
+      "expect": "Ein beim HA-Plattformaufbau fehlgeschlagener Eintrag hinterlässt keine Beobachter, Diagnoseaufgaben, Diagnosesensoren oder Projektsperre.",
+      "id": "TEST-00639",
+      "kind": "direkt",
+      "line": 265,
+      "path": "tests/test_shadow_diagnostics.py",
+      "related": [
+        "TEST-00640"
+      ],
+      "requirements": [
+        "REQ-PLN-0015"
+      ],
+      "symbol": "test_observe_forward_failure_leaves_no_diagnostics_or_project_lease"
+    },
+    "TEST-00640": {
+      "expect": "Beim Entladen wartet HA auf die laufende Diagnoseberechnung. Nach Beginn des Entladens wird ihr Ergebnis nicht mehr als Diagnose veröffentlicht.",
+      "id": "TEST-00640",
+      "kind": "direkt",
+      "line": 301,
+      "path": "tests/test_shadow_diagnostics.py",
+      "related": [
+        "TEST-00639"
+      ],
+      "requirements": [
+        "REQ-PLN-0015"
+      ],
+      "symbol": "test_observe_unloads_without_publishing_an_inflight_calculation"
     }
   },
   "uses": {
@@ -27311,7 +27433,8 @@
         "REQ-PLN-0011",
         "REQ-PLN-0012",
         "REQ-PLN-0013",
-        "REQ-PLN-0014"
+        "REQ-PLN-0014",
+        "REQ-PLN-0015"
       ],
       "title": "Passive Raumprognose vergleichen"
     },

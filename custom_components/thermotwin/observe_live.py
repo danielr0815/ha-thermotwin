@@ -29,6 +29,12 @@ from .observe_forecast import ForecastArchive
 from .observe_live_buffer import LiveBuffer, LiveReportStore
 from .observe_meter import MeterJournal
 from .observe_quality import build_quality_report
+from .observe_shadow_diagnostics import (
+    SHADOW_DIAGNOSTIC_INTERVAL,
+    ShadowDiagnostics,
+    open_contact,
+    plan_rows,
+)
 from .observe_store import ObserveStore, signal_id_for_entity, utc_text
 from .project_data import project_job
 from .recorder_history import RecorderHistory
@@ -57,6 +63,13 @@ DEMO = (
 )
 
 
+def _has_shadow_profile(profile):
+    if not isinstance(profile, dict) or profile.get("schema_version") != 2:
+        return False
+    zones = profile.get("zones")
+    return isinstance(zones, dict) and any(isinstance(zone, dict) and "shadow" in zone for zone in zones.values())
+
+
 class LiveObserver:
     def __init__(self, hass: HomeAssistant, entry_id: str, *, project=None, observe_only=False) -> None:
         self.hass = hass
@@ -83,6 +96,12 @@ class LiveObserver:
         self._live_buffer = LiveBuffer() if observe_only else None
         self._recorder_signals = set()
         self._previous_stable = None
+        self.shadow_diagnostics = ShadowDiagnostics() if observe_only else None
+        self._shadow_diagnostic_task = None
+        self._shadow_diagnostic_running = False
+        self._shadow_diagnostic_paused = False
+        self._diagnostic_profile = None
+        self._diagnostic_previous_stable = None
 
     def _open(self):
         self.directory.mkdir(mode=0o700, exist_ok=True)
@@ -152,6 +171,7 @@ class LiveObserver:
             await self.async_flush()
             if self.observe_only:
                 self.cancel_observers.append(async_at_started(self.hass, self._start_recorder_warmup))
+                self.cancel_observers.append(async_at_started(self.hass, self._start_shadow_diagnostics))
         except BaseException:
             self._unsubscribe_all()
             self.closed = True
@@ -267,15 +287,102 @@ class LiveObserver:
             _LOGGER.debug("Could not verify Recorder for passive live storage")
         self._sync_recorder_routes(allow_enable=True)
 
-    async def _room_forecast_history(self, cutoff, *, exact=False):
+    async def _room_forecast_history(self, cutoff, *, exact=False, profile=None):
         try:
-            profile = await project_job(self.hass, self.store.room_forecast_profile)
+            if profile is None:
+                profile = await project_job(self.hass, self.store.room_forecast_profile)
             return await self.recorder_history.async_read(profile, self.bindings, cutoff, exact=exact)
         except Exception:
             self._previous_stable = None
+            self._diagnostic_previous_stable = None
             self.recorder_history.invalidate_snapshot()
             _LOGGER.debug("Could not read Recorder for passive room forecasts")
             return {}
+
+    @callback
+    def _start_shadow_diagnostics(self, hass):
+        if self.closed or self.stop_at:
+            return
+        self.cancel_observers.append(async_track_time_interval(
+            hass, self._schedule_shadow_diagnostics, SHADOW_DIAGNOSTIC_INTERVAL,
+        ))
+        self._schedule_shadow_diagnostics()
+
+    @callback
+    def _schedule_shadow_diagnostics(self, _scheduled=None):
+        if self.closed or self.stop_at or self._shadow_diagnostic_paused or (
+            self._shadow_diagnostic_task is not None and not self._shadow_diagnostic_task.done()
+        ):
+            return
+        self._shadow_diagnostic_task = self.hass.async_create_background_task(
+            self._refresh_shadow_diagnostics(), "ThermoTwin SHADOW diagnostics",
+        )
+
+    @callback
+    def async_pause_shadow_diagnostics(self):
+        self._shadow_diagnostic_paused = True
+
+    @callback
+    def async_resume_shadow_diagnostics(self):
+        self._shadow_diagnostic_paused = False
+        if self._shadow_diagnostic_task is not None:
+            self._schedule_shadow_diagnostics()
+
+    async def _refresh_shadow_diagnostics(self, _scheduled=None):
+        if self._shadow_diagnostic_running or not self.observe_only or self.closed or self.stop_at:
+            return
+        self._shadow_diagnostic_running = True
+        try:
+            async with self.lock:
+                if not self.closed and not self.stop_at and not self._shadow_diagnostic_paused:
+                    await self._calculate_shadow_diagnostics()
+        finally:
+            self._shadow_diagnostic_running = False
+
+    async def _calculate_shadow_diagnostics(self):
+        now = datetime.now(timezone.utc)
+        profile = self._diagnostic_profile
+        report, failed = {}, False
+        bindings = [binding for binding in self.bindings.values() if binding["enabled"]]
+        states = {b["entity_id"]: self.hass.states.get(b["entity_id"])
+                  for b in bindings if self._is_bound_entity(b)}
+        signal_rows = self.shadow_diagnostics.signal_rows(bindings, states, now)
+        try:
+            profile = await project_job(self.hass, self.store.room_forecast_profile)
+            if not _has_shadow_profile(profile):
+                if not self._shadow_diagnostic_paused:
+                    self.shadow_diagnostics.async_publish({})
+                self._diagnostic_profile = self._diagnostic_previous_stable = None
+                return
+            if profile != self._diagnostic_profile:
+                self._diagnostic_previous_stable = None
+            self._diagnostic_profile = profile
+            await self.async_flush(end=now)
+            history = await self._room_forecast_history(now, profile=profile)
+            report = await project_job(
+                self.hass, partial(
+                    room_forecast.report, history=history, weather_archive=self.forecasts,
+                    previous_stable=self._diagnostic_previous_stable, diagnostic_profile=profile,
+                ), self.report_store, now,
+            )
+            self._diagnostic_previous_stable = report.get("shadow_stable")
+        except Exception:
+            self._diagnostic_previous_stable = None
+            failed = True
+            _LOGGER.exception("Could not calculate passive SHADOW diagnostics")
+        if self._shadow_diagnostic_paused or not _has_shadow_profile(profile):
+            return
+        contacts = set()
+        entity_ids = {}
+        for configured, signal in profile.get("signal_ids", {}).items():
+            if binding := self.bindings.get(signal):
+                entity_ids[configured] = binding["entity_id"]
+                if binding["enabled"] and binding["kind"] == "window_contact":
+                    if open_contact(binding, states.get(binding["entity_id"]), now):
+                        contacts.add(configured)
+        self.shadow_diagnostics.async_publish(
+            plan_rows(profile, report, now, contacts, entity_ids, error=failed) | signal_rows,
+        )
 
     def _sync_recorder_routes(self, *, allow_enable=False):
         now = datetime.now(timezone.utc)
@@ -447,11 +554,14 @@ class LiveObserver:
                 def collect(points):
                     if provider is not weather:
                         return
-                    received = utc_text(datetime.now(timezone.utc))
+                    reported_at = datetime.now(timezone.utc)
+                    received = utc_text(reported_at)
                     state = self.hass.states.get(entity)
                     unit = state.attributes.get("temperature_unit") if state else None
                     for point in points or ():
                         if isinstance(point, dict) and point.get("temperature") is not None:
+                            if self.shadow_diagnostics is not None:
+                                self.shadow_diagnostics.remember(key, reported_at)
                             self.pending_forecasts.append(
                                 {
                                     "signal_id": key,
@@ -500,6 +610,8 @@ class LiveObserver:
             state = old_state = None
         key = binding["signal_id"]
         observed_at = now if boundary or state is None else reported_at or state.last_updated
+        if self.shadow_diagnostics is not None:
+            self.shadow_diagnostics.observe_state(binding, state, reported_at, now, boundary=boundary)
         in_recorder = key in self._recorder_signals
         if in_recorder and not self.recorder_history.supports_live(binding):
             observed_at = self._switch_recorder_route(binding, observed_at, False)
@@ -601,8 +713,13 @@ class LiveObserver:
             unsubscribe()
         self.since.pop(key, None)
         self._recorder_signals.discard(key)
+        if self.shadow_diagnostics is not None:
+            self.shadow_diagnostics.forget(key)
 
     def _unsubscribe_all(self):
+        if self._shadow_diagnostic_task is not None:
+            self._shadow_diagnostic_task.cancel()
+            self._shadow_diagnostic_task = None
         if self._recorder_warmup is not None:
             self._recorder_warmup.cancel()
             self._recorder_warmup = None
@@ -617,6 +734,7 @@ class LiveObserver:
         self.listeners.clear()
 
     async def async_stop(self, _event=None):
+        self.async_pause_shadow_diagnostics()
         async with self.lock:
             if self.closed:
                 return

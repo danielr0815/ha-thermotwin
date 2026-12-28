@@ -837,6 +837,9 @@
   "REQ-PLN-0014": {
     "initial": "Geschätzte Messabschnitte im Heizplan"
   },
+  "REQ-PLN-0015": {
+    "initial": "Passive SHADOW-Diagnose im Hintergrund"
+  },
   "REQ-PLN-0100": {
     "initial": "Kriterien für automatische Modellübernahme"
   },
@@ -2914,6 +2917,18 @@
   },
   "TEST-00636": {
     "initial": "tests/test_recorder_history.py::test_observed_scope_change_drops_cached_evidence_and_preserves_profile_independence"
+  },
+  "TEST-00637": {
+    "initial": "tests/test_shadow_diagnostics.py::test_background_diagnostics_run_each_configured_plan_and_show_window_pause"
+  },
+  "TEST-00638": {
+    "initial": "tests/test_shadow_diagnostics.py::test_home_assistant_schedules_diagnostics_and_exports_real_report_and_expiry"
+  },
+  "TEST-00639": {
+    "initial": "tests/test_shadow_diagnostics.py::test_observe_forward_failure_leaves_no_diagnostics_or_project_lease"
+  },
+  "TEST-00640": {
+    "initial": "tests/test_shadow_diagnostics.py::test_observe_unloads_without_publishing_an_inflight_calculation"
   },
   "TIM-01": {
     "initial": "Zeitzone und UTC-Zeitpunkte"
