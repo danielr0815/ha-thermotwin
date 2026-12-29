@@ -1,10 +1,13 @@
+import {browserSuite} from "../scripts/test_selection/browser.mjs";
 import assert from "node:assert/strict";
 import {once} from "node:events";
 import {readFile} from "node:fs/promises";
 import {createServer} from "node:http";
-import {test} from "node:test";
+import {after, before, test} from "node:test";
 
 const {chromium} = await import(process.env.HEATING_PLAYWRIGHT_MODULE ?? "playwright");
+const browser = browserSuite(chromium, before, after);
+
 const script = await readFile(new URL(
   "../custom_components/thermotwin/frontend/heating-panel.js", import.meta.url,
 ));
@@ -23,10 +26,9 @@ async function startInteractionTrace(page) {
 }
 
 async function withPanel(mode, scenario) {
-  let browser;
+  const context = await browser().newContext({viewport: {width: 425, height: 900}});
   try {
-    browser = await chromium.launch({executablePath: process.env.HEATING_CHROMIUM_BINARY});
-    const page = await browser.newPage({viewport: {width: 425, height: 900}});
+    const page = await context.newPage();
     page.setDefaultTimeout(7500);
     await page.route("https://heating.test/**", route => {
       const path = new URL(route.request().url()).pathname;
@@ -152,7 +154,7 @@ async function withPanel(mode, scenario) {
     await scenario(page);
     assert.deepEqual(errors, []);
   } finally {
-    await browser?.close();
+    await context.close();
   }
 }
 
@@ -352,9 +354,9 @@ test("non-admin has no actuator testing tab", async () => {
 });
 
 test("Room forecast card aligns issued forecasts with observed target hours", async () => {
-  const browser = await chromium.launch({executablePath: process.env.HEATING_CHROMIUM_BINARY});
+  const context = await browser().newContext();
   try {
-    const page = await browser.newPage();
+    const page = await context.newPage();
     await page.route("https://heating.test/**", route => {
       const isScript = route.request().url().endsWith("/room-forecast-card.js");
       return route.fulfill({
@@ -410,7 +412,7 @@ test("Room forecast card aligns issued forecasts with observed target hours", as
     });
     assert.deepEqual(parallel, {loading: true, during: 1, calls: 3, configured: false});
   } finally {
-    await browser.close();
+    await context.close();
   }
 });
 
@@ -467,12 +469,11 @@ test("versioned frontend loads the current card and planning module with a warm 
     }
     response.writeHead(404).end();
   });
-  let browser;
+  const context = await browser().newContext();
   try {
     await once(server.listen(0, "127.0.0.1"), "listening");
     const origin = `http://127.0.0.1:${server.address().port}`;
-    browser = await chromium.launch({executablePath: process.env.HEATING_CHROMIUM_BINARY});
-    const page = await browser.newPage();
+    const page = await context.newPage();
     page.setDefaultTimeout(7500);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
@@ -557,8 +558,11 @@ test("versioned frontend loads the current card and planning module with a warm 
     assert.deepEqual(scripts, Object.keys(assets).map(name => `${currentBase}/${name}`).sort());
     assert.deepEqual(errors, []);
   } finally {
-    await browser?.close();
-    if (server.listening) await new Promise(resolve => server.close(resolve));
+    try {
+      await context.close();
+    } finally {
+      if (server.listening) await new Promise(resolve => server.close(resolve));
+    }
   }
 });
 

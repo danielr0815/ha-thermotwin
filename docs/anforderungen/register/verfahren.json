@@ -212,7 +212,7 @@
     "id": "CHECK-0020",
     "title": "Python-Suite",
     "kind": "CI",
-    "procedure": "python -m pytest -q tests",
+    "procedure": "python -B -m scripts.test_selection suite --runtime python",
     "expect": "Alle gesammelten Fälle werden ausgeführt. Auslassungen und Fehler sind getrennt zu bewerten.",
     "requirements": [
       "NFR-08"
@@ -222,8 +222,8 @@
     "id": "CHECK-0021",
     "title": "Browser-Suiten",
     "kind": "CI",
-    "procedure": "node --test tests/test_heating_panel.mjs tests/e2e_heating_ha.mjs",
-    "expect": "Panel und echter HA-Bedienweg bestehen die jeweils registrierten Erwartungen.",
+    "procedure": "python -B -m scripts.test_selection suite --runtime ha-chromium",
+    "expect": "Der echte HA-Bedienweg besteht auf beiden unterstützten Versionen.",
     "requirements": [
       "NFR-07",
       "UI-05"
@@ -237,6 +237,17 @@
     "expect": "Ein eigenständiger App-Baukontext wird erzeugt.",
     "requirements": [
       "ARC-01"
+    ]
+  },
+  {
+    "id": "CHECK-0023",
+    "title": "Isolierte Panelprüfung",
+    "kind": "CI",
+    "procedure": "python -B -m scripts.test_selection suite --runtime chromium",
+    "expect": "Die HA-unabhängigen Chromium-Fälle bestehen einmal im Prüflauf.",
+    "requirements": [
+      "NFR-07",
+      "UI-05"
     ]
   }
 ]

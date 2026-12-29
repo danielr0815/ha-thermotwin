@@ -51,7 +51,7 @@
     "id": "TEST-00004",
     "path": "tests/e2e_heating_ha.mjs",
     "symbol": "real HA frontend gates virtual model learning and persists generation settings across clients",
-    "expect": "Ein unbekannter Kandidat wird abgewiesen. Lernparameter und Generation bleiben über zwei Clients und Neustart erhalten, Unberechtigte sind gesperrt, Freigabe und Rücknahme wechseln die aktive Modellkennung.",
+    "expect": "Ein unbekannter Kandidat wird abgewiesen. Lernparameter und Generation bleiben nach Neuladen des HA-Dokuments und erneutem Öffnen des Panels in derselben Laufzeit sowie über zwei Clients erhalten. Versionskonflikte und fehlende Rechte sperren Änderungen.",
     "requirements": [
       "LRN-08",
       "UI-06",
@@ -59,7 +59,8 @@
     ],
     "kind": "direkt",
     "related": [
-      "TEST-00078"
+      "TEST-00078",
+      "TEST-00641"
     ]
   },
   {
@@ -848,7 +849,7 @@
     "id": "TEST-00060",
     "path": "tests/test_m1_ha.py",
     "symbol": "HeatingEditorTest.test_frontend_can_load_onboarding_preferences_and_services",
-    "expect": "Der native Client erhält den abgeschlossenen Onboardingstatus, Präferenzen sowie die erwarteten Button- und Aufgabenlisten-Dienste.",
+    "expect": "Der angemeldete WebSocket-Client erhält für Analytics den Status onboarded=false und ausschließlich deaktivierte Präferenzen. Die Diensteliste enthält button.press und todo.add_item.",
     "requirements": [],
     "kind": "infrastruktur",
     "related": []
@@ -863,7 +864,8 @@
     ],
     "kind": "direkt",
     "related": [
-      "TEST-00025"
+      "TEST-00025",
+      "TEST-00662"
     ]
   },
   {
@@ -1092,14 +1094,15 @@
     "id": "TEST-00078",
     "path": "tests/test_m1_ha.py",
     "symbol": "HeatingEditorTest.test_m5_learning_websocket_roles_generation_and_restart",
-    "expect": "Die Lern-API startet ohne Proben auf dem Basismodell, meldet fehlende Historie und übernimmt gültige Einstellungen als neue Generation und Basis mit revisionsfähigem Entscheidungsprotokoll.",
+    "expect": "Die Lern-API meldet fehlende Historie und übernimmt gültige Einstellungen als neue Generation und Basis. Nach HA-Neustart bleiben Parameter, Generation, Profil, Status, Entscheidungen und Zähler erhalten.",
     "requirements": [
       "LRN-08",
       "UI-06"
     ],
     "kind": "direkt",
     "related": [
-      "TEST-00004"
+      "TEST-00004",
+      "TEST-00641"
     ]
   },
   {
@@ -1415,7 +1418,8 @@
     "kind": "direkt",
     "related": [
       "TEST-00087",
-      "TEST-00101"
+      "TEST-00101",
+      "TEST-00660"
     ]
   },
   {
@@ -2425,7 +2429,8 @@
     ],
     "kind": "direkt",
     "related": [
-      "TEST-00171"
+      "TEST-00171",
+      "TEST-00642"
     ]
   },
   {
@@ -3991,7 +3996,7 @@
     "id": "TEST-00284",
     "path": "tests/test_m6_qualified.py",
     "symbol": "QualifiedPlanTest.test_real_model_release_acceptance_lease_and_loss_of_planning_service",
-    "expect": "Die Integrationskette verwirft veraltete Planstände aus RAM und Checkpoint, akzeptiert einen neu qualifizierten ausführbaren Plan und fällt bei Dienstausfall auf lokale Regelung zurück.",
+    "expect": "Nach echtem Fit, getrenntem Endtest und Schattenprüfung nimmt der Aktor einen Plan mit positiver Laufzeit an. Replay ist ausgeschlossen. Bei Dienstausfall folgt nach Ablauf lokaler FALLBACK, auch nach Neustart gibt es kein Replay. Die Automatik übernimmt einen real berechneten Plan mit positiver Einschaltdauer und erhält den echten HA-Tick.",
     "requirements": [
       "RUN-02",
       "REQ-SYS-0103",
@@ -3999,7 +4004,10 @@
     ],
     "kind": "direkt",
     "related": [
-      "TEST-00288"
+      "TEST-00288",
+      "TEST-00642",
+      "TEST-00643",
+      "TEST-00644"
     ]
   },
   {
@@ -5278,7 +5286,8 @@
     "kind": "direkt",
     "related": [
       "TEST-00379",
-      "TEST-00381"
+      "TEST-00381",
+      "TEST-00645"
     ]
   },
   {
@@ -5329,7 +5338,8 @@
     ],
     "kind": "direkt",
     "related": [
-      "TEST-00377"
+      "TEST-00377",
+      "TEST-00645"
     ]
   },
   {
@@ -6396,7 +6406,8 @@
     "kind": "direkt",
     "related": [
       "TEST-00149",
-      "TEST-00151"
+      "TEST-00151",
+      "TEST-00659"
     ]
   },
   {
@@ -8687,5 +8698,119 @@
       "REQ-PLN-0015"
     ],
     "kind": "direkt"
+  },
+  {
+    "id": "TEST-00641",
+    "path": "tests/e2e_heating_ha.mjs",
+    "symbol": "real HA frontend promotes, restores and rolls back an isolated reference model",
+    "expect": "Die isolierte Referenz bestätigt Freigabe, Wiederherstellung der Kennung nach Simulationsneustart und Rücknahme. Das Hauptmodell bleibt unverändert.",
+    "kind": "direkt",
+    "requirements": [
+      "LRN-08",
+      "UI-06"
+    ],
+    "related": [
+      "TEST-00004",
+      "TEST-00078"
+    ]
+  },
+  {
+    "id": "TEST-00642",
+    "path": "tests/test_fast_physics.py",
+    "symbol": "test_synthetic_release_short_thermal_pulse",
+    "expect": "Nach synthetischer Freigabe stimmen Modellkennungen überein. Ein Heizimpuls über 120 s erwärmt die Platte gegenüber dem passiven Verlauf.",
+    "kind": "direkt",
+    "requirements": [
+      "PHY-02",
+      "REQ-SYS-0101"
+    ],
+    "related": [
+      "TEST-00170",
+      "TEST-00284"
+    ]
+  },
+  {
+    "id": "TEST-00643",
+    "path": "tests/test_fast_physics.py",
+    "symbol": "test_synthetic_qualified_plan_rejects_stale_publication_and_retired_service",
+    "expect": "Veraltete Pläne und abgelöste Dienste hinterlassen keinen Plan in RAM oder Checkpoint. Nur die neue Session kann ihren eigenen Plan anwenden.",
+    "kind": "direkt",
+    "requirements": [
+      "RUN-02",
+      "REQ-SYS-0103",
+      "REQ-SAFE-0103"
+    ],
+    "related": [
+      "TEST-00284"
+    ]
+  },
+  {
+    "id": "TEST-00644",
+    "path": "tests/test_fast_physics.py",
+    "symbol": "test_synthetic_qualified_automatic_plan_keeps_timer_while_compute_waits",
+    "expect": "Ein gezielt ausgelöster HA-Timer läuft während einer blockierten Berechnung weiter. Der veraltete Entwurf wird verworfen.",
+    "kind": "direkt",
+    "requirements": [
+      "RUN-02",
+      "REQ-SYS-0103"
+    ],
+    "related": [
+      "TEST-00284"
+    ]
+  },
+  {
+    "id": "TEST-00645",
+    "path": "tests/test_recorder_history.py",
+    "symbol": "test_recorder_proof_and_predecessors_use_bounded_composite_index_reads",
+    "expect": "Unter 6003 Rohzuständen verwenden Vorzustand und Nachweis jeweils eine begrenzte Indexabfrage. Beide zeitgleichen Werte der richtigen Entität bleiben erhalten.",
+    "kind": "thematisch",
+    "requirements": [
+      "HIS-06",
+      "REQ-DAT-0001"
+    ],
+    "related": [
+      "TEST-00377",
+      "TEST-00381"
+    ]
+  },
+  {
+    "id": "TEST-00659",
+    "path": "tests/test_p0_safety.py",
+    "symbol": "test_virtual_safety_profile_rejects_malformed_evidence",
+    "expect": "Das virtuelle Profil akzeptiert die beiden Temperaturgrenzen und weist ungültige Belege, Typen und unbekannte Felder zurück.",
+    "kind": "direkt",
+    "requirements": [
+      "SAFE-01"
+    ],
+    "related": [
+      "TEST-00470"
+    ]
+  },
+  {
+    "id": "TEST-00660",
+    "path": "tests/test_p0_safety.py",
+    "symbol": "test_malformed_plan_never_commands_virtual_actuators",
+    "expect": "Fehlerhafte Gruppen, Identitäten, Zeiten und Stellgrade werden ohne Aktorauftrag als ungültiger Plan abgewiesen.",
+    "kind": "direkt",
+    "requirements": [
+      "RUN-02"
+    ],
+    "related": [
+      "TEST-00100"
+    ]
+  },
+  {
+    "id": "TEST-00662",
+    "path": "tests/e2e_heating_ha.mjs",
+    "symbol": "real HA frontend opens the direct ThermoTwin link in an authenticated session",
+    "kind": "thematisch",
+    "requirements": [
+      "REQ-OPS-0001",
+      "UI-01"
+    ],
+    "related": [
+      "TEST-00061"
+    ],
+    "expect": "Der angemeldete HA-Tab öffnet den direkten ThermoTwin-Link ohne Seitenleiste oder erneute Anmeldung und zeigt die Wochenprogramme."
   }
 ]

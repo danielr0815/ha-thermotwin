@@ -8,17 +8,19 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
+from unittest.mock import Mock
 from zoneinfo import ZoneInfo
 
 import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 from homeassistant.auth.const import GROUP_ID_ADMIN
+from homeassistant.components import history
 from homeassistant.components.recorder import get_instance
 from homeassistant.core import HomeAssistant
 
 from custom_components.thermotwin.observe_store import ObserveStore, instant, signal_id_for_entity, utc_text
-from scripts import ha_demo
+from scripts import ha_demo, observe_import
 from scripts.observe_import import HistoryClient, _days, discover, import_csv, import_rest
 
 SOURCE = "local-fixture"
@@ -340,13 +342,16 @@ def test_real_home_assistant_history_and_inventory(tmp_path, monkeypatch):
             # Current test states are produced by an isolated Recorder.
             entity = "binary_sensor.recorder_observe_window"
             attrs = {"device_class": "window", "label": "first"}
-            hass.states.async_set(entity, "on", attrs)
-            await asyncio.sleep(1.05)  # Make the first value older than the overlap.
-            start = datetime.now(timezone.utc)
+            prior = datetime.now(timezone.utc)
+            start = prior + timedelta(seconds=2)
+            updated = start + timedelta(seconds=1)
+            end = start + timedelta(seconds=2)
+            # Place the first value before the REST overlap and keep the
+            # state change exactly at the logical import boundary.
+            hass.states.async_set(entity, "on", attrs, timestamp=prior.timestamp())
             hass.states.async_set(entity, "off", attrs, timestamp=start.timestamp())
-            await asyncio.sleep(0.01)
-            hass.states.async_set(entity, "off", dict(attrs, label="attribute-only"))
-            end = datetime.now(timezone.utc)
+            hass.states.async_set(entity, "off", dict(attrs, label="attribute-only"),
+                                  timestamp=updated.timestamp())
             await get_instance(hass).async_block_till_done()
             user = await hass.auth.async_create_user("Synthetic Reader", group_ids=[GROUP_ID_ADMIN])
             url = f"http://127.0.0.1:{port}"
@@ -359,14 +364,26 @@ def test_real_home_assistant_history_and_inventory(tmp_path, monkeypatch):
             assert entity in {c["entity_id"] for c in inventory["candidates"]}
             assert set(inventory["sha256"]) == {"config", "states", "entity", "device"}
 
-            result = await asyncio.to_thread(import_rest, store, client, SOURCE, start, end,
-                                             zone=ZONE, origin="synthetic", sample=False)
+            # Move only the request clocks past the explicit Recorder timestamps.
+            class ClosedWindowClock(datetime):
+                @classmethod
+                def now(cls, tz=None):
+                    return (end + timedelta(seconds=2)).astimezone(tz)
+
+            with monkeypatch.context() as clock:
+                date_util = Mock(wraps=history.dt_util)
+                date_util.utcnow.side_effect = lambda: ClosedWindowClock.now(timezone.utc)
+                clock.setattr(history, "dt_util", date_util)
+                clock.setattr(observe_import, "datetime", ClosedWindowClock)
+                result = await asyncio.to_thread(import_rest, store, client, SOURCE, start, end,
+                                                 zone=ZONE, origin="synthetic", sample=False)
             assert result == {"written": 1, "skipped": 0}
             events = store.events(utc_text(start), utc_text(end), origin="synthetic")
             assert [(e["state"], e["boundary"], e["prior"]) for e in events] == [
                 ("on", True, True), ("off", False, False), ("off", False, False),
             ]
             assert events[1]["event_at"] == utc_text(start)
+            assert events[2]["event_at"] == utc_text(updated)
             assert events[1]["last_changed_utc"] == events[2]["last_changed_utc"]
             assert events[2]["attributes"]["label"] == "attribute-only"
             raw_entries = json.loads(store.raw_input(events[0]["source_sha256"][0]))[0]

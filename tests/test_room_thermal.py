@@ -2,8 +2,10 @@
 
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 import json
 from pathlib import Path
+from shutil import copyfile
 import sqlite3
 
 import pytest
@@ -38,9 +40,9 @@ def event(store, binding, time, value, *, received=None, unit=None):
     })
 
 
-@pytest.fixture
-def journal(tmp_path):
-    store = ObserveStore(tmp_path / "v2.sqlite")
+@lru_cache(maxsize=1)
+def _journal_template(base_path):
+    store = ObserveStore(base_path / "room-thermal-template.sqlite")
     store.initialize_room_forecasts()
     profile = rf.validate_profile(CONFIG | {"legacy": OLD})
     bindings = {
@@ -63,7 +65,18 @@ def journal(tmp_path):
             "sensor.example_return": 28, "sensor.example_generation": 200,
         }.items():
             event(store, bindings[e], NOW - age * HOUR, value)
-    return store, bindings
+    return store.path, bindings
+
+
+@pytest.fixture
+def journal(tmp_path, tmp_path_factory):
+    # Modules import this fixture directly. Cache the seed by session's temp
+    # directory factory and open a separate database for every consumer.
+    template, bindings = _journal_template(tmp_path_factory.getbasetemp())
+    path = tmp_path / "v2.sqlite"
+    path.touch(mode=0o600)
+    copyfile(template, path)
+    return ObserveStore(path), deepcopy(bindings)
 
 
 def issue(store, bindings):

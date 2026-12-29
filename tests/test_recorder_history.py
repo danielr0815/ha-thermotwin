@@ -11,6 +11,9 @@ import pytest
 from homeassistant import loader
 from homeassistant.bootstrap import async_load_base_functionality
 from homeassistant.components.recorder import history, statistics
+from homeassistant.components.recorder.db_schema import (
+    METADATA_ID_LAST_UPDATED_INDEX_TS, StateAttributes, States, StatesMeta,
+)
 from homeassistant.components.recorder.models import StatisticMeanType
 from homeassistant.components.recorder.tasks import SynchronizeTask
 from homeassistant.config_entries import ConfigEntries
@@ -19,6 +22,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.recorder import DATA_INSTANCE, async_initialize_recorder
 from homeassistant.setup import async_setup_component
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session
 
 from custom_components.thermotwin import recorder_history as source
 
@@ -106,6 +111,71 @@ def test_reads_scoped_events_and_only_completed_temperature_means():
                  "means": {start: 19.5, ANCHOR - HOUR: 20.0}},
         "pump": {"events": [(created, "40", "%")], "means": {}},
     }
+
+
+def test_recorder_proof_and_predecessors_use_bounded_composite_index_reads():
+    engine = create_engine("sqlite://")
+    try:
+        for table in (StatesMeta, StateAttributes, States):
+            table.__table__.create(engine)
+        edge = ANCHOR.timestamp()
+        with engine.begin() as db:
+            db.execute(StatesMeta.__table__.insert(), [
+                {"metadata_id": 1, "entity_id": ROOM},
+                {"metadata_id": 2, "entity_id": PUMP},
+            ])
+            db.execute(States.__table__.insert(), [
+                {"metadata_id": entity, "last_updated_ts": edge - offset, "state": "old"}
+                for entity in (1, 2) for offset in range(20, 3020)
+            ] + [
+                {"metadata_id": 1, "last_updated_ts": edge - 1, "state": "20"},
+                {"metadata_id": 1, "last_updated_ts": edge - 1, "state": "21"},
+                {"metadata_id": 2, "last_updated_ts": edge, "state": "after-boundary"},
+            ])
+
+        plans = []
+        work = []
+
+        @event.listens_for(engine, "before_cursor_execute")
+        def explain(connection, _cursor, statement, params, _context, _many):
+            db = connection.connection.driver_connection
+            plans.append([row[3] for row in db.execute("EXPLAIN QUERY PLAN " + statement, params)])
+            blocks = 0
+
+            def progress():
+                nonlocal blocks
+                blocks += 1
+                return int(blocks > 100)
+
+            work.append(lambda: blocks)
+            # A full scan of the seeded history would exceed 1,000 SQLite instructions.
+            db.set_progress_handler(progress, 10)
+
+        # Include all fetches, not only SQLite's initial step on cursor.execute.
+        @event.listens_for(engine, "checkin")
+        def clear_limit(db, _record):
+            if db is not None:
+                db.set_progress_handler(None, 0)
+
+        class Hass:
+            data = {DATA_INSTANCE: SimpleNamespace(get_session=lambda: Session(engine))}
+
+        hass = Hass()
+        targets = (
+            source._Target("room", ROOM, "room-reg", ANCHOR - HOUR, True),
+            source._Target("pump", PUMP, "pump-reg", ANCHOR - timedelta(seconds=10), False),
+        )
+        assert source._read_proof(hass.data[DATA_INSTANCE], targets, ANCHOR) == {ROOM}
+        prior = ANCHOR - timedelta(seconds=1)
+        result = source._read_predecessors(hass, targets, ANCHOR)
+        assert result.keys() == {ROOM}
+        assert sorted(result[ROOM]) == [(prior, "20", None), (prior, "21", None)]
+        assert len(plans) == 2  # One query per operation across both entity IDs.
+        assert all(any(METADATA_ID_LAST_UPDATED_INDEX_TS in step and "SEARCH states" in step
+                       for step in plan) for plan in plans)
+        assert all(0 < steps() <= 100 for steps in work)
+    finally:
+        engine.dispose()
 
 
 @pytest.mark.parametrize("unsupported", [

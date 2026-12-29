@@ -124,6 +124,22 @@ async def setup_core(hass: HomeAssistant, config: dict, serve: bool) -> None:
     # This isolated development harness can exercise the worker without Docker.
     # A normal HA installation uses the separately configured compute service.
     hass.data["thermotwin_compute_allow_local_worker"] = True
+    if serve and os.getenv("THERMOTWIN_TEST_LOOPBACK") == "1":
+        # In a loopback-only namespace HA's automatic adapter selection is
+        # empty. Configure the ephemeral test Core before Analytics requests
+        # its HTTP client. Keep the actual HA network and onboarding services.
+        from homeassistant.components.network.const import ATTR_CONFIGURED_ADAPTERS
+        from homeassistant.components.network.network import async_get_network
+
+        require(Path(hass.config.config_dir).resolve().is_relative_to("/tmp"),
+                "Der isolierte Browserlauf benötigt eine temporäre Testinstanz.")
+        network = await async_get_network(hass)
+        require([item["name"] for item in network.adapters] == ["lo"],
+                "Der isolierte Testlauf benötigt ausschließlich Loopback.")
+        require(network.configured_adapters in ([], ["lo"]),
+                "Bestehende Netzwerkeinstellungen werden nicht überschrieben.")
+        if not network.configured_adapters:
+            await network.async_reconfig({ATTR_CONFIGURED_ADAPTERS: ["lo"]})
     loader.async_setup(hass)
     hass.config.skip_pip = True
     hass.config_entries = ConfigEntries(hass, config)

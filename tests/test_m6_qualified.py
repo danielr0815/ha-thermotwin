@@ -33,6 +33,10 @@ def approved_plant():
         except Captured:
             pass
     sim, = captured
+    return prepare_control(sim)
+
+
+def prepare_control(sim):
     config = sim.configuration()
     for program in config["programs"]:
         program["points"] = [{"id": "comfort", "local_time": "00:00", "weekdays": list(range(1, 8)),
@@ -53,31 +57,10 @@ class QualifiedPlanTest(unittest.IsolatedAsyncioTestCase):
                 cp = SimulationCheckpoint(hass, reference.SOURCE)
                 runtime = SimulationRuntime(hass, cp, plant, False, 0, {})
                 approved_id = plant._model_lab.learning.registry.active_id
-                initial = await runtime.planning.preview()
-                self.assertTrue(initial["dispatchable"], (initial["reason"], initial["model_qualified"], plant.snapshot()["local_control"]["reason_code"]))
-                await runtime.async_advance(1)
-                with self.assertRaisesRegex(ValueError, "superseded"):
-                    await runtime.planning.apply(initial["plan_id"])
-                from custom_components.thermotwin.planner_service import PlanningService
-                previous_service = runtime.planning
-                old = await previous_service.preview()
-                original_save = cp.async_save
-                async def retire_after_durable_write(*args, **kwargs):
-                    await original_save(*args, **kwargs)
-                    if kwargs.get("deadline"):
-                        previous_service.stop()
-                with patch.object(cp, "async_save", retire_after_durable_write):
-                    with self.assertRaises(ValueError):
-                        await previous_service.apply(old["plan_id"])
-                self.assertIsNone(runtime.data["local_control"]["plan"])
-                saved = await cp.async_load()
-                self.assertIsNone(saved["simulation"]["local_control"]["sequence"]["plan"])
-                runtime.planning = PlanningService(runtime)
                 plan = await runtime.planning.preview()
-                self.assertNotEqual(old["plan_id"], plan["plan_id"])
-                with self.assertRaises(ValueError):
-                    await runtime.planning.apply(old["plan_id"])
-                self.assertTrue(plan["dispatchable"])
+                self.assertTrue(plan["dispatchable"], (
+                    plan["reason"], plan["model_qualified"], runtime.data["local_control"]["reason_code"],
+                ))
                 self.assertGreater(plan["feasible_duty"], 0, (plan["reason"], plan["comfort"]))
                 receipt = await runtime.planning.apply(plan["plan_id"])
                 self.assertEqual(receipt["status"], "accepted")
@@ -130,18 +113,13 @@ class QualifiedPlanTest(unittest.IsolatedAsyncioTestCase):
                         tick.set()
                 detach = timed.async_add_listener(clock_has_advanced)
                 try:
-                    solve = timed.planning._solve
-                    async def delayed(*args, **kwargs):
-                        await asyncio.sleep(1.2)
-                        return await solve(*args, **kwargs)
-                    with patch.object(timed.planning, "_solve", delayed):
-                        await timed.planning.change("settings", {"enabled": True}, 0, settings_revision=0)
-                        await asyncio.wait_for(timed.planning.driver, 24)
-                        active = timed.data["local_control"]["plan"]
-                        self.assertIsNotNone(active, timed.planning.last)
-                        self.assertGreater(active["duty"], 0)
-                        await asyncio.wait_for(tick.wait(), 30)
-                        self.assertEqual(timed.data["local_control"]["operating_state"], "CONTROL")
+                    await timed.planning.change("settings", {"enabled": True}, 0, settings_revision=0)
+                    await asyncio.wait_for(timed.planning.driver, 24)
+                    active = timed.data["local_control"]["plan"]
+                    self.assertIsNotNone(active, timed.planning.last)
+                    self.assertGreater(active["duty"], 0)
+                    await asyncio.wait_for(tick.wait(), 30)
+                    self.assertEqual(timed.data["local_control"]["operating_state"], "CONTROL")
                 finally:
                     detach()
                     timed.async_stop_timer()

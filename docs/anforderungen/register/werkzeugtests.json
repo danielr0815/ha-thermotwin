@@ -119,5 +119,131 @@
     "kind": "infrastruktur",
     "requirements": [],
     "related": []
+  },
+  {
+    "id": "TEST-00646",
+    "path": "tests/test_test_selection.py",
+    "symbol": "test_git_changes_include_staged_unstaged_renames_deletes_and_new_files",
+    "expect": "Git erfasst Index, Änderungen, Umbenennung, Löschung und neue Dateien. Eine ungültige Basis scheitert.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00647",
+    "path": "tests/test_test_selection.py",
+    "symbol": "test_decorators_methods_and_javascript_components_have_stable_symbols",
+    "expect": "Dekoratoren und Methoden bleiben in Python und JavaScript eindeutig zugeordnet.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00648",
+    "path": "tests/test_test_selection.py",
+    "symbol": "test_transitive_helpers_stop_at_cycles_and_keep_downstream_tests",
+    "expect": "Die Rückwärtssuche endet bei Importzyklen und erreicht abhängige Testvorbereitungen.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00649",
+    "path": "tests/test_test_selection.py",
+    "symbol": "test_witness_ids_are_active_and_all_tests_have_an_environment",
+    "expect": "Alle Fachreferenzen, Teststufen und Laufzeiten stimmen mit dem Register überein.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00650",
+    "path": "tests/test_test_selection.py",
+    "symbol": "test_uncertain_or_critical_changes_expand_and_empty_diff_fails",
+    "expect": "Unsichere und kritische Änderungen erweitern den Prüfumfang, leere Diffs scheitern.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00651",
+    "path": "tests/test_test_selection.py",
+    "symbol": "test_changed_parameterized_case_keeps_its_class_and_has_no_parameter_filter",
+    "expect": "Geänderte Testdefinitionen werden ohne einschränkenden Parameterfilter ausgeführt.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00652",
+    "path": "tests/test_test_selection.py",
+    "symbol": "test_junit_groups_parameters_counts_first_error_and_retries",
+    "expect": "JUnit erhält Parameterkosten, erste Fehler, Wiederholungen und die richtige Test-ID im Unterverzeichnis.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00653",
+    "path": "tests/test_test_selection.py",
+    "symbol": "test_no_green_if_one_parameter_deselected_or_a_witness_is_missing",
+    "expect": "Deselektion entwertet den Lauf. Wiederholung überschreibt keinen Nachweis.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00654",
+    "path": "tests/test_test_selection.py",
+    "symbol": "test_partial_or_invalid_runs_are_never_valid_timing_samples",
+    "expect": "Ungültige Quellstände werden getrennt ausgewiesen und liefern keine Laufzeitstichprobe.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00655",
+    "path": "tests/test_test_selection.py",
+    "symbol": "test_line_and_branch_baselines_cannot_compensate_for_each_other",
+    "expect": "Die Referenzwerte für Zeilen und Zweige gelten unabhängig voneinander.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00656",
+    "path": "tests/test_test_selection.py",
+    "symbol": "test_mutation_survival_or_unrelated_failure_cannot_pass",
+    "expect": "Überlebende Mutanten, Abbrüche und fremde Fehler erfüllen den erwarteten Nachweis nicht.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00657",
+    "path": "tests/test_test_selection.py",
+    "symbol": "test_registered_symbol_does_not_hide_unmapped_module_change",
+    "expect": "Auch neben einem registrierten Symbol erzwingt eine Änderung auf Modulebene die Vollprüfung.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00658",
+    "path": "tests/test_test_selection.py",
+    "symbol": "test_every_mutation_oracle_is_in_its_feature_plan",
+    "expect": "Die Auswahl enthält zu jeder Mutationsstelle den zugehörigen Kontrolltest.",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": []
+  },
+  {
+    "id": "TEST-00661",
+    "path": "tests/test_test_selection.py",
+    "symbol": "test_shadow_followup_avoids_unrelated_model_release_and_keeps_real_diagnostics",
+    "kind": "infrastruktur",
+    "requirements": [],
+    "related": [],
+    "expect": "Eine SHADOW-Änderung prüft die zugehörige Diagnose direkt nach der Regression. Die Modellfreigabe bleibt in der erweiterten Prüfung enthalten."
   }
 ]

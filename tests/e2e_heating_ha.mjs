@@ -1,12 +1,31 @@
+import {browserSuite} from "../scripts/test_selection/browser.mjs";
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
 import {randomBytes} from "node:crypto";
 import {once} from "node:events";
+import {createServer} from "node:http";
 import {createInterface} from "node:readline";
-import {test} from "node:test";
+import {after, before, test} from "node:test";
 
 const {chromium} = await import(process.env.HEATING_PLAYWRIGHT_MODULE ?? "playwright");
 const root = new URL("../", import.meta.url);
+const ownerUsername = "heating_browser_test";
+const browser = browserSuite(chromium, before, after);
+
+// Deny non-fixture traffic without using Playwright's HTTP interception, which
+// disables Chromium's cache for the HA shell and its dynamically loaded chunks.
+const denyProxy = createServer((_request, response) => {
+  response.writeHead(403, {"Cache-Control": "no-store"}).end();
+});
+denyProxy.on("connect", (_request, socket) => {
+  socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+});
+before(async () => {
+  await once(denyProxy.listen(0, "127.0.0.1"), "listening");
+});
+after(async () => {
+  if (denyProxy.listening) await new Promise(resolve => denyProxy.close(resolve));
+});
 
 async function startFixture() {
   const password = randomBytes(18).toString("base64url");
@@ -14,54 +33,220 @@ async function startFixture() {
     cwd: root, env: {...process.env, HEATING_TEST_PASSWORD: password}, stdio: ["ignore", "pipe", "inherit"],
   });
   const lines = createInterface({input: child.stdout});
-  const stopped = once(child, "close");
+  const stopped = new Promise(resolve => child.once("close", resolve));
   const stop = async () => {
     if (child.exitCode === null && child.signalCode === null) child.kill("SIGTERM");
     await stopped;
   };
+  let timer;
   try {
     const origin = await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("Home Assistant fixture startup timed out")), 30000);
-      child.on("error", reject);
-      child.on("exit", code => {
-        clearTimeout(timer);
-        reject(new Error(`Home Assistant fixture exited with status ${code}`));
-      });
+      timer = setTimeout(() => reject(new Error("Home Assistant fixture startup timed out")), 30000);
+      child.once("error", reject);
+      child.once("exit", (code, signal) =>
+        reject(new Error(`Home Assistant fixture exited with ${signal ?? `status ${code}`}`)));
       lines.on("line", line => {
         const ready = /^HEATING_BROWSER_READY (http:\/\/127\.0\.0\.1:\d+)$/.exec(line);
-        if (ready) {
-          clearTimeout(timer);
-          resolve(ready[1]);
-        }
+        if (ready) resolve(ready[1]);
       });
     });
     return {origin, password, stop};
   } catch (error) {
     await stop();
     throw error;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
-test("real HA frontend saves weekly comfort, observes virtual data and records heat readings", async () => {
+async function withFixture(t, scenario) {
   const fixture = await startFixture();
-  let browser;
+  const contexts = [];
+  t.after(async () => {
+    try {
+      await Promise.all(contexts.map(context => context.close()));
+    } finally {
+      await fixture.stop();
+    }
+  });
+  const newPage = async options => {
+    const context = await browser().newContext({
+      locale: "en-US", ...options, serviceWorkers: "block",
+      proxy: {
+        server: `http://127.0.0.1:${denyProxy.address().port}`,
+        // Remove Chromium's implicit bypass for all loopback addresses.
+        bypass: `<-loopback>,${new URL(fixture.origin).host}`,
+      },
+    });
+    contexts.push(context);
+    context.setDefaultTimeout(15000);
+    return context.newPage();
+  };
+  await scenario({fixture, newPage});
+}
+
+const overviewName = /^(Overview|Übersicht)$/;
+
+function browserDiagnostics(page) {
+  const entries = [];
+  const record = entry => {
+    entries.push(entry);
+    if (entries.length > 25) entries.shift();
+  };
+  const localPath = value => {
+    try {
+      const url = new URL(value);
+      return url.hostname === "127.0.0.1" ? url.pathname : null;
+    } catch { return null; }
+  };
+  const safeError = value => String(value)
+    .replace(/https?:\/\/[^\s]+/g, url => localPath(url) ?? "[external URL]")
+    .replace(/[\w.+/-]{24,}/g, "[redacted]").slice(0, 180);
+  const response = event => {
+    const path = localPath(event.url());
+    if (path && (event.request().isNavigationRequest() || event.status() >= 400
+      || /\/custom-panel\.|\/heating-panel\.js$|^\/auth\/token$/.test(path))) {
+      record(`${event.status()} ${path}`);
+    }
+  };
+  const failed = request => {
+    const path = localPath(request.url());
+    if (path) record(`request failed ${path}: ${request.failure().errorText}`);
+  };
+  const consoleError = message => {
+    if (message.type() === "error" && /^Error loading page |Failed to load resource/.test(message.text())) {
+      record(`console: ${safeError(message.text())}`);
+    }
+  };
+  const pageError = error => record(`page error: ${safeError(error.message)}`);
+  const sockets = new Map();
+  const websocket = socket => {
+    if (localPath(socket.url()) !== "/api/websocket") return;
+    const receive = ({payload}) => {
+      let data;
+      try { data = JSON.parse(String(payload)); } catch { return; }
+      for (const item of Array.isArray(data) ? data : [data]) {
+        if (["auth_ok", "auth_invalid", "auth_required"].includes(item?.type)) record(`websocket ${item.type}`);
+        if (item?.type === "result" && item.success === false) {
+          const code = item.error?.code;
+          record(`websocket result error ${typeof code === "string" && /^[a-z_]{1,32}$/.test(code) ? code : "(no code)"}`);
+        }
+      }
+    };
+    sockets.set(socket, receive);
+    socket.on("framereceived", receive);
+  };
+  const listeners = [["response", response], ["requestfailed", failed], ["console", consoleError],
+    ["pageerror", pageError], ["websocket", websocket]];
+  for (const [event, listener] of listeners) page.on(event, listener);
+  return {entries, stop() {
+    for (const [event, listener] of listeners) page.off(event, listener);
+    for (const [socket, listener] of sockets) socket.off("framereceived", listener);
+  }};
+}
+
+async function loadPanel(page, operation, navigate) {
+  const panel = page.locator("thermotwin-panel");
+  const diagnostics = browserDiagnostics(page);
   try {
-    browser = await chromium.launch({executablePath: process.env.HEATING_CHROMIUM_BINARY});
-    const page = await browser.newPage({viewport: {width: 1152, height: 900}, locale: "en-US"});
+    await navigate();
+    // This navigation exists only after the panel has received the authenticated
+    // simulation snapshot. The document load and the panel heading precede it.
+    await panel.getByRole("navigation").getByRole("button", {name: overviewName}).waitFor({timeout: 30000});
+    const ready = await panel.evaluate(el =>
+      el._hass?.connected === true && typeof el.live?.snapshot?.publication?.runtime_id === "string");
+    assert.ok(ready, "Home Assistant must be connected and have published the simulation");
+    return panel;
+  } catch (error) {
+    const state = await panel.evaluateAll(elements => elements.map(el => ({
+      connected: Boolean(el._hass?.connected), live: Boolean(el.live), error: el.error,
+    }))).catch(() => []);
+    const home = await page.evaluate(() => {
+      const app = document.querySelector("home-assistant");
+      const main = app?.shadowRoot?.querySelector("home-assistant-main");
+      const resolver = main?.shadowRoot?.querySelector("partial-panel-resolver");
+      const screen = resolver?.lastElementChild;
+      return {present: Boolean(app), connected: Boolean(app?.hass?.connected),
+        registered: Boolean(app?.hass?.panels?.thermotwin), userData: Boolean(app?.hass?.userData),
+        systemData: Boolean(app?.hass?.systemData), route: app?._route?.path?.split("?")[0],
+        resolver: screen?.localName ?? null,
+        errorScreen: typeof screen?.error === "string" ? screen.error.slice(0, 120) : null};
+    }).catch(() => null);
+    const details = {events: diagnostics.entries, home, state};
+    throw new Error(`ThermoTwin ${operation} at ${new URL(page.url()).pathname}: ${JSON.stringify(details)}`,
+      {cause: error});
+  } finally {
+    diagnostics.stop();
+  }
+}
+
+async function signInHome(page, fixture, username = ownerUsername, password = fixture.password) {
+  // HA redirects to its login form. Waiting for all resources of the initial
+  // document can stall even when the interactive login is already available.
+  const response = await page.goto(fixture.origin, {waitUntil: "commit", timeout: 30000});
+  assert.ok(response?.ok(), `HA entry page returned HTTP ${response?.status()}`);
+  await page.getByLabel(/^(username|benutzername)$/i).fill(username, {timeout: 30000});
+  await page.getByLabel(/^(password|passwort)$/i).fill(password);
+  await page.getByRole("button", {name: /^(log in|anmelden)$/i}).click();
+  await waitForPanelRegistration(page);
+}
+
+async function signIn(page, fixture, username, password) {
+  return loadPanel(page, "sign-in", async () => {
+    // Let HA finish its own login redirect and load the panel registry before
+    // entering the custom route. Keep its browser session for the reload checks.
+    await signInHome(page, fixture, username, password);
+    await page.getByRole("link", {name: "ThermoTwin", exact: true}).click();
+  });
+}
+
+async function waitForPanelRegistration(page) {
+  await page.waitForFunction(() => {
+    const hass = document.querySelector("home-assistant")?.hass;
+    return hass?.connected && Boolean(hass.panels?.thermotwin);
+  }, null, {timeout: 30000});
+}
+
+async function reloadPanel(page) {
+  await loadPanel(page, "reload", async () => {
+    // Reload the HA document within the same authenticated browser session,
+    // then reopen the panel through HA's registered navigation.
+    await page.goto(new URL("/", page.url()).href);
+    await waitForPanelRegistration(page);
+    const response = await page.reload();
+    assert.ok(response?.ok(), `ThermoTwin reload returned HTTP ${response?.status()}`);
+    assert.equal(await page.evaluate(() => performance.getEntriesByType("navigation")[0]?.type), "reload");
+    await waitForPanelRegistration(page);
+    await page.getByRole("link", {name: "ThermoTwin", exact: true}).click();
+  });
+}
+
+const thermalModel = /^(Thermal model|Thermisches Modell)$/;
+const startObservation = /^(Start passive observation|Passive Beobachtung starten)$/;
+const startLearning = /^(Start virtual learning history|Virtuelle Lernhistorie starten)$/;
+const learningField = (panel, data) => panel.locator(`[data-learning="${data}"]`);
+const learningValue = (panel, data) => learningField(panel, data).innerText();
+
+test("real HA frontend opens the direct ThermoTwin link in an authenticated session", async t => {
+  await withFixture(t, async ({fixture, newPage}) => {
+    const page = await newPage();
+    await signInHome(page, fixture);
+    const panel = await loadPanel(page, "direct link", async () => {
+      const response = await page.goto(`${fixture.origin}/thermotwin`);
+      assert.ok(response?.ok(), `ThermoTwin direct link returned HTTP ${response?.status()}`);
+    });
+    await panel.getByRole("button", {name: /^(Weekly programs|Wochenprogramme)$/}).waitFor();
+  });
+});
+
+test("real HA frontend saves weekly comfort, observes virtual data and records heat readings", async t => {
+  await withFixture(t, async ({fixture, newPage}) => {
+    const page = await newPage({viewport: {width: 1152, height: 900}});
     const panelErrors = [];
     page.on("pageerror", error => {
       if (error.stack?.includes("heating-panel.js")) panelErrors.push(error.stack);
     });
-    page.setDefaultTimeout(15000);
-    await page.route("**/*", route => {
-      const url = new URL(route.request().url());
-      return url.origin === fixture.origin ? route.continue() : route.abort();
-    });
-    await page.goto(`${fixture.origin}/thermotwin`);
-    await page.getByLabel(/^(username|benutzername)$/i).fill("heating_browser_test");
-    await page.getByLabel(/^(password|passwort)$/i).fill(fixture.password);
-    await page.getByRole("button", {name: /^(log in|anmelden)$/i}).click();
-    const panel = page.locator("thermotwin-panel");
+    const panel = await signIn(page, fixture);
     await panel.getByRole("heading", {name: "ThermoTwin", exact: true}).waitFor();
     await panel.getByRole("button", {name: /^(Operations|Betrieb)$/}).click();
     const rawDays = panel.getByLabel(/^(Rohdaten \(Tage\)|Raw data \(days\))$/);
@@ -95,8 +280,9 @@ test("real HA frontend saves weekly comfort, observes virtual data and records h
     await panel.getByRole("heading", {name: /^(Configuration and room matrix|Konfiguration und Raummatrix)$/}).waitFor();
     await panel.getByRole("button", {name: /^(Weekly programs|Wochenprogramme)$/}).click();
 
-    await page.reload();
-    await panel.getByRole("button", {name: /^(Overview|Übersicht)$/}).click();
+    const overview = panel.getByRole("button", {name: overviewName});
+    await reloadPanel(page);
+    await overview.click();
     await panel.getByLabel(/^(Date and time with offset|Datum und Uhrzeit mit Offset)$/).fill("2026-01-05T07:30:00+01:00");
     await panel.getByRole("button", {name: /^(Show preview|Vorschau anzeigen)$/}).click();
     const preview = panel.locator("section").filter({
@@ -172,31 +358,17 @@ test("real HA frontend saves weekly comfort, observes virtual data and records h
     await panel.getByRole("button", {name: /^(Weekly programs|Wochenprogramme)$/}).click();
     assert.equal(await draft.inputValue(), "22");
     assert.deepEqual(panelErrors, []);
-  } finally {
-    await browser?.close();
-    await fixture.stop();
-  }
+  });
 });
 
-test("real HA frontend commissions and exercises the virtual actuator controller", async () => {
-  const fixture = await startFixture();
-  let browser;
-  try {
-    browser = await chromium.launch({executablePath: process.env.HEATING_CHROMIUM_BINARY});
-    const page = await browser.newPage({viewport: {width: 1152, height: 900}, locale: "en-US"});
+test("real HA frontend commissions and exercises the virtual actuator controller", async t => {
+  await withFixture(t, async ({fixture, newPage}) => {
+    const page = await newPage({viewport: {width: 1152, height: 900}});
     const errors = [];
     page.on("pageerror", error => {
       if (error.stack?.includes("heating-panel.js")) errors.push(error.stack);
     });
-    page.setDefaultTimeout(15000);
-    await page.route("**/*", route => {
-      return new URL(route.request().url()).origin === fixture.origin ? route.continue() : route.abort();
-    });
-    await page.goto(`${fixture.origin}/thermotwin`);
-    await page.getByLabel(/^(username|benutzername)$/i).fill("heating_browser_test");
-    await page.getByLabel(/^(password|passwort)$/i).fill(fixture.password);
-    await page.getByRole("button", {name: /^(log in|anmelden)$/i}).click();
-    const panel = page.locator("thermotwin-panel");
+    const panel = await signIn(page, fixture);
     const button = name => panel.getByRole("button", {name});
     const text = name => panel.getByText(name, {exact: true});
     await button(/^(Actuator testing|Aktorprüfung)$/).click();
@@ -258,8 +430,11 @@ test("real HA frontend commissions and exercises the virtual actuator controller
     const period = panel.getByLabel(/^(Pump period \(s\)|Pumpenperiode \(s\))$/);
     await period.fill("2700");
     await button(/^(Save actuator profile|Aktorprofil speichern)$/).click();
-    await page.reload();
-    await button(/^(Actuator testing|Aktorprüfung)$/).click();
+    await page.waitForFunction(el => el.live?.snapshot.local_control?.profile.period_s === 2700,
+      await panel.elementHandle());
+    const actuator = button(/^(Actuator testing|Aktorprüfung)$/);
+    await reloadPanel(page);
+    await actuator.click();
     assert.equal(await period.inputValue(), "2700");
     const periodSummary = panel.locator("summary").filter({hasText: /^(Period report|Periodenbilanz)$/});
     await periodSummary.click();
@@ -278,22 +453,14 @@ test("real HA frontend commissions and exercises the virtual actuator controller
     await button(/^(Check and reset fault|Verriegelung prüfen und zurücksetzen)$/).click();
     await text("FAULT").waitFor({state: "detached"});
     assert.deepEqual(errors, []);
-  } finally {
-    await browser?.close();
-    await fixture.stop();
-  }
+  });
 });
 
-test("real HA frontend applies a thermal site profile, archives forecasts and cancels an active M3 trial", {timeout: 60000}, async () => {
-  const fixture = await startFixture();
-  let browser;
-  try {
-    browser = await chromium.launch({executablePath: process.env.HEATING_CHROMIUM_BINARY});
-    const page = await browser.newPage({locale: "en-US"});
-    page.setDefaultTimeout(15000);
+test("real HA frontend applies a thermal site profile, archives forecasts and cancels an active M3 trial", {timeout: 60000}, async t => {
+  await withFixture(t, async ({fixture, newPage}) => {
+    const page = await newPage();
     const errors = [];
     page.on("pageerror", e => { if (e.stack?.includes("heating-panel.js")) errors.push(e.message); });
-    await page.route("**/*", route => new URL(route.request().url()).origin === fixture.origin ? route.continue() : route.abort());
 
     let holdIdentification = false;
     let releaseResult;
@@ -321,11 +488,7 @@ test("real HA frontend applies a thermal site profile, archives forecasts and ca
       });
     });
 
-    await page.goto(fixture.origin + "/thermotwin");
-    await page.getByLabel(/^(username|benutzername)$/i).fill("heating_browser_test");
-    await page.getByLabel(/^(password|passwort)$/i).fill(fixture.password);
-    await page.getByRole("button", {name: /^(log in|anmelden)$/i}).click();
-    const panel = page.locator("thermotwin-panel");
+    const panel = await signIn(page, fixture);
     const button = name => panel.getByRole("button", {name});
     const model = button(/^(Thermal model|Thermisches Modell)$/);
     const issue = button(/^(Issue forecast|Prognose ausgeben)$/);
@@ -409,51 +572,33 @@ test("real HA frontend applies a thermal site profile, archives forecasts and ca
     assert.equal(await cancel.isVisible(), false);
     assert.equal(await panel.evaluate(el => el.live.snapshot.model_lab.trial.current), null);
 
-    await page.reload();
+    await reloadPanel(page);
     await model.click();
     await panel.getByRole("cell", {name: "24 h", exact: true}).first().waitFor();
     await site.click();
     assert.deepEqual(JSON.parse(await siteProfile.inputValue()).rooms.main, {area_m2: 18, height_m: 2.4});
     assert.equal(await panel.evaluate(el => el.live.snapshot.pump_on), false);
     assert.deepEqual(errors, []);
-  } finally {
-    await browser?.close();
-    await fixture.stop();
-  }
+  });
 });
 
-test("real HA frontend gates virtual model learning and persists generation settings across clients", {timeout: 180000}, async () => {
-  const fixture = await startFixture();
-  let browser;
-  try {
-    browser = await chromium.launch({executablePath: process.env.HEATING_CHROMIUM_BINARY});
-    const owner = await browser.newContext({locale: "en-US"});
-    const resident = await browser.newContext({locale: "en-US"});
+test("real HA frontend gates virtual model learning and persists generation settings across clients", {timeout: 180000}, async t => {
+  await withFixture(t, async ({fixture, newPage}) => {
     const errors = [];
-    async function openPanel(context, username, password) {
-      const page = await context.newPage();
-      page.setDefaultTimeout(15000);
+    async function openPanel(username, password) {
+      const page = await newPage();
       page.on("pageerror", e => { if (e.stack?.includes("heating-panel.js")) errors.push(e.message); });
-      await page.route("**/*", route => new URL(route.request().url()).origin === fixture.origin ? route.continue() : route.abort());
-      await page.goto(fixture.origin + "/thermotwin");
-      if (username) {
-        await page.getByLabel(/^(username|benutzername)$/i).fill(username);
-        await page.getByLabel(/^(password|passwort)$/i).fill(password);
-        await page.getByRole("button", {name: /^(log in|anmelden)$/i}).click();
-      }
-      return {page, panel: page.locator("thermotwin-panel")};
+      const panel = await signIn(page, fixture, username, password);
+      return {page, panel};
     }
 
     const names = {
-      model: /^(Thermal model|Thermisches Modell)$/,
       section: /^(Model adaptation and approval|Modellanpassung und Freigabe)$/,
       settings: /^(Change learning inputs|Datengrundlage ändern)$/,
       offset: /^(Sensor offset \(K\)|Fühlerkorrektur \(K\))$/,
       save: /^(Save learning settings|Lerneinstellungen speichern)$/,
       reload: /^(Reload current learning settings|Aktuelle Lerneinstellungen laden)$/,
     };
-    const field = (panel, data) => panel.locator(`[data-learning="${data}"]`);
-    const value = (panel, data) => field(panel, data).innerText();
     const button = (panel, name) => panel.getByRole("button", {name});
     const settings = panel => panel.locator("summary").filter({hasText: names.settings});
     const offsets = panel => panel.getByLabel(names.offset).first();
@@ -465,9 +610,9 @@ test("real HA frontend gates virtual model learning and persists generation sett
       assert.equal(await item.inputValue(), expected);
     };
 
-    const {page, panel} = await openPanel(owner, "heating_browser_test", fixture.password);
-    await button(panel, names.model).click();
-    await button(panel, /^(Start passive observation|Passive Beobachtung starten)$/).click();
+    const {page, panel} = await openPanel();
+    await button(panel, thermalModel).click();
+    await button(panel, startObservation).click();
     await panel.getByRole("heading", {name: names.section}).waitFor();
     // Deliver the first real learning-info response during a physical click. Short
     // automatic work after enable must settle before this browser ordering test.
@@ -482,14 +627,14 @@ test("real HA frontend gates virtual model learning and persists generation sett
         return transport(request);
       };
     });
-    await button(panel, /^(Start virtual learning history|Virtuelle Lernhistorie starten)$/).click();
-    await field(panel, "active-id").waitFor();
-    const initialActive = await value(panel, "active-id");
-    const initialKernel = await value(panel, "kernel");
-    const initialGeneration = await value(panel, "generation");
+    await button(panel, startLearning).click();
+    await learningField(panel, "active-id").waitFor();
+    const initialActive = await learningValue(panel, "active-id");
+    const initialKernel = await learningValue(panel, "kernel");
+    const initialGeneration = await learningValue(panel, "generation");
     const promote = button(panel, /^(Promote candidate|Kandidaten befördern)$/);
     assert.equal(await promote.isDisabled(), true);
-    assert.equal(await value(panel, "candidate-id"), "—");
+    assert.equal(await learningValue(panel, "candidate-id"), "—");
     const firstLearningInfo = await panel.evaluate(async el => {
       const gate = el.learningInfoTestGate;
       const deadline = Date.now() + 10000;
@@ -518,7 +663,7 @@ test("real HA frontend gates virtual model learning and persists generation sett
       "The first learning-info response must preserve the pressed fit button");
     await page.mouse.up();
     await panel.getByText(/^(This generation needs more data to run an assessment|Für die Auswertung fehlen Messdaten dieser Generation)/).waitFor();
-    assert.equal(await value(panel, "active-id"), initialActive);
+    assert.equal(await learningValue(panel, "active-id"), initialActive);
     const rejected = await panel.evaluate(async el => {
       try {
         await el._hass.callWS({type: "thermotwin/model", action: "learning_promote",
@@ -529,28 +674,32 @@ test("real HA frontend gates virtual model learning and persists generation sett
       }
     });
     assert.equal(rejected, "Unknown thermal model candidate");
-    assert.equal(await value(panel, "active-id"), initialActive);
+    assert.equal(await learningValue(panel, "active-id"), initialActive);
 
     await settings(panel).click();
     await offsets(panel).fill("0.4");
     await button(panel, names.save).click();
-    await field(panel, "generation").filter({hasNotText: initialGeneration}).waitFor();
+    await learningField(panel, "generation").filter({hasNotText: initialGeneration}).waitFor();
     await expectValue(offsets(panel), "0.4");
-    const savedGeneration = await value(panel, "generation");
+    const savedGeneration = await learningValue(panel, "generation");
     assert.notEqual(savedGeneration, initialGeneration);
-    assert.equal(await value(panel, "kernel"), initialKernel);
-    assert.notEqual(await value(panel, "active-id"), initialActive);
+    assert.equal(await learningValue(panel, "kernel"), initialKernel);
+    assert.notEqual(await learningValue(panel, "active-id"), initialActive);
 
-    await page.reload();
-    await button(panel, names.model).click();
+    const runtimeId = await panel.evaluate(el => el.live.snapshot.publication.runtime_id);
+    const model = button(panel, thermalModel);
+    await reloadPanel(page);
+    assert.equal(await panel.evaluate(el => el.live.snapshot.publication.runtime_id), runtimeId);
+    await model.click();
     await settings(panel).click();
-    assert.equal(await value(panel, "generation"), savedGeneration);
+    assert.equal(await learningValue(panel, "generation"), savedGeneration);
     await expectValue(offsets(panel), "0.4");
 
-    const second = await openPanel(owner);
-    await button(second.panel, names.model).click();
+    const second = await openPanel();
+    await button(second.panel, thermalModel).click();
     await settings(second.panel).click();
     await expectValue(offsets(second.panel), "0.4");
+    assert.equal(await learningValue(second.panel, "generation"), savedGeneration);
     await offsets(panel).fill("0.7");
     await offsets(second.panel).fill("0.5");
     await button(second.panel, names.save).click();
@@ -559,7 +708,9 @@ test("real HA frontend gates virtual model learning and persists generation sett
     assert.equal(await button(panel, names.save).isDisabled(), true);
     await button(panel, names.reload).click();
     await expectValue(offsets(panel), "0.5");
-    assert.equal(await value(panel, "active-id"), await value(second.panel, "active-id"));
+    assert.notEqual(await learningValue(panel, "generation"), savedGeneration);
+    assert.equal(await learningValue(panel, "generation"), await learningValue(second.panel, "generation"));
+    assert.equal(await learningValue(panel, "active-id"), await learningValue(second.panel, "active-id"));
 
     const username = "heating_readonly";
     const password = randomBytes(18).toString("base64url");
@@ -569,13 +720,13 @@ test("real HA frontend gates virtual model learning and persists generation sett
       await el._hass.callWS({type: "config/auth_provider/homeassistant/create",
         user_id: id, username: user.username, password: user.password});
     }, {username, password});
-    const readOnly = await openPanel(resident, username, password);
+    const readOnly = await openPanel(username, password);
     await readOnly.panel.getByRole("heading", {level: 1}).waitFor();
     await readOnly.panel.evaluate(el => new Promise(resolve => {
       const check = () => el.live ? resolve() : requestAnimationFrame(check);
       check();
     }));
-    assert.equal(await button(readOnly.panel, names.model).count(), 0);
+    assert.equal(await button(readOnly.panel, thermalModel).count(), 0);
     const outcome = await readOnly.panel.evaluate(async el => {
       try {
         await el._hass.callWS({type: "thermotwin/model", action: "learning_info", revision: 0});
@@ -586,41 +737,52 @@ test("real HA frontend gates virtual model learning and persists generation sett
     });
     assert.equal(outcome, "unauthorized");
 
-    if (process.env.HEATING_BROWSER_REFERENCE) {
-      const before = await value(panel, "active-id");
-      await panel.locator("summary").filter({hasText: /^(Isolated reference test|Isolierter Referenzlauf)$/}).click();
-      await button(panel, /^(Run isolated reference test|Isolierten Referenzlauf starten)$/).click();
-      await panel.getByText(/^(Isolated reference plant · synthetic|Isolierter Prüfstand · synthetisch)$/)
-        .waitFor({timeout: 125000});
-      const promoted = await value(panel, "benchmark-promoted");
-      const restored = await value(panel, "benchmark-restored");
-      const rollback = await value(panel, "benchmark-rollback");
-      assert.notEqual(promoted, "—");
-      assert.equal(restored, promoted);
-      assert.notEqual(rollback, promoted);
-      assert.equal(await value(panel, "active-id"), before);
-      assert.equal(await value(panel, "candidate-id"), "—");
-    }
     assert.deepEqual(errors, []);
-  } finally {
-    await browser?.close();
-    await fixture.stop();
-  }
+  });
 });
 
-test("real HA frontend opens OBSERVE after HA reconfigures the existing simulation", async () => {
-  const fixture = await startFixture();
-  let browser;
-  try {
-    browser = await chromium.launch({executablePath: process.env.HEATING_CHROMIUM_BINARY});
-    const page = await browser.newPage({locale: "en-US"});
-    page.setDefaultTimeout(15000);
-    await page.route("**/*", route => new URL(route.request().url()).origin === fixture.origin ? route.continue() : route.abort());
-    await page.goto(fixture.origin + "/thermotwin");
-    await page.getByLabel(/^(username|benutzername)$/i).fill("heating_browser_test");
-    await page.getByLabel(/^(password|passwort)$/i).fill(fixture.password);
-    await page.getByRole("button", {name: /^(log in|anmelden)$/i}).click();
-    const panel = page.locator("thermotwin-panel");
+test("real HA frontend promotes, restores and rolls back an isolated reference model", {timeout: 260000}, async t => {
+  await withFixture(t, async ({fixture, newPage}) => {
+    const page = await newPage();
+    const errors = [];
+    page.on("pageerror", e => { if (e.stack?.includes("heating-panel.js")) errors.push(e.message); });
+    const panel = await signIn(page, fixture);
+    const button = name => panel.getByRole("button", {name});
+    await button(thermalModel).click();
+    await button(startObservation).click();
+    await button(startLearning).click();
+    await learningField(panel, "active-id").waitFor();
+    const active = await learningValue(panel, "active-id");
+    assert.notEqual(active, "—");
+    assert.equal(await learningValue(panel, "candidate-id"), "—");
+
+    await panel.locator("summary").filter({hasText: /^(Isolated reference test|Isolierter Referenzlauf)$/}).click();
+    await button(/^(Run isolated reference test|Isolierten Referenzlauf starten)$/).click();
+    const source = panel.getByText(/^(Isolated reference plant · synthetic|Isolierter Prüfstand · synthetisch)$/);
+    // The compute service allows 180 s for the reference run. Allow delivery of
+    // the final report before timing out, independently of HA startup and login.
+    await source.waitFor({timeout: 190000});
+    const result = source.locator("xpath=ancestor::article[1]");
+    const decision = result.locator(":scope > dl > div")
+      .filter({has: page.getByText(/^(Decision|Entscheidung)$/)}).getByRole("definition");
+    assert.match(await decision.innerText(), /^(Passed|Bestanden)$/);
+    const promoted = await learningValue(result, "benchmark-promoted");
+    const restored = await learningValue(result, "benchmark-restored");
+    const rollback = await learningValue(result, "benchmark-rollback");
+    assert.notEqual(promoted, "—");
+    assert.equal(restored, promoted);
+    assert.notEqual(rollback, "—");
+    assert.notEqual(rollback, promoted);
+    assert.equal(await learningValue(panel, "active-id"), active);
+    assert.equal(await learningValue(panel, "candidate-id"), "—");
+    assert.deepEqual(errors, []);
+  });
+});
+
+test("real HA frontend opens OBSERVE after HA reconfigures the existing simulation", async t => {
+  await withFixture(t, async ({fixture, newPage}) => {
+    const page = await newPage();
+    const panel = await signIn(page, fixture);
     await panel.getByRole("button", {name: /^(Weekly programs|Wochenprogramme)$/}).waitFor();
     const result = await panel.evaluate(async el => {
       const hass = el._hass;
@@ -647,8 +809,5 @@ test("real HA frontend opens OBSERVE after HA reconfigures the existing simulati
       }
     });
     assert.equal(unexpectedControl, "observe_only");
-  } finally {
-    await browser?.close();
-    await fixture.stop();
-  }
+  });
 });

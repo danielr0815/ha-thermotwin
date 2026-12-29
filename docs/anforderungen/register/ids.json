@@ -314,6 +314,9 @@
   "CHECK-0022": {
     "initial": "App vorbereiten"
   },
+  "CHECK-0023": {
+    "initial": "Isolierte Panelprüfung"
+  },
   "COM-01": {
     "initial": "Einheitliche Ableitung des Komfortbands"
   },
@@ -2929,6 +2932,72 @@
   },
   "TEST-00640": {
     "initial": "tests/test_shadow_diagnostics.py::test_observe_unloads_without_publishing_an_inflight_calculation"
+  },
+  "TEST-00641": {
+    "initial": "tests/e2e_heating_ha.mjs::real HA frontend promotes, restores and rolls back an isolated reference model"
+  },
+  "TEST-00642": {
+    "initial": "tests/test_fast_physics.py::test_synthetic_release_short_thermal_pulse"
+  },
+  "TEST-00643": {
+    "initial": "tests/test_fast_physics.py::test_synthetic_qualified_plan_rejects_stale_publication_and_retired_service"
+  },
+  "TEST-00644": {
+    "initial": "tests/test_fast_physics.py::test_synthetic_qualified_automatic_plan_keeps_timer_while_compute_waits"
+  },
+  "TEST-00645": {
+    "initial": "tests/test_recorder_history.py::test_recorder_proof_and_predecessors_use_bounded_composite_index_reads"
+  },
+  "TEST-00646": {
+    "initial": "tests/test_test_selection.py::test_git_changes_include_staged_unstaged_renames_deletes_and_new_files"
+  },
+  "TEST-00647": {
+    "initial": "tests/test_test_selection.py::test_decorators_methods_and_javascript_components_have_stable_symbols"
+  },
+  "TEST-00648": {
+    "initial": "tests/test_test_selection.py::test_transitive_helpers_stop_at_cycles_and_keep_downstream_tests"
+  },
+  "TEST-00649": {
+    "initial": "tests/test_test_selection.py::test_witness_ids_are_active_and_all_tests_have_an_environment"
+  },
+  "TEST-00650": {
+    "initial": "tests/test_test_selection.py::test_uncertain_or_critical_changes_expand_and_empty_diff_fails"
+  },
+  "TEST-00651": {
+    "initial": "tests/test_test_selection.py::test_changed_parameterized_case_keeps_its_class_and_has_no_parameter_filter"
+  },
+  "TEST-00652": {
+    "initial": "tests/test_test_selection.py::test_junit_groups_parameters_counts_first_error_and_retries"
+  },
+  "TEST-00653": {
+    "initial": "tests/test_test_selection.py::test_no_green_if_one_parameter_deselected_or_a_witness_is_missing"
+  },
+  "TEST-00654": {
+    "initial": "tests/test_test_selection.py::test_partial_or_invalid_runs_are_never_valid_timing_samples"
+  },
+  "TEST-00655": {
+    "initial": "tests/test_test_selection.py::test_line_and_branch_baselines_cannot_compensate_for_each_other"
+  },
+  "TEST-00656": {
+    "initial": "tests/test_test_selection.py::test_mutation_survival_or_unrelated_failure_cannot_pass"
+  },
+  "TEST-00657": {
+    "initial": "tests/test_test_selection.py::test_registered_symbol_does_not_hide_unmapped_module_change"
+  },
+  "TEST-00658": {
+    "initial": "tests/test_test_selection.py::test_every_mutation_oracle_is_in_its_feature_plan"
+  },
+  "TEST-00659": {
+    "initial": "tests/test_p0_safety.py::test_virtual_safety_profile_rejects_malformed_evidence"
+  },
+  "TEST-00660": {
+    "initial": "tests/test_p0_safety.py::test_malformed_plan_never_commands_virtual_actuators"
+  },
+  "TEST-00661": {
+    "initial": "tests/test_test_selection.py::test_shadow_followup_avoids_unrelated_model_release_and_keeps_real_diagnostics"
+  },
+  "TEST-00662": {
+    "initial": "tests/e2e_heating_ha.mjs::real HA frontend opens the direct ThermoTwin link in an authenticated session"
   },
   "TIM-01": {
     "initial": "Zeitzone und UTC-Zeitpunkte"

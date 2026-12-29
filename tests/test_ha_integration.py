@@ -1,7 +1,6 @@
 """Exercise the custom integration against an isolated Home Assistant Core."""
 
-import asyncio
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -16,12 +15,32 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry, entity_registry
-from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.setup import async_setup_component
 from homeassistant.util.file import WriteError
 
 DOMAIN = "thermotwin"
 COMPONENTS = Path(__file__).resolve().parents[1] / "custom_components"
+
+
+class ManualSimulationClock:
+    """Deliver simulation intervals on demand, leaving HA maintenance scheduled normally."""
+
+    def __init__(self):
+        from custom_components.thermotwin.runtime import async_track_time_interval
+
+        self.active = {}
+        self.track_interval = async_track_time_interval
+
+    def __call__(self, hass, action, interval):
+        if action.__name__ != "_async_tick":
+            return self.track_interval(hass, action, interval)
+        handle = object()
+        self.active[handle] = (action, interval)
+        return lambda: self.active.pop(handle)
+
+    async def tick(self):
+        for action, _ in tuple(self.active.values()):
+            await action(datetime.now(timezone.utc))
 
 
 class HeatingSimulationHATest(unittest.IsolatedAsyncioTestCase):
@@ -430,39 +449,30 @@ class HeatingSimulationHATest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(float(self._state("sensor", "effective_flow")), 0)
 
     async def test_automatic_timer_stops_on_unload_and_resumes_once(self) -> None:
-        entity_id = self._entity_id("sensor", "time")
-
-        async def next_tick() -> None:
-            changed = asyncio.Event()
-
-            @callback
-            def on_change(event) -> None:
-                if event.data["new_state"] is not None:
-                    changed.set()
-
-            unlisten = async_track_state_change_event(self.hass, [entity_id], on_change)
-            try:
-                await asyncio.wait_for(changed.wait(), timeout=4)
-            finally:
-                unlisten()
-
+        clock = ManualSimulationClock()
+        self.enterContext(patch("custom_components.thermotwin.runtime.async_track_time_interval", clock))
         initial_time = self._time()
         await self._control("switch", "turn_on", "automatic")
-        await next_tick()
+        self.assertEqual(len(clock.active), 1)
+        self.assertEqual(next(iter(clock.active.values()))[1], timedelta(seconds=1))
+        await clock.tick()
         self.assertEqual(self._time() - initial_time, timedelta(minutes=1))
         entry = self.hass.config_entries.async_get_entry(self.entry_id)
         previous = entry.runtime_data
         self.assertTrue(await self.hass.config_entries.async_unload(self.entry_id))
         stopped_at = previous.data["time"]
-        await asyncio.sleep(1.1)
+        self.assertFalse(clock.active)
+        await clock.tick()
         self.assertEqual(previous.data["time"], stopped_at)
 
         self.assertTrue(await self.hass.config_entries.async_setup(self.entry_id))
         await self.hass.async_block_till_done()
         self.assertEqual(self._state("switch", "automatic"), "on")
         restored_time = self._time()
-        await next_tick()
+        self.assertEqual(len(clock.active), 1)
+        await clock.tick()
         self.assertEqual(self._time() - restored_time, timedelta(minutes=1))
         self.assertEqual(previous.data["time"], stopped_at)
         await self._control("switch", "turn_off", "automatic")
         self.assertEqual(self._state("switch", "automatic"), "off")
+        self.assertFalse(clock.active)

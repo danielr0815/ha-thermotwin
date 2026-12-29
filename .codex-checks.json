@@ -1398,21 +1398,35 @@
         {
           "name": "contract",
           "kind": "check",
-          "argv": ["python", "-B", "-m", "scripts.requirements_docs", "check", "--collect"],
+          "argv": [
+            ".venv/bin/python",
+            "-B",
+            "-m",
+            "scripts.requirements_docs",
+            "check",
+            "--collect"
+          ],
           "timeout_seconds": 120
         },
         {
           "name": "negative",
           "kind": "tests",
-          "argv": ["python", "-B", "-m", "pytest", "-q", "tests/test_requirements_docs.py", "--junitxml={artifact_dir}/negative.xml"],
+          "argv": [
+            ".venv/bin/python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_requirements_docs.py",
+            "--junitxml={artifact_dir}/negative.xml"
+          ],
           "timeout_seconds": 120,
-          "reports": [{"type": "junit", "path": "{artifact_dir}/negative.xml"}]
-        },
-        {
-          "name": "e2e",
-          "kind": "check",
-          "argv": ["node", "--test", "tests/e2e_heating_ha.mjs"],
-          "timeout_seconds": 360
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/negative.xml"
+            }
+          ]
         }
       ]
     },
@@ -1456,6 +1470,535 @@
             "--check"
           ],
           "timeout_seconds": 20
+        }
+      ]
+    },
+    "full": {
+      "commands": [
+        {
+          "name": "contract",
+          "kind": "check",
+          "argv": [
+            ".venv/bin/python",
+            "-B",
+            "-m",
+            "scripts.requirements_docs",
+            "check",
+            "--collect",
+            "--base",
+            "HEAD"
+          ],
+          "timeout_seconds": 120
+        },
+        {
+          "name": "editor-chromium",
+          "argv": [
+            ".venv/bin/python",
+            "-B",
+            "-m",
+            "scripts.test_selection",
+            "suite",
+            "--runtime",
+            "chromium",
+            "--xml",
+            "{artifact_dir}/editor-chromium.xml"
+          ],
+          "timeout_seconds": 240,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-chromium.xml"
+            }
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "editor-home-assistant-chromium",
+          "argv": [
+            ".venv/bin/python",
+            "-B",
+            "-m",
+            "scripts.test_selection",
+            "suite",
+            "--runtime",
+            "ha-chromium",
+            "--xml",
+            "{artifact_dir}/editor-home-assistant-chromium.xml"
+          ],
+          "env": {
+            "HEATING_HA_PYTHON": ".venv/bin/python",
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 480,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-home-assistant-chromium.xml"
+            }
+          ]
+        },
+        {
+          "name": "editor-home-assistant-2026-11-3",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "-B",
+            "-m",
+            "scripts.test_selection",
+            "suite",
+            "--runtime",
+            "ha-chromium",
+            "--xml",
+            "{artifact_dir}/editor-home-assistant-2026-11-3.xml"
+          ],
+          "env": {
+            "HEATING_HA_PYTHON": ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 480,
+          "kind": "tests",
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/editor-home-assistant-2026-11-3.xml"
+            }
+          ]
+        },
+        {
+          "name": "tests-2026-11-3",
+          "kind": "tests",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "-B",
+            "-m",
+            "scripts.test_selection",
+            "suite",
+            "--runtime",
+            "python",
+            "--xml",
+            "{artifact_dir}/tests-2026-11-3.xml"
+          ],
+          "timeout_seconds": 1560,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-11-3.xml"
+            }
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "zyklus-2026-11-3",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "tests-2026-12-0",
+          "kind": "tests",
+          "argv": [
+            ".venv/bin/python",
+            "-B",
+            "-m",
+            "scripts.test_selection",
+            "suite",
+            "--runtime",
+            "python",
+            "--xml",
+            "{artifact_dir}/tests-2026-12-0.xml",
+            "--coverage"
+          ],
+          "timeout_seconds": 1560,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/tests-2026-12-0.xml"
+            }
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "zyklus-2026-12-0",
+          "argv": [
+            ".venv/bin/python",
+            "scripts/ha_demo.py"
+          ],
+          "timeout_seconds": 90,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "beispieldatensatz",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.observe",
+            "{artifact_dir}/synthetisches-beispiel"
+          ],
+          "timeout_seconds": 30,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "virtuelle-aktorpruefung",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.actuation"
+          ],
+          "timeout_seconds": 45,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "thermischer-pruefstand",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.thermal"
+          ],
+          "timeout_seconds": 90,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "modellfreigabe-pruefstand",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.learning"
+          ],
+          "timeout_seconds": 420,
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        },
+        {
+          "name": "vorausschauende-waermeplanung",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "examples.planning"
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 90
+        },
+        {
+          "name": "standortpilot",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "scripts.pilot_report",
+            "--output",
+            "{artifact_dir}/standortpilot.json"
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 90
+        },
+        {
+          "name": "integration-ausliefern",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "scripts.release_bundle",
+            "{artifact_dir}/release",
+            "--requirements",
+            "requirements/ha-2026.12.0.txt"
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 90
+        },
+        {
+          "name": "lizenzen-vormonat",
+          "argv": [
+            ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+            "-m",
+            "scripts.release_bundle",
+            "{artifact_dir}/previous",
+            "--requirements",
+            "requirements/ha-2026.11.3.txt"
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 90
+        },
+        {
+          "name": "ha-os-app-vorbereiten",
+          "argv": [
+            ".venv/bin/python",
+            "-m",
+            "scripts.stage_compute_app",
+            "{artifact_dir}/addons/thermotwin_compute"
+          ],
+          "env": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "timeout_seconds": 90
+        },
+        {
+          "name": "coverage",
+          "argv": [
+            ".venv/bin/python",
+            "-B",
+            "-m",
+            "scripts.test_selection.coverage_gate",
+            "{artifact_dir}/coverage.json"
+          ],
+          "timeout_seconds": 90
+        },
+        {
+          "name": "mutations",
+          "argv": [
+            ".venv/bin/python",
+            "-B",
+            "-m",
+            "scripts.test_selection.mutations",
+            "--artifact-dir",
+            "{artifact_dir}/mutations"
+          ],
+          "timeout_seconds": 360
+        }
+      ],
+      "version_probes": [
+        [
+          ".venv/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          ".codex-artifacts/m0/venv-2026.11.3/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          "node",
+          "--version"
+        ],
+        [
+          "node",
+          "-p",
+          "require(\"playwright/package.json\").version"
+        ],
+        [
+          ".venv/bin/python",
+          "-m",
+          "coverage",
+          "--version"
+        ]
+      ]
+    },
+    "dev": {
+      "commands": [
+        {
+          "name": "dev",
+          "kind": "tests",
+          "argv": [
+            ".venv/bin/python",
+            "-B",
+            "-m",
+            "scripts.test_selection",
+            "dev",
+            "--xml",
+            "{artifact_dir}/dev.xml"
+          ],
+          "timeout_seconds": 1500,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/dev.xml"
+            }
+          ]
+        }
+      ],
+      "version_probes": [
+        [
+          ".venv/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          "node",
+          "--version"
+        ],
+        [
+          "node",
+          "-p",
+          "require(\"playwright/package.json\").version"
+        ]
+      ]
+    },
+    "quick": {
+      "commands": [
+        {
+          "name": "quick",
+          "kind": "tests",
+          "argv": [
+            ".venv/bin/python",
+            "-B",
+            "-m",
+            "scripts.test_selection",
+            "quick",
+            "--xml",
+            "{artifact_dir}/quick.xml"
+          ],
+          "timeout_seconds": 120,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/quick.xml"
+            }
+          ]
+        }
+      ],
+      "version_probes": [
+        [
+          ".venv/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          "node",
+          "--version"
+        ],
+        [
+          "node",
+          "-p",
+          "require(\"playwright/package.json\").version"
+        ]
+      ]
+    },
+    "integration": {
+      "commands": [
+        {
+          "name": "integration",
+          "kind": "tests",
+          "argv": [
+            ".venv/bin/python",
+            "-B",
+            "-m",
+            "scripts.test_selection",
+            "integration",
+            "--xml",
+            "{artifact_dir}/integration.xml"
+          ],
+          "timeout_seconds": 1200,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/integration.xml"
+            }
+          ]
+        }
+      ],
+      "version_probes": [
+        [
+          ".venv/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          "node",
+          "--version"
+        ],
+        [
+          "node",
+          "-p",
+          "require(\"playwright/package.json\").version"
+        ]
+      ]
+    },
+    "feature": {
+      "commands": [
+        {
+          "name": "feature",
+          "kind": "tests",
+          "argv": [
+            ".venv/bin/python",
+            "-B",
+            "-m",
+            "scripts.test_selection",
+            "feature",
+            "--xml",
+            "{artifact_dir}/feature.xml"
+          ],
+          "timeout_seconds": 2400,
+          "reports": [
+            {
+              "type": "junit",
+              "path": "{artifact_dir}/feature.xml"
+            }
+          ]
+        }
+      ],
+      "version_probes": [
+        [
+          ".venv/bin/python",
+          "-c",
+          "import sys; from importlib.metadata import version; print(sys.version, version(\"homeassistant\"))"
+        ],
+        [
+          "node",
+          "--version"
+        ],
+        [
+          "node",
+          "-p",
+          "require(\"playwright/package.json\").version"
+        ]
+      ]
+    },
+    "explain": {
+      "commands": [
+        {
+          "name": "explain",
+          "kind": "check",
+          "argv": [
+            ".venv/bin/python",
+            "-B",
+            "-m",
+            "scripts.test_selection",
+            "explain"
+          ],
+          "timeout_seconds": 120
+        }
+      ]
+    },
+    "report": {
+      "commands": [
+        {
+          "name": "report",
+          "kind": "check",
+          "argv": [
+            ".venv/bin/python",
+            "-B",
+            "-m",
+            "scripts.test_selection",
+            "report"
+          ],
+          "timeout_seconds": 120
         }
       ]
     }

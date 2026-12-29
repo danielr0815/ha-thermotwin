@@ -282,3 +282,30 @@ def test_set07_report_enforces_two_week_boundary_without_authorizing_takeover():
     assert {key for key, passed in report["pilot_prerequisites"].items() if not passed} == {"minimum_14_days"}
     assert report["pilot_documentation_complete"] is False
     assert report["site_takeover_authorized"] is False
+
+
+@pytest.mark.parametrize("change", [
+    {"supply_limit_proven": 1}, {"unregistered_evidence": True},
+    {"independent_supply_limit_c": True}, {"covering_supply_limit_c": float("nan")},
+    {"independent_supply_limit_c": 0.99}, {"covering_supply_limit_c": 100.01},
+])
+def test_virtual_safety_profile_rejects_malformed_evidence(change):
+    from custom_components.thermotwin.safety_module import SAFETY_PROFILE, validate_safety_profile
+
+    for boundary in (1, 100):
+        validate_safety_profile(SAFETY_PROFILE | {"independent_supply_limit_c": boundary})
+    with pytest.raises(ValueError):
+        validate_safety_profile(SAFETY_PROFILE | change)
+
+
+@pytest.mark.parametrize("change", [
+    {"groups": "a"}, {"groups": [""]}, {"groups": ["a", "a"]},
+    {"instance_id": ""}, {"plan_id": ""}, {"config_version": ""},
+    {"prepare_at": 1, "starts_at": 0}, {"duty": float("nan")},
+])
+def test_malformed_plan_never_commands_virtual_actuators(change):
+    seq = Sequencer(pump(), {"a": valve()})
+    before = list(seq.adapter.journal)
+    assert seq.submit_plan(0, plan(seq, **change), {"a": True}) == "invalid_plan"
+    assert list(seq.adapter.journal)[:-1] == before
+    assert seq.adapter.journal[-1]["event"] == "plan_rejected"

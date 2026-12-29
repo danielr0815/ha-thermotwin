@@ -4,7 +4,7 @@ import asyncio
 from dataclasses import replace
 from functools import wraps
 from pathlib import Path
-from threading import Event, Thread
+from threading import Event, Thread, current_thread
 from time import monotonic
 from types import SimpleNamespace
 import json
@@ -13,7 +13,7 @@ import aiohttp
 from homeassistant.core import HomeAssistant
 import pytest
 
-from custom_components.thermotwin.compute import client
+from custom_components.thermotwin.compute import client, server as compute_server
 from custom_components.thermotwin.compute.process import run_worker
 from custom_components.thermotwin.compute.protocol import ComputeError, MAX_REQUEST, VERSION, decode, encode
 from custom_components.thermotwin.compute.server import ComputeServer
@@ -65,10 +65,13 @@ async def test_native_worker_restores_model_identity_and_delivers_checked_intent
 @run_async
 async def test_isolated_fit_snapshot_preserves_frozen_evidence_identity():
     model, manifest, _, _ = reference_blocks()
-    # Keep the actual training and selection set. The first two records of each holdout
-    # suffice to check identity because this incremental operation does not use it to qualify.
-    manifest = replace(manifest, end=replace(manifest.end, samples=manifest.end.samples[:2]),
-                       reference=replace(manifest.reference, samples=manifest.reference.samples[:2]))
+    # This proves transport identity, not qualification. Retain one complete
+    # day of hourly targets and both disjoint holdouts. M6 fits the full plant.
+    def prefix(block, count):
+        rows = block.samples[:count]
+        return replace(block, samples=rows, end=rows[-1].at)
+    manifest = replace(manifest, training=prefix(manifest.training, 25), selection=prefix(manifest.selection, 25),
+                       end=prefix(manifest.end, 2), reference=prefix(manifest.reference, 2))
     learning = SimpleNamespace(base=model, registry=SimpleNamespace(active_learned_parameters=()), priors=dict,
                                actuator_profile={"source": "synthetic_test"})
     snapshot = fit_snapshot(learning, model, manifest, False)
@@ -77,6 +80,7 @@ async def test_isolated_fit_snapshot_preserves_frozen_evidence_identity():
     outcome = client._result(await run_worker(request, "fit", monotonic() + 60, Event()), "fit")
     assert outcome["evidence"]["manifest"] == manifest.as_dict()
     assert outcome["evidence"]["manifest_id"] == manifest.manifest_id
+    assert "training_no_covered_windows" not in outcome["evidence"]["reasons"]
     assert outcome["comparisons"] == []
 
 
@@ -101,6 +105,27 @@ async def test_ha_http_worker_can_cancel_learning_and_keeps_plan_slot_separate(t
     port = server.server_port
     monkeypatch.setattr(client, "PORT", port)
     (tmp_path / client.CONFIG).write_text(json.dumps({"host": "127.0.0.1", "token": token}))
+    # Observe admission atomically. A poll between two HTTP calls can miss a
+    # short-lived planning job even when it held its own slot successfully.
+    loop_thread = current_thread()
+    loop = asyncio.get_running_loop()
+    admitted = asyncio.Event()
+    release = Event()
+    plan_task = None
+    def client_now():
+        if release.is_set() and current_thread() is loop_thread and asyncio.current_task() is plan_task:
+            return plan_deadline
+        return monotonic()
+
+    async def record_admission(payload, operation, deadline, cancelled):
+        if operation == "plan":
+            loop.call_soon_threadsafe(admitted.set)
+            if not await asyncio.to_thread(release.wait, 6):
+                raise AssertionError("plan slot inspection did not finish")
+        return await run_worker(payload, operation, deadline, cancelled)
+
+    monkeypatch.setattr(compute_server, "run_worker", record_admission)
+    monkeypatch.setattr(client, "monotonic", client_now)
     thread = Thread(target=server.serve_forever)
     thread.start()
     hass = HomeAssistant(str(tmp_path))
@@ -121,12 +146,15 @@ async def test_ha_http_worker_can_cancel_learning_and_keeps_plan_slot_separate(t
                 await client.execute(hass, "reference", dict, monotonic() + 30, Event())
             _, snapshot = plan_fixture()
             async with asyncio.timeout(5):
-                plan_deadline = monotonic() + 0.3
+                # Only the plan client reaches its deadline after the
+                # HTTP health endpoint confirms both jobs concurrently.
+                plan_deadline = monotonic() + 3
                 plan_task = asyncio.create_task(client.execute(hass, "plan", lambda: snapshot, plan_deadline, Event()))
-                while "plan" not in (await running()).values() and not plan_task.done():
-                    await asyncio.sleep(.01)
-                active_jobs = (await running()).values()
-                assert "reference" in active_jobs and "plan" in active_jobs
+                try:
+                    await admitted.wait()
+                    assert set((await running()).values()) == {"reference", "plan"}
+                finally:
+                    release.set()
                 with pytest.raises(ComputeError, match="time_limit"):
                     await plan_task
             cancel.set()
@@ -137,7 +165,9 @@ async def test_ha_http_worker_can_cancel_learning_and_keeps_plan_slot_separate(t
                     await asyncio.sleep(.02)
         finally:
             cancel.set()
-            await asyncio.gather(fitting, return_exceptions=True)
+            release.set()
+            tasks = [fitting] if plan_task is None else [fitting, plan_task]
+            await asyncio.gather(*tasks, return_exceptions=True)
             await asyncio.to_thread(server.stop)
             await asyncio.to_thread(thread.join)
             await asyncio.to_thread(server.server_close)

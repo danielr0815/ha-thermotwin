@@ -246,7 +246,7 @@ Keine eigene Prüfkante.
 [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [`RecorderHistory.async_probe`](../../../custom_components/thermotwin/recorder_history.py#L184) · [`LiveObserver._check_recorder_storage`](../../../custom_components/thermotwin/observe_live.py#L282)
 
 - direkt · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00359](nachweismatrix.md#TEST-00359) · [TEST-00381](nachweismatrix.md#TEST-00381) · [TEST-00633](nachweismatrix.md#TEST-00633) · [TEST-00635](nachweismatrix.md#TEST-00635) · [TEST-00636](nachweismatrix.md#TEST-00636)
-- thematisch · [TEST-00379](nachweismatrix.md#TEST-00379)
+- thematisch · [TEST-00379](nachweismatrix.md#TEST-00379) · [TEST-00645](nachweismatrix.md#TEST-00645)
 
 <a id="REQ-DAT-0002"></a>
 
@@ -317,6 +317,7 @@ Keine eigene Prüfkante.
 
 - direkt · [TEST-00025](nachweismatrix.md#TEST-00025) · [TEST-00061](nachweismatrix.md#TEST-00061)
 - manuell · [CHECK-0014](nachweismatrix.md#CHECK-0014)
+- thematisch · [TEST-00662](nachweismatrix.md#TEST-00662)
 
 <a id="REQ-PLN-0005"></a>
 
@@ -890,7 +891,7 @@ Keine eigene Prüfkante.
 
 - CI · [CHECK-0004](nachweismatrix.md#CHECK-0004)
 - direkt · [TEST-00029](nachweismatrix.md#TEST-00029) · [TEST-00030](nachweismatrix.md#TEST-00030) · [TEST-00031](nachweismatrix.md#TEST-00031) · [TEST-00035](nachweismatrix.md#TEST-00035) · [TEST-00036](nachweismatrix.md#TEST-00036) · [TEST-00038](nachweismatrix.md#TEST-00038) · [TEST-00039](nachweismatrix.md#TEST-00039) · [TEST-00044](nachweismatrix.md#TEST-00044) · [TEST-00166](nachweismatrix.md#TEST-00166) · [TEST-00167](nachweismatrix.md#TEST-00167) · [TEST-00315](nachweismatrix.md#TEST-00315) · [TEST-00316](nachweismatrix.md#TEST-00316) · [TEST-00322](nachweismatrix.md#TEST-00322) · [TEST-00328](nachweismatrix.md#TEST-00328) · [TEST-00331](nachweismatrix.md#TEST-00331) · [TEST-00335](nachweismatrix.md#TEST-00335) · [TEST-00342](nachweismatrix.md#TEST-00342) · [TEST-00345](nachweismatrix.md#TEST-00345) · [TEST-00351](nachweismatrix.md#TEST-00351) · [TEST-00387](nachweismatrix.md#TEST-00387)
-- thematisch · [TEST-00033](nachweismatrix.md#TEST-00033)
+- thematisch · [TEST-00033](nachweismatrix.md#TEST-00033) · [TEST-00645](nachweismatrix.md#TEST-00645)
 
 <a id="HIS-07"></a>
 
@@ -963,7 +964,7 @@ Keine eigene Prüfkante.
 
 [PHY-02](gesamt.md#PHY-02) · [`LinearBalance`](../../../custom_components/thermotwin/thermal_solver.py#L41)
 
-- direkt · [TEST-00170](nachweismatrix.md#TEST-00170) · [TEST-00171](nachweismatrix.md#TEST-00171)
+- direkt · [TEST-00170](nachweismatrix.md#TEST-00170) · [TEST-00171](nachweismatrix.md#TEST-00171) · [TEST-00642](nachweismatrix.md#TEST-00642)
 
 <a id="PHY-03"></a>
 
@@ -1260,6 +1261,7 @@ Keine eigene Prüfkante.
 - CI · [CHECK-0002](nachweismatrix.md#CHECK-0002)
 - direkt · [TEST-00064](nachweismatrix.md#TEST-00064)
 - manuell · [CHECK-0014](nachweismatrix.md#CHECK-0014)
+- thematisch · [TEST-00662](nachweismatrix.md#TEST-00662)
 
 <a id="UI-02"></a>
 
@@ -1323,7 +1325,7 @@ Keine eigene Prüfkante.
 
 [UI-05](gesamt.md#UI-05) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L796)
 
-- CI · [CHECK-0021](nachweismatrix.md#CHECK-0021)
+- CI · [CHECK-0021](nachweismatrix.md#CHECK-0021) · [CHECK-0023](nachweismatrix.md#CHECK-0023)
 - direkt · [TEST-00024](nachweismatrix.md#TEST-00024) · [TEST-00026](nachweismatrix.md#TEST-00026)
 - thematisch · [TEST-00515](nachweismatrix.md#TEST-00515)
 
@@ -1333,7 +1335,7 @@ Keine eigene Prüfkante.
 
 [UI-06](gesamt.md#UI-06) · [`SimulationRuntime.async_configure`](../../../custom_components/thermotwin/runtime.py#L253) · [`Simulation.record_change`](../../../custom_components/thermotwin/simulation.py#L300)
 
-- direkt · [TEST-00003](nachweismatrix.md#TEST-00003) · [TEST-00004](nachweismatrix.md#TEST-00004) · [TEST-00020](nachweismatrix.md#TEST-00020) · [TEST-00021](nachweismatrix.md#TEST-00021) · [TEST-00022](nachweismatrix.md#TEST-00022) · [TEST-00063](nachweismatrix.md#TEST-00063) · [TEST-00078](nachweismatrix.md#TEST-00078) · [TEST-00259](nachweismatrix.md#TEST-00259) · [TEST-00260](nachweismatrix.md#TEST-00260) · [TEST-00310](nachweismatrix.md#TEST-00310)
+- direkt · [TEST-00003](nachweismatrix.md#TEST-00003) · [TEST-00004](nachweismatrix.md#TEST-00004) · [TEST-00020](nachweismatrix.md#TEST-00020) · [TEST-00021](nachweismatrix.md#TEST-00021) · [TEST-00022](nachweismatrix.md#TEST-00022) · [TEST-00063](nachweismatrix.md#TEST-00063) · [TEST-00078](nachweismatrix.md#TEST-00078) · [TEST-00259](nachweismatrix.md#TEST-00259) · [TEST-00260](nachweismatrix.md#TEST-00260) · [TEST-00310](nachweismatrix.md#TEST-00310) · [TEST-00641](nachweismatrix.md#TEST-00641)
 - thematisch · [TEST-00023](nachweismatrix.md#TEST-00023)
 
 <a id="NFR-01"></a>
@@ -1390,7 +1392,7 @@ Keine eigene Prüfkante.
 
 [NFR-07](gesamt.md#NFR-07) · [`ThermoTwinPanel.t`](../../../custom_components/thermotwin/frontend/heating-panel.js#L675)
 
-- CI · [CHECK-0021](nachweismatrix.md#CHECK-0021)
+- CI · [CHECK-0021](nachweismatrix.md#CHECK-0021) · [CHECK-0023](nachweismatrix.md#CHECK-0023)
 
 <a id="EST-01"></a>
 
@@ -1537,7 +1539,7 @@ Keine eigene Prüfkante.
 
 [LRN-08](gesamt.md#LRN-08) · [`LearningManifest`](../../../custom_components/thermotwin/learning_data.py#L263)
 
-- direkt · [TEST-00004](nachweismatrix.md#TEST-00004) · [TEST-00078](nachweismatrix.md#TEST-00078) · [TEST-00079](nachweismatrix.md#TEST-00079) · [TEST-00187](nachweismatrix.md#TEST-00187) · [TEST-00189](nachweismatrix.md#TEST-00189) · [TEST-00210](nachweismatrix.md#TEST-00210) · [TEST-00212](nachweismatrix.md#TEST-00212) · [TEST-00215](nachweismatrix.md#TEST-00215) · [TEST-00226](nachweismatrix.md#TEST-00226) · [TEST-00235](nachweismatrix.md#TEST-00235) · [TEST-00238](nachweismatrix.md#TEST-00238) · [TEST-00240](nachweismatrix.md#TEST-00240)
+- direkt · [TEST-00004](nachweismatrix.md#TEST-00004) · [TEST-00078](nachweismatrix.md#TEST-00078) · [TEST-00079](nachweismatrix.md#TEST-00079) · [TEST-00187](nachweismatrix.md#TEST-00187) · [TEST-00189](nachweismatrix.md#TEST-00189) · [TEST-00210](nachweismatrix.md#TEST-00210) · [TEST-00212](nachweismatrix.md#TEST-00212) · [TEST-00215](nachweismatrix.md#TEST-00215) · [TEST-00226](nachweismatrix.md#TEST-00226) · [TEST-00235](nachweismatrix.md#TEST-00235) · [TEST-00238](nachweismatrix.md#TEST-00238) · [TEST-00240](nachweismatrix.md#TEST-00240) · [TEST-00641](nachweismatrix.md#TEST-00641)
 
 <a id="MPC-01"></a>
 
@@ -1781,7 +1783,7 @@ Keine eigene Prüfkante.
 
 [SAFE-01](gesamt.md#SAFE-01) · [`validate_safety_profile`](../../../custom_components/thermotwin/safety_module.py#L34) · [`assess_safety`](../../../custom_components/thermotwin/safety_module.py#L54)
 
-- direkt · [TEST-00149](nachweismatrix.md#TEST-00149) · [TEST-00150](nachweismatrix.md#TEST-00150) · [TEST-00151](nachweismatrix.md#TEST-00151) · [TEST-00301](nachweismatrix.md#TEST-00301) · [TEST-00470](nachweismatrix.md#TEST-00470)
+- direkt · [TEST-00149](nachweismatrix.md#TEST-00149) · [TEST-00150](nachweismatrix.md#TEST-00150) · [TEST-00151](nachweismatrix.md#TEST-00151) · [TEST-00301](nachweismatrix.md#TEST-00301) · [TEST-00470](nachweismatrix.md#TEST-00470) · [TEST-00659](nachweismatrix.md#TEST-00659)
 - extern · [CHECK-0016](nachweismatrix.md#CHECK-0016)
 
 <a id="SAFE-02"></a>
@@ -1875,7 +1877,7 @@ Keine eigene Prüfkante.
 
 [RUN-02](gesamt.md#RUN-02) · [`Sequencer._plan_deadline`](../../../custom_components/thermotwin/actuation.py#L1015)
 
-- direkt · [TEST-00100](nachweismatrix.md#TEST-00100) · [TEST-00117](nachweismatrix.md#TEST-00117) · [TEST-00119](nachweismatrix.md#TEST-00119) · [TEST-00284](nachweismatrix.md#TEST-00284)
+- direkt · [TEST-00100](nachweismatrix.md#TEST-00100) · [TEST-00117](nachweismatrix.md#TEST-00117) · [TEST-00119](nachweismatrix.md#TEST-00119) · [TEST-00284](nachweismatrix.md#TEST-00284) · [TEST-00643](nachweismatrix.md#TEST-00643) · [TEST-00644](nachweismatrix.md#TEST-00644) · [TEST-00660](nachweismatrix.md#TEST-00660)
 
 <a id="RUN-03"></a>
 
@@ -1923,7 +1925,7 @@ Keine eigene Prüfkante.
 
 [REQ-SAFE-0103](gesamt.md#REQ-SAFE-0103) · [`Sequencer.operating_state`](../../../custom_components/thermotwin/actuation.py#L277) · [`Sequencer.set_operating_state`](../../../custom_components/thermotwin/actuation.py#L667)
 
-- direkt · [TEST-00081](nachweismatrix.md#TEST-00081) · [TEST-00113](nachweismatrix.md#TEST-00113) · [TEST-00122](nachweismatrix.md#TEST-00122) · [TEST-00149](nachweismatrix.md#TEST-00149) · [TEST-00284](nachweismatrix.md#TEST-00284)
+- direkt · [TEST-00081](nachweismatrix.md#TEST-00081) · [TEST-00113](nachweismatrix.md#TEST-00113) · [TEST-00122](nachweismatrix.md#TEST-00122) · [TEST-00149](nachweismatrix.md#TEST-00149) · [TEST-00284](nachweismatrix.md#TEST-00284) · [TEST-00643](nachweismatrix.md#TEST-00643)
 
 <a id="NFR-02"></a>
 
@@ -1968,7 +1970,7 @@ Keine eigene Prüfkante.
 
 [REQ-SYS-0101](gesamt.md#REQ-SYS-0101) · [`Profile.to_dict`](../../../custom_components/thermotwin/profiles.py#L136) · [`Profile.from_dict`](../../../custom_components/thermotwin/profiles.py#L140)
 
-- direkt · [TEST-00062](nachweismatrix.md#TEST-00062)
+- direkt · [TEST-00062](nachweismatrix.md#TEST-00062) · [TEST-00642](nachweismatrix.md#TEST-00642)
 
 <a id="SYS-02"></a>
 
@@ -2042,7 +2044,7 @@ Keine eigene Prüfkante.
 
 [REQ-SYS-0103](gesamt.md#REQ-SYS-0103) · [`Sequencer.submit_plan`](../../../custom_components/thermotwin/actuation.py#L950) · [`_Plan.parse`](../../../custom_components/thermotwin/actuation.py#L128)
 
-- direkt · [TEST-00087](nachweismatrix.md#TEST-00087) · [TEST-00100](nachweismatrix.md#TEST-00100) · [TEST-00269](nachweismatrix.md#TEST-00269) · [TEST-00284](nachweismatrix.md#TEST-00284)
+- direkt · [TEST-00087](nachweismatrix.md#TEST-00087) · [TEST-00100](nachweismatrix.md#TEST-00100) · [TEST-00269](nachweismatrix.md#TEST-00269) · [TEST-00284](nachweismatrix.md#TEST-00284) · [TEST-00643](nachweismatrix.md#TEST-00643) · [TEST-00644](nachweismatrix.md#TEST-00644)
 
 <a id="ARC-03"></a>
 
@@ -2215,7 +2217,7 @@ Keine eigene Prüfkante.
 
 [ADR-0001](gesamt.md#ADR-0001) · [`async_setup_entry`](../../../custom_components/thermotwin/__init__.py#L31) · [`Sequencer.submit_plan`](../../../custom_components/thermotwin/actuation.py#L950) · [`_Plan.parse`](../../../custom_components/thermotwin/actuation.py#L128) · [`VirtualActuatorAdapter.claim`](../../../custom_components/thermotwin/actuation_adapter.py#L60) · [`replay_observer`](../../../custom_components/thermotwin/model_observer_replay.py#L270) · [`LiveObserver.async_start`](../../../custom_components/thermotwin/observe_live.py#L120) · [`handle_message`](../../../custom_components/thermotwin/panel.py#L125)
 
-- direkt · [TEST-00005](nachweismatrix.md#TEST-00005) · [TEST-00008](nachweismatrix.md#TEST-00008) · [TEST-00009](nachweismatrix.md#TEST-00009) · [TEST-00012](nachweismatrix.md#TEST-00012) · [TEST-00069](nachweismatrix.md#TEST-00069) · [TEST-00087](nachweismatrix.md#TEST-00087) · [TEST-00100](nachweismatrix.md#TEST-00100) · [TEST-00113](nachweismatrix.md#TEST-00113) · [TEST-00196](nachweismatrix.md#TEST-00196) · [TEST-00201](nachweismatrix.md#TEST-00201) · [TEST-00266](nachweismatrix.md#TEST-00266) · [TEST-00269](nachweismatrix.md#TEST-00269) · [TEST-00284](nachweismatrix.md#TEST-00284) · [TEST-00285](nachweismatrix.md#TEST-00285) · [TEST-00326](nachweismatrix.md#TEST-00326) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00637](nachweismatrix.md#TEST-00637) · [TEST-00638](nachweismatrix.md#TEST-00638)
+- direkt · [TEST-00005](nachweismatrix.md#TEST-00005) · [TEST-00008](nachweismatrix.md#TEST-00008) · [TEST-00009](nachweismatrix.md#TEST-00009) · [TEST-00012](nachweismatrix.md#TEST-00012) · [TEST-00069](nachweismatrix.md#TEST-00069) · [TEST-00087](nachweismatrix.md#TEST-00087) · [TEST-00100](nachweismatrix.md#TEST-00100) · [TEST-00113](nachweismatrix.md#TEST-00113) · [TEST-00196](nachweismatrix.md#TEST-00196) · [TEST-00201](nachweismatrix.md#TEST-00201) · [TEST-00266](nachweismatrix.md#TEST-00266) · [TEST-00269](nachweismatrix.md#TEST-00269) · [TEST-00284](nachweismatrix.md#TEST-00284) · [TEST-00285](nachweismatrix.md#TEST-00285) · [TEST-00326](nachweismatrix.md#TEST-00326) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00637](nachweismatrix.md#TEST-00637) · [TEST-00638](nachweismatrix.md#TEST-00638) · [TEST-00643](nachweismatrix.md#TEST-00643) · [TEST-00644](nachweismatrix.md#TEST-00644)
 - thematisch · [TEST-00010](nachweismatrix.md#TEST-00010) · [TEST-00011](nachweismatrix.md#TEST-00011)
 
 <a id="ADR-0002"></a>
@@ -2225,7 +2227,7 @@ Keine eigene Prüfkante.
 [ADR-0002](gesamt.md#ADR-0002) · [`ThermoTwinPanel.saveObservationBinding`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1430) · [`ThermoTwinPanel.updateObservation`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1326) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L689) · [`LiveObserver._check_recorder_storage`](../../../custom_components/thermotwin/observe_live.py#L282) · [`LiveObserver._sample`](../../../custom_components/thermotwin/observe_live.py#L606) · [`LiveObserver.async_bind`](../../../custom_components/thermotwin/observe_live.py#L230) · [`LiveObserver.async_room_forecast`](../../../custom_components/thermotwin/observe_live.py#L426) · [`LiveBuffer.append`](../../../custom_components/thermotwin/observe_live_buffer.py#L30) · [`_freshness`](../../../custom_components/thermotwin/observe_quality.py#L719) · [`_pipe_relevance`](../../../custom_components/thermotwin/observe_quality.py#L889) · [`RecorderHistory.async_probe`](../../../custom_components/thermotwin/recorder_history.py#L184) · [`RecorderHistory.async_read`](../../../custom_components/thermotwin/recorder_history.py#L234) · [`_prepend_cached_events`](../../../custom_components/thermotwin/recorder_history.py#L441) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L198) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L337)
 
 - direkt · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00356](nachweismatrix.md#TEST-00356) · [TEST-00357](nachweismatrix.md#TEST-00357) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00359](nachweismatrix.md#TEST-00359) · [TEST-00381](nachweismatrix.md#TEST-00381) · [TEST-00627](nachweismatrix.md#TEST-00627) · [TEST-00628](nachweismatrix.md#TEST-00628) · [TEST-00629](nachweismatrix.md#TEST-00629) · [TEST-00630](nachweismatrix.md#TEST-00630) · [TEST-00631](nachweismatrix.md#TEST-00631) · [TEST-00632](nachweismatrix.md#TEST-00632) · [TEST-00633](nachweismatrix.md#TEST-00633) · [TEST-00634](nachweismatrix.md#TEST-00634) · [TEST-00635](nachweismatrix.md#TEST-00635) · [TEST-00636](nachweismatrix.md#TEST-00636) · [TEST-00638](nachweismatrix.md#TEST-00638)
-- thematisch · [TEST-00379](nachweismatrix.md#TEST-00379) · [TEST-00386](nachweismatrix.md#TEST-00386)
+- thematisch · [TEST-00379](nachweismatrix.md#TEST-00379) · [TEST-00386](nachweismatrix.md#TEST-00386) · [TEST-00645](nachweismatrix.md#TEST-00645)
 
 <a id="ADR-0003"></a>
 
@@ -2233,7 +2235,7 @@ Keine eigene Prüfkante.
 
 [ADR-0003](gesamt.md#ADR-0003) · [`ThermoTwinRoomForecastCard.renderHistory`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1310) · [`ThermoTwinRoomForecastCard.renderLegacy`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1323) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L796) · [`ModelForecast`](../../../custom_components/thermotwin/model_archive.py#L20) · [`ObserveStore.initialize_room_forecasts`](../../../custom_components/thermotwin/observe_store.py#L294) · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L325) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L198) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L996) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1161) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L337) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L46) · [`validate_v2`](../../../custom_components/thermotwin/room_profile.py#L166)
 
-- CI · [CHECK-0006](nachweismatrix.md#CHECK-0006) · [CHECK-0021](nachweismatrix.md#CHECK-0021)
+- CI · [CHECK-0006](nachweismatrix.md#CHECK-0006) · [CHECK-0021](nachweismatrix.md#CHECK-0021) · [CHECK-0023](nachweismatrix.md#CHECK-0023)
 - direkt · [TEST-00003](nachweismatrix.md#TEST-00003) · [TEST-00024](nachweismatrix.md#TEST-00024) · [TEST-00026](nachweismatrix.md#TEST-00026) · [TEST-00076](nachweismatrix.md#TEST-00076) · [TEST-00088](nachweismatrix.md#TEST-00088) · [TEST-00089](nachweismatrix.md#TEST-00089) · [TEST-00090](nachweismatrix.md#TEST-00090) · [TEST-00091](nachweismatrix.md#TEST-00091) · [TEST-00163](nachweismatrix.md#TEST-00163) · [TEST-00164](nachweismatrix.md#TEST-00164) · [TEST-00166](nachweismatrix.md#TEST-00166) · [TEST-00168](nachweismatrix.md#TEST-00168) · [TEST-00184](nachweismatrix.md#TEST-00184) · [TEST-00201](nachweismatrix.md#TEST-00201) · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00356](nachweismatrix.md#TEST-00356) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00382](nachweismatrix.md#TEST-00382) · [TEST-00385](nachweismatrix.md#TEST-00385) · [TEST-00394](nachweismatrix.md#TEST-00394) · [TEST-00395](nachweismatrix.md#TEST-00395) · [TEST-00398](nachweismatrix.md#TEST-00398) · [TEST-00399](nachweismatrix.md#TEST-00399) · [TEST-00400](nachweismatrix.md#TEST-00400) · [TEST-00401](nachweismatrix.md#TEST-00401)
 - thematisch · [TEST-00386](nachweismatrix.md#TEST-00386) · [TEST-00388](nachweismatrix.md#TEST-00388) · [TEST-00391](nachweismatrix.md#TEST-00391) · [TEST-00396](nachweismatrix.md#TEST-00396) · [TEST-00405](nachweismatrix.md#TEST-00405) · [TEST-00406](nachweismatrix.md#TEST-00406) · [TEST-00512](nachweismatrix.md#TEST-00512) · [TEST-00513](nachweismatrix.md#TEST-00513) · [TEST-00514](nachweismatrix.md#TEST-00514) · [TEST-00515](nachweismatrix.md#TEST-00515)
 
@@ -2255,6 +2257,7 @@ Keine eigene Prüfkante.
 - CI · [CHECK-0002](nachweismatrix.md#CHECK-0002)
 - direkt · [TEST-00025](nachweismatrix.md#TEST-00025) · [TEST-00061](nachweismatrix.md#TEST-00061) · [TEST-00064](nachweismatrix.md#TEST-00064)
 - manuell · [CHECK-0014](nachweismatrix.md#CHECK-0014)
+- thematisch · [TEST-00662](nachweismatrix.md#TEST-00662)
 
 <a id="ADR-0006"></a>
 
@@ -2263,7 +2266,7 @@ Keine eigene Prüfkante.
 [ADR-0006](gesamt.md#ADR-0006) · [`Sequencer.step`](../../../custom_components/thermotwin/actuation.py#L1320) · [`Sequencer.submit_plan`](../../../custom_components/thermotwin/actuation.py#L950) · [`_Plan.parse`](../../../custom_components/thermotwin/actuation.py#L128) · [`VirtualActuatorAdapter.claim`](../../../custom_components/thermotwin/actuation_adapter.py#L60) · [`execute`](../../../custom_components/thermotwin/compute/client.py#L70) · [`execute`](../../../custom_components/thermotwin/compute/operations.py#L19) · [`run_worker`](../../../custom_components/thermotwin/compute/process.py#L12) · [`ComputeHandler._authorize`](../../../custom_components/thermotwin/compute/server.py#L120) · [`ComputeServer`](../../../custom_components/thermotwin/compute/server.py#L20) · [`stage`](../../../scripts/stage_compute_app.py#L10)
 
 - CI · [CHECK-0011](nachweismatrix.md#CHECK-0011) · [CHECK-0012](nachweismatrix.md#CHECK-0012) · [CHECK-0013](nachweismatrix.md#CHECK-0013) · [CHECK-0022](nachweismatrix.md#CHECK-0022)
-- direkt · [TEST-00087](nachweismatrix.md#TEST-00087) · [TEST-00092](nachweismatrix.md#TEST-00092) · [TEST-00100](nachweismatrix.md#TEST-00100) · [TEST-00266](nachweismatrix.md#TEST-00266) · [TEST-00269](nachweismatrix.md#TEST-00269) · [TEST-00284](nachweismatrix.md#TEST-00284) · [TEST-00285](nachweismatrix.md#TEST-00285) · [TEST-00286](nachweismatrix.md#TEST-00286) · [TEST-00287](nachweismatrix.md#TEST-00287) · [TEST-00288](nachweismatrix.md#TEST-00288)
+- direkt · [TEST-00087](nachweismatrix.md#TEST-00087) · [TEST-00092](nachweismatrix.md#TEST-00092) · [TEST-00100](nachweismatrix.md#TEST-00100) · [TEST-00266](nachweismatrix.md#TEST-00266) · [TEST-00269](nachweismatrix.md#TEST-00269) · [TEST-00284](nachweismatrix.md#TEST-00284) · [TEST-00285](nachweismatrix.md#TEST-00285) · [TEST-00286](nachweismatrix.md#TEST-00286) · [TEST-00287](nachweismatrix.md#TEST-00287) · [TEST-00288](nachweismatrix.md#TEST-00288) · [TEST-00643](nachweismatrix.md#TEST-00643) · [TEST-00644](nachweismatrix.md#TEST-00644)
 - thematisch · [TEST-00290](nachweismatrix.md#TEST-00290)
 
 <a id="ADR-0007"></a>
@@ -2281,7 +2284,7 @@ Keine eigene Prüfkante.
 [ADR-0008](gesamt.md#ADR-0008) · [`async_setup_entry`](../../../custom_components/thermotwin/__init__.py#L31) · [`Sequencer.qualify`](../../../custom_components/thermotwin/actuation.py#L1402) · [`Sequencer.set_operating_state`](../../../custom_components/thermotwin/actuation.py#L667) · [`Sequencer.simulate_controller_outage`](../../../custom_components/thermotwin/actuation.py#L812) · [`VirtualActuatorAdapter.claim`](../../../custom_components/thermotwin/actuation_adapter.py#L60) · [`VirtualActuatorAdapter.watchdog_cut`](../../../custom_components/thermotwin/actuation_adapter.py#L220) · [`ActuatorRegistry.claim`](../../../custom_components/thermotwin/actuator_registry.py#L21) · [`LocalControl.probe_watchdog`](../../../custom_components/thermotwin/local_control.py#L295) · [`assess_safety`](../../../custom_components/thermotwin/safety_module.py#L54) · [`validate_safety_profile`](../../../custom_components/thermotwin/safety_module.py#L34) · [`Simulation.control_action`](../../../custom_components/thermotwin/simulation.py#L485) · [`outage_trial`](../../../custom_components/thermotwin/virtual_handover.py#L41) · [`prepare_handover`](../../../custom_components/thermotwin/virtual_handover.py#L59) · [`verify_bindings`](../../../custom_components/thermotwin/virtual_handover.py#L7) · [`evaluate_site`](../../../scripts/pilot_report.py#L157) · [`handover_checks`](../../../scripts/pilot_report.py#L108)
 
 - CI · [CHECK-0009](nachweismatrix.md#CHECK-0009)
-- direkt · [TEST-00002](nachweismatrix.md#TEST-00002) · [TEST-00081](nachweismatrix.md#TEST-00081) · [TEST-00103](nachweismatrix.md#TEST-00103) · [TEST-00111](nachweismatrix.md#TEST-00111) · [TEST-00120](nachweismatrix.md#TEST-00120) · [TEST-00124](nachweismatrix.md#TEST-00124) · [TEST-00125](nachweismatrix.md#TEST-00125) · [TEST-00149](nachweismatrix.md#TEST-00149) · [TEST-00150](nachweismatrix.md#TEST-00150) · [TEST-00151](nachweismatrix.md#TEST-00151) · [TEST-00257](nachweismatrix.md#TEST-00257) · [TEST-00259](nachweismatrix.md#TEST-00259) · [TEST-00298](nachweismatrix.md#TEST-00298) · [TEST-00300](nachweismatrix.md#TEST-00300) · [TEST-00301](nachweismatrix.md#TEST-00301) · [TEST-00302](nachweismatrix.md#TEST-00302) · [TEST-00470](nachweismatrix.md#TEST-00470) · [TEST-00472](nachweismatrix.md#TEST-00472) · [TEST-00473](nachweismatrix.md#TEST-00473) · [TEST-00477](nachweismatrix.md#TEST-00477) · [TEST-00478](nachweismatrix.md#TEST-00478) · [TEST-00498](nachweismatrix.md#TEST-00498) · [TEST-00499](nachweismatrix.md#TEST-00499) · [TEST-00500](nachweismatrix.md#TEST-00500) · [TEST-00501](nachweismatrix.md#TEST-00501) · [TEST-00502](nachweismatrix.md#TEST-00502)
+- direkt · [TEST-00002](nachweismatrix.md#TEST-00002) · [TEST-00081](nachweismatrix.md#TEST-00081) · [TEST-00103](nachweismatrix.md#TEST-00103) · [TEST-00111](nachweismatrix.md#TEST-00111) · [TEST-00120](nachweismatrix.md#TEST-00120) · [TEST-00124](nachweismatrix.md#TEST-00124) · [TEST-00125](nachweismatrix.md#TEST-00125) · [TEST-00149](nachweismatrix.md#TEST-00149) · [TEST-00150](nachweismatrix.md#TEST-00150) · [TEST-00151](nachweismatrix.md#TEST-00151) · [TEST-00257](nachweismatrix.md#TEST-00257) · [TEST-00259](nachweismatrix.md#TEST-00259) · [TEST-00298](nachweismatrix.md#TEST-00298) · [TEST-00300](nachweismatrix.md#TEST-00300) · [TEST-00301](nachweismatrix.md#TEST-00301) · [TEST-00302](nachweismatrix.md#TEST-00302) · [TEST-00470](nachweismatrix.md#TEST-00470) · [TEST-00472](nachweismatrix.md#TEST-00472) · [TEST-00473](nachweismatrix.md#TEST-00473) · [TEST-00477](nachweismatrix.md#TEST-00477) · [TEST-00478](nachweismatrix.md#TEST-00478) · [TEST-00498](nachweismatrix.md#TEST-00498) · [TEST-00499](nachweismatrix.md#TEST-00499) · [TEST-00500](nachweismatrix.md#TEST-00500) · [TEST-00501](nachweismatrix.md#TEST-00501) · [TEST-00502](nachweismatrix.md#TEST-00502) · [TEST-00659](nachweismatrix.md#TEST-00659)
 - extern · [CHECK-0016](nachweismatrix.md#CHECK-0016)
 
 <a id="tests"></a>
@@ -2292,7 +2295,7 @@ Keine eigene Prüfkante.
 
 ### TEST-00001 · e2e_heating_ha.mjs
 
-direkt · [`real HA frontend saves weekly comfort, observes virtual data and records heat readings`](../../../tests/e2e_heating_ha.mjs#L45)
+direkt · [`real HA frontend saves weekly comfort, observes virtual data and records heat readings`](../../../tests/e2e_heating_ha.mjs#L242)
 
 Das HA-Frontend speichert 21 °C und zeigt an sieben Programmtagen das effektive Band. In passiver Beobachtung kann die Ausfallgrenze ergänzt werden. Aus zwei Zählerständen berechnet der Dialog 2,35 kWh samt Unsicherheit und erhält den Wochenentwurf.
 
@@ -2304,7 +2307,7 @@ Verwandt · [TEST-00020](nachweismatrix.md#TEST-00020) · [TEST-00085](nachweism
 
 ### TEST-00002 · e2e_heating_ha.mjs
 
-direkt · [`real HA frontend commissions and exercises the virtual actuator controller`](../../../tests/e2e_heating_ha.mjs#L181)
+direkt · [`real HA frontend commissions and exercises the virtual actuator controller`](../../../tests/e2e_heating_ha.mjs#L364)
 
 Die geführte virtuelle Inbetriebnahme zeigt qualifiziertes Pumpen-Aus, Watchdog-Test und Interlock mit geprüfter Entriegelung. Ein gültiger Vorlagenplan wird angenommen und die Periode 2700 s bleibt nach erneutem Laden erhalten.
 
@@ -2316,7 +2319,7 @@ Verwandt · [TEST-00022](nachweismatrix.md#TEST-00022)
 
 ### TEST-00003 · e2e_heating_ha.mjs
 
-direkt · [`real HA frontend applies a thermal site profile, archives forecasts and cancels an active M3 trial`](../../../tests/e2e_heating_ha.mjs#L287)
+direkt · [`real HA frontend applies a thermal site profile, archives forecasts and cancels an active M3 trial`](../../../tests/e2e_heating_ha.mjs#L459)
 
 Das HA-Frontend übernimmt Fläche und Höhe, zeigt vorläufige Prognose und getrennten gemessenen Vorlauf. Ein konkurrierend gespeicherter Vorlaufsollwert blockiert das alte Formular. Der Bewohnerabbruch stoppt die Pumpe trotz verspäteter Identifikationsantwort.
 
@@ -2326,19 +2329,19 @@ Prüfbezug · [MAT-04](gesamt.md#MAT-04) · [EST-04](gesamt.md#EST-04) · [SET-0
 
 ### TEST-00004 · e2e_heating_ha.mjs
 
-direkt · [`real HA frontend gates virtual model learning and persists generation settings across clients`](../../../tests/e2e_heating_ha.mjs#L425)
+direkt · [`real HA frontend gates virtual model learning and persists generation settings across clients`](../../../tests/e2e_heating_ha.mjs#L585)
 
-Ein unbekannter Kandidat wird abgewiesen. Lernparameter und Generation bleiben über zwei Clients und Neustart erhalten, Unberechtigte sind gesperrt, Freigabe und Rücknahme wechseln die aktive Modellkennung.
+Ein unbekannter Kandidat wird abgewiesen. Lernparameter und Generation bleiben nach Neuladen des HA-Dokuments und erneutem Öffnen des Panels in derselben Laufzeit sowie über zwei Clients erhalten. Versionskonflikte und fehlende Rechte sperren Änderungen.
 
 Prüfbezug · [LRN-08](gesamt.md#LRN-08) · [UI-06](gesamt.md#UI-06) · [REQ-PLN-0100](gesamt.md#REQ-PLN-0100)
 
-Verwandt · [TEST-00078](nachweismatrix.md#TEST-00078)
+Verwandt · [TEST-00078](nachweismatrix.md#TEST-00078) · [TEST-00641](nachweismatrix.md#TEST-00641)
 
 <a id="TEST-00005"></a>
 
 ### TEST-00005 · e2e_heating_ha.mjs
 
-direkt · [`real HA frontend opens OBSERVE after HA reconfigures the existing simulation`](../../../tests/e2e_heating_ha.mjs#L611)
+direkt · [`real HA frontend opens OBSERVE after HA reconfigures the existing simulation`](../../../tests/e2e_heating_ha.mjs#L782)
 
 Nach HA-Rekonfiguration fehlen im passiven Panel Wochenprogramm und Simulation, und ein direkter Steuerbefehl liefert observe_only.
 
@@ -2370,7 +2373,7 @@ Prüfbezug · —
 
 ### TEST-00008 · test_ha_integration.py
 
-direkt · [`HeatingSimulationHATest.test_fresh_observe_entry_has_no_virtual_endpoints`](../../../tests/test_ha_integration.py#L93)
+direkt · [`HeatingSimulationHATest.test_fresh_observe_entry_has_no_virtual_endpoints`](../../../tests/test_ha_integration.py#L112)
 
 Ein neuer OBSERVE-Eintrag hat weder Geräte noch Entitäten, verweigert unberechtigte Zugriffe, liefert initial leere passive Auswertung und ruft keinen HA-Dienst auf.
 
@@ -2382,7 +2385,7 @@ Verwandt · [TEST-00005](nachweismatrix.md#TEST-00005) · [TEST-00009](nachweism
 
 ### TEST-00009 · test_ha_integration.py
 
-direkt · [`HeatingSimulationHATest.test_observe_v2_profile_reload_has_no_service_calls`](../../../tests/test_ha_integration.py#L125)
+direkt · [`HeatingSimulationHATest.test_observe_v2_profile_reload_has_no_service_calls`](../../../tests/test_ha_integration.py#L144)
 
 Ein OBSERVE-v2-Profil und sein Messschlüssel bleiben beim Neuladen erhalten. 1601 ppm ergeben Lüftungsstatus fällig mit 226,8 Wh. Es erfolgen keine Dienstaufrufe.
 
@@ -2394,7 +2397,7 @@ Verwandt · [TEST-00008](nachweismatrix.md#TEST-00008) · [TEST-00026](nachweism
 
 ### TEST-00010 · test_ha_integration.py
 
-thematisch · [`HeatingSimulationHATest.test_failed_unload_keeps_legacy_mode`](../../../tests/test_ha_integration.py#L161)
+thematisch · [`HeatingSimulationHATest.test_failed_unload_keeps_legacy_mode`](../../../tests/test_ha_integration.py#L180)
 
 Wenn das Entladen scheitert, bleibt die alte Moduskonfiguration leer. Erst der erfolgreiche erneute Versuch speichert observe.
 
@@ -2406,7 +2409,7 @@ Verwandt · [TEST-00012](nachweismatrix.md#TEST-00012)
 
 ### TEST-00011 · test_ha_integration.py
 
-thematisch · [`HeatingSimulationHATest.test_observe_keeps_device_with_another_identifier`](../../../tests/test_ha_integration.py#L185)
+thematisch · [`HeatingSimulationHATest.test_observe_keeps_device_with_another_identifier`](../../../tests/test_ha_integration.py#L204)
 
 Beim Wechsel zu OBSERVE wird ein gemeinsam identifiziertes HA-Gerät unter seinem fremden Identifikator erhalten, während die virtuellen Entitäten entfernt werden.
 
@@ -2418,7 +2421,7 @@ Verwandt · [TEST-00012](nachweismatrix.md#TEST-00012)
 
 ### TEST-00012 · test_ha_integration.py
 
-direkt · [`HeatingSimulationHATest.test_switch_legacy_entry_to_passive_observation`](../../../tests/test_ha_integration.py#L200)
+direkt · [`HeatingSimulationHATest.test_switch_legacy_entry_to_passive_observation`](../../../tests/test_ha_integration.py#L219)
 
 Der Wechsel entfernt Demo-Endpunkte, erhält eine fremde Messentität, deren Bindung und Zählerablesungen und weist Simulationsaktionen im neuen Modus ab.
 
@@ -2430,7 +2433,7 @@ Verwandt · [TEST-00005](nachweismatrix.md#TEST-00005) · [TEST-00008](nachweism
 
 ### TEST-00013 · test_ha_integration.py
 
-direkt · [`HeatingSimulationHATest.test_config_flow_and_manual_cycle_use_only_virtual_entities`](../../../tests/test_ha_integration.py#L274)
+direkt · [`HeatingSimulationHATest.test_config_flow_and_manual_cycle_use_only_virtual_entities`](../../../tests/test_ha_integration.py#L293)
 
 Die manuelle Demo bedient nur virtuelle Entitäten. Pumpe, Ventilbefehl, wirksamer Durchfluss und Nachwärme wechseln getrennt. Die Programmauswahl wirkt pro Raum und ein zweiter Eintrag wird abgelehnt.
 
@@ -2440,7 +2443,7 @@ Prüfbezug · [NFR-08](gesamt.md#NFR-08) · [ACT-05](gesamt.md#ACT-05) · [SCH-0
 
 ### TEST-00014 · test_ha_integration.py
 
-direkt · [`HeatingSimulationHATest.test_reload_and_restart_keep_window_and_end_inflight_pulse`](../../../tests/test_ha_integration.py#L332)
+direkt · [`HeatingSimulationHATest.test_reload_and_restart_keep_window_and_end_inflight_pulse`](../../../tests/test_ha_integration.py#L351)
 
 Neuladen erhält den laufenden virtuellen Impuls. Beim Neustart bleiben Impulskennung und Fensterentprellung erhalten, die Pumpe endet aus und der Fensterzustand geht in Erholung über.
 
@@ -2452,7 +2455,7 @@ Verwandt · [TEST-00015](nachweismatrix.md#TEST-00015) · [TEST-00427](nachweism
 
 ### TEST-00015 · test_ha_integration.py
 
-direkt · [`HeatingSimulationHATest.test_last_durable_checkpoint_preserves_new_pulse_without_shutdown`](../../../tests/test_ha_integration.py#L376)
+direkt · [`HeatingSimulationHATest.test_last_durable_checkpoint_preserves_new_pulse_without_shutdown`](../../../tests/test_ha_integration.py#L395)
 
 Der letzte dauerhafte Zwischenstand enthält auch ohne Shutdown den neuen Impuls und das offene Kurzlüftungsfenster. Neustart beendet den Impuls mit Grund restart bei gleicher Kennung.
 
@@ -2464,7 +2467,7 @@ Verwandt · [TEST-00014](nachweismatrix.md#TEST-00014) · [TEST-00016](nachweism
 
 ### TEST-00016 · test_ha_integration.py
 
-direkt · [`HeatingSimulationHATest.test_failed_atomic_write_leaves_entities_and_checkpoint_unchanged`](../../../tests/test_ha_integration.py#L415)
+direkt · [`HeatingSimulationHATest.test_failed_atomic_write_leaves_entities_and_checkpoint_unchanged`](../../../tests/test_ha_integration.py#L434)
 
 Zwei erzwungene Schreibfehler lassen den letzten dauerhaften Stand und alle geprüften sichtbaren Zustände unverändert.
 
@@ -2476,7 +2479,7 @@ Verwandt · [TEST-00015](nachweismatrix.md#TEST-00015) · [TEST-00068](nachweism
 
 ### TEST-00017 · test_ha_integration.py
 
-thematisch · [`HeatingSimulationHATest.test_automatic_timer_stops_on_unload_and_resumes_once`](../../../tests/test_ha_integration.py#L432)
+thematisch · [`HeatingSimulationHATest.test_automatic_timer_stops_on_unload_and_resumes_once`](../../../tests/test_ha_integration.py#L451)
 
 Beim Entladen stoppt die alte Simulationsuhr, und das erneute Setup aktiviert genau einen Fortschritt von einer Minute pro Takt.
 
@@ -2486,7 +2489,7 @@ Prüfbezug · [NFR-08](gesamt.md#NFR-08)
 
 ### TEST-00018 · test_heating_panel.mjs
 
-thematisch · [`admin opens OBSERVE without losing an edited weekly program`](../../../tests/test_heating_panel.mjs#L159)
+thematisch · [`admin opens OBSERVE without losing an edited weekly program`](../../../tests/test_heating_panel.mjs#L161)
 
 Beim Wechsel in den OBSERVE-Tab und zurück bleibt der ungespeicherte Nominalwert 21 °C im Wocheneditor erhalten.
 
@@ -2498,7 +2501,7 @@ Verwandt · [TEST-00020](nachweismatrix.md#TEST-00020)
 
 ### TEST-00019 · test_heating_panel.mjs
 
-direkt · [`admin edits topology, shares a virtual valve, advances and previews`](../../../tests/test_heating_panel.mjs#L172)
+direkt · [`admin edits topology, shares a virtual valve, advances and previews`](../../../tests/test_heating_panel.mjs#L174)
 
 Der Editor speichert in Revision 2 eine zusätzliche Raum-ID, gemeinsame Ventilgruppe, getrennte Kreis- und Raumbindungen an die Zone, den physischen Rohrweg und fremde Konfigurationsfelder.
 
@@ -2510,7 +2513,7 @@ Verwandt · [TEST-00054](nachweismatrix.md#TEST-00054) · [TEST-00062](nachweism
 
 ### TEST-00020 · test_heating_panel.mjs
 
-direkt · [`resident reviews shared program changes, retains edits through ticks and sees conflicts`](../../../tests/test_heating_panel.mjs#L222)
+direkt · [`resident reviews shared program changes, retains edits through ticks and sees conflicts`](../../../tests/test_heating_panel.mjs#L224)
 
 Der Editor bewahrt Entwurf und Fokus bei Aktualisierungen, sendet einen raumbezogenen Aufschlag mit Zeitzone und sperrt das Speichern bis zur Konfliktauflösung.
 
@@ -2522,7 +2525,7 @@ Verwandt · [TEST-00001](nachweismatrix.md#TEST-00001) · [TEST-00018](nachweism
 
 ### TEST-00021 · test_heating_panel.mjs
 
-direkt · [`reader sees setpoints and can preview without editing or advancing`](../../../tests/test_heating_panel.mjs#L265)
+direkt · [`reader sees setpoints and can preview without editing or advancing`](../../../tests/test_heating_panel.mjs#L267)
 
 Leseberechtigte können sieben Tage ansehen und für ein gewähltes Programm eine Vorschau abfragen. Programmname, Zeitsteuerung und OBSERVE-Verwaltung sind nicht editierbar.
 
@@ -2534,7 +2537,7 @@ Verwandt · [TEST-00020](nachweismatrix.md#TEST-00020)
 
 ### TEST-00022 · test_heating_panel.mjs
 
-direkt · [`admin commissions virtual actuation and sends revisioned settings and contact signals`](../../../tests/test_heating_panel.mjs#L298)
+direkt · [`admin commissions virtual actuation and sends revisioned settings and contact signals`](../../../tests/test_heating_panel.mjs#L300)
 
 Der Admin sendet Aktionen mit API-Version und Revision samt Periode 2700 s, Vorlaufgrenze 41 °C, offener Nullwert-Totzeit, unbekanntem Kontakt und befristetem manuellem Auftrag.
 
@@ -2546,7 +2549,7 @@ Verwandt · [TEST-00002](nachweismatrix.md#TEST-00002) · [TEST-00023](nachweism
 
 ### TEST-00023 · test_heating_panel.mjs
 
-thematisch · [`non-admin has no actuator testing tab`](../../../tests/test_heating_panel.mjs#L347)
+thematisch · [`non-admin has no actuator testing tab`](../../../tests/test_heating_panel.mjs#L349)
 
 Ein Nicht-Admin erhält keinen Reiter für Aktortests.
 
@@ -2558,7 +2561,7 @@ Verwandt · [TEST-00022](nachweismatrix.md#TEST-00022)
 
 ### TEST-00024 · test_heating_panel.mjs
 
-direkt · [`Room forecast card aligns issued forecasts with observed target hours`](../../../tests/test_heating_panel.mjs#L354)
+direkt · [`Room forecast card aligns issued forecasts with observed target hours`](../../../tests/test_heating_panel.mjs#L356)
 
 Die Raumkarte stellt drei Werte am passenden Zielzeitpunkt gegenüber, nutzt den Prognoseendpunkt und vermeidet redundante gleichzeitige Abrufe.
 
@@ -2570,7 +2573,7 @@ Verwandt · [TEST-00026](nachweismatrix.md#TEST-00026)
 
 ### TEST-00025 · test_heating_panel.mjs
 
-direkt · [`versioned frontend loads the current card and planning module with a warm legacy HTTP cache`](../../../tests/test_heating_panel.mjs#L417)
+direkt · [`versioned frontend loads the current card and planning module with a warm legacy HTTP cache`](../../../tests/test_heating_panel.mjs#L419)
 
 Auch bei warmem Altcache lädt der Browser Karte und Planungsmodul nur aus der aktuellen versionierten Adresse, registriert die Karte einmal und zeigt die fünf Zonen fehlerfrei.
 
@@ -2582,7 +2585,7 @@ Verwandt · [TEST-00061](nachweismatrix.md#TEST-00061)
 
 ### TEST-00026 · test_heating_panel.mjs
 
-direkt · [`OBSERVE v2 separates sensor identities and shows issued forecasts, measured errors and airing estimates`](../../../tests/test_heating_panel.mjs#L565)
+direkt · [`OBSERVE v2 separates sensor identities and shows issued forecasts, measured errors and airing estimates`](../../../tests/test_heating_panel.mjs#L569)
 
 OBSERVE trennt Sensorzuordnungen pro Zone, zeigt Ausfall statt Fremdmesswert und unterscheidet die doppelte Herbststunde. Die Karte zeigt die 1- und 3-h-Prognosen samt Istwerten und absoluten Fehlern von 0,30 und 0,15 K sowie den erwarteten Lüftungsverlust mit Band.
 
@@ -2594,7 +2597,7 @@ Verwandt · [TEST-00009](nachweismatrix.md#TEST-00009) · [TEST-00024](nachweism
 
 ### TEST-00027 · test_heating_panel.mjs
 
-direkt · [`OBSERVE signal bindings offer CO₂ and power with their units`](../../../tests/test_heating_panel.mjs#L1562)
+direkt · [`OBSERVE signal bindings offer CO₂ and power with their units`](../../../tests/test_heating_panel.mjs#L1566)
 
 Die Bindungsoberfläche bietet CO₂ in ppm und Leistung in W an, sendet beide mit dem gewählten Signaltyp und zeigt den Recorder-Speicherort auch ohne Prognoseprofil.
 
@@ -2984,9 +2987,9 @@ Prüfbezug · [SYS-04](gesamt.md#SYS-04) · [SCH-02](gesamt.md#SCH-02)
 
 ### TEST-00060 · test_m1_ha.py
 
-infrastruktur · [`HeatingEditorTest.test_frontend_can_load_onboarding_preferences_and_services`](../../../tests/test_m1_ha.py#L97)
+infrastruktur · [`HeatingEditorTest.test_frontend_can_load_onboarding_preferences_and_services`](../../../tests/test_m1_ha.py#L110)
 
-Der native Client erhält den abgeschlossenen Onboardingstatus, Präferenzen sowie die erwarteten Button- und Aufgabenlisten-Dienste.
+Der angemeldete WebSocket-Client erhält für Analytics den Status onboarded=false und ausschließlich deaktivierte Präferenzen. Die Diensteliste enthält button.press und todo.add_item.
 
 Prüfbezug · —
 
@@ -2994,19 +2997,19 @@ Prüfbezug · —
 
 ### TEST-00061 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_frontend_advertises_manifest_versioned_assets_and_serves_legacy_aliases`](../../../tests/test_m1_ha.py#L115)
+direkt · [`HeatingEditorTest.test_frontend_advertises_manifest_versioned_assets_and_serves_legacy_aliases`](../../../tests/test_m1_ha.py#L128)
 
 HA veröffentlicht versionierte Einstiegsadressen, lädt die Karte aus demselben Versionspfad und liefert unter den alten Aliasadressen identische JavaScript-Bytes.
 
 Prüfbezug · [REQ-OPS-0001](gesamt.md#REQ-OPS-0001)
 
-Verwandt · [TEST-00025](nachweismatrix.md#TEST-00025)
+Verwandt · [TEST-00025](nachweismatrix.md#TEST-00025) · [TEST-00662](nachweismatrix.md#TEST-00662)
 
 <a id="TEST-00062"></a>
 
 ### TEST-00062 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_saved_third_room_controls_two_circuits_and_survives_restart`](../../../tests/test_m1_ha.py#L136)
+direkt · [`HeatingEditorTest.test_saved_third_room_controls_two_circuits_and_survives_restart`](../../../tests/test_m1_ha.py#L149)
 
 Der frei benannte dritte Raum mit zwei Kreisen erhält das Band 21,2/22/22,4 °C. Beide Kreise liefern Durchfluss. Neustart erhält Konfiguration, Revision und Sensor-ID bei gestoppter Pumpe.
 
@@ -3018,7 +3021,7 @@ Verwandt · [TEST-00019](nachweismatrix.md#TEST-00019) · [TEST-00064](nachweism
 
 ### TEST-00063 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_resident_permissions_and_invalid_drafts`](../../../tests/test_m1_ha.py#L220)
+direkt · [`HeatingEditorTest.test_resident_permissions_and_invalid_drafts`](../../../tests/test_m1_ha.py#L233)
 
 Die API unterscheidet Bewohnerrechte von Administratorrechten, lässt berechtigte Programmauswahl zu und weist nicht berechtigte oder ungültige Entwürfe ab.
 
@@ -3030,7 +3033,7 @@ Verwandt · [TEST-00020](nachweismatrix.md#TEST-00020)
 
 ### TEST-00064 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_native_options_create_room_and_shared_circuit`](../../../tests/test_m1_ha.py#L245)
+direkt · [`HeatingEditorTest.test_native_options_create_room_and_shared_circuit`](../../../tests/test_m1_ha.py#L258)
 
 Der native Optionsdialog legt einen Raum mit gebundenem Kreis und anschließend einen weiteren Kreis derselben Ventilgruppe an.
 
@@ -3042,7 +3045,7 @@ Verwandt · [TEST-00019](nachweismatrix.md#TEST-00019) · [TEST-00062](nachweism
 
 ### TEST-00065 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_device_controls_follow_room_and_program_removal`](../../../tests/test_m1_ha.py#L273)
+direkt · [`HeatingEditorTest.test_device_controls_follow_room_and_program_removal`](../../../tests/test_m1_ha.py#L286)
 
 Die Programmentität übernimmt beim Löschen eine gültige Alternative. Ein entfernter Raum hinterlässt seinen Fensterschalter als nicht verfügbar.
 
@@ -3052,7 +3055,7 @@ Prüfbezug · [UI-02](gesamt.md#UI-02) · [SCH-01](gesamt.md#SCH-01)
 
 ### TEST-00066 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_reset_button_preserves_activated_party_and_revision_poll`](../../../tests/test_m1_ha.py#L301)
+direkt · [`HeatingEditorTest.test_reset_button_preserves_activated_party_and_revision_poll`](../../../tests/test_m1_ha.py#L314)
 
 Eine aktive Party mit 21 °C bleibt nach Simulationsreset wirksam. Abfrage derselben Revision verzichtet auf erneute Konfigurationsübertragung.
 
@@ -3064,7 +3067,7 @@ Verwandt · [TEST-00050](nachweismatrix.md#TEST-00050)
 
 ### TEST-00067 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_week_uses_local_days_and_effective_segments`](../../../tests/test_m1_ha.py#L330)
+direkt · [`HeatingEditorTest.test_week_uses_local_days_and_effective_segments`](../../../tests/test_m1_ha.py#L343)
 
 Die Wochen-API gibt sieben lokale Kalendertage mit abgeleitetem Band 19,5/20/20,3 °C und sichtbarer Erholungsfrist aus.
 
@@ -3076,7 +3079,7 @@ Verwandt · [TEST-00056](nachweismatrix.md#TEST-00056)
 
 ### TEST-00068 · test_m1_ha.py
 
-thematisch · [`HeatingEditorTest.test_invalid_reset_reference_leaves_original_checkpoint_on_disk`](../../../tests/test_m1_ha.py#L346)
+thematisch · [`HeatingEditorTest.test_invalid_reset_reference_leaves_original_checkpoint_on_disk`](../../../tests/test_m1_ha.py#L359)
 
 Ein ungültiger Reset-Verweis führt zum Lesefehler und verändert die auf Datenträger liegenden Checkpoint-Bytes nicht.
 
@@ -3088,7 +3091,7 @@ Verwandt · [TEST-00016](nachweismatrix.md#TEST-00016)
 
 ### TEST-00069 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_observe_receives_virtual_pump_and_never_dispatches_a_service`](../../../tests/test_m1_ha.py#L363)
+direkt · [`HeatingEditorTest.test_observe_receives_virtual_pump_and_never_dispatches_a_service`](../../../tests/test_m1_ha.py#L376)
 
 Passive Beobachtung erfasst virtuelle Pumpenflanken, importiert gültige Analogwerte in Minutenintervalle, weist einen ungültigen Import ab und löst keinen Aktordienst aus.
 
@@ -3100,7 +3103,7 @@ Verwandt · [TEST-00012](nachweismatrix.md#TEST-00012)
 
 ### TEST-00070 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_observe_bindings_permissions_and_restart`](../../../tests/test_m1_ha.py#L435)
+direkt · [`HeatingEditorTest.test_observe_bindings_permissions_and_restart`](../../../tests/test_m1_ha.py#L448)
 
 Eine bestätigte lokale Bindung erfasst unavailable und den echten Messwert null getrennt. Deaktivierte Bindungen erzeugen nach Neustart keine neuen Ereignisse.
 
@@ -3112,7 +3115,7 @@ Verwandt · [TEST-00072](nachweismatrix.md#TEST-00072)
 
 ### TEST-00071 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_observe_journal_breaks_at_meter_replacement`](../../../tests/test_m1_ha.py#L481)
+direkt · [`HeatingEditorTest.test_observe_journal_breaks_at_meter_replacement`](../../../tests/test_m1_ha.py#L494)
 
 Zählerwechsel und unklare Ablesung unterbrechen die Verbrauchsdifferenz. Gültige Intervalle bleiben mit ihrer Unsicherheit und nach Neuladen unverändert verfügbar.
 
@@ -3124,7 +3127,7 @@ Verwandt · [TEST-00073](nachweismatrix.md#TEST-00073)
 
 ### TEST-00072 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_observe_keeps_registry_identity_over_a_roundtrip_rename`](../../../tests/test_m1_ha.py#L517)
+direkt · [`HeatingEditorTest.test_observe_keeps_registry_identity_over_a_roundtrip_rename`](../../../tests/test_m1_ha.py#L530)
 
 Die Entitätsbindung folgt einer Hin- und Rückumbenennung anhand ihrer Registrierung und bewahrt die früheren IDs als Aliasse.
 
@@ -3136,7 +3139,7 @@ Verwandt · [TEST-00070](nachweismatrix.md#TEST-00070) · [TEST-00075](nachweism
 
 ### TEST-00073 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_observe_conflicting_meter_anchors_require_explicit_selection`](../../../tests/test_m1_ha.py#L533)
+direkt · [`HeatingEditorTest.test_observe_conflicting_meter_anchors_require_explicit_selection`](../../../tests/test_m1_ha.py#L546)
 
 Widersprüchliche Zähleranker sperren beide Nachbarintervalle, bis die explizite Auswahl wieder 1 und 19 kWh ergibt.
 
@@ -3148,7 +3151,7 @@ Verwandt · [TEST-00071](nachweismatrix.md#TEST-00071)
 
 ### TEST-00074 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_observe_hourly_weather_with_reload_and_invalid_delivery`](../../../tests/test_m1_ha.py#L555)
+direkt · [`HeatingEditorTest.test_observe_hourly_weather_with_reload_and_invalid_delivery`](../../../tests/test_m1_ha.py#L568)
 
 Stündliche Wetterprognosen ohne Ausgabezeit erhalten den Empfangszeitbezug. Ungültige Punkte zählen als abgelehnt und die gültige aktualisierte Fassung bleibt abrufbar.
 
@@ -3160,7 +3163,7 @@ Verwandt · [TEST-00164](nachweismatrix.md#TEST-00164)
 
 ### TEST-00075 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_observe_promotes_renamed_import_candidate_once`](../../../tests/test_m1_ha.py#L619)
+direkt · [`HeatingEditorTest.test_observe_promotes_renamed_import_candidate_once`](../../../tests/test_m1_ha.py#L632)
 
 Eine bestätigte Übernahme der importierten Bindung führt einmalig zu Version 2 und behält die frühere Entitäts-ID, ohne fremde Herkunft zu ändern.
 
@@ -3172,7 +3175,7 @@ Verwandt · [TEST-00072](nachweismatrix.md#TEST-00072)
 
 ### TEST-00076 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m4_passive_model_forecast_archive_and_resident_cancel`](../../../tests/test_m1_ha.py#L648)
+direkt · [`HeatingEditorTest.test_m4_passive_model_forecast_archive_and_resident_cancel`](../../../tests/test_m1_ha.py#L661)
 
 Sechs Horizonte dokumentieren Datenstand und Vorlaufrevision getrennt. Eine Bewohnerstornierung beendet den laufenden Versuch und bleibt mit Archiv und deaktivierter Freigabe über Reload erhalten.
 
@@ -3184,7 +3187,7 @@ Verwandt · [TEST-00164](nachweismatrix.md#TEST-00164) · [TEST-00198](nachweism
 
 ### TEST-00077 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m4_cancel_preempts_blocked_advance_and_prevents_replay`](../../../tests/test_m1_ha.py#L683)
+direkt · [`HeatingEditorTest.test_m4_cancel_preempts_blocked_advance_and_prevents_replay`](../../../tests/test_m1_ha.py#L696)
 
 Die Stornierung stoppt die Pumpe auch bei blockierter Fortschreibung sofort. Die verspätete Operation kann den Versuch nicht fortsetzen.
 
@@ -3196,19 +3199,19 @@ Verwandt · [TEST-00082](nachweismatrix.md#TEST-00082)
 
 ### TEST-00078 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m5_learning_websocket_roles_generation_and_restart`](../../../tests/test_m1_ha.py#L721)
+direkt · [`HeatingEditorTest.test_m5_learning_websocket_roles_generation_and_restart`](../../../tests/test_m1_ha.py#L734)
 
-Die Lern-API startet ohne Proben auf dem Basismodell, meldet fehlende Historie und übernimmt gültige Einstellungen als neue Generation und Basis mit revisionsfähigem Entscheidungsprotokoll.
+Die Lern-API meldet fehlende Historie und übernimmt gültige Einstellungen als neue Generation und Basis. Nach HA-Neustart bleiben Parameter, Generation, Profil, Status, Entscheidungen und Zähler erhalten.
 
 Prüfbezug · [LRN-08](gesamt.md#LRN-08) · [UI-06](gesamt.md#UI-06)
 
-Verwandt · [TEST-00004](nachweismatrix.md#TEST-00004)
+Verwandt · [TEST-00004](nachweismatrix.md#TEST-00004) · [TEST-00641](nachweismatrix.md#TEST-00641)
 
 <a id="TEST-00079"></a>
 
 ### TEST-00079 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m5_checkpoint_replays_unacknowledged_outbox_across_generations`](../../../tests/test_m1_ha.py#L792)
+direkt · [`HeatingEditorTest.test_m5_checkpoint_replays_unacknowledged_outbox_across_generations`](../../../tests/test_m1_ha.py#L813)
 
 Bei nicht erreichbarem Lernjournal bleiben ausstehende Daten generationsübergreifend ohne Verlust vorgemerkt. Ein Sicherheitsstopp bleibt möglich. Nach Wiederherstellung sind die Stichprobenzahlen korrekt und die Datei privat.
 
@@ -3220,7 +3223,7 @@ Verwandt · [TEST-00239](nachweismatrix.md#TEST-00239)
 
 ### TEST-00080 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m5_worker_does_not_block_m3_trip_or_admin_cancellation`](../../../tests/test_m1_ha.py#L862)
+direkt · [`HeatingEditorTest.test_m5_worker_does_not_block_m3_trip_or_admin_cancellation`](../../../tests/test_m1_ha.py#L883)
 
 Ein laufender Lernjob blockiert weder Pumpenstopp noch Stornierung. Die abgebrochene Anpassung veröffentlicht keinen Kandidaten und ändert das aktive Modell nicht.
 
@@ -3232,7 +3235,7 @@ Verwandt · [TEST-00082](nachweismatrix.md#TEST-00082)
 
 ### TEST-00081 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m3_virtual_commission_control_and_restart`](../../../tests/test_m1_ha.py#L954)
+direkt · [`HeatingEditorTest.test_m3_virtual_commission_control_and_restart`](../../../tests/test_m1_ha.py#L975)
 
 Erfolgreiche virtuelle Qualifikation ermöglicht Fallback und einen geplanten Impuls. Eine Störung schaltet aus, übersteht Neustart und wird erst nach Rücksetzung verlassen.
 
@@ -3244,7 +3247,7 @@ Verwandt · [TEST-00475](nachweismatrix.md#TEST-00475)
 
 ### TEST-00082 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m3_priority_stop_during_blocked_checkpoint`](../../../tests/test_m1_ha.py#L1007)
+direkt · [`HeatingEditorTest.test_m3_priority_stop_during_blocked_checkpoint`](../../../tests/test_m1_ha.py#L1028)
 
 Ein Vorlaufalarm setzt sich bei blockiertem Checkpoint binnen zwei Sekunden durch und bleibt als Aus-Marker nachgewiesen. Der überholte Fortschritt wird verworfen.
 
@@ -3256,7 +3259,7 @@ Verwandt · [TEST-00077](nachweismatrix.md#TEST-00077) · [TEST-00080](nachweism
 
 ### TEST-00083 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m3_independent_backup_sensor_trip_through_ha`](../../../tests/test_m1_ha.py#L1055)
+direkt · [`HeatingEditorTest.test_m3_independent_backup_sensor_trip_through_ha`](../../../tests/test_m1_ha.py#L1075)
 
 Der qualifizierte unabhängige Ersatzsensor übernimmt den Vorlaufkanal und löst bei Übertemperatur den verriegelten Pumpenstopp aus, auch nach Neustart sichtbar.
 
@@ -3268,7 +3271,7 @@ Verwandt · [TEST-00153](nachweismatrix.md#TEST-00153) · [TEST-00155](nachweism
 
 ### TEST-00084 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m3_unload_waits_for_confirmed_stop`](../../../tests/test_m1_ha.py#L1084)
+direkt · [`HeatingEditorTest.test_m3_unload_waits_for_confirmed_stop`](../../../tests/test_m1_ha.py#L1104)
 
 Entladen scheitert, solange Pumpen-Aus nicht bestätigt ist, und hält den Ventilweg offen. Nach bestätigter Abschaltung kann das Gerät entladen werden.
 
@@ -3280,7 +3283,7 @@ Verwandt · [TEST-00102](nachweismatrix.md#TEST-00102) · [TEST-00112](nachweism
 
 ### TEST-00085 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m3_windows_reach_effective_targets_and_observe`](../../../tests/test_m1_ha.py#L1113)
+direkt · [`HeatingEditorTest.test_m3_windows_reach_effective_targets_and_observe`](../../../tests/test_m1_ha.py#L1133)
 
 Langlüftung senkt den Nominalwert um 2 K. Der OBSERVE-Bericht enthält synthetische Herkunft und löst keinen Aktordienst aus.
 
@@ -3292,7 +3295,7 @@ Verwandt · [TEST-00001](nachweismatrix.md#TEST-00001)
 
 ### TEST-00086 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m3_overlapping_safety_events_persist_during_trip_marker_cleanup`](../../../tests/test_m1_ha.py#L1133)
+direkt · [`HeatingEditorTest.test_m3_overlapping_safety_events_persist_during_trip_marker_cleanup`](../../../tests/test_m1_ha.py#L1153)
 
 Hardware-Interlock und Oberflächenübertemperatur bleiben beide im dauerhaften Stand, wenn ein weiterer Alarm beim Bereinigen des Abschaltmarkers eintrifft.
 
@@ -3304,7 +3307,7 @@ Verwandt · [TEST-00129](nachweismatrix.md#TEST-00129)
 
 ### TEST-00087 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m3_timed_out_plan_never_replaces_operating_checkpoint`](../../../tests/test_m1_ha.py#L1172)
+direkt · [`HeatingEditorTest.test_m3_timed_out_plan_never_replaces_operating_checkpoint`](../../../tests/test_m1_ha.py#L1195)
 
 Ein zeitlich gescheiterter Plan ersetzt weder den aktiven Laufzustand noch den gespeicherten Ablauf.
 
@@ -3316,7 +3319,7 @@ Verwandt · [TEST-00100](nachweismatrix.md#TEST-00100)
 
 ### TEST-00088 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m4_model_publication_rejects_forecast_after_clock_advance`](../../../tests/test_m1_ha.py#L1214)
+direkt · [`HeatingEditorTest.test_m4_model_publication_rejects_forecast_after_clock_advance`](../../../tests/test_m1_ha.py#L1241)
 
 Ein während der Prognose fortgeschriebener Uhrstand führt zum aktuellen Snapshot mit superseded und unterdrückt den älteren Prognosebericht.
 
@@ -3328,7 +3331,7 @@ Verwandt · [TEST-00089](nachweismatrix.md#TEST-00089) · [TEST-00090](nachweism
 
 ### TEST-00089 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m4_model_publication_rejects_forecast_after_supply_change`](../../../tests/test_m1_ha.py#L1217)
+direkt · [`HeatingEditorTest.test_m4_model_publication_rejects_forecast_after_supply_change`](../../../tests/test_m1_ha.py#L1244)
 
 Ein neuer manueller Vorlauf während der Berechnung verdrängt den alten Prognosebericht. Die Antwort verweist auf den aktualisierten Veröffentlichungsstand.
 
@@ -3340,7 +3343,7 @@ Verwandt · [TEST-00088](nachweismatrix.md#TEST-00088)
 
 ### TEST-00090 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m4_model_publication_rejects_forecast_after_site_change`](../../../tests/test_m1_ha.py#L1220)
+direkt · [`HeatingEditorTest.test_m4_model_publication_rejects_forecast_after_site_change`](../../../tests/test_m1_ha.py#L1247)
 
 Nach einer Profiländerung während des Prognoselaufs liefert die alte Anfrage superseded samt aktuellem Snapshot und keinen veralteten Bericht.
 
@@ -3352,7 +3355,7 @@ Verwandt · [TEST-00088](nachweismatrix.md#TEST-00088)
 
 ### TEST-00091 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m4_model_publication_rejects_forecast_after_plan_change`](../../../tests/test_m1_ha.py#L1223)
+direkt · [`HeatingEditorTest.test_m4_model_publication_rejects_forecast_after_plan_change`](../../../tests/test_m1_ha.py#L1250)
 
 Ein während des Prognoselaufs akzeptierter Ersatzplan verdrängt den alten Bericht. Die nächste Anfrage archiviert aktuelle Plan-ID, Vorlaufrevision und Ausgabezeit.
 
@@ -3364,7 +3367,7 @@ Verwandt · [TEST-00088](nachweismatrix.md#TEST-00088)
 
 ### TEST-00092 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m6_rest_protocol_services_and_persistent_observations`](../../../tests/test_m1_ha.py#L1327)
+direkt · [`HeatingEditorTest.test_m6_rest_protocol_services_and_persistent_observations`](../../../tests/test_m1_ha.py#L1354)
 
 HTTP authentifiziert und autorisiert den Zugriff, liefert strukturierte Fehler, dedupliziert identische CO₂-Ereignisse und weist die Wiederverwendung einer Ereignis-ID mit anderer Nutzlast ab.
 
@@ -3374,7 +3377,7 @@ Prüfbezug · [API-04](gesamt.md#API-04) · [API-05](gesamt.md#API-05) · [REQ-D
 
 ### TEST-00093 · test_m1_ha.py
 
-direkt · [`HeatingEditorTest.test_m6_regular_replanning_and_safety_during_a_slow_plan`](../../../tests/test_m1_ha.py#L1429)
+direkt · [`HeatingEditorTest.test_m6_regular_replanning_and_safety_during_a_slow_plan`](../../../tests/test_m1_ha.py#L1456)
 
 Die Neuplanung läuft im 300-Sekunden-Takt und bei Eingabeänderung. Während einer langsamen Planung schaltet die Pumpe binnen zwei Sekunden sicher ab und der überholte Plan wird verworfen.
 
@@ -3460,7 +3463,7 @@ Falsche Instanz, Konfiguration, Frist und unzulässige Gruppe werden abgelehnt. 
 
 Prüfbezug · [RUN-02](gesamt.md#RUN-02) · [REQ-SYS-0103](gesamt.md#REQ-SYS-0103)
 
-Verwandt · [TEST-00087](nachweismatrix.md#TEST-00087) · [TEST-00101](nachweismatrix.md#TEST-00101)
+Verwandt · [TEST-00087](nachweismatrix.md#TEST-00087) · [TEST-00101](nachweismatrix.md#TEST-00101) · [TEST-00660](nachweismatrix.md#TEST-00660)
 
 <a id="TEST-00101"></a>
 
@@ -4280,7 +4283,7 @@ Die analytische Zweimassenreferenz erhält Energie und Temperaturgrenzen und nä
 
 Prüfbezug · [PHY-01](gesamt.md#PHY-01) · [PHY-02](gesamt.md#PHY-02)
 
-Verwandt · [TEST-00171](nachweismatrix.md#TEST-00171)
+Verwandt · [TEST-00171](nachweismatrix.md#TEST-00171) · [TEST-00642](nachweismatrix.md#TEST-00642)
 
 <a id="TEST-00171"></a>
 
@@ -5604,13 +5607,13 @@ Prüfbezug · [PMP-01](gesamt.md#PMP-01) · [PWM-01](gesamt.md#PWM-01) · [OPT-0
 
 ### TEST-00284 · test_m6_qualified.py
 
-direkt · [`QualifiedPlanTest.test_real_model_release_acceptance_lease_and_loss_of_planning_service`](../../../tests/test_m6_qualified.py#L47)
+direkt · [`QualifiedPlanTest.test_real_model_release_acceptance_lease_and_loss_of_planning_service`](../../../tests/test_m6_qualified.py#L51)
 
-Die Integrationskette verwirft veraltete Planstände aus RAM und Checkpoint, akzeptiert einen neu qualifizierten ausführbaren Plan und fällt bei Dienstausfall auf lokale Regelung zurück.
+Nach echtem Fit, getrenntem Endtest und Schattenprüfung nimmt der Aktor einen Plan mit positiver Laufzeit an. Replay ist ausgeschlossen. Bei Dienstausfall folgt nach Ablauf lokaler FALLBACK, auch nach Neustart gibt es kein Replay. Die Automatik übernimmt einen real berechneten Plan mit positiver Einschaltdauer und erhält den echten HA-Tick.
 
 Prüfbezug · [RUN-02](gesamt.md#RUN-02) · [REQ-SYS-0103](gesamt.md#REQ-SYS-0103) · [REQ-SAFE-0103](gesamt.md#REQ-SAFE-0103)
 
-Verwandt · [TEST-00288](nachweismatrix.md#TEST-00288)
+Verwandt · [TEST-00288](nachweismatrix.md#TEST-00288) · [TEST-00642](nachweismatrix.md#TEST-00642) · [TEST-00643](nachweismatrix.md#TEST-00643) · [TEST-00644](nachweismatrix.md#TEST-00644)
 
 <a id="TEST-00285"></a>
 
@@ -5640,7 +5643,7 @@ Verwandt · [TEST-00285](nachweismatrix.md#TEST-00285)
 
 ### TEST-00287 · test_m7_compute.py
 
-direkt · [`test_ha_app_stage_excludes_integration_credentials_and_private_data`](../../../tests/test_m7_compute.py#L83)
+direkt · [`test_ha_app_stage_excludes_integration_credentials_and_private_data`](../../../tests/test_m7_compute.py#L87)
 
 Das App-Staging enthält Dockerfile, Lizenz, Manifest und Worker-Server, aber keinen Integrationsclient, Laufzeitcode oder privaten Dokumentationsbaum.
 
@@ -5652,7 +5655,7 @@ Verwandt · [TEST-00294](nachweismatrix.md#TEST-00294)
 
 ### TEST-00288 · test_m7_compute.py
 
-direkt · [`test_ha_http_worker_can_cancel_learning_and_keeps_plan_slot_separate`](../../../tests/test_m7_compute.py#L97)
+direkt · [`test_ha_http_worker_can_cancel_learning_and_keeps_plan_slot_separate`](../../../tests/test_m7_compute.py#L101)
 
 Planung und Lernjob verwenden getrennte Workerplätze. Lernstornierung und Planzeitlimit melden eigene Fehler, und bei Dienstausfall bleibt Fallback ohne übernehmbaren Plan.
 
@@ -5664,7 +5667,7 @@ Verwandt · [TEST-00284](nachweismatrix.md#TEST-00284) · [TEST-00289](nachweism
 
 ### TEST-00289 · test_m7_compute.py
 
-direkt · [`test_running_fit_cancels_when_checkpoint_disk_runs_low`](../../../tests/test_m7_compute.py#L167)
+direkt · [`test_running_fit_cancels_when_checkpoint_disk_runs_low`](../../../tests/test_m7_compute.py#L197)
 
 Sinkt der freie Speicher während des Fits unter die Grenze, meldet der Worker Ressourcenmangel und setzt das Abbruchsignal.
 
@@ -5676,7 +5679,7 @@ Verwandt · [TEST-00288](nachweismatrix.md#TEST-00288)
 
 ### TEST-00290 · test_m7_compute.py
 
-thematisch · [`test_unprovisioned_ha_defers_jobs_before_building_snapshots`](../../../tests/test_m7_compute.py#L189)
+thematisch · [`test_unprovisioned_ha_defers_jobs_before_building_snapshots`](../../../tests/test_m7_compute.py#L219)
 
 Fehlt die lokale Rechendienstkonfiguration, melden die Jobs compute_unavailable, bevor ein Snapshot aufgebaut wird.
 
@@ -5686,7 +5689,7 @@ Prüfbezug · [ARC-06](gesamt.md#ARC-06)
 
 ### TEST-00291 · test_m7_compute.py
 
-thematisch · [`test_timed_out_prepare_keeps_slot_until_the_running_copy_finishes`](../../../tests/test_m7_compute.py#L201)
+thematisch · [`test_timed_out_prepare_keeps_slot_until_the_running_copy_finishes`](../../../tests/test_m7_compute.py#L231)
 
 Eine Snapshot-Vorbereitung nach Zeitablauf lässt ihren Workerplatz bis zur tatsächlichen Beendigung belegt. Ein weiterer Plan meldet compute_busy.
 
@@ -5698,7 +5701,7 @@ Verwandt · [TEST-00288](nachweismatrix.md#TEST-00288) · [TEST-00479](nachweism
 
 ### TEST-00292 · test_m7_compute.py
 
-direkt · [`test_thermal_water_optimization_preserves_states_and_diagnostics`](../../../tests/test_m7_compute.py#L227)
+direkt · [`test_thermal_water_optimization_preserves_states_and_diagnostics`](../../../tests/test_m7_compute.py#L257)
 
 Die Wasserpfad-Optimierung liefert dieselben Zustände und Diagnosen wie die Referenz, einschließlich null Wärmeeintrag im inaktiven Kreis und Neuplanungsgrund beim Vorlaufwechsel.
 
@@ -6234,7 +6237,7 @@ Verwandt · [TEST-00321](nachweismatrix.md#TEST-00321)
 
 ### TEST-00339 · test_observe_store.py
 
-direkt · [`test_store_keeps_order_raw_receipt_and_distinct_provenance`](../../../tests/test_observe_store.py#L41)
+direkt · [`test_store_keeps_order_raw_receipt_and_distinct_provenance`](../../../tests/test_observe_store.py#L43)
 
 Der Speicher erhält Rohwerte und beide Zeitstempel, sortiert gleichzeitige Ereignisse und dedupliziert identische Eingaben getrennt nach Beobachtungsherkunft.
 
@@ -6246,7 +6249,7 @@ Verwandt · [TEST-00340](nachweismatrix.md#TEST-00340) · [TEST-00341](nachweism
 
 ### TEST-00340 · test_observe_store.py
 
-direkt · [`test_block_failure_and_concurrent_retry_are_atomic`](../../../tests/test_observe_store.py#L64)
+direkt · [`test_block_failure_and_concurrent_retry_are_atomic`](../../../tests/test_observe_store.py#L66)
 
 Ein fehlerhafter Importblock schreibt weder Ereignis noch Blockmarkierung. Vier parallele Wiederholungen erzeugen genau einen vollständigen Block samt Rohinhalt.
 
@@ -6258,7 +6261,7 @@ Verwandt · [TEST-00339](nachweismatrix.md#TEST-00339)
 
 ### TEST-00341 · test_observe_store.py
 
-direkt · [`test_late_live_corroboration_keeps_original_and_previous_state`](../../../tests/test_observe_store.py#L83)
+direkt · [`test_late_live_corroboration_keeps_original_and_previous_state`](../../../tests/test_observe_store.py#L85)
 
 Verspätete Live-Bestätigung ergänzt frühere Zustandsbelege mit eigener Empfangszeit, bewahrt Rohdaten und ursprüngliche Empfangszeit und markiert Widersprüche.
 
@@ -6270,7 +6273,7 @@ Verwandt · [TEST-00339](nachweismatrix.md#TEST-00339)
 
 ### TEST-00342 · test_observe_store.py
 
-direkt · [`test_report_inputs_include_coverage_back_to_the_prior_state`](../../../tests/test_observe_store.py#L105)
+direkt · [`test_report_inputs_include_coverage_back_to_the_prior_state`](../../../tests/test_observe_store.py#L107)
 
 Eine Berichtsabfrage umfasst die relevanten, auch vor der linken Grenze liegenden Abdeckungsabschnitte seit der letzten Vormessung.
 
@@ -6282,7 +6285,7 @@ Verwandt · [TEST-00315](nachweismatrix.md#TEST-00315) · [TEST-00335](nachweism
 
 ### TEST-00343 · test_observe_store.py
 
-direkt · [`test_mappings_retain_versions_and_reject_stale_imports_atomically`](../../../tests/test_observe_store.py#L125)
+direkt · [`test_mappings_retain_versions_and_reject_stale_imports_atomically`](../../../tests/test_observe_store.py#L127)
 
 Veraltete oder widersprüchliche Importrevisionen werden atomar abgewiesen. Versionierte Zuordnungen bleiben unter Autorität der laufenden OBSERVE-Bindung erhalten.
 
@@ -6294,7 +6297,7 @@ Verwandt · [TEST-00334](nachweismatrix.md#TEST-00334) · [TEST-00344](nachweism
 
 ### TEST-00344 · test_observe_store.py
 
-direkt · [`test_legacy_migration_leaves_unavailable_versions_unverified`](../../../tests/test_observe_store.py#L155)
+direkt · [`test_legacy_migration_leaves_unavailable_versions_unverified`](../../../tests/test_observe_store.py#L157)
 
 Altdaten ohne vollständige Zuordnungshistorie bleiben als unbestätigt gekennzeichnet. Die Migration erfindet keine Versionszuordnung für nicht belegte Ereignisse.
 
@@ -6306,7 +6309,7 @@ Verwandt · [TEST-00343](nachweismatrix.md#TEST-00343)
 
 ### TEST-00345 · test_observe_store.py
 
-direkt · [`test_rest_resumes_two_overlapping_day_blocks_and_keeps_real_midnight_updates`](../../../tests/test_observe_store.py#L199)
+direkt · [`test_rest_resumes_two_overlapping_day_blocks_and_keeps_real_midnight_updates`](../../../tests/test_observe_store.py#L201)
 
 Nach Abbruch des zweiten Tagesblocks setzt der REST-Import genau dort fort. Eine erneute Wiederholung überspringt beide Blöcke und erhält die echte Mitternachtsflanke.
 
@@ -6318,7 +6321,7 @@ Verwandt · [TEST-00035](nachweismatrix.md#TEST-00035) · [TEST-00040](nachweism
 
 ### TEST-00346 · test_observe_store.py
 
-direkt · [`test_csv_original_remains_unverified_with_rename_and_missing_values`](../../../tests/test_observe_store.py#L227)
+direkt · [`test_csv_original_remains_unverified_with_rename_and_missing_values`](../../../tests/test_observe_store.py#L229)
 
 Alternativer CSV-Import bewahrt unbekannte und leere Originalzustände, reale null und NaN getrennt, einschließlich Alias und unbestätigter Herkunft.
 
@@ -6330,7 +6333,7 @@ Verwandt · [TEST-00032](nachweismatrix.md#TEST-00032)
 
 ### TEST-00347 · test_observe_store.py
 
-direkt · [`test_stable_registry_id_and_returning_alias`](../../../tests/test_observe_store.py#L256)
+direkt · [`test_stable_registry_id_and_returning_alias`](../../../tests/test_observe_store.py#L258)
 
 Die Registrierung bindet die Signal-ID an Quelle und stabilen Schlüssel, nicht an den aktuellen Entitätsnamen. Rückkehrende Aliasse werden korrekt aufgelöst, überlappende abgelehnt.
 
@@ -6342,7 +6345,7 @@ Verwandt · [TEST-00072](nachweismatrix.md#TEST-00072) · [TEST-00343](nachweism
 
 ### TEST-00348 · test_observe_store.py
 
-direkt · [`test_calendar_page_has_real_duration_around_dst`](../../../tests/test_observe_store.py#L280)
+direkt · [`test_calendar_page_has_real_duration_around_dst`](../../../tests/test_observe_store.py#L282)
 
 Zwei benachbarte zivile Tagesblöcke am Sommerzeitwechsel umfassen tatsächlich 23 und 24 Stunden.
 
@@ -6352,7 +6355,7 @@ Prüfbezug · [TIM-02](gesamt.md#TIM-02)
 
 ### TEST-00349 · test_observe_store.py
 
-direkt · [`test_rest_history_uses_documented_get_filters_and_omits_presence_flags`](../../../tests/test_observe_store.py#L285)
+direkt · [`test_rest_history_uses_documented_get_filters_and_omits_presence_flags`](../../../tests/test_observe_store.py#L287)
 
 Der HA-Historienabruf filtert die angegebenen Entitäten und Endzeit im dokumentierten GET-Pfad und fordert alle relevanten Zustandsänderungen an.
 
@@ -6364,7 +6367,7 @@ Verwandt · [TEST-00351](nachweismatrix.md#TEST-00351)
 
 ### TEST-00350 · test_observe_store.py
 
-direkt · [`test_home_assistant_clients_reject_credential_redirects`](../../../tests/test_observe_store.py#L296)
+direkt · [`test_home_assistant_clients_reject_credential_redirects`](../../../tests/test_observe_store.py#L298)
 
 Bei REST- und WebSocket-Umleitungen werden keine Anmeldedaten an das Ziel weitergeleitet und beide Zugriffe brechen mit Fehler ab.
 
@@ -6374,7 +6377,7 @@ Prüfbezug · [NFR-04](gesamt.md#NFR-04)
 
 ### TEST-00351 · test_observe_store.py
 
-direkt · [`test_real_home_assistant_history_and_inventory`](../../../tests/test_observe_store.py#L327)
+direkt · [`test_real_home_assistant_history_and_inventory`](../../../tests/test_observe_store.py#L329)
 
 Echtes HA liefert Geräte- und Entitätsinventar mit Herkunftsnachweisen sowie getrennt einen Vormesswert, die echte Startflanke und die folgende reine Attributänderung.
 
@@ -6680,19 +6683,19 @@ Verwandt · [TEST-00374](nachweismatrix.md#TEST-00374)
 
 ### TEST-00377 · test_recorder_history.py
 
-direkt · [`test_reads_scoped_events_and_only_completed_temperature_means`](../../../tests/test_recorder_history.py#L70)
+direkt · [`test_reads_scoped_events_and_only_completed_temperature_means`](../../../tests/test_recorder_history.py#L75)
 
 Der Recorder liest nur angeforderte Entitäten, behält Rohwerte samt Einheit und Ausfallzustand und holt zugelassene abgeschlossene Stundenmittel nur für Temperaturbindungen.
 
 Prüfbezug · [REQ-DAT-0102](gesamt.md#REQ-DAT-0102)
 
-Verwandt · [TEST-00379](nachweismatrix.md#TEST-00379) · [TEST-00381](nachweismatrix.md#TEST-00381)
+Verwandt · [TEST-00379](nachweismatrix.md#TEST-00379) · [TEST-00381](nachweismatrix.md#TEST-00381) · [TEST-00645](nachweismatrix.md#TEST-00645)
 
 <a id="TEST-00378"></a>
 
 ### TEST-00378 · test_recorder_history.py
 
-direkt · [`test_unsuitable_statistics_and_private_errors_are_ignored`](../../../tests/test_recorder_history.py#L111)
+direkt · [`test_unsuitable_statistics_and_private_errors_are_ignored`](../../../tests/test_recorder_history.py#L181)
 
 Ungeeignete Statistikdaten werden nicht als Temperaturquelle abgefragt. Private Inhalte aus Fehlerinformationen erscheinen nicht im Log.
 
@@ -6702,7 +6705,7 @@ Prüfbezug · [NFR-04](gesamt.md#NFR-04)
 
 ### TEST-00379 · test_recorder_history.py
 
-thematisch · [`test_cache_exact_cutoff_and_registry_change_during_query`](../../../tests/test_recorder_history.py#L131)
+thematisch · [`test_cache_exact_cutoff_and_registry_change_during_query`](../../../tests/test_recorder_history.py#L201)
 
 Ungeeignete Profile und Bindungen lösen keine Abfrage aus. Passende Daten werden kurz zwischengespeichert, Stichtagsabfragen lesen exakt und eine zwischenzeitliche Registrierungsänderung entwertet das Resultat.
 
@@ -6714,7 +6717,7 @@ Verwandt · [TEST-00377](nachweismatrix.md#TEST-00377) · [TEST-00380](nachweism
 
 ### TEST-00380 · test_recorder_history.py
 
-direkt · [`test_query_timeout_does_not_queue_another_query`](../../../tests/test_recorder_history.py#L180)
+direkt · [`test_query_timeout_does_not_queue_another_query`](../../../tests/test_recorder_history.py#L250)
 
 Nach Timeout bleibt die laufende Recorder-Abfrage kontrolliert bestehen. Erneute Anfragen warten ohne zweite Warteschlangenaufgabe mit leerem Resultat.
 
@@ -6726,13 +6729,13 @@ Verwandt · [TEST-00379](nachweismatrix.md#TEST-00379)
 
 ### TEST-00381 · test_recorder_history.py
 
-direkt · [`test_queries_real_recorder_in_isolated_home_assistant`](../../../tests/test_recorder_history.py#L492)
+direkt · [`test_queries_real_recorder_in_isolated_home_assistant`](../../../tests/test_recorder_history.py#L562)
 
 Der echte Recorder liefert Rohverlauf und geprüfte Statistik für die registrierte Raumidentität. Unaufgezeichnete Sensoren, ausgetauschte Registrierungs-ID und Prognosebindung gelten nicht als Recorder-Livequelle.
 
 Prüfbezug · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001)
 
-Verwandt · [TEST-00377](nachweismatrix.md#TEST-00377)
+Verwandt · [TEST-00377](nachweismatrix.md#TEST-00377) · [TEST-00645](nachweismatrix.md#TEST-00645)
 
 <a id="TEST-00382"></a>
 
@@ -6966,7 +6969,7 @@ Verwandt · [TEST-00394](nachweismatrix.md#TEST-00394)
 
 ### TEST-00401 · test_room_thermal.py
 
-direkt · [`test_frozen_horizons_and_pinned_outcomes`](../../../tests/test_room_thermal.py#L74)
+direkt · [`test_frozen_horizons_and_pinned_outcomes`](../../../tests/test_room_thermal.py#L87)
 
 Beide Horizonte erhalten dieselbe eingefrorene Revision und Messidentität. Nach Zielstunde ergänzen sich nur Istwerte und Status. CO₂-Schwelle und Lüftungsverlust ergeben 302,4 Wh bedingt und 151,2 Wh erwartet.
 
@@ -6978,7 +6981,7 @@ Verwandt · [TEST-00394](nachweismatrix.md#TEST-00394) · [TEST-00402](nachweism
 
 ### TEST-00402 · test_room_thermal.py
 
-direkt · [`test_migration_of_legacy_ledger`](../../../tests/test_room_thermal.py#L106)
+direkt · [`test_migration_of_legacy_ledger`](../../../tests/test_room_thermal.py#L119)
 
 Die Migration des älteren Prognoseledgers erhält sämtliche Zeilen und erfindet kein Öffnungsergebnis für alte Ausgaben.
 
@@ -6990,7 +6993,7 @@ Verwandt · [TEST-00401](nachweismatrix.md#TEST-00401) · [TEST-00513](nachweism
 
 ### TEST-00403 · test_room_thermal.py
 
-direkt · [`test_co2_samples_after_gap_and_contact`](../../../tests/test_room_thermal.py#L121)
+direkt · [`test_co2_samples_after_gap_and_contact`](../../../tests/test_room_thermal.py#L134)
 
 Nach einer Lücke reicht der aktuelle CO₂-Wert von 1400 ppm nicht für die 3-h-Schätzung. Nach bestätigter Lüftung gilt der frühere CO₂-Wert nicht mehr als aktueller Erholungswert.
 
@@ -7002,7 +7005,7 @@ Verwandt · [TEST-00413](nachweismatrix.md#TEST-00413) · [TEST-00415](nachweism
 
 ### TEST-00404 · test_room_thermal.py
 
-direkt · [`test_optional_source_failure_keeps_forecast_and_pin`](../../../tests/test_room_thermal.py#L134)
+direkt · [`test_optional_source_failure_keeps_forecast_and_pin`](../../../tests/test_room_thermal.py#L147)
 
 Fehlende optionale Quellen bewahren beide Temperaturprognosen mit dokumentierten Ersatz- und Qualitätsgründen. Ohne CO₂ fehlt der erwartete Lüftungsverlust und eine fehlende Pflichtbindung wird abgelehnt.
 
@@ -7012,7 +7015,7 @@ Prüfbezug · [RUN-05](gesamt.md#RUN-05) · [DEF-04](gesamt.md#DEF-04)
 
 ### TEST-00405 · test_room_thermal.py
 
-thematisch · [`test_quiet_is_parallel_only`](../../../tests/test_room_thermal.py#L156)
+thematisch · [`test_quiet_is_parallel_only`](../../../tests/test_room_thermal.py#L169)
 
 Der Ruhevergleich bleibt bei laufender Heizung ohne zulässigen eigenen Ruhefall leer.
 
@@ -7024,7 +7027,7 @@ Verwandt · [TEST-00406](nachweismatrix.md#TEST-00406)
 
 ### TEST-00406 · test_room_thermal.py
 
-thematisch · [`test_passive_quiet_companion`](../../../tests/test_room_thermal.py#L165)
+thematisch · [`test_passive_quiet_companion`](../../../tests/test_room_thermal.py#L178)
 
 Im Leerlauf erscheint der passive Vergleich von 20 °C parallel zur abweichenden aktiven Modellprognose.
 
@@ -7036,7 +7039,7 @@ Verwandt · [TEST-00405](nachweismatrix.md#TEST-00405)
 
 ### TEST-00407 · test_room_thermal.py
 
-direkt · [`test_fractional_pump_shared_valves_and_settling`](../../../tests/test_room_thermal.py#L177)
+direkt · [`test_fractional_pump_shared_valves_and_settling`](../../../tests/test_room_thermal.py#L190)
 
 Teilpumpenlauf und gemeinsame Ventilanteile ergeben den erwarteten thermischen Eintrag aus Durchfluss und Spreizung. Die Nachwärmefolge enthält zwölf Schritte und gewichtet den geprüften Stützpunkt mit 0,5.
 
@@ -7048,7 +7051,7 @@ Verwandt · [TEST-00396](nachweismatrix.md#TEST-00396)
 
 ### TEST-00408 · test_room_thermal.py
 
-direkt · [`test_percent_window_contact_and_bounds`](../../../tests/test_room_thermal.py#L188)
+direkt · [`test_percent_window_contact_and_bounds`](../../../tests/test_room_thermal.py#L201)
 
 Ein geeigneter prozentualer Fensterwert wird als offen erkannt. Ungeeignete Angaben bleiben unbekannt und ein fehlerhaftes Profil wird abgelehnt.
 
@@ -7058,7 +7061,7 @@ Prüfbezug · [DAT-02](gesamt.md#DAT-02)
 
 ### TEST-00409 · test_room_thermal.py
 
-direkt · [`test_optional_power_preserves_unit_conflicts_and_converts_uniform_kw`](../../../tests/test_room_thermal.py#L203)
+direkt · [`test_optional_power_preserves_unit_conflicts_and_converts_uniform_kw`](../../../tests/test_room_thermal.py#L216)
 
 Durchgehend in kW gemessene Leistung ergibt umgerechnet 300 W. Einheitenwechsel und unvollständiges Messintervall liefern keinen Mittelwert.
 
@@ -7634,7 +7637,7 @@ Wird in OBSERVE je einer von sieben virtuellen Pflichtnachweisen entzogen, block
 
 Prüfbezug · [SAFE-01](gesamt.md#SAFE-01)
 
-Verwandt · [TEST-00149](nachweismatrix.md#TEST-00149) · [TEST-00151](nachweismatrix.md#TEST-00151)
+Verwandt · [TEST-00149](nachweismatrix.md#TEST-00149) · [TEST-00151](nachweismatrix.md#TEST-00151) · [TEST-00659](nachweismatrix.md#TEST-00659)
 
 <a id="TEST-00471"></a>
 
@@ -8012,7 +8015,7 @@ Verwandt · [TEST-00478](nachweismatrix.md#TEST-00478)
 
 ### TEST-00503 · test_heating_panel.mjs
 
-direkt · [`virtual pump fault advice follows the flow profile and confirmed stop`](../../../tests/test_heating_panel.mjs#L1582)
+direkt · [`virtual pump fault advice follows the flow profile and confirmed stop`](../../../tests/test_heating_panel.mjs#L1586)
 
 Das Panel unterscheidet den erforderlichen Fließweg nach Profil und wechselt erst bei bestätigtem Stillstand zur Rücksetzprüfung. Bei gleichzeitigem Interlock bleiben der ursprüngliche Grund und die profilspezifische Maßnahme sichtbar.
 
@@ -8024,7 +8027,7 @@ Verwandt · [TEST-00471](nachweismatrix.md#TEST-00471)
 
 ### TEST-00504 · test_heating_panel.mjs
 
-direkt · [`virtual flow sample uses the configured source and the visible simulation clock`](../../../tests/test_heating_panel.mjs#L1623)
+direkt · [`virtual flow sample uses the configured source and the visible simulation clock`](../../../tests/test_heating_panel.mjs#L1627)
 
 Der virtuelle Messwert trägt die konfigurierte Quelle und die aktuelle Simulationszeit. Der Ausfall übermittelt einen leeren Nachweis.
 
@@ -8142,7 +8145,7 @@ Verwandt · [TEST-00512](nachweismatrix.md#TEST-00512) · [TEST-00513](nachweism
 
 ### TEST-00515 · test_heating_panel.mjs
 
-thematisch · [`OBSERVE shows configured long temperature horizons by zone and archived measurement identity`](../../../tests/test_heating_panel.mjs#L657)
+thematisch · [`OBSERVE shows configured long temperature horizons by zone and archived measurement identity`](../../../tests/test_heating_panel.mjs#L661)
 
 Die Karte zeigt Langhorizonte zonenbezogen mit richtigem Istwert und Fehler oder ausstehender Ausgabe. Der Lüftungsausblick bleibt bei 1 und 3 h. Archivierte 6- und 12-h-Werte behalten Horizont und Messidentität nach Profilentfernung.
 
@@ -8292,7 +8295,7 @@ Verwandt · [TEST-00526](nachweismatrix.md#TEST-00526)
 
 ### TEST-00528 · test_heating_panel.mjs
 
-direkt · [`OBSERVE compares independent passive valve-group pulses on a narrow screen`](../../../tests/test_heating_panel.mjs#L709)
+direkt · [`OBSERVE compares independent passive valve-group pulses on a narrow screen`](../../../tests/test_heating_panel.mjs#L713)
 
 Bei 320 px öffnet der deutsche Vergleich per Tastatur. Die Zone zeigt den Modellstart in Ortszeit, fünf Basistemperaturen und pro Ventilgruppe die Kreisschlüssel, Trainingsheiztage und vier separate 100-%-Impulse mit fünf Stundenmitteln. Mehrtemperatur und verfügbare Raumtemperatur werden mit Einheiten gezeigt. Andere Zonen behalten ihren Aufklappzustand. Beim Aufklappen werden keine WebSocket-Nachrichten gesendet.
 
@@ -8304,7 +8307,7 @@ Verwandt · [TEST-00529](nachweismatrix.md#TEST-00529) · [TEST-00523](nachweism
 
 ### TEST-00529 · test_heating_panel.mjs
 
-direkt · [`OBSERVE distinguishes unavailable passive pulse comparisons from old profiles`](../../../tests/test_heating_panel.mjs#L777)
+direkt · [`OBSERVE distinguishes unavailable passive pulse comparisons from old profiles`](../../../tests/test_heating_panel.mjs#L781)
 
 Der englische Vergleich zeigt bei offenem Fenster und bei fehlenden Messwerten, dass das Modell derzeit keine Vergleichswerte liefert. Bei einem älteren Profil ohne das Vergleichsfeld erscheint kein zusätzlicher Abschnitt.
 
@@ -8376,7 +8379,7 @@ Verwandt · [TEST-00533](nachweismatrix.md#TEST-00533) · [TEST-00536](nachweism
 
 ### TEST-00535 · test_heating_panel.mjs
 
-direkt · [`OBSERVE shows the 24-hour passive SHADOW heating plan on a narrow screen`](../../../tests/test_heating_panel.mjs#L815)
+direkt · [`OBSERVE shows the 24-hour passive SHADOW heating plan on a narrow screen`](../../../tests/test_heating_panel.mjs#L819)
 
 Bei 320 px öffnet der deutsche Heizplan per Tastatur. Modellstart und Heizintervalle stehen in der Profilzeitzone, einschließlich des UTC-Versatzes am Wechsel der Sommerzeit. Alle 24 Stundenenden, drei Prognoseszenarien, Zielband, Nominalfälligkeit und Konfliktbeträge erscheinen mit Einheiten. Die Ansicht zeigt die bedingte CO₂-Öffnung samt Energie und weist auf die Grenzen für Lüftung und Nachlauf hin. Beim Aufklappen werden keine WebSocket-Nachrichten gesendet.
 
@@ -8388,7 +8391,7 @@ Verwandt · [TEST-00536](nachweismatrix.md#TEST-00536) · [TEST-00533](nachweism
 
 ### TEST-00536 · test_heating_panel.mjs
 
-direkt · [`OBSERVE distinguishes blocked and absent SHADOW heating plans and unquantified openings`](../../../tests/test_heating_panel.mjs#L874)
+direkt · [`OBSERVE distinguishes blocked and absent SHADOW heating plans and unquantified openings`](../../../tests/test_heating_panel.mjs#L878)
 
 Der englische Plan unterscheidet ein fehlendes Feld von der expliziten Sperre. Unbekannte, nicht quantifizierbare und unterschwellige Lüftung zeigt er ohne Energie oder Lüftungstemperatur. Bei erreichter CO₂-Schwelle zeigt er das bedingte Lüftungsszenario mit Temperatur und Energie. Ein leerer Plan zeigt ausdrücklich an, dass keine Heizintervalle modelliert wurden. Bei einer vom Browser nicht unterstützten Profilzeitzone zeigt die Karte alle Stunden sowie die gekennzeichnete UTC-Zeitbasis. Positive Konflikte unter 0,005 K bleiben durch eine lokalisierte Kleiner-als-Angabe von Null unterscheidbar.
 
@@ -8568,7 +8571,7 @@ Verwandt · [TEST-00549](nachweismatrix.md#TEST-00549)
 
 ### TEST-00551 · test_heating_panel.mjs
 
-direkt · [`OBSERVE shows the passive joint SHADOW plan above individual plans at 320 pixels`](../../../tests/test_heating_panel.mjs#L955)
+direkt · [`OBSERVE shows the passive joint SHADOW plan above individual plans at 320 pixels`](../../../tests/test_heating_panel.mjs#L959)
 
 Die deutsche Karte zeigt bei 320 px den per Tastatur aufklappbaren Gesamtplan vor den Zonen und kennzeichnet Einzelpläne als unabhängige Alternative. Die Übersicht zeigt Pumpenlaufzeit, Vergleich mit der Vereinigung unkoordinierter Einzelpläne, Starts, parallele Laufzeit, geschätzte Durchflüsse und Volumen sowie gesetzte Grenzen und ausgeschlossene Gruppen. Die Übersicht zeigt bekannte und unbekannte Referenzdurchflüsse je Ventilgruppe. Der Gruppenname steht für alle gemeinsam geschalteten Abgänge. Die eingestellte Durchflussgrenze und alle Durchflüsse erscheinen mit derselben Genauigkeit. Kleine positive Volumina erscheinen mit einer Kleiner-als-Angabe. Modellstart, Intervallgrenzen beim Sommerzeitwechsel und Zeitpunkt des stärksten Nachlaufs erscheinen in der Kartenzeitzone. Die Zonenwerte enthalten Heizdauer, kumulierte Defizite, Nachlauf und maximale Überschreitung einschließlich Basis. Das Öffnen löst keine WebSocket-Nachricht aus.
 
@@ -8580,7 +8583,7 @@ Verwandt · [TEST-00552](nachweismatrix.md#TEST-00552) · [TEST-00547](nachweism
 
 ### TEST-00552 · test_heating_panel.mjs
 
-direkt · [`OBSERVE distinguishes absent, blocked and unknown-flow joint SHADOW plans`](../../../tests/test_heating_panel.mjs#L1036)
+direkt · [`OBSERVE distinguishes absent, blocked and unknown-flow joint SHADOW plans`](../../../tests/test_heating_panel.mjs#L1040)
 
 Die englische Karte unterscheidet ein fehlendes Feld von der expliziten Sperre und nennt alle Einzelpläne sowie die seit Stundenbeginn ruhende Pumpe als Voraussetzungen. Bei 320 px kennzeichnet die Karte unbekannte Spitzen- und Intervalldurchflüsse sowie unbekanntes Volumen. Ungesetzte Grenzen sind davon unterscheidbar. Kleine positive Durchflüsse erscheinen ohne Durchflussgrenze mit einer Kleiner-als-Angabe. Bei fehlendem Feld entfällt die Übersicht der Referenzdurchflüsse je Gruppe. Ein Einzelplan wird als unabhängige Alternative ausgewiesen.
 
@@ -8736,7 +8739,7 @@ Verwandt · [TEST-00560](nachweismatrix.md#TEST-00560) · [TEST-00571](nachweism
 
 ### TEST-00565 · test_heating_panel.mjs
 
-direkt · [`OBSERVE shows passive rolling updates with requested state and modelled alternatives at 320 pixels`](../../../tests/test_heating_panel.mjs#L1093)
+direkt · [`OBSERVE shows passive rolling updates with requested state and modelled alternatives at 320 pixels`](../../../tests/test_heating_panel.mjs#L1097)
 
 Die deutsche Karte zeigt bei 320 px die mit der Tastatur getrennt aufklappbare fortlaufende Neuplanung vor dem bisherigen Gesamtplan für eine ruhende Pumpe. Sie zeigt Berechnungszeit und Beginn des nächsten vollständigen Viertelstundenblocks in Kartenzeitzone, Pumpenanforderung, modellierte Laufblöcke einschließlich möglicher Fortsetzung, fehlende Wetter-Zielstunden mit Ersatzannahme, den Vergleich zu unkoordinierten aktualisierten Alternativen und die gemeinsame Durchflussschätzung. Je Zone zeigt sie angeforderte sowie im nächsten vollständigen Viertelstundenblock modellierte Gruppen, Fensterzustand, erwartete Lüftung, gespeicherte Bodenwärme und den vorzeichenbehafteten Wettereinfluss auf Stunde 24. Die Karte nennt die nach Stunde 24 konstanten Größen und die bis Stunde 48 fortwirkende Wärme. Bei offenem Fenster kennzeichnet sie die Zone als pausiert. Das Aufklappen benötigt keine WebSocket-Nachricht und der offene Zustand bleibt bei erneuter Darstellung erhalten.
 
@@ -8748,7 +8751,7 @@ Verwandt · [TEST-00566](nachweismatrix.md#TEST-00566)
 
 ### TEST-00566 · test_heating_panel.mjs
 
-direkt · [`OBSERVE distinguishes absent and blocked rolling plans and shows full archived weather coverage in English`](../../../tests/test_heating_panel.mjs#L1168)
+direkt · [`OBSERVE distinguishes absent and blocked rolling plans and shows full archived weather coverage in English`](../../../tests/test_heating_panel.mjs#L1172)
 
 Die englische Karte unterscheidet bei 320 px ein fehlendes Feld von der expliziten Sperre wegen Datenlücken. Sie zeigt bei voller Wetterabdeckung die Stundenanzahl, im Beispiel keine Pumpenanforderung, einen modellierten Laufblock, ein geschlossenes Fenster, keine angeforderte Ventilgruppe, eine nicht quantifizierte CO₂-bedingte Öffnung und den Wettereinfluss auf Stunde 24. Die Karte nennt die nach Stunde 24 konstanten Größen und die bis Stunde 48 fortwirkende Wärme. Bei voller Abdeckung entfallen Wetterlückenliste und Hinweis auf die Wetter-Ersatzannahme.
 
@@ -8916,7 +8919,7 @@ Verwandt · [TEST-00578](nachweismatrix.md#TEST-00578) · [TEST-00587](nachweism
 
 ### TEST-00580 · test_heating_panel.mjs
 
-direkt · [`OBSERVE compares the passive stabilised and rolling plans in German at 320 pixels`](../../../tests/test_heating_panel.mjs#L1226)
+direkt · [`OBSERVE compares the passive stabilised and rolling plans in German at 320 pixels`](../../../tests/test_heating_panel.mjs#L1230)
 
 Die deutsche Karte zeigt bei 320 px die mit der Tastatur getrennt aufklappbare stabilisierte Neuplanung vor der freien fortlaufenden Neuplanung. Sie kennzeichnet das gemeinsame Öffnungs- und Schließverhalten als Annahme, zeigt Modellzeiten für Pumpe und Ventile, die Temperaturtoleranz, den früheren Vorschlag für denselben Viertelstundenblock und seine Änderung. Sie kennzeichnet aufgrund vorrangiger Grenzen vorzeitig unterbrochene Pumpen- und Ventilanforderungen, stellt Pumpenlaufzeit und modellierte Pumpen- und Ventilgruppenlaufblöcke beider Varianten dar und zeigt die modellierte effektive Öffnungszeit aller eigenen Ventile je Zone bei laufender Pumpe. Sie zeigt die Zwischenzeit bis zum nächsten vollen Viertelstundenblock und erklärt, dass deren Wärme, Ventilhübe und Laufzeiten bei unveränderten beobachteten Befehlen modelliert werden. Planintervalle und ausgewiesene Pumpenminuten beginnen mit dem ersten Block. Durchfluss und Volumen sind Befehlsrichtwerte ohne Ventilhub. Die Wärme- und Grenzprüfung berücksichtigt schließende Ventile. Die Ansicht zeigt keine Bedienelemente für Heizbefehle und löst beim Aufklappen keine WebSocket-Nachricht aus. Geöffnete Abschnitte bleiben bei erneuter Darstellung unabhängig geöffnet. Die Erholungsfrist zeigt offene und bestätigt geschlossene Fenster getrennt.
 
@@ -8928,7 +8931,7 @@ Verwandt · [TEST-00581](nachweismatrix.md#TEST-00581)
 
 ### TEST-00581 · test_heating_panel.mjs
 
-direkt · [`OBSERVE distinguishes absent, blocked and available stabilised plans in English at 320 pixels`](../../../tests/test_heating_panel.mjs#L1307)
+direkt · [`OBSERVE distinguishes absent, blocked and available stabilised plans in English at 320 pixels`](../../../tests/test_heating_panel.mjs#L1311)
 
 Die englische Karte unterscheidet bei 320 px das fehlende Ergebnis von der expliziten Sperre und vom verfügbaren Vergleich. Bei verfügbarem Vorschlag ohne frühere Vergleichsbasis kennzeichnet sie das Fehlen des vorherigen Vorschlags für denselben Viertelstundenblock. Sie zeigt die Temperaturtoleranz und effektive Öffnungszeit mit englischer Zahlenformatierung. Der Vergleich bleibt als flüchtig, rein passiv und hydraulisch geschätzt gekennzeichnet. Die Zwischenzeit und ihre Modellannahmen erscheinen bei positiver Dauer, bei null Minuten entfallen beide. Die Durchfluss- und Volumenangaben beruhen auf Befehlen ohne Ventilhub, die Wärme- und Grenzprüfung berücksichtigt schließende Ventile. Bei erfüllter Mindestlaufzeit erscheint kein Unterbrechungshinweis. Bei einer erwarteten Lüftung bleibt der Zeitpunkt eine Schätzung. Fehlende Grundlagen erzeugen keine Frist.
 
@@ -9216,7 +9219,7 @@ Verwandt · [TEST-00602](nachweismatrix.md#TEST-00602)
 
 ### TEST-00605 · test_heating_panel.mjs
 
-direkt · [`OBSERVE compares the passive SHADOW hour and floor heat in German at 320 pixels`](../../../tests/test_heating_panel.mjs#L1374)
+direkt · [`OBSERVE compares the passive SHADOW hour and floor heat in German at 320 pixels`](../../../tests/test_heating_panel.mjs#L1378)
 
 Die deutsche Karte zeigt bei der Zeitumstellung die vier absoluten Blöcke, Änderungshäufigkeiten, negative Bodenwirkung, Minuten, die spätere bedingte Frist und die Defizite ohne Schreibaufruf. Die Anzeige erklärt den manuellen Richtwert nur im dafür aktivierten Profil. Die Karte nennt Anzahl, erhöhte Unsicherheit und maximale Dauer der geschätzten Signallücken. Die Karte zeigt die Planungssperre mit Entität, Zeitraum und Grund ohne Steueraufruf.
 
@@ -9228,7 +9231,7 @@ Verwandt · [TEST-00606](nachweismatrix.md#TEST-00606) · [TEST-00607](nachweism
 
 ### TEST-00606 · test_heating_panel.mjs
 
-direkt · [`OBSERVE shows missing SHADOW hour history and floor estimates in English at 320 pixels`](../../../tests/test_heating_panel.mjs#L1456)
+direkt · [`OBSERVE shows missing SHADOW hour history and floor estimates in English at 320 pixels`](../../../tests/test_heating_panel.mjs#L1460)
 
 Die englische Karte unterscheidet unbekannte Vergleiche, Nullwerte und fehlende Wahrscheinlichkeiten. Beide Optionen sind unabhängig darstellbar. Es gibt keine Heizbefehle. Die Anzeige erklärt den manuellen Richtwert nur im dafür aktivierten Profil. Die Karte nennt Anzahl, erhöhte Unsicherheit und maximale Dauer der geschätzten Signallücken.
 
@@ -9500,7 +9503,7 @@ Prüfbezug · [REQ-DAT-0004](gesamt.md#REQ-DAT-0004)
 
 ### TEST-00630 · test_heating_panel.mjs
 
-direkt · [`OBSERVE shows report age and edits a single entity expiry`](../../../tests/test_heating_panel.mjs#L1527)
+direkt · [`OBSERVE shows report age and edits a single entity expiry`](../../../tests/test_heating_panel.mjs#L1531)
 
 Die Anzeige unterscheidet Alter, Änderung, letzte Meldung, Pumpenruhe und Recorder-Verzögerung. Nur der bearbeitete Sensor erhält die positive Frist oder die Rücksetzung. Null wird abgelehnt.
 
@@ -9510,7 +9513,7 @@ Prüfbezug · [REQ-DAT-0004](gesamt.md#REQ-DAT-0004) · [REQ-DAT-0005](gesamt.md
 
 ### TEST-00631 · test_recorder_history.py
 
-direkt · [`test_late_history_refreshes_only_the_tail_before_a_new_exact_cutoff`](../../../tests/test_recorder_history.py#L205)
+direkt · [`test_late_history_refreshes_only_the_tail_before_a_new_exact_cutoff`](../../../tests/test_recorder_history.py#L275)
 
 Nach Zeitüberschreitung wird der neuere Abschnitt bis zum exakten Stichtag erneut gelesen und mit passender Historie kombiniert.
 
@@ -9520,7 +9523,7 @@ Prüfbezug · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005)
 
 ### TEST-00632 · test_recorder_history.py
 
-direkt · [`test_late_history_cannot_restore_an_obsolete_snapshot`](../../../tests/test_recorder_history.py#L269)
+direkt · [`test_late_history_cannot_restore_an_obsolete_snapshot`](../../../tests/test_recorder_history.py#L339)
 
 Späte Resultate einer ungültig gewordenen Abfrage dürfen den früheren Verlauf nicht wiederherstellen.
 
@@ -9530,7 +9533,7 @@ Prüfbezug · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005)
 
 ### TEST-00633 · test_recorder_history.py
 
-direkt · [`test_late_storage_proof_is_independent_and_its_lease_expires`](../../../tests/test_recorder_history.py#L452)
+direkt · [`test_late_storage_proof_is_independent_and_its_lease_expires`](../../../tests/test_recorder_history.py#L522)
 
 Die Bestätigung der Recorder-Speicherung ist unabhängig von der laufenden Historienabfrage und läuft zeitlich begrenzt ab.
 
@@ -9540,7 +9543,7 @@ Prüfbezug · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [REQ-DAT-0002](gesamt.md
 
 ### TEST-00634 · test_recorder_history.py
 
-direkt · [`test_tail_failure_cannot_return_prior_history_for_a_new_cutoff`](../../../tests/test_recorder_history.py#L425)
+direkt · [`test_tail_failure_cannot_return_prior_history_for_a_new_cutoff`](../../../tests/test_recorder_history.py#L495)
 
 Wenn der neuere Abschnitt nicht abgerufen werden kann, ersetzt kein veralteter Stand das Ergebnis zum neuen Stichtag.
 
@@ -9550,7 +9553,7 @@ Prüfbezug · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005)
 
 ### TEST-00635 · test_recorder_history.py
 
-direkt · [`test_observed_scope_change_disqualifies_late_history_and_proof_after_return`](../../../tests/test_recorder_history.py#L311)
+direkt · [`test_observed_scope_change_disqualifies_late_history_and_proof_after_return`](../../../tests/test_recorder_history.py#L381)
 
 Auch ein zwischenzeitlicher Filter- oder Recorderwechsel entwertet beide laufenden Abfragen bei unverändertem zweitem Signal. Nach Rückkehr ist ein neuer Nachweis erforderlich.
 
@@ -9560,7 +9563,7 @@ Prüfbezug · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005) · [REQ-DAT-0001](gesamt.md
 
 ### TEST-00636 · test_recorder_history.py
 
-direkt · [`test_observed_scope_change_drops_cached_evidence_and_preserves_profile_independence`](../../../tests/test_recorder_history.py#L370)
+direkt · [`test_observed_scope_change_drops_cached_evidence_and_preserves_profile_independence`](../../../tests/test_recorder_history.py#L440)
 
 Beobachtete Filteränderungen entwerten gespeicherte Ergebnisse unabhängig vom beobachtenden Pfad. Ein reiner Profilwechsel bewahrt den Speichernachweis.
 
@@ -9613,6 +9616,102 @@ Beim Entladen wartet HA auf die laufende Diagnoseberechnung. Nach Beginn des Ent
 Prüfbezug · [REQ-PLN-0015](gesamt.md#REQ-PLN-0015)
 
 Verwandt · [TEST-00639](nachweismatrix.md#TEST-00639)
+
+<a id="TEST-00641"></a>
+
+### TEST-00641 · e2e_heating_ha.mjs
+
+direkt · [`real HA frontend promotes, restores and rolls back an isolated reference model`](../../../tests/e2e_heating_ha.mjs#L744)
+
+Die isolierte Referenz bestätigt Freigabe, Wiederherstellung der Kennung nach Simulationsneustart und Rücknahme. Das Hauptmodell bleibt unverändert.
+
+Prüfbezug · [LRN-08](gesamt.md#LRN-08) · [UI-06](gesamt.md#UI-06)
+
+Verwandt · [TEST-00004](nachweismatrix.md#TEST-00004) · [TEST-00078](nachweismatrix.md#TEST-00078)
+
+<a id="TEST-00642"></a>
+
+### TEST-00642 · test_fast_physics.py
+
+direkt · [`test_synthetic_release_short_thermal_pulse`](../../../tests/test_fast_physics.py#L88)
+
+Nach synthetischer Freigabe stimmen Modellkennungen überein. Ein Heizimpuls über 120 s erwärmt die Platte gegenüber dem passiven Verlauf.
+
+Prüfbezug · [PHY-02](gesamt.md#PHY-02) · [REQ-SYS-0101](gesamt.md#REQ-SYS-0101)
+
+Verwandt · [TEST-00170](nachweismatrix.md#TEST-00170) · [TEST-00284](nachweismatrix.md#TEST-00284)
+
+<a id="TEST-00643"></a>
+
+### TEST-00643 · test_fast_physics.py
+
+direkt · [`test_synthetic_qualified_plan_rejects_stale_publication_and_retired_service`](../../../tests/test_fast_physics.py#L103)
+
+Veraltete Pläne und abgelöste Dienste hinterlassen keinen Plan in RAM oder Checkpoint. Nur die neue Session kann ihren eigenen Plan anwenden.
+
+Prüfbezug · [RUN-02](gesamt.md#RUN-02) · [REQ-SYS-0103](gesamt.md#REQ-SYS-0103) · [REQ-SAFE-0103](gesamt.md#REQ-SAFE-0103)
+
+Verwandt · [TEST-00284](nachweismatrix.md#TEST-00284)
+
+<a id="TEST-00644"></a>
+
+### TEST-00644 · test_fast_physics.py
+
+direkt · [`test_synthetic_qualified_automatic_plan_keeps_timer_while_compute_waits`](../../../tests/test_fast_physics.py#L149)
+
+Ein gezielt ausgelöster HA-Timer läuft während einer blockierten Berechnung weiter. Der veraltete Entwurf wird verworfen.
+
+Prüfbezug · [RUN-02](gesamt.md#RUN-02) · [REQ-SYS-0103](gesamt.md#REQ-SYS-0103)
+
+Verwandt · [TEST-00284](nachweismatrix.md#TEST-00284)
+
+<a id="TEST-00645"></a>
+
+### TEST-00645 · test_recorder_history.py
+
+thematisch · [`test_recorder_proof_and_predecessors_use_bounded_composite_index_reads`](../../../tests/test_recorder_history.py#L116)
+
+Unter 6003 Rohzuständen verwenden Vorzustand und Nachweis jeweils eine begrenzte Indexabfrage. Beide zeitgleichen Werte der richtigen Entität bleiben erhalten.
+
+Prüfbezug · [HIS-06](gesamt.md#HIS-06) · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001)
+
+Verwandt · [TEST-00377](nachweismatrix.md#TEST-00377) · [TEST-00381](nachweismatrix.md#TEST-00381)
+
+<a id="TEST-00659"></a>
+
+### TEST-00659 · test_p0_safety.py
+
+direkt · [`test_virtual_safety_profile_rejects_malformed_evidence`](../../../tests/test_p0_safety.py#L287)
+
+Das virtuelle Profil akzeptiert die beiden Temperaturgrenzen und weist ungültige Belege, Typen und unbekannte Felder zurück.
+
+Prüfbezug · [SAFE-01](gesamt.md#SAFE-01)
+
+Verwandt · [TEST-00470](nachweismatrix.md#TEST-00470)
+
+<a id="TEST-00660"></a>
+
+### TEST-00660 · test_p0_safety.py
+
+direkt · [`test_malformed_plan_never_commands_virtual_actuators`](../../../tests/test_p0_safety.py#L301)
+
+Fehlerhafte Gruppen, Identitäten, Zeiten und Stellgrade werden ohne Aktorauftrag als ungültiger Plan abgewiesen.
+
+Prüfbezug · [RUN-02](gesamt.md#RUN-02)
+
+Verwandt · [TEST-00100](nachweismatrix.md#TEST-00100)
+
+<a id="TEST-00662"></a>
+
+### TEST-00662 · e2e_heating_ha.mjs
+
+thematisch · [`real HA frontend opens the direct ThermoTwin link in an authenticated session`](../../../tests/e2e_heating_ha.mjs#L230)
+
+Der angemeldete HA-Tab öffnet den direkten ThermoTwin-Link ohne Seitenleiste oder erneute Anmeldung und zeigt die Wochenprogramme.
+
+Prüfbezug · [REQ-OPS-0001](gesamt.md#REQ-OPS-0001) · [UI-01](gesamt.md#UI-01)
+
+Verwandt · [TEST-00061](nachweismatrix.md#TEST-00061)
 
 <a id="TEST-00436"></a>
 
@@ -9745,6 +9844,146 @@ Prüfbezug · —
 infrastruktur · [`test_p0_assessment_requires_direct_evidence_and_retains_site_checks`](../../../tests/test_requirements_docs.py#L127)
 
 Die P0-Liste verliert weder ursprüngliche IDs noch erforderliche Standortnachweise. Fremde und nur thematische Tests reichen nicht aus.
+
+Prüfbezug · —
+
+<a id="TEST-00646"></a>
+
+### TEST-00646 · test_test_selection.py
+
+infrastruktur · [`test_git_changes_include_staged_unstaged_renames_deletes_and_new_files`](../../../tests/test_test_selection.py#L17)
+
+Git erfasst Index, Änderungen, Umbenennung, Löschung und neue Dateien. Eine ungültige Basis scheitert.
+
+Prüfbezug · —
+
+<a id="TEST-00647"></a>
+
+### TEST-00647 · test_test_selection.py
+
+infrastruktur · [`test_decorators_methods_and_javascript_components_have_stable_symbols`](../../../tests/test_test_selection.py#L38)
+
+Dekoratoren und Methoden bleiben in Python und JavaScript eindeutig zugeordnet.
+
+Prüfbezug · —
+
+<a id="TEST-00648"></a>
+
+### TEST-00648 · test_test_selection.py
+
+infrastruktur · [`test_transitive_helpers_stop_at_cycles_and_keep_downstream_tests`](../../../tests/test_test_selection.py#L45)
+
+Die Rückwärtssuche endet bei Importzyklen und erreicht abhängige Testvorbereitungen.
+
+Prüfbezug · —
+
+<a id="TEST-00649"></a>
+
+### TEST-00649 · test_test_selection.py
+
+infrastruktur · [`test_witness_ids_are_active_and_all_tests_have_an_environment`](../../../tests/test_test_selection.py#L50)
+
+Alle Fachreferenzen, Teststufen und Laufzeiten stimmen mit dem Register überein.
+
+Prüfbezug · —
+
+<a id="TEST-00650"></a>
+
+### TEST-00650 · test_test_selection.py
+
+infrastruktur · [`test_uncertain_or_critical_changes_expand_and_empty_diff_fails`](../../../tests/test_test_selection.py#L65)
+
+Unsichere und kritische Änderungen erweitern den Prüfumfang, leere Diffs scheitern.
+
+Prüfbezug · —
+
+<a id="TEST-00651"></a>
+
+### TEST-00651 · test_test_selection.py
+
+infrastruktur · [`test_changed_parameterized_case_keeps_its_class_and_has_no_parameter_filter`](../../../tests/test_test_selection.py#L77)
+
+Geänderte Testdefinitionen werden ohne einschränkenden Parameterfilter ausgeführt.
+
+Prüfbezug · —
+
+<a id="TEST-00652"></a>
+
+### TEST-00652 · test_test_selection.py
+
+infrastruktur · [`test_junit_groups_parameters_counts_first_error_and_retries`](../../../tests/test_test_selection.py#L87)
+
+JUnit erhält Parameterkosten, erste Fehler, Wiederholungen und die richtige Test-ID im Unterverzeichnis.
+
+Prüfbezug · —
+
+<a id="TEST-00653"></a>
+
+### TEST-00653 · test_test_selection.py
+
+infrastruktur · [`test_no_green_if_one_parameter_deselected_or_a_witness_is_missing`](../../../tests/test_test_selection.py#L102)
+
+Deselektion entwertet den Lauf. Wiederholung überschreibt keinen Nachweis.
+
+Prüfbezug · —
+
+<a id="TEST-00654"></a>
+
+### TEST-00654 · test_test_selection.py
+
+infrastruktur · [`test_partial_or_invalid_runs_are_never_valid_timing_samples`](../../../tests/test_test_selection.py#L117)
+
+Ungültige Quellstände werden getrennt ausgewiesen und liefern keine Laufzeitstichprobe.
+
+Prüfbezug · —
+
+<a id="TEST-00655"></a>
+
+### TEST-00655 · test_test_selection.py
+
+infrastruktur · [`test_line_and_branch_baselines_cannot_compensate_for_each_other`](../../../tests/test_test_selection.py#L128)
+
+Die Referenzwerte für Zeilen und Zweige gelten unabhängig voneinander.
+
+Prüfbezug · —
+
+<a id="TEST-00656"></a>
+
+### TEST-00656 · test_test_selection.py
+
+infrastruktur · [`test_mutation_survival_or_unrelated_failure_cannot_pass`](../../../tests/test_test_selection.py#L139)
+
+Überlebende Mutanten, Abbrüche und fremde Fehler erfüllen den erwarteten Nachweis nicht.
+
+Prüfbezug · —
+
+<a id="TEST-00657"></a>
+
+### TEST-00657 · test_test_selection.py
+
+infrastruktur · [`test_registered_symbol_does_not_hide_unmapped_module_change`](../../../tests/test_test_selection.py#L153)
+
+Auch neben einem registrierten Symbol erzwingt eine Änderung auf Modulebene die Vollprüfung.
+
+Prüfbezug · —
+
+<a id="TEST-00658"></a>
+
+### TEST-00658 · test_test_selection.py
+
+infrastruktur · [`test_every_mutation_oracle_is_in_its_feature_plan`](../../../tests/test_test_selection.py#L164)
+
+Die Auswahl enthält zu jeder Mutationsstelle den zugehörigen Kontrolltest.
+
+Prüfbezug · —
+
+<a id="TEST-00661"></a>
+
+### TEST-00661 · test_test_selection.py
+
+infrastruktur · [`test_shadow_followup_avoids_unrelated_model_release_and_keeps_real_diagnostics`](../../../tests/test_test_selection.py#L174)
+
+Eine SHADOW-Änderung prüft die zugehörige Diagnose direkt nach der Regression. Die Modellfreigabe bleibt in der erweiterten Prüfung enthalten.
 
 Prüfbezug · —
 
@@ -9946,7 +10185,7 @@ Prüfbezug · [NFR-04](gesamt.md#NFR-04) · [NFR-05](gesamt.md#NFR-05)
 
 ### CHECK-0020 · Python-Suite
 
-CI · python -m pytest -q tests
+CI · python -B -m scripts.test_selection suite --runtime python
 
 Alle gesammelten Fälle werden ausgeführt. Auslassungen und Fehler sind getrennt zu bewerten.
 
@@ -9956,9 +10195,9 @@ Prüfbezug · [NFR-08](gesamt.md#NFR-08)
 
 ### CHECK-0021 · Browser-Suiten
 
-CI · node --test tests/test_heating_panel.mjs tests/e2e_heating_ha.mjs
+CI · python -B -m scripts.test_selection suite --runtime ha-chromium
 
-Panel und echter HA-Bedienweg bestehen die jeweils registrierten Erwartungen.
+Der echte HA-Bedienweg besteht auf beiden unterstützten Versionen.
 
 Prüfbezug · [NFR-07](gesamt.md#NFR-07) · [UI-05](gesamt.md#UI-05)
 
@@ -9971,6 +10210,16 @@ CI · python3 scripts/stage_compute_app.py
 Ein eigenständiger App-Baukontext wird erzeugt.
 
 Prüfbezug · [ARC-01](gesamt.md#ARC-01)
+
+<a id="CHECK-0023"></a>
+
+### CHECK-0023 · Isolierte Panelprüfung
+
+CI · python -B -m scripts.test_selection suite --runtime chromium
+
+Die HA-unabhängigen Chromium-Fälle bestehen einmal im Prüflauf.
+
+Prüfbezug · [NFR-07](gesamt.md#NFR-07) · [UI-05](gesamt.md#UI-05)
 
 <a id="symbole"></a>
 

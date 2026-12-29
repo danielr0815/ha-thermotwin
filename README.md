@@ -1,6 +1,6 @@
 # ThermoTwin für Home Assistant
 
-[Anforderungsvertrag und Prüfnachweise](docs/anforderungen/README.md)
+[Anforderungsvertrag und Prüfnachweise](docs/anforderungen/README.md) · [Teststrategie und lokale Regression](docs/entwicklung/teststrategie.md)
 
 **OBSERVE** erfasst ausgewählte Temperaturwerte, Zustände, Wetterprognosen und Wärmezählerstände in Home Assistant. Die Ansicht zeigt die letzten Werte und Datenlücken. Der Betrieb erfordert keine Komfortvorgaben. Für die virtuelle Demo gibt es die Betriebsart **Simulation** mit Räumen, Heizkreisen und Wochenprogrammen.
 

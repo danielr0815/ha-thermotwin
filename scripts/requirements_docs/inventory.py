@@ -78,7 +78,7 @@ def node_tests(text):
     # The suite uses top-level named calls. Fail closed on new declaration forms.
     if "node:test" in text:
         require(re.findall(r"^import .*?from ['\"]node:test['\"];?", text, re.M)
-                == ['import {test} from "node:test";'], "Unbekannter Node-Testimport")
+                in (['import {test} from "node:test";'], ['import {after, before, test} from "node:test";']), "Unbekannter Node-Testimport")
     lines = text.splitlines()
     for i, line in enumerate(lines, 1):
         if re.match(r"^\s*test\s*[.(]", line):

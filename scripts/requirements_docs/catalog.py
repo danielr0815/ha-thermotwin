@@ -134,6 +134,8 @@ def check_ids(ids, active, prior=None):
 
 
 def prior_ids(base):
+    if base == "HEAD":
+        base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     if not base:
         return {}
     require(re.fullmatch(r"[a-f0-9]{40}", base), "Vergleich benötigt einen vollständigen Git-Hash")
@@ -200,6 +202,14 @@ def build(base=None):
     links = read("implementierung")
     require(links.keys() <= rules.keys(), "Unbekannte Anforderung im Implementierungsregister")
     tests = check_tests(read("tests") + read("werkzeugtests"), found, rules)
+    from scripts.test_selection.policy import classify
+    browser_titles = set()
+    for test in tests.values():
+        test.update(classify(test))
+        require(test["group"] != "unknown", f'{test["id"]}: Fachgruppe fehlt')
+        if not test["path"].endswith(".py"):
+            require(test["symbol"] not in browser_titles, f'{test["id"]}: Browsername nicht eindeutig')
+            browser_titles.add(test["symbol"])
     checks = unique((s["id"], s) for s in read("verfahren"))
     for key, check in checks.items():
         require(re.fullmatch(r"CHECK-(?!0000)\d{4}", key), f"Ungültige Prüf-ID {key}")

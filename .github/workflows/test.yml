@@ -6,6 +6,7 @@ jobs:
   simulation:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         core: ["2026.11.3", "2026.12.0"]
     steps:
@@ -14,6 +15,7 @@ jobs:
           fetch-depth: 0
       - name: Private Ablageorte aus der Versionsverwaltung ausschließen
         run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           if test -n "$(git ls-files -- docs/references/local docs/planung .codex-artifacts private ':(glob)**/.storage/**' ':(glob)**/*.token' ':(glob)**/secrets.yaml' ':(glob)**/thermotwin_compute.json')"; then
             echo "Der Git-Index enthält eine private Ablage oder Zugangsdaten."
             exit 1
@@ -67,6 +69,7 @@ jobs:
               icon.verify()
           PY
       - name: Anforderungsvertrag und Testzuordnungen prüfen
+        if: matrix.core == '2026.12.0'
         env:
           CONTRACT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
@@ -77,7 +80,20 @@ jobs:
           fi
           python -B -m scripts.requirements_docs check --collect "${args[@]}"
       - name: Heizzyklus und Import prüfen
-        run: python -m pytest -q tests
+        run: |
+          set -eu
+          args=()
+          if [[ '${{ matrix.core }}' == '2026.12.0' ]]; then
+            python -m pip install -r requirements/coverage.txt
+            args+=(--coverage)
+          fi
+          python -B -m scripts.test_selection suite --runtime python --xml .codex-artifacts/ci/python.xml "${args[@]}"
+      - name: Zeilen- und Zweigabdeckung gegen v0.18.0 prüfen
+        if: matrix.core == '2026.12.0'
+        run: python -B -m scripts.test_selection.coverage_gate .codex-artifacts/ci/coverage.json
+      - name: Fehlervarianten isoliert prüfen
+        if: matrix.core == '2026.12.0'
+        run: python -B -m scripts.test_selection.mutations
       - name: Heizzyklus in Home Assistant ausführen
         run: python scripts/ha_demo.py
       - name: Synthetischen OBSERVE-Datensatz auswerten
@@ -98,10 +114,25 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npx playwright install --with-deps chromium
+      - name: HA-unabhängige Oberfläche prüfen
+        if: matrix.core == '2026.12.0'
+        run: python -B -m scripts.test_selection suite --runtime chromium --xml .codex-artifacts/ci/panel.xml
       - name: Editor und Bedienweg in Home Assistant prüfen
-        env:
-          HEATING_HA_PYTHON: python
-        run: node --test tests/test_heating_panel.mjs tests/e2e_heating_ha.mjs
+        run: python -B -m scripts.test_selection suite --runtime ha-chromium --xml .codex-artifacts/ci/ha.xml
+      - name: Laufzeiten und erste Fehler zusammenstellen
+        if: always()
+        run: python -B -m scripts.test_selection report
+      - name: Testnachweise pro Versuch sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests-${{ matrix.core }}-${{ github.run_attempt }}
+          include-hidden-files: true
+          path: |
+            .codex-artifacts/ci/
+            .codex-artifacts/test-selection/report.*
+            .codex-artifacts/test-mutations/
+          if-no-files-found: warn
       - name: Virtuellen Standortbericht und Installationspaket erstellen
         run: |
           python -m scripts.pilot_report --output "$RUNNER_TEMP/pilot.json"

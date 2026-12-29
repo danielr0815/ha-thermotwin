@@ -1,11 +1,14 @@
 """Exercise the editor contract through authenticated HA WebSockets and real entities."""
 
+import asyncio
 import json
 import socket
+import time
 import unittest
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from aiohttp import ClientSession
@@ -69,6 +72,16 @@ class HeatingEditorTest(unittest.IsolatedAsyncioTestCase):
 
     async def _stop(self):
         await self.hass.async_stop(force=True)
+
+    def _track_durable_trip(self, checkpoint):
+        marked = asyncio.Event()
+        mark = checkpoint.async_mark_trip
+
+        async def signal(*args, **kwargs):
+            await mark(*args, **kwargs)
+            marked.set()
+
+        return marked, patch.object(checkpoint, "async_mark_trip", signal)
 
     async def _connect(self, group):
         user = await self.hass.auth.async_create_user(group, group_ids=[group])
@@ -681,7 +694,6 @@ class HeatingEditorTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.actuator_calls, [])
 
     async def test_m4_cancel_preempts_blocked_advance_and_prevents_replay(self):
-        import asyncio
         import threading
         await self._controller("commission", {"preset": "flow_required"}, 0)
         await self._controller("mode", {"mode": "OFF"})
@@ -701,14 +713,15 @@ class HeatingEditorTest(unittest.IsolatedAsyncioTestCase):
                 if not release.wait(8):
                     raise AssertionError("slow checkpoint was not released")
             original_write(data)
-        with patch.object(checkpoint, "_save", delayed):
+        marked, track = self._track_durable_trip(checkpoint)
+        with patch.object(checkpoint, "_save", delayed), track:
             pending = asyncio.create_task(runtime.async_advance(60))
-            self.assertTrue(await asyncio.to_thread(entered.wait, 3))
-            cancel = asyncio.create_task(runtime.async_model("cancel", {}, 0))
             try:
-                async with asyncio.timeout(2):
-                    while runtime.data["pump_on"] or not checkpoint._trip_path.exists():
-                        await asyncio.sleep(.005)
+                self.assertTrue(await asyncio.to_thread(entered.wait, 3))
+                cancel = asyncio.create_task(runtime.async_model("cancel", {}, 0))
+                await asyncio.wait_for(marked.wait(), 2)
+                self.assertTrue(checkpoint._trip_path.exists())
+                self.assertFalse(runtime.data["pump_on"])
                 self.assertFalse(runtime.data["model_lab"]["trial"]["policy"]["enabled"])
             finally:
                 release.set()
@@ -780,10 +793,18 @@ class HeatingEditorTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(rebased["profile"]["timezone"], "UTC")
         self.assertNotEqual(rebased["generation"], current["generation"])
 
+        previous_hass, previous_entry_id = self.hass, self.entry_id
+        prior_runtime = previous_hass.config_entries.async_get_entry(previous_entry_id).runtime_data
+        prior_publication = prior_runtime.data["publication"]["runtime_id"]
         await self._stop()
+        self.assertFalse(previous_hass.is_running)
         self.hass = await self._boot()
+        self.assertIsNot(self.hass, previous_hass)
+        self.assertEqual(self.entry_id, previous_entry_id)
         self.admin = await self._connect(GROUP_ID_ADMIN)
-        restored = (await self._call("model", action="learning_info"))["report"]
+        response = await self._call("model", action="learning_info")
+        self.assertNotEqual(response["publication"]["runtime_id"], prior_publication)
+        restored = response["report"]
         for field in ("settings", "generation", "profile", "status", "decisions", "counts"):
             self.assertEqual(restored[field], rebased[field], field)
         self.assertEqual((await self._call("get"))["config"], timezone_config)
@@ -1005,9 +1026,7 @@ class HeatingEditorTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.actuator_calls, [])
 
     async def test_m3_priority_stop_during_blocked_checkpoint(self):
-        import asyncio
         import threading
-        import time
 
         await self._controller("commission", {"preset": "reference"}, 0)
         await self._call("advance", seconds=900)
@@ -1025,20 +1044,21 @@ class HeatingEditorTest(unittest.IsolatedAsyncioTestCase):
                     raise AssertionError("slow checkpoint was not released")
             original_write(data)
 
-        with patch.object(checkpoint, "_save", delayed):
+        marked, track = self._track_durable_trip(checkpoint)
+        with patch.object(checkpoint, "_save", delayed), track:
             old = asyncio.create_task(runtime.async_advance(1))
-            self.assertTrue(await asyncio.to_thread(entered.wait, 3))
-            start = time.monotonic()
-            trip = asyncio.create_task(
-                runtime.async_controller(
-                    "instruments", {"signals": {"supply_c": 60}}, 0, self.entry_id
-                )
-            )
             try:
-                async with asyncio.timeout(2):
-                    while runtime.data["pump_on"] or not checkpoint._trip_path.exists():
-                        await asyncio.sleep(0.005)
-                self.assertLess(time.monotonic() - start, 2)
+                self.assertTrue(await asyncio.to_thread(entered.wait, 3))
+                started = time.monotonic()
+                trip = asyncio.create_task(
+                    runtime.async_controller(
+                        "instruments", {"signals": {"supply_c": 60}}, 0, self.entry_id
+                    )
+                )
+                await asyncio.wait_for(marked.wait(), 2)
+                self.assertLess(time.monotonic() - started, 2)
+                self.assertTrue(checkpoint._trip_path.exists())
+                self.assertFalse(runtime.data["pump_on"])
                 self.assertEqual(runtime.data["local_control"]["state"], "FAULT")
                 marker = await checkpoint.async_load()
                 self.assertEqual(marker["simulation"]["local_control"]["signals"]["supply_c"], 60)
@@ -1131,8 +1151,6 @@ class HeatingEditorTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.actuator_calls, [])
 
     async def test_m3_overlapping_safety_events_persist_during_trip_marker_cleanup(self):
-        import asyncio
-
         await self._controller("commission", {"preset": "reference"}, 0)
         runtime = self.hass.config_entries.async_get_entry(self.entry_id).runtime_data
         checkpoint = runtime._checkpoint
@@ -1152,15 +1170,20 @@ class HeatingEditorTest(unittest.IsolatedAsyncioTestCase):
 
         with patch.object(checkpoint, "async_clear_trip", late_clear):
             first = trip({"interlock": True})
-            await asyncio.wait_for(clearing.wait(), 2)
-            second = trip({"surface_c": 55})
+            published = asyncio.Event()
+
+            @callback
+            def on_publication():
+                if "surface_overtemperature" in runtime.data["local_control"]["cause_ids"]:
+                    published.set()
+
+            detach = runtime.async_add_listener(on_publication)
             try:
-                async with asyncio.timeout(2):
-                    while (
-                        "surface_overtemperature" not in runtime.data["local_control"]["cause_ids"]
-                    ):
-                        await asyncio.sleep(0.005)
+                await asyncio.wait_for(clearing.wait(), 2)
+                second = trip({"surface_c": 55})
+                await asyncio.wait_for(published.wait(), 2)
             finally:
+                detach()
                 release.set()
             await asyncio.gather(first, second)
         loaded = await checkpoint.async_load()
@@ -1170,7 +1193,6 @@ class HeatingEditorTest(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_m3_timed_out_plan_never_replaces_operating_checkpoint(self):
-        import time
         from custom_components.thermotwin import runtime as runtime_module
 
         await self._controller(
@@ -1184,11 +1206,14 @@ class HeatingEditorTest(unittest.IsolatedAsyncioTestCase):
         runtime = self.hass.config_entries.async_get_entry(self.entry_id).runtime_data
         checkpoint = runtime._checkpoint
         write = checkpoint._write_file
+        before = checkpoint._path.read_bytes()
+        clock = SimpleNamespace(monotonic=lambda: 0.0)
+        staged = checkpoint._path.with_name(checkpoint._path.name + ".plan-pending")
 
-        def delayed(path, data):
-            if path.name.endswith(".plan-pending"):
-                time.sleep(0.15)
-            return write(path, data)
+        def expire_after_stage(path, data, **kwargs):
+            write(path, data, **kwargs)
+            if path == staged:
+                clock.monotonic = lambda: runtime_module.PLAN_TIMEOUT_S
 
         plan = dict(
             plan_id="queued",
@@ -1202,11 +1227,13 @@ class HeatingEditorTest(unittest.IsolatedAsyncioTestCase):
             duty=40,
         )
         with (
-            patch.object(runtime_module, "PLAN_TIMEOUT_S", 0.1),
-            patch.object(checkpoint, "_write_file", delayed),
+            patch.object(runtime_module, "time", clock),
+            patch.object(checkpoint, "_write_file", expire_after_stage),
         ):
             await self._controller("plan", {"plan": plan}, error="save_failed")
         self.assertIsNone(runtime.data["local_control"]["plan"])
+        self.assertEqual(checkpoint._path.read_bytes(), before)
+        self.assertFalse(staged.exists())
         persisted = await checkpoint.async_load()
         self.assertIsNone(persisted["simulation"]["local_control"]["sequence"]["plan"])
         self.assertEqual(self.actuator_calls, [])
