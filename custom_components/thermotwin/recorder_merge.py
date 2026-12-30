@@ -18,6 +18,8 @@ USABLE = {"confirmed", "held", "recorded", "measured", "derived"}
 SHADOW_OUTAGE = {"unknown", "unavailable"}
 EXPLICIT_OUTAGE = SHADOW_OUTAGE | {"indeterminate", "missing"}
 UNVERIFIED = {"stale", "missing_prior", "missing_edge", "unverified_availability", "unverified_sample_age", "renamed"}
+COMMANDS = {"pump_command", "valve_command"}
+FRAGMENTED_OUTAGE_KINDS = COMMANDS | {"window_contact", "room_temperature"}
 
 
 @dataclass
@@ -28,7 +30,7 @@ class RecorderEvidence:
     blocked: dict = field(default_factory=dict)
     gap_bounds: dict = field(default_factory=dict)
     shadow_raw_outages: dict = field(default_factory=dict)
-    shadow_command_outages: dict = field(default_factory=dict)
+    shadow_fragmented_outages: dict = field(default_factory=dict)
 
 
 def _signature(sample):
@@ -68,7 +70,7 @@ def _raw_spans(recorded, binding, start, end):
                 break
         if left < right:
             unit = sample.unit
-            if unit == "1" and kind in {"pump_command", "valve_command"}:
+            if unit == "1" and kind in COMMANDS:
                 unit = None
             span = _Span(left, right, sample.value, unit, sample.reason or RECORDER_RAW, "observed",
                          measurement_at=sample.at)
@@ -95,7 +97,7 @@ def _shadow_return_value(sample, kind):
     if kind == "window_contact":
         return (sample.unit is None and sample.value in (0, 1)
                 or sample.unit == "%" and sample.value in (0, 100))
-    if kind in {"pump_command", "valve_command"}:
+    if kind in COMMANDS:
         return (sample.unit in (None, "1") and 0 <= sample.value <= 1
                 or sample.unit == "%" and 0 <= sample.value <= 100)
     return False
@@ -106,7 +108,6 @@ def _closed_raw_outages(recorded, binding, start):
     journal = [sample for sample in binding.samples if sample.reason not in UNVERIFIED]
     journal_times = [sample.at for sample in journal]
     kind = binding.mapping["kind"]
-    command = kind in {"pump_command", "valve_command"}
     first_outage = None
     before_outage = previous = None
     removed = False
@@ -120,7 +121,7 @@ def _closed_raw_outages(recorded, binding, start):
         previous = sample
         if first_outage is None:
             continue
-        if command and sample.reason == "missing" and sample.event.get("state") == "":
+        if kind in COMMANDS and sample.reason == "missing" and sample.event.get("state") == "":
             # HA history exposes Recorder's entity-removal rows as empty
             # states. Only continue an already explicit command outage.
             removed = True
@@ -128,31 +129,29 @@ def _closed_raw_outages(recorded, binding, start):
         left = max(start, first_outage)
         first = bisect_left(journal_times, first_outage)
         last = bisect_right(journal_times, sample.at)
-        matching_command = False
-        if command and before_outage is not None and _shadow_return_value(before_outage, kind):
-            # A newer conflicting report invalidates the left Recorder bound.
-            prior = bisect_left(journal_times, before_outage.at)
-            expected = _signature(before_outage)
-            matching_command = expected == _signature(sample) and all(
-                _signature(live) == expected for live in journal[prior:first]
-            )
-        if left < sample.at and (matching_command or not removed) and _shadow_return_value(sample, kind):
+        if left < sample.at and _shadow_return_value(sample, kind):
             during = journal[first:last]
-            closed = all(
+            expected = _signature(sample)
+            matching_bounds = False
+            if (kind in FRAGMENTED_OUTAGE_KINDS and before_outage is not None
+                    and _signature(before_outage) == expected):
+                prior = bisect_left(journal_times, before_outage.at)
+                matching_bounds = all(_signature(live) == expected for live in journal[prior:first])
+            closed = (matching_bounds or not removed) and all(
                 live.reason == "missing"
-                or (live.reason in SHADOW_OUTAGE if live.at < sample.at else _signature(live) == _signature(sample))
+                or (live.reason in SHADOW_OUTAGE if live.at < sample.at else _signature(live) == expected)
                 for live in during
             )
-            # An equal live restart value may have no certified capture
-            # window. It does not contradict Recorder, but any actual usable
-            # overlap is checked before the SHADOW gap is reconstructed.
-            stable = matching_command and all(
-                _signature(live) == _signature(sample)
-                or live.at < sample.at and (live.reason in SHADOW_OUTAGE or live.reason == "missing")
+            # A matching restart report can corroborate the Recorder bounds
+            # without having a certified capture window of its own.
+            fragmented = matching_bounds and all(
+                _signature(live) == expected or (
+                    live.at < sample.at and (live.reason in SHADOW_OUTAGE or live.reason == "missing")
+                )
                 for live in during
             )
-            if closed or stable:
-                yield left, sample.at, closed, stable
+            if closed or fragmented:
+                yield left, sample.at, closed, fragmented
         first_outage = None
         removed = False
 
@@ -195,7 +194,7 @@ def _raw_periods(period, entity, rows):
 
 def _journal_spans(binding, recorded):
     """End each live carry at newer Recorder evidence, even across a subsequent gap."""
-    use_measurement = binding.mapping["kind"] not in {"window_contact", "pump_command", "valve_command"}
+    use_measurement = binding.mapping["kind"] not in COMMANDS | {"window_contact"}
     samples = binding.samples
     live_times = [sample.at for sample in samples]
     recorded_times = [sample.at for sample in recorded]
@@ -240,7 +239,7 @@ def merge(periods, selected, entry, end, evidence, *, samples=None):
     rows = sorted((row for row in entry.get("events", ()) if row[0] < end), key=lambda row: row[0])
     means = entry.get("means", {})
     usable, blocked, estimate_ranges, gap_bounds = [], [], [], []
-    shadow_raw_outages, shadow_command_outages = [], []
+    shadow_raw_outages, shadow_fragmented_outages = [], []
     live_samples, recorder_samples = [], []
     for period in periods:
         mapping = period.binding.mapping
@@ -256,12 +255,12 @@ def merge(periods, selected, entry, end, evidence, *, samples=None):
         for start, right, states in _raw_periods(period, entity, rows):
             estimate_ranges.append((start, right))
             raw.extend(_raw_spans(states, period.binding, start, right))
-            if has_missing or kind in {"pump_command", "valve_command"}:
-                for left, recovery, closed, stable in _closed_raw_outages(states, period.binding, start):
+            if has_missing or kind in COMMANDS:
+                for left, recovery, closed, fragmented in _closed_raw_outages(states, period.binding, start):
                     if closed:
                         shadow_raw_outages.append((left, recovery))
-                    if stable:
-                        shadow_command_outages.append((left, recovery))
+                    if fragmented:
+                        shadow_fragmented_outages.append((left, recovery))
             recorded.extend(states)
         journal = list(_journal_spans(period.binding, recorded))
         observed = [s for s in journal if s.value is not None and s.quality in USABLE and s.origin == "observed"]
@@ -281,7 +280,7 @@ def merge(periods, selected, entry, end, evidence, *, samples=None):
     evidence.blocked[alias] = blocked
     evidence.gap_bounds[alias] = gap_bounds
     evidence.shadow_raw_outages[alias] = shadow_raw_outages
-    evidence.shadow_command_outages[alias] = shadow_command_outages
+    evidence.shadow_fragmented_outages[alias] = shadow_fragmented_outages
     if "temperature" in kind:
         for start, value in means.items():
             right = start + HOUR

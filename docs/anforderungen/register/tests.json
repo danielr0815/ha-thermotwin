@@ -11642,7 +11642,21 @@
     ],
     "kind": "direkt",
     "related": [
-      "TEST-00860"
+      "TEST-00860",
+      "TEST-00862"
+    ]
+  },
+  {
+    "id": "TEST-00862",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_shadow_recovers_air_and_window_history_across_fragmented_restarts",
+    "expect": "Nach fragmentierten Starts mit gleichen gültigen Rändern rekonstruiert SHADOW Raumluft sowie geschlossene und offene Kontakte. Abweichende Werte, zu alte Temperaturränder und beobachtete Überlappungen sperren die Zusammenfassung. Rohrtemperaturen und Journal bleiben unberührt.",
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00861"
     ]
   }
 ]

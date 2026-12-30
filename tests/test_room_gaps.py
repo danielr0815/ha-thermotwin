@@ -9,7 +9,7 @@ from homeassistant.core import State
 
 from custom_components.thermotwin import recorder_history, room_forecast as rf
 from custom_components.thermotwin.observe_quality import _Span
-from custom_components.thermotwin.recorder_merge import RecorderEvidence
+from custom_components.thermotwin.recorder_merge import RECORDER_HELD, RecorderEvidence
 from test_room_thermal import CONFIG, HOUR, MIN, NOW, ROOM, WIN, ZONE, event, journal
 from test_shadow import PUMP, VALVE, _activate
 from test_shadow_schedule import _database_contents, _scheduled_profile
@@ -277,23 +277,14 @@ def test_restart_snapshot_needs_uncontested_recorder_recovery(journal, recorder_
     assert "shadow_gaps" not in report
 
 
-@pytest.mark.parametrize("entity", [PUMP, VALVE])
-@pytest.mark.parametrize("obstacle", [None, "changed-live", "covered-live", "changed-recovery"])
-def test_shadow_recovers_command_history_across_fragmented_restarts(journal, entity, obstacle):
-    store, bindings = journal
-    shadow = _scheduled_profile() | {"shadow_joint": {"rolling": True, "stability": STABILITY}}
-    now = _show_shadow(store, bindings, shadow)
-    binding = bindings[entity]
-    left = NOW - 40 * MIN + timedelta(milliseconds=176)
-    duration = 431.86
-    right = left + timedelta(seconds=duration)
-    rf.tick(store, bindings.values(), NOW - HOUR, lambda: NOW - HOUR)
-
-    # Each failed start reports a missing state and then the original command,
-    # but never establishes a certified capture window for the command.
+def _fragmented_restart_history(store, binding, left, right, now, value, unit, other, obstacle):
+    # Successive startup reports can carry the original state without
+    # establishing a certified capture window.
     with store._connection(write=True) as db:
         db.execute("DELETE FROM coverage WHERE signal_id = ?", (binding["signal_id"],))
-    for lower, upper in [(NOW - 13 * HOUR, left), (right, now)]:
+    before = left - (2 * HOUR if obstacle == "held-temperature" else MIN)
+    capture_end = before if obstacle == "held-temperature" else left
+    for lower, upper in [(NOW - 13 * HOUR, capture_end), (right, now)]:
         store.put_coverage([binding | dict(start=rf.utc_text(lower), end=rf.utc_text(upper),
                                            complete=True, source_kind="ha_live")])
     for index, (missing, reported) in enumerate([(29, 29.5), (86, 87), (150, 151), (225, 227),
@@ -303,14 +294,27 @@ def test_shadow_recovers_command_history_across_fragmented_restarts(journal, ent
             state=None, unit=None, measurement_at=None, boundary=True, source_kind="ha_live",
             event_at=rf.utc_text(missing_at), received_at=rf.utc_text(missing_at),
         ))
-        event(store, binding, reported_at, 0 if index == 2 and obstacle == "changed-live" else 100)
+        event(store, binding, reported_at, other if index == 2 and obstacle == "changed-live" else value, unit=unit)
         if index == 2 and obstacle == "covered-live":
             store.put_coverage([binding | dict(start=rf.utc_text(reported_at), end=rf.utc_text(reported_at + MIN),
                                                complete=True, source_kind="ha_live")])
-    history = {binding["signal_id"]: {"events": [
-        (left - MIN, "100", "%"), (left, "unavailable", None),
-        (right, "0" if obstacle == "changed-recovery" else "100", "%"),
+    return {binding["signal_id"]: {"events": [
+        (before, str(value), unit), (left, "unavailable", None),
+        (right, str(other if obstacle == "changed-recovery" else value), unit),
     ]}}
+
+
+@pytest.mark.parametrize("entity", [PUMP, VALVE])
+@pytest.mark.parametrize("obstacle", [None, "changed-live", "covered-live", "changed-recovery"])
+def test_shadow_recovers_command_history_across_fragmented_restarts(journal, entity, obstacle):
+    store, bindings = journal
+    shadow = _scheduled_profile() | {"shadow_joint": {"rolling": True, "stability": STABILITY}}
+    now = _show_shadow(store, bindings, shadow)
+    left = NOW - 40 * MIN + timedelta(milliseconds=176)
+    duration = 431.86
+    right = left + timedelta(seconds=duration)
+    rf.tick(store, bindings.values(), NOW - HOUR, lambda: NOW - HOUR)
+    history = _fragmented_restart_history(store, bindings[entity], left, right, now, 100, "%", 0, obstacle)
     rf.tick(store, bindings.values(), NOW, lambda: NOW, history=history)
 
     evidence = RecorderEvidence()
@@ -341,6 +345,59 @@ def test_shadow_recovers_command_history_across_fragmented_restarts(journal, ent
     raw = {key: value for key, value in zone.items() if key not in {"shadow", "shadow_plan"}}
     assert raw == observed["current"][ZONE]
     assert report["rows"] == observed["rows"]
+    assert _database_contents(store) == database
+
+
+@pytest.mark.parametrize("entity,value,unit,other,obstacle", [
+    pytest.param(WIN, "off", None, "on", None, id="closed-window"),
+    pytest.param(WIN, "on", None, "off", None, id="open-window"),
+    pytest.param(ROOM, 20, "°C", 21, None, id="room-temperature"),
+    pytest.param(WIN, "off", None, "on", "changed-live", id="window-changed-live"),
+    pytest.param(WIN, "off", None, "on", "changed-recovery", id="window-changed-recovery"),
+    pytest.param(WIN, "off", None, "on", "covered-live", id="window-covered-live"),
+    pytest.param(ROOM, 20, "°C", 21, "changed-live", id="temperature-changed-live"),
+    pytest.param(ROOM, 20, "°C", 21, "changed-recovery", id="temperature-changed-recovery"),
+    pytest.param(ROOM, 20, "°C", 21, "covered-live", id="temperature-covered-live"),
+    pytest.param(ROOM, 20, "°C", 21, "held-temperature", id="overage-temperature"),
+    pytest.param(CONFIG["supply"], 36, "°C", 37, "pipe-temperature", id="pipe-temperature"),
+])
+def test_shadow_recovers_air_and_window_history_across_fragmented_restarts(journal, entity, value, unit, other, obstacle):
+    store, bindings = journal
+    profile = _scheduled_profile() | {"shadow_joint": {"rolling": True, "stability": STABILITY}}
+    now = _show_shadow(store, bindings, profile)
+    left = NOW - 40 * MIN + timedelta(milliseconds=176)
+    duration = 431.86
+    right = left + timedelta(seconds=duration)
+    history = _fragmented_restart_history(store, bindings[entity], left, right, now, value, unit, other, obstacle)
+    evidence = RecorderEvidence()
+    start = NOW - 12 * HOUR
+    selected = rf._selected(store.room_forecast_profile(), bindings.values())
+    observed = rf._spans(store, selected.values(), start, now, history=history, evidence=evidence)
+    assert len([span for span in evidence.blocked[entity] if span.quality == "missing"]) == 6
+    assert not any(span.start <= left + 2 * MIN < span.end for span in observed[entity])
+    if obstacle == "held-temperature":
+        assert any(span.end == left and span.quality == RECORDER_HELD for span in observed[entity])
+
+    database = _database_contents(store)
+    reconstructed, summary = rf.reconstruct(rf.validate_profile(profile), observed, evidence, start, now)
+    report = rf.report(store, now, history=history)
+    if obstacle is None:
+        assert summary == dict(count=1, uncertain=1, max_seconds=duration)
+        assert report["shadow_gaps"] == summary
+        estimated, = [span for span in reconstructed[entity] if span.origin == "estimated"]
+        assert (estimated.start, estimated.end) == (left, right)
+        assert estimated.quality == "shadow_uncertain"
+        if entity == WIN:
+            assert rf._window_at(reconstructed, entity, left + 2 * MIN) == (value == "on")
+        else:
+            assert (estimated.value, estimated.end_value, estimated.unit) == (value, value, "°C")
+        if value != "on":
+            assert report["current"][ZONE]["shadow_plan"] is not None
+            assert report["shadow_rolling"] is not None
+            assert report["shadow_stable"] is not None
+    else:
+        assert reconstructed == observed and summary["count"] == 0
+        assert "shadow_gaps" not in report
     assert _database_contents(store) == database
 
 
@@ -424,13 +481,13 @@ def _span(left, right, value, unit, quality="confirmed"):
     return _Span(NOW + left * MIN, NOW + right * MIN, value, unit, quality, "observed")
 
 
-def _recover(entity, spans, *blocked, binding_bounds=None, command_outages=()):
+def _recover(entity, spans, *blocked, binding_bounds=None, fragmented_outages=()):
     from custom_components.thermotwin.room_gaps import reconstruct
 
     start, end = NOW - HOUR, NOW + HOUR
     evidence = RecorderEvidence(
         blocked={entity: list(blocked)}, gap_bounds={entity: binding_bounds or [(start, end)]},
-        shadow_command_outages={entity: command_outages},
+        shadow_fragmented_outages={entity: fragmented_outages},
     )
     return reconstruct(rf.validate_profile(_scheduled_profile()), spans, evidence, start, end)
 
@@ -454,7 +511,7 @@ def test_shadow_reconstructs_only_uncontested_fragmented_command_evidence(obstac
         spans[PUMP].insert(1, _span(-4, -3, 100, "%"))
     proof = [] if obstacle == "no-proof" else [(before.end, after.start)]
 
-    result, summary = _recover(PUMP, spans, *blocked, binding_bounds=bounds, command_outages=proof)
+    result, summary = _recover(PUMP, spans, *blocked, binding_bounds=bounds, fragmented_outages=proof)
     if obstacle is None:
         assert summary == dict(count=1, uncertain=1, max_seconds=420)
         assert result[PUMP] == [before, _Span(

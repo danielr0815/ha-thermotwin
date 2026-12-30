@@ -3680,6 +3680,9 @@
   "TEST-00861": {
     "initial": "tests/test_room_gaps.py::test_shadow_reconstructs_only_uncontested_fragmented_command_evidence"
   },
+  "TEST-00862": {
+    "initial": "tests/test_room_gaps.py::test_shadow_recovers_air_and_window_history_across_fragmented_restarts"
+  },
   "TIM-01": {
     "initial": "Zeitzone und UTC-Zeitpunkte"
   },

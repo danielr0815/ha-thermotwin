@@ -62,15 +62,21 @@ def _outages(blocked, recorder_outages):
         yield left, right
 
 
-def _fragmented_command_outages(blocked, observed, recorder_outages, by_end, by_start):
+def _fragmented_outages(kind, blocked, observed, recorder_outages, by_end, by_start):
     """Use a complete Recorder interval across holes between live outage fragments."""
     for left, right in recorder_outages:
         before, after = by_end.get(left), by_start.get(right)
         if before is None or after is None:
             continue
-        value = command_value(before)
-        if value is None or value != command_value(after):
-            continue
+        if kind == "temperature":
+            if before.value != after.value or any(
+                span.unit != "°C" or span.quality == RECORDER_HELD for span in (before, after)
+            ):
+                continue
+        else:
+            value = command_value(before)
+            if value is None or value != command_value(after) or kind == "window" and value not in (0, 1):
+                continue
         if any(span.start < right and left < span.end for span in observed):
             continue
         fragments = sorted((span for span in blocked if span.start < right and left < span.end),
@@ -170,12 +176,12 @@ def reconstruct(config, spans, evidence, start, end, *, diagnostic=None):
         by_end = {span.end: span for span in observed}
         by_start = {span.start: span for span in observed}
         estimated = []
-        command_outages = list(_fragmented_command_outages(
-            invalid, observed, evidence.shadow_command_outages.get(entity, ()), by_end, by_start,
-        )) if kind == "command" else []
-        remaining = (span for span in invalid if not _covered_by_recorder(span.start, span.end, command_outages))
+        fragmented_outages = list(_fragmented_outages(
+            kind, invalid, observed, evidence.shadow_fragmented_outages.get(entity, ()), by_end, by_start,
+        )) if entity not in pipe_valves else []
+        remaining = (span for span in invalid if not _covered_by_recorder(span.start, span.end, fragmented_outages))
         outages = _outages(remaining, evidence.shadow_raw_outages.get(entity, ()))
-        for left, right in sorted([*outages, *command_outages]):
+        for left, right in sorted([*outages, *fragmented_outages]):
             if right <= start or end <= left:
                 continue
             before, after = by_end.get(left), by_start.get(right)
