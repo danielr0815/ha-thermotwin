@@ -143,6 +143,8 @@ def test_home_assistant_schedules_diagnostics_and_exports_real_report_and_expiry
                 (PUMP, "pump_command", "0", "%"),
                 (VALVE, "valve_command", "0", "%"),
                 (percent_window, "window_contact", "0", "%"),
+                ("binary_sensor.local_activity", "presence_contact", "off", None),
+                ("sensor.household_state", "presence_state", "home", None),
             ):
                 hass.states.async_set(entity, value, {"unit_of_measurement": unit} if unit else {})
                 await observer.async_bind({
@@ -153,6 +155,10 @@ def test_home_assistant_schedules_diagnostics_and_exports_real_report_and_expiry
             bindings = {binding["entity_id"]: binding for binding in observer.bindings.values()}
             profile = _profile()
             profile["zones"][ZONE]["windows"] = [percent_window]
+            profile["shadow_joint"]["presence"] = {
+                "sensors": {ZONE: ["binary_sensor.local_activity"]}, "state": "sensor.household_state",
+                "gains_k": {ZONE: {h: .1 for h in ("1", "3", "6", "12", "24")}},
+            }
             await hass.async_add_executor_job(_activate, observer.store, bindings, profile)
             (first_timer,) = scheduled
             assert await hass.config_entries.async_reload(entry.entry_id)
@@ -203,6 +209,11 @@ def test_home_assistant_schedules_diagnostics_and_exports_real_report_and_expiry
             assert _timestamp(hass.states.get(quality_id).attributes["expires_at"]) == expiry
             assert hass.states.get(quality_id).attributes["max_age_seconds"] == 600
 
+            for e in ("binary_sensor.local_activity", "sensor.household_state"):
+                signal = bindings[e]["signal_id"]
+                for key in (signal, f"{signal}_last_reported"):
+                    assert registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_shadow_{key}") is None
+                assert observer.bindings[signal]["kind"] == bindings[e]["kind"]
             window_id = sensor_id(bindings[percent_window]["signal_id"])
             hass.states.async_set(percent_window, "100", {"unit_of_measurement": "%"})
             await tick(datetime.now(timezone.utc))
@@ -270,7 +281,7 @@ def test_observe_forward_failure_leaves_no_diagnostics_or_project_lease(tmp_path
 
         async def fail_forward(manager, entry, platforms):
             assert manager is hass.config_entries
-            assert tuple(platforms) == ("sensor",)
+            assert tuple(platforms) == ("sensor", "switch")
             forwarded.append(entry.runtime_data)
             raise RuntimeError("Injected OBSERVE platform failure")
 

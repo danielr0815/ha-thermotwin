@@ -8,6 +8,11 @@
           "mode": "Betriebsart"
         }
       },
+      "pilot": {
+        "title": "Betreuter Pilot mit echten Ausgängen",
+        "description": "Nur nach geprüfter unabhängiger Abschaltung, örtlicher Abnahme und Übergabe der gesamten Pumpengruppe. Jeder Impuls erfordert eine neue Freigabe am Gerät.",
+        "data": {"confirm": "Ich bestätige die Anlagenprüfung und wechsle in PILOT"}
+      },
       "reconfigure": {
         "title": "Zu OBSERVE wechseln",
         "description": "Messjournale und echte Signalbindungen bleiben erhalten. Die virtuellen Entitäten werden aus Home Assistant entfernt. Die Messdatenansicht öffnet sich unter ThermoTwin."

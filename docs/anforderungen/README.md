@@ -1,6 +1,6 @@
 # ThermoTwin · Anforderungsvertrag
 
-**Stand der Konsolidierung: 0.14.0.** Wer ThermoTwin einrichten möchte, beginnt bei der [Bedienungsanleitung](../../README.md#installieren-und-betreiben). Wer eine Zusage prüfen möchte, sucht deren ID in der [Gesamtansicht](generiert/gesamt.md) oder im [Nachweisindex](generiert/nachweismatrix.md).
+Der Vertrag führt die Konsolidierung von 0.14.0 mit den aktuellen Zusagen für OBSERVE, Schnellstart und betreute Einzelimpulse in PILOT fort. Wer ThermoTwin einrichten möchte, beginnt bei der [Bedienungsanleitung](../../README.md#installieren-und-betreiben). Wer eine Zusage prüfen möchte, sucht deren ID in der [Gesamtansicht](generiert/gesamt.md) oder im [Nachweisindex](generiert/nachweismatrix.md).
 
 ## Einstieg
 

@@ -797,6 +797,7 @@ test("real HA frontend opens OBSERVE after HA reconfigures the existing simulati
     assert.deepEqual(result, {step: "reconfigure", reason: "reconfigure_successful"});
     await panel.getByRole("heading", {name: "OBSERVE", exact: true}).waitFor();
     await panel.getByText(/Report window|Auswertungszeitraum/).waitFor();
+    assert.equal(await panel.locator(".notice").first().textContent(), "");
     assert.equal(await panel.getByRole("button", {name: /^(Weekly programs|Wochenprogramme)$/}).count(), 0);
     assert.equal(await panel.getByRole("heading", {name: "Simulation", exact: true}).count(), 0);
     assert.equal(await panel.getByLabel(/^(Room|Raum)$/).evaluate(input => input.type), "text");

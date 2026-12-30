@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 from .observe_quality import utc_text
 from .room_heat_plan import _band, _opening
 from .room_shadow import instantaneous_response
+from .room_timeline import point_baseline as _point_baseline
 
 
 @dataclass(frozen=True)
@@ -40,19 +41,6 @@ class Recovery:
                     gap_k=self.gap(zone, plan), allowed_kh=max(0., allowed))
 
 
-def _point_baseline(hourly, indoor, elapsed, due):
-    """Approximate the dry baseline with the current reading and hourly midpoints."""
-    left, start = indoor, elapsed
-    for i, right in enumerate(hourly):
-        end = i + .5
-        if end <= elapsed:
-            continue
-        if due <= end:
-            return left + (right - left) * (due - start) / (end - start)
-        left, start = right, end
-    return left
-
-
 def recovery_target(zone, snapshot, schedule, hour, now, minutes):
     """Temporarily waive only the ventilation component, never an old deficit."""
     if snapshot["window"] == "open":
@@ -78,26 +66,30 @@ def recovery_target(zone, snapshot, schedule, hour, now, minutes):
     else:
         return None
 
-    allowed = []
-    for i in range(24):
-        end = hour + timedelta(hours=i + 1)
+    def allowance(i, end, loss):
         relief = 0.
         if end < deadline:
             if observed:
                 dip = snapshot["vent_dip_k"] or 0.
                 relief = min(dip, max(0., indoor + dip - zone.base[i]))
             elif end > opening:
-                relief = losses[i]
+                relief = loss
         # Removing the same cooling contribution from the nominal target
         # prevents the secondary objective undoing the temporary relaxation.
         for targets in zone.targets:
             targets[i] -= relief
-        allowed.append(relief)
+        return relief
+
+    allowed = [allowance(i, hour + timedelta(hours=i + 1), losses[i] if losses else 0.) for i in range(24)]
+    if grid := zone.timeline:
+        for i, at in enumerate(grid.times[:grid.count]):
+            relief = allowance(grid.offset + i, at, grid.loss[i])
+            grid.loss[i] -= relief
     due = (deadline - hour).total_seconds() / 3600
     elapsed = (now - hour).total_seconds() / 3600
     local = deadline.astimezone(ZoneInfo(schedule["timezone"]))
     band, _ = _band(schedule["periods"], local)
-    estimate = _point_baseline(zone.base, indoor, elapsed, due) - drop
+    estimate = _point_baseline(zone.base[:48], indoor, elapsed, due) - drop
     weights = tuple(instantaneous_response(q / 4, (q + 1) / 4, due) for q in range(96))
     return Recovery("observed" if observed else "expected", deadline,
                     band["minimum_c"] - estimate, weights, tuple(allowed), due)

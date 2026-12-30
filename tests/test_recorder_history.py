@@ -646,3 +646,38 @@ def test_queries_real_recorder_in_isolated_home_assistant(tmp_path, caplog):
                 await hass.async_stop()
 
     asyncio.run(exercise())
+
+
+def test_presence_excludes_restored_states_in_predecessor_and_history():
+    engine = create_engine("sqlite://")
+    entity = "sensor.household_state"
+    start = ANCHOR - HOUR
+    target = source._Target("occupancy", entity, "reg", start - HOUR, False, presence=True)
+    try:
+        for table in (StatesMeta, StateAttributes, States):
+            table.__table__.create(engine)
+        with engine.begin() as db:
+            db.execute(StatesMeta.__table__.insert(), {"metadata_id": 1, "entity_id": entity})
+            db.execute(StateAttributes.__table__.insert(), {
+                "attributes_id": 1, "hash": 1, "shared_attrs": '{"restored":true}',
+            })
+            db.execute(States.__table__.insert(), {
+                "metadata_id": 1, "attributes_id": 1, "last_updated_ts": start.timestamp() - 3, "state": "visit",
+            })
+
+        class Hass:
+            data = {DATA_INSTANCE: SimpleNamespace(get_session=lambda: Session(engine))}
+
+        hass = Hass()
+        restored = state(entity, start, "home")
+        restored.attributes["restored"] = True
+        fresh = state(entity, start + timedelta(seconds=2), "vacation")
+        rows = {}
+        with patch.object(history, "get_significant_states", return_value={entity: [restored, fresh]}):
+            assert source._read_events(hass, [target], start, ANCHOR, rows)
+        assert rows["occupancy"]["events"] == [
+            (start - timedelta(seconds=3), "unknown", None), (start, "unknown", None),
+            (start + timedelta(seconds=2), "vacation", None),
+        ]
+    finally:
+        engine.dispose()

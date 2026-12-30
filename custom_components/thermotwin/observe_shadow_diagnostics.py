@@ -9,7 +9,7 @@ from statistics import median
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, MAX_LENGTH_STATE_STATE
 from homeassistant.core import State, callback
 
-from .observe_quality import _normalize, _type, measurement_warning_seconds, utc_text
+from .observe_quality import PRESENCE_KINDS, _normalize, _type, measurement_warning_seconds, utc_text
 from .room_forecast import STEP_KINDS, _contact
 from .room_gaps import command_value
 from .room_ventilation import MAX_REPORT_GAP
@@ -85,6 +85,9 @@ class ShadowDiagnostics:
     def signal_rows(self, bindings, states, now):
         rows = {}
         for binding in bindings:
+            # Detector report timestamps could reveal movement outside the admin report.
+            if binding["kind"] in PRESENCE_KINDS:
+                continue
             signal = binding["signal_id"]
             entity, kind = binding["entity_id"], binding["kind"]
             state = states.get(entity)
@@ -118,7 +121,7 @@ def _measurement_deadline(binding, intervals):
     kind = binding["kind"]
     if kind == "co2":
         return MAX_REPORT_GAP.total_seconds()
-    persistent = kind in STEP_KINDS or _type(binding) == "binary" or kind == "weather_forecast"
+    persistent = kind in STEP_KINDS or _type(binding) == "binary" or kind in {"weather_forecast", "presence_state"}
     if persistent:
         return None
     cadence = binding.get("expected_interval_seconds") or (median(intervals) if intervals else None)

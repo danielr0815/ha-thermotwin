@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from math import ceil, expm1, isfinite, log
 from zoneinfo import ZoneInfo
 
+from . import room_timeline
 from .observe_quality import utc_text
 from .room_shadow import HORIZONS, response_hours
 
@@ -25,6 +26,10 @@ def hourly_baseline(baseline):
 
 
 def _band(periods, local):
+    from .comfort import WeeklyPeriods
+
+    if isinstance(periods, WeeklyPeriods):
+        return periods.at(local)
     period = next((p for p in reversed(periods) if p["hour"] <= local.hour), periods[-1])
     # Grace and periods follow the wall clock, including repeated local hours.
     due = (local.hour - period["hour"]) % 24 >= period["grace_hours"]
@@ -60,7 +65,7 @@ def _opening(hour, vent):
     return status, start, close, losses
 
 
-def _select(base, bands, losses, slots, groups):
+def _select(base, bands, losses, slots, groups, timeline=None):
     """Bounded greedy search. Cover minima first, then due nominal targets.
 
     At each deadline prefer effective pulses. For an equal useful contribution
@@ -69,17 +74,27 @@ def _select(base, bands, losses, slots, groups):
     """
     dry = base.copy()
     ceiling = [max(b["maximum_c"], v) for (b, _), v in zip(bands, base)]
+    weights_by_slot = _WEIGHTS
+    order = range(24)
+    if timeline:
+        weights_by_slot = timeline.weights(_WEIGHTS)
+        order = [i for _, i in timeline.checks()]
+        dry.extend(timeline.base)
+        ceiling.extend(max(cap, v) for cap, v in zip(timeline.caps, timeline.base, strict=True))
+        bands = bands + [(goals, isfinite(goals["nominal_c"])) for goals in timeline.bands]
+        losses = losses + timeline.loss
     gains = sorted({(g["gain_k_per_h"], name) for name, g in groups.items() if g["gain_k_per_h"] > 0})
     chosen = {}
     for goal in ("minimum_c", "nominal_c"):
-        for i, (band, due) in enumerate(bands):
+        for i in order:
+            band, due = bands[i]
             if goal == "nominal_c" and not due:
                 continue
             target = band[goal] + losses[i]
             while dry[i] < target:
                 best = None
                 for slot in tuple(slots):
-                    weights = _WEIGHTS[slot]
+                    weights = weights_by_slot[slot]
                     if not weights[i]:
                         continue
                     # Respect every later maximum even if the opening is skipped.
@@ -100,7 +115,7 @@ def _select(base, bands, losses, slots, groups):
                 _, _, slot, name, gain = best
                 chosen[slot] = name
                 slots.remove(slot)
-                dry = [v + gain * w for v, w in zip(dry, _WEIGHTS[slot])]
+                dry = [v + gain * w for v, w in zip(dry, weights_by_slot[slot])]
     return dry, chosen
 
 
@@ -114,7 +129,7 @@ def _intervals(hour, chosen):
     return intervals
 
 
-def heat_plan(*, schedule, baseline, groups, hour, now, ventilation, hourly=None):
+def heat_plan(*, schedule, baseline, groups, hour, now, ventilation, hourly=None, indoor=None):
     """Build a provisional 24-hour scenario. No persistence or actuator targets."""
     hour, now = hour.astimezone(timezone.utc), now.astimezone(timezone.utc)
     base = hourly_baseline(baseline) if hourly is None else hourly
@@ -126,7 +141,8 @@ def heat_plan(*, schedule, baseline, groups, hour, now, ventilation, hourly=None
     status, start, close, loss = _opening(hour, ventilation)
     available = {q for q in range(ceil((now - hour) / _QUARTER), 96)
                  if close is None or hour + q * _QUARTER >= close or hour + (q + 1) * _QUARTER <= start}
-    dry, chosen = _select(base, bands, loss or [0] * 24, available, groups)
+    timeline = room_timeline.build(schedule, hour, now, base, indoor, ventilation, start, close, loss)
+    dry, chosen = _select(base, bands, loss or [0] * 24, available, groups, timeline)
     rows = []
     for i, (band, due) in enumerate(bands):
         low = dry[i] - loss[i] if loss is not None else dry[i]
@@ -139,4 +155,4 @@ def heat_plan(*, schedule, baseline, groups, hour, now, ventilation, hourly=None
         ))
     return dict(anchor=utc_text(hour), timezone=schedule["timezone"], ventilation=status,
                 opening_at=utc_text(start) if start else None, loss_wh=ventilation.get("loss_wh"),
-                intervals=_intervals(hour, chosen), rows=rows)
+                intervals=_intervals(hour, chosen), rows=rows, **(timeline.report(dry) if timeline else {}))

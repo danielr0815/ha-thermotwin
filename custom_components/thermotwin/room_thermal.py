@@ -19,6 +19,7 @@ STORAGE = ("slab_own", "slab_cross", "mass_gap", "heating_tail")
 FEATURES = set(BASE + FAST + SLOW + HYDRAULIC + AIR + POWER + EXTRA + STORAGE)
 DECAY = tuple(2 ** (-i / 4) for i in range(12))
 RECENT = (0.6, 0.3, 0.1)
+REFERENCE_K = 12
 
 
 def heat_inputs(circuits, commands, supply, returns):
@@ -40,7 +41,7 @@ def heat_inputs(circuits, commands, supply, returns):
         # A reference scale for unmeasured paths. Nominal flow is conditional
         # on unchanged inlet restriction and pump setting.
         flow = path.get("flow_lph") or 100
-        heat[key] = (1.163 * flow * duty * (delta if stable else 12), stable, duty)
+        heat[key] = (1.163 * flow * duty * (delta if stable else REFERENCE_K), stable, duty)
     return heat
 
 
@@ -69,6 +70,18 @@ def frame(zone, heat, *, indoor, outdoor, neighbor, hall, opened, end_open,
                 parallel=max(duty) * sum(v[2] for v in heat.values() if v[2] > 0))
 
 
+def advance_storage(pipe, slab, watts, hours):
+    """Two serial stores. Works in Wh or Wh/m² with consistent power units."""
+    from math import log
+
+    fast, slow = log(2), log(2) / 4
+    a, b = 2 ** -hours, 2 ** (-hours / 4)
+    transfer = fast * (b - a) / (fast - slow)
+    slab = b * slab + (1 - b) * watts / slow + transfer * (pipe - watts / fast)
+    pipe = a * pipe + (1 - a) * watts / fast
+    return pipe, slab
+
+
 def slab_balance(history, path):
     """Energy per m² from the known part of the 12 h history only.
 
@@ -78,17 +91,13 @@ def slab_balance(history, path):
     """
     from math import log
 
-    fast, slow = log(2), log(2) / 4
-    a, b = 0.5, 2 ** (-0.25)
-    transfer = fast * (b - a) / (fast - slow)
     pipe = slab = supplied = 0.0
     for row in reversed(history[:12]):
         watts = 50 * row[path] if row else 0.0
         supplied += watts
-        slab = b * slab + (1 - b) * watts / slow + transfer * (pipe - watts / fast)
-        pipe = a * pipe + (1 - a) * watts / fast
+        pipe, slab = advance_storage(pipe, slab, watts, 1)
     return {"input_wh_m2": supplied, "pipe_wh_m2": pipe, "slab_wh_m2": slab,
-            "released_wh_m2": supplied - pipe - slab, "output_w_m2": slow * slab}
+            "released_wh_m2": supplied - pipe - slab, "output_w_m2": log(2) / 4 * slab}
 
 
 def storage_features(history):

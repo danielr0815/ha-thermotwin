@@ -266,3 +266,80 @@ def test_invalid_observe_archive_never_publishes_target(tmp_path, passive_projec
     assert target.fresh()
     assert not list(target.storage.glob("tmp*"))
     assert store.path.read_bytes() == before
+
+
+def test_private_cold_samples_roundtrip_migration_and_rejection(tmp_path, passive_project):
+    from test_room_cold import _learning, _sample
+    from test_room_thermal import NOW, HOUR
+
+    project, store = passive_project
+    profile = room_forecast.validate_profile(_learning())
+    store.put_mappings([
+        dict(source="ha-local", origin="observed", signal_id=e, entity_id=e, kind=k, enabled=True,
+             live=True, value_type="binary" if k == "window_contact" else "continuous")
+        for e, k in room_forecast.required_entities(profile).items()
+    ])
+    cfg = room_forecast.bind_profile(profile, store.mappings())
+    store.put_room_forecast_profile(cfg)
+    row = _sample()
+    store.save_cold_samples(cfg, [row], NOW + HOUR)
+    for label in ("learned", "legacy"):
+        if label == "legacy":
+            with closing(sqlite3.connect(store.path)) as db, db:
+                db.execute("DROP TABLE room_cold_samples")
+        archive = tmp_path / f"{label}.zip"
+        backup(project, archive)
+        target = ProjectData(tmp_path / label / ".storage", label)
+        restore(target, archive)
+        restored = ObserveStore(target.observations / "observe.sqlite3")
+        assert restored.cold_samples(strict=True) == ([row] if label == "learned" else [])
+        assert restored.room_forecast_profile() == cfg
+        assert restored.path.stat().st_mode & 0o777 == 0o600
+    store.initialize_room_forecasts()
+    with closing(sqlite3.connect(store.path)) as db, db:
+        db.execute("INSERT INTO room_cold_samples VALUES ('loop', 'invalid', '{}')")
+    bad = tmp_path / "rejected.zip"
+    with pytest.raises(ValueError, match="cold-start"):
+        backup(project, bad)
+    assert not bad.exists()
+
+
+def test_private_program_restore_without_external_targets(tmp_path, passive_project):
+    from test_comfort import _start, _state
+    from test_shadow_schedule import _scheduled_profile
+
+    project, store = passive_project
+    profile = room_forecast.validate_profile(_scheduled_profile())
+    store.put_mappings([
+        dict(source="ha-local", origin="observed", signal_id=e, entity_id=e, kind=k, enabled=True,
+             live=True, value_type="binary" if k == "window_contact" else "continuous")
+        for e, k in room_forecast.required_entities(profile).items()
+    ])
+    store.put_room_forecast_profile(room_forecast.bind_profile(profile, store.mappings()))
+    state = _start(_state())
+    store.save_comfort(state)
+    for label in ("configured", "old"):
+        if label == "old":
+            with closing(sqlite3.connect(store.path)) as db, db:
+                db.execute("DROP TABLE room_comfort")
+        archive = tmp_path / f"{label}.zip"
+        backup(project, archive)
+        target = ProjectData(tmp_path / label / ".storage", label)
+        restore(target, archive)
+        restored = ObserveStore(target.observations / "observe.sqlite3")
+        assert restored.comfort_state() == (state if label == "configured" else None)
+    store.initialize_room_forecasts()
+    from copy import deepcopy
+
+    orphan = deepcopy(state)
+    orphan["config"]["zones"]["unbound"] = dict(points=[], presets=[])
+    store.save_comfort(orphan)
+    with pytest.raises(ValueError, match="Inconsistent SHADOW program bindings"):
+        backup(project, tmp_path / "orphan.zip")
+    assert not (tmp_path / "orphan.zip").exists()
+    state["active"][next(iter(state["active"]))]["entity_id"] = "switch.relay"
+    with closing(sqlite3.connect(store.path)) as db, db:
+        db.execute("INSERT OR REPLACE INTO room_comfort VALUES (1, ?)", (json.dumps(state),))
+    with pytest.raises(ValueError):
+        backup(project, tmp_path / "unsafe.zip")
+    assert not (tmp_path / "unsafe.zip").exists()

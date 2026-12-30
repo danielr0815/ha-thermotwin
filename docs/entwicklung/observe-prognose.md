@@ -222,6 +222,143 @@ nach dem Anker, die Nachlaufkontrolle nach 48 Stunden.
   möglichen künftigen Lüftung. `delta_k` enthält nur den neu berechneten
   Heizanteil. Beide bleiben getrennt von den regulär gespeicherten Prognosen.
 
+### Rücklauf und Spreizung
+
+Bei vorhandener Neuplanung schaltet `"return_feedback": true` im Objekt `shadow_joint` die zusätzliche Auswertung ein. `rolling` muss dafür aktiv sein. Die Option ist standardmäßig aus. Der folgende Ausschnitt zeigt die beiden Felder. Bereits vorhandene Grenzen und die optionale Stabilisierung bleiben im selben Objekt.
+
+```json
+{"shadow_joint": {"rolling": true, "return_feedback": true}}
+```
+
+Die Funktion nutzt die vorhandenen Zuordnungen für Pumpe, Ventil, gemischten Vorlauf, Rücklauf, Lufttemperatur und Referenzdurchfluss. Pro Ventil muss ein einzelner Heizkreis mit eigenem Rücklauffühler und bekanntem `flow_lph` vorliegen. Alle konfigurierten Ventile gehen in die Prüfung auf gleichzeitige Anforderung ein. Ein getrennt gemessener Primärdurchfluss vor einem Mischer ist kein Kreisstrom.
+
+**Anlauf erkennen.** Nach einer belegten inaktiven gemeinsamen Anforderung müssen Pumpe und Zielventil allein durchgehend voll angefordert sein. Der Rücklauf muss nach Start um mindestens 0,5 K fallen, das Minimum innerhalb der ersten 15 Minuten erreichen und vor Minute 45 wieder mindestens 1 K darüber liegen. Ein tieferer Wert im Anlauffenster erfordert einen neuen Anstieg. Unveränderte Meldungen verschieben das Minimum nicht. Der Abstand des Minimums zur beim Start bekannten Zonentemperatur ist ein Hinweis auf den Speicherzustand. Er liefert weder eine direkte Bodentemperatur noch eine zweite Energiemenge. Die Zeitmarken sind Modellannahmen und keine allgemeine Ventilkennlinie.
+
+**Berechnen.** Der früheste Beginn liegt beim bestätigten Wiederanstieg, frühestens zehn Minuten nach Start und nach Ablauf der modellierten Öffnungs- und Schließzeiten. Die Temperaturen müssen zugleich frisch, beobachtet und seit diesem Start gemessen sein. Es gelten 10 °C ≤ Rücklauf < Vorlauf ≤ 60 °C und 2 K ≤ Spreizung ≤ 40 K. Über die tatsächlich überlappenden Abschnitte gilt je Teilstück
+
+```text
+Wärme in Wh = 1,163 × Referenzdurchfluss in l/h × Spreizung in K × Stunden
+```
+
+Bei einer Spreizung von 15 K und einem Referenzdurchfluss von 80 l/h ergeben 20 auswertbare Minuten 465,2 Wh. Das entspricht 93,04 Wh mehr als mit der bisherigen 12-K-Annahme. Der tatsächliche Durchfluss bleibt eine Unsicherheit.
+
+**Neu planen.** In der laufenden Stunde skaliert nur die belegte Zeitspanne die entsprechende Impulswirkung mit Spreizung / 12 K. Die Stabilisierung behält diese Korrektur bei der Ventilhubberechnung genau einmal. In den zwölf abgeschlossenen Stunden ersetzt die Differenz zur Referenz den entsprechenden Anteil der thermischen Eingangsgröße einschließlich der durchlaufenden Leitungen. Stunden, die bereits mit eingeschwungener Spreizung berechnet wurden, bleiben unverändert. Historische und künftige Impulse werden getrennt behandelt. Der momentane Messwert wird nicht auf einen hypothetischen nächsten Heizvorgang übertragen. Durchflussgrenzen, Mindestzeiten, Temperaturgrenzen und die gemeinsame Sperre bei fehlenden Pflichtdaten gelten weiter.
+
+**Ablesen.** In beiden Varianten zeigt die Prognosekarte zu aktiven Gruppen den Status und die verfügbaren Temperaturen. `return_feedback` enthält je Gruppe den letzten verwendbaren Temperaturunterschied `spread_k`, Minimum, Wiederanstieg und Abstand zur Startluft. Die aufsummierte Dauer, Wärme und Differenz gegen 12 K beziehen sich auf alle verwertbaren Abschnitte der zwölf vollständigen Stunden plus der laufenden Stunde. Sie können mehrere Starts umfassen. Beim Abschalten endet der neue Eintrag. Der frühere Beitrag bleibt sichtbar, solange er in der Vorgeschichte liegt. Die Differenz zur festen Referenz ist kein Einsparnachweis.
+
+**Rückfall.** Bei Unterbrechung der Befehle, zusätzlichem Kreis oder Verlust der Zuordnung wird kein neuer Einzelstart unterstellt. Bei einem ungültigen Temperaturpaar entfällt sein Abschnitt. Weder rekonstruierte Lücken noch Stundenmittel belegen einen Anlauf. Erneut gemeldete alte Temperaturen zählen nach ihrem tatsächlichen Messzeitpunkt. Für nicht belegte Zeiten bleibt die bisherige Modellannahme bestehen. Die Auswertung schreibt keine Sollwerte und erzeugt weder Heizbefehle noch eine zusätzliche Messdatenbank.
+
+### Restwärme beim Einzelstart
+
+Die optionale Schätzung ist ein Experiment. Das Profil enthält pro eindeutig zuordenbarer Ventilgruppe die angenommene Umrechnung in Wh/K und den Abstand in K, der bei einem ausgekühlten Start typisch ist. Das folgende Beispiel zeigt erfundene Werte für eine vorhandene Gruppe `loop`. Ohne `slab_feedback` bleibt die bisherige Planung erhalten.
+
+```json
+{
+  "shadow_joint": {
+    "rolling": true,
+    "return_feedback": true,
+    "slab_feedback": {
+      "loop": {"capacity_wh_k": 200, "offset_k": 0.5}
+    }
+  }
+}
+```
+
+Die Referenz sollte aus mehreren früheren Starts ohne vorherige Heizanforderung und Lüftung stammen. Ein positiver Rohabstand kann bereits durch Sensorlage, Verteiler und Temperaturgefälle entstehen. Der Faktor hängt von den Eigenschaften des Kreises ab. Ein einzelner Bodenmesspunkt kalibriert weder die gesamte Fläche noch den Zusammenhang zwischen Rücklauf und Boden. Ein unbekannter Nullpunkt ist kein Nachweis für 0 K. Die Größen müssen vor einer unabhängigen Prüfung festgelegt werden.
+
+**Beobachtung.** Es gelten die Voraussetzungen der Rücklaufauswertung. Erst nach den ersten 15 Minuten und einem gültigen Temperaturpaar kann der letzte geeignete Einzelstart als Beobachtung dienen. Das Modell nutzt den frischen Raumwert unmittelbar vor der Anforderung im unterstützten Bereich 5 bis 35 °C. Von einer Stunde vor Start bis zur Bestätigung müssen die örtlichen Fenster geschlossen sein. Bereits beidseitig geschlossen bestätigte kurze Ausfälle bis fünf Minuten sind nur vollständig vor dem Start zulässig. Die Messzeit zählt auch bei nachgelieferten Werten. Die Beobachtung gilt weniger als zwölf Stunden und verfällt bei einem Wechsel der benötigten Zuordnungen.
+
+**Bilanz.** Für den Raum gilt zum Anlauf
+
+```text
+Abstand in K = Rücklaufminimum − Raumtemperatur bei Start
+Schätzung in Wh = Kapazität in Wh/K × max(0, Abstand − Referenzabstand)
+Restdifferenz in Wh = (Schätzung − Vorwärme) × 2^(−Stunden seit Start / 4)
+```
+
+Ein Abstand von 2 K ergibt im Beispiel 300 Wh. Bei 200 Wh Vorwärme verbleiben nach vier Stunden noch +50 Wh Korrektur. Der bisherige Speicher wird kreisweise aus den in der aktuellen Zwölfstundenhistorie enthaltenen Eingaben vor dem Start bestimmt. Die ersten Minuten der neuen Anforderung gehen nicht in die Vorwärme ein. Die Schätzung darf den theoretischen Gleichgewichtsinhalt bei maximal anerkannter Spreizung und Referenzdurchfluss nicht überschreiten.
+
+**Planwirkung.** Die Restdifferenz geteilt durch die Referenzleistung bei 12 K liefert äquivalente Heizstunden. Die Wirkung folgt dem vorhandenen Kreisfaktor und der Antwort des Boden- und Raummodells mit vier und zwölf Stunden Halbwertszeit. Die erste Zielstunde enthält nur die Wirkung nach dem Abruf. Die stabilisierte Variante verwendet dieselbe geschätzte Abweichung und berücksichtigt den Ventilhub weiterhin für die laufende Wärmezufuhr. Die Karte gibt die vorläufige Schätzung, die Vorwärme beim Start und die aktuell verbleibende Differenz getrennt aus. Fehlende Schätzungen liefern keinen zusätzlichen Beitrag.
+
+**Grenze am Stundenwechsel.** Abgeschlossene Stunden durchlaufen im Referenzmodell die Rohr- und Bodenstufe. Frühere Impulse der laufenden Stunde wirken direkt auf die Bodenstufe. Bei zwei Starts innerhalb derselben Stunde oder beim Verlassen des historischen Fensters kann sich deshalb die im Modell enthaltene Vorwärme ändern, obwohl das bestätigte Minimum unverändert bleibt. Korrekturen aufeinanderfolgender Abrufe dürfen nicht addiert werden. Eine direkte Messung der Estrichenergie, ein Nachweis eingesparter Wärme und eine Freigabe zur Ansteuerung lassen sich daraus nicht ableiten.
+
+### Lernende Kaltstartreferenz
+
+`shadow_joint.learn_cold_reference` ist ein optionaler Wahrheitswert. Für einen Versuch im vorigen Beispiel die Zeile `"learn_cold_reference": true,` vor `"slab_feedback"` ergänzen. Das setzt den rollenden Plan, die Rücklaufauswertung und eine Kalibrierung pro teilnehmender Gruppe voraus. Die Vorgabe ist aus. Der Lernwert ersetzt nur den Referenzabstand in der Gleichung für die Restwärme. Durchfluss, Kapazität und Wärmeantwort bleiben unverändert. Ohne geeignete frühere Beobachtungen gilt der Profilwert.
+
+**Welche Starts zählen?** Der Stundenlauf nutzt den ohnehin gelesenen Zeitraum von 24 Stunden. Er prüft Einzelstarts, die 45 Minuten bis zwölf Stunden zurückliegen. In den zwölf Stunden vorher dürfen Pumpe und Ventile aller erfassten Rohrwege der Zone einschließlich durchlaufender Leitungen zusammen höchstens eine äquivalente Vollanforderungssekunde erreichen. Dafür wird zeitgleich der Pumpenanteil mit der Summe der Ventilanteile multipliziert und über die Zeit integriert. Die kleine Toleranz ist eine Annahme für Umschaltvorgänge. Diese Ruhebedingung beweist keinen vollständig ausgekühlten Boden.
+
+Es gelten die beschriebenen Bedingungen für Minimum, Wiederanstieg, tatsächliche Messzeiten, zulässige Spreizung, frische Startluft und geschlossene Fenster. Vor dem Start darf die vorhandene Lückenbehandlung Ausfälle bis fünf Minuten mit übereinstimmenden Zuständen aus bzw. geschlossen überbrücken. Jede solche Lernprobe erhält halbes Gewicht. Startflanke und Wasserwerte müssen direkt belegt sein. Ein gültiger Temperaturabstand erfordert keine Durchflusskalibrierung. Die Wärmeberechnung erfordert sie weiterhin. Gemeinsame Ventile oder mehrdeutige Rücklauffühler sind ausgeschlossen.
+
+**Zeitlicher Vergleich.** Für einen beobachteten Start zählen nur schon davor gespeicherte Proben derselben Gruppe, Zuordnung und Rohrwege. Ohne verwertbaren Start zeigt die Karte den aktuellen Vergleichswert. Ein Start verändert seine eigene Auswertung auch bei wiederholtem Abruf nicht. Beide Planvarianten zeigen den Profilwert oder den vorläufigen Lernwert in K, die Anzahl verwendeter Starts, gegebenenfalls die Teilmenge mit kurzen Ausfällen sowie den Zeitpunkt des letzten verwendeten Starts.
+
+**Schätzverfahren.** Bis zu 32 frühere Abstände werden mit 90 Tagen Halbwertszeit gewichtet. Bei derselben Außenquelle und Messidentität wird das Gewicht durch `1 + |Außentemperaturdifferenz| / 5 K` geteilt. Bei einer aktuellen Außenmessung ohne vergleichbaren früheren Wert wird das Gewicht halbiert. Fehlt der aktuelle Vergleichswert, entfällt die Wettergewichtung. Der Außenwert muss unmittelbar vor dem Start verfügbar und höchstens eine Stunde alt sein. Primärquelle und Ersatzquelle bleiben getrennt. Für den gewichteten Median M und die Gewichtssumme W gilt
+
+```text
+Referenz in K = (Profilwert in K + W × M in K) / (1 + W)
+```
+
+Ein gut passender neuer Einzelwert bekommt somit höchstens den Einfluss des Profilwerts. Die Zeit- und Wettergewichte sind Prüfannahmen. Ein besserer Heizplan, reale Einsparungen oder eine Freigabe zur Ansteuerung lassen sich daraus allein nicht ableiten.
+
+**Aufbewahrung.** Ausschließlich der Stundenlauf ergänzt die private OBSERVE-Datenbank um je eine abgeleitete Probe mit Start- und Lernzeit, Zuordnungsprüfsummen, Temperaturabstand, Lückenkennzeichen sowie optionalem Außenwert und dessen Quelle. Es entsteht keine zweite Messreihe. Pro Kreis bleiben höchstens 33 Einträge für höchstens 365 Tage oder die kürzere projektweite Rohdatenfrist gespeichert. Eine Probe und zwölf Stunden sind für laufende Auswertungen reserviert. Bei einem Tag Speicherdauer ist das zulässige Alter beim Start also zwölf Stunden. Der Stundenlauf bereinigt den Bestand. Die Berichtsabfrage beachtet auch eine gerade verkürzte Frist. Private Sicherungen enthalten die Proben, ältere Sicherungen beginnen mit leerer Tabelle. Entfernen des Profils oder Deaktivieren des Lernens löscht die Proben aus dem laufenden Projekt. Frühere Sicherungen bleiben erhalten.
+
+### Passive Präsenzkorrektur
+
+Die Option `shadow_joint.presence` setzt `rolling: true` voraus und ist standardmäßig aus. Ein synthetisches Beispiel für eine bereits eingerichtete Zone `study` folgt. Die Zahlen dienen ausschließlich zur Illustration.
+
+```json
+{
+  "sensors": {"study": ["binary_sensor.example_activity"]},
+  "shared": ["binary_sensor.example_entrance"],
+  "state": "sensor.example_household_state",
+  "gains_k": {"study": {"1": 0.1, "3": 0.05, "6": 0.0, "12": 0.0, "24": 0.0}}
+}
+```
+
+Im OBSERVE-Panel die binären KNX-Melder als **Präsenzmelder** (`presence_contact`) und den optionalen Statussensor des Battery Managers als **Anwesenheitsstatus der Wohnung** (`presence_state`) binden. Danach die Option ins private Profil einsetzen. Jeder Melder gehört zu genau einer Zone oder zur Liste `shared`. Für jede teilnehmende Zone sind alle fünf nichtnegativen Temperaturkoeffizienten in K anzugeben. Die Eingabe ist für diesen Versuch auf 1 K pro Koeffizient begrenzt. Das Entfernen des Blocks schaltet den Vergleich ab. Die gesonderten Bindungen bei Bedarf ebenfalls deaktivieren.
+
+**Auswertung.** Die Rohzustände stammen aus Recorder und ergänzenden Live-Beobachtungen. Beide Rollen gelten bis zur Änderung oder bis zu einer konfigurierten Altersgrenze. Ein wiederhergestellter Zustand liefert keinen Messnachweis. Das Prüfintervall beginnt 60 Minuten vor dem Abruf und endet unmittelbar davor. Jede konfigurierte Melderreihe muss das Intervall abdecken. Lücken, auch an anderen Meldern der Wohnung, führen zum unveränderten Basisplan. Die Fallunterscheidung ist konservativ, da die Vergleichsgröße alle Melder umfasst. Fehlender Status, ein unbekannter Wert oder `unclear` lassen die reine Melderauswertung zu. Es findet keine rückwirkende Übertragung des heutigen Status statt.
+
+Für die Zone und für die gesamte Wohnung wird jeweils die Vereinigungsdauer aller zugehörigen aktiven Zeitintervalle in Minuten berechnet. Die folgenden Parameter sind vorläufige Annahmen für den Modellvergleich. `clip` begrenzt auf 0 bis 1.
+
+```text
+L = clip((Minuten in der Zone − 4) / 26)
+A = clip((Minuten in der gesamten Wohnung − 4) / 41)
+Gewicht = 0,7 × L + 0,3 × A − 0,2
+```
+
+* Bei `home` oder `visit` wird ein negatives Gewicht auf null gesetzt. Eine stille Zone kann belegt sein.
+* Bei `vacation` gilt bei höchstens vier aktiven Minuten in der gesamten Wohnung ein Gewicht von −0,4. Über vier Minuten liegt ein Widerspruch vor, dann gilt null.
+* Das Gewicht ist eine Abweichung vom üblichen thermischen Verlauf. Es liefert weder Personenzahl noch gemessene Leistung. Ein ruhiger Melder setzt keinen Abwesenheitsstatus.
+
+Für jede Zielstunde wird der Koeffizient mit dem Gewicht multipliziert. Zwischen den Zielstunden interpoliert der Plan linear. Der Wert nach 24 Stunden klingt bis Stunde 48 linear auf null ab. Der gemeinsame Stundenplan und die regulären Prognosen bleiben die Referenz. Die Stabilisierung übernimmt die korrigierte Basis und ersetzt weiterhin ausschließlich den modellierten Impulsanteil. Wärme im Boden und elektrische Lasten werden durch die Präsenzfunktion nicht verändert.
+
+Die administrative Prognosekarte zeigt Dauer, Status und Korrekturen in K oder den Grund für den neutralen Vergleich. Es entstehen keine neuen Präsenzzeitreihen in den HA-Diagnosesensoren. Für gebundene Eingangsdaten gelten die üblichen privaten OBSERVE-Speicherwege einschließlich Journalersatz bei fehlendem Recorder-Nachweis und privater Sicherung. Ein Profilvergleich erfordert identische Abrufzeiten und Nachmessungen. Die berechneten Pläne belegen weder realen Verbrauch noch erreichten Komfort.
+
+### Gemeinsames Lüften und Wiedererwärmung
+
+Mit `"shared_ventilation": true` in `shadow_joint` lässt sich diese Auswertung für mindestens zwei Zonen einschalten. Voraussetzung sind die rollende Planung und `stability.manual_ventilation` mit der vorgesehenen Erholungsdauer und Vorschau. Die Option ist standardmäßig aus. Sie verwendet vorhandene Kontakte und Messwerte. Ein Fensterkontakt darf dabei nur einer Zone zugeordnet sein.
+
+**Beobachtung.** Für jede Zone zählt das letzte belegte Öffnen aus einem vollständig geschlossenen Zustand in höchstens zwölf Stunden Vorgeschichte. Beim Wechsel zwischen mehreren Fenstern derselben Zone bleibt das Ereignis bestehen, solange kein vollständig geschlossener Zwischenzustand vorliegt. Eine örtliche Kontaktlücke unterbricht den Nachweis. Die Berechnung verwendet hier die ursprünglichen Beobachtungen vor der Lückenbehandlung.
+
+Ein sicher offener Kontakt in einer anderen Zone muss sich mit dem örtlichen Ereignis zeitlich überschneiden. Zwei Intervalle mit nur gemeinsamem Randpunkt reichen nicht. Die Überschneidungsdauer zählt die Vereinigung aller direkt überlappenden Zeiten. Die Zahl der beteiligten Zonen enthält die eigene und alle direkt beteiligten weiteren Zonen. Sie können zu unterschiedlichen Zeiten beteiligt gewesen sein. Ein offen gemeldeter Kontakt der anderen Zone genügt auch bei unbekanntem Zustand eines weiteren Fensters dort. Ein durchgehend geschlossener Raum übernimmt weder Heizpause noch Frist anderer Räume.
+
+**Temperatur.** Vom örtlichen Öffnen bis einschließlich der konfigurierten Zeit nach dem letzten örtlichen Schließen zeigt die administrative Karte die Beteiligung, Dauer, aktuelle Restabsenkung und Korrekturen in K. Der Vergleich benötigt eine gültige Raumtemperatur direkt vor dem Öffnen und eine gültige Messung seit dem Öffnen. Ohne diesen Nachweis gibt es keine zusätzliche Temperaturkorrektur. Die Restabsenkung ist die positive Differenz zwischen früherer und aktueller Temperatur, mindestens null.
+
+In der laufenden Kalenderstunde ersetzt bei lückenloser Messung das zeitliche Integral der Lufttemperatur den bereits vergangenen Modellanteil. Wetter- und Präsenzterm gelten dann nur für den Rest der Stunde. Bei laufenden Heizimpulsen entfällt der bereits beobachtete Anteil der thermischen Antwort, auch nach Korrektur für Ventilbewegungen. Bei fehlendem Integral bleibt für den vergangenen Teil die bisherige Rechnung bestehen. Der zusätzliche Bodenbeitrag ab Abruf bleibt enthalten. Die Anzeige des gespeicherten Wärmeanteils vergleicht dieselbe Lüftung mit und ohne die historischen Speichermerkmale.
+
+Für die noch offene Zeit der ersten Zielstunde bildet der aktuelle Wert den Bezug. Bei offenem Fenster wird keine Wiedererwärmung vorweggenommen. Nach Schließen halbiert sich die **noch vorhandene** Absenkung modellhaft in einer Stunde ab Abruf. Die Rechnung integriert diesen Verlauf über die zukünftige Zeit. In der zweiten Zielstunde nach geschlossenem Fenster gehen diese Schätzung und der bisherige Temperaturverlauf jeweils zur Hälfte ein. Ab der dritten Zielstunde entfällt der Zusatz. Die Halbwertszeit und die Gewichtung sind Prüfannahmen. Die Frist für das erneute Erreichen der Mindesttemperatur bleibt davon unabhängig. Die Rechnung ersetzt anteilig den bisherigen Temperatureinbruch. Sie zieht keinen zweiten Fensterverlust ab und erzeugt keine zusätzliche Energieschuld.
+
+**Vorschau.** Für die bedingte Prüfung der Bodenwärmereserve lassen sich getrennt erwartete manuelle Öffnungen zusammen betrachten. Erforderlich sind gültige, zukünftig beginnende CO₂-Szenarien verschiedener Sensoren mit einem gemeinsamen Zeitintervall. Die Gruppierung beginnt beim frühesten Termin. Nur die Reserveprüfung verwendet diesen Beginn für die Gruppe. Typische Dauer, Abkühlung, Erholung und ausgewiesene Wahrscheinlichkeit bleiben zonenspezifisch. Reine Überlappungsketten ohne gemeinsamen Schnitt erzeugen keine gemeinsame Gruppe. Bei belegtem Urlaubsstatus und ruhigen Meldern entfällt das Vorziehen für eine erwartete Lüftung. Ein widersprüchlicher oder fehlender Präsenzverlauf genügt dafür nicht. Messungen und die Anzeige des CO₂-Richtwerts bleiben erhalten.
+
+Die regulären Prognosen und das ursprüngliche Stundenmodell ändern sich nicht. Für die stabilisierte Planung gelten weiter die Grenzen der manuellen Vorschau einschließlich der geschützten ersten Stunde. Eine tatsächliche Fensteröffnung hat Vorrang. Die Zeit bis zur örtlichen Rückkehr ins Band verlängert sich durch Lüften weiterer Räume nicht.
+
+### Dreiphasige Erholung
+
+Die zusätzliche Option `shadow_joint.shared_rewarming` erfordert `shared_ventilation`. Sie beschreibt eine gemeinsame Kurve für die betroffenen Zonen. Sie enthält genau fünf Zahlen. `cooling_minutes` (1 bis 30) ist die Dauer der Nachkühlung seit der letzten örtlichen Schließung. `extra_fraction` (0 bis 0,5) ist der relative Zusatzabfall, absolut auf 0,5 K begrenzt. Danach folgt die schnelle Erholung über `fast_minutes` (1 bis 120). Die beiden Halbwertszeiten in Minuten erfüllen 5 ≤ `fast_half_minutes` < `slow_half_minutes` ≤ 480. Das sind technische Grenzen des Versuchs. Die tatsächlichen Parameter gehören zum privaten Profil.
+
+Die zwei exponentiellen Abschnitte beginnen jeweils mit dem Rest des vorherigen. Jeder neue Abruf verwendet die aktuelle Restabsenkung und das schon erreichte Alter. Das [Integral](../../custom_components/thermotwin/room_rewarming.py) in K·min für die künftigen Minuten wird auf die Stundenmittel umgerechnet. In der zweiten Stunde bleibt die halbe Gewichtung erhalten. Ohne Option gilt die bisherige Rechnung. Temperaturfehler und Änderung von Heizblöcken sind getrennt zu prüfen. Eine bessere mittlere Temperaturprognose allein rechtfertigt keine Umschaltung. Die Rückkehrfrist zum Mindestwert und die [Zonenprogramme](zonenprogramme.md) sind unabhängig vom Kurvenverlauf.
+
 ## SHADOW-Stabilisierung
 
 Die zusätzliche Vergleichsansicht wird im Schema 2 gezielt unter `shadow_joint`

@@ -138,8 +138,44 @@ requirements: [SAFE-01, SAFE-08, SET-07, ARC-04]
 
 **Alternativen** Virtuelle Nachweise allein oder zusätzliche externe Qualifikation.
 
-**Beschluss** Für den Pilotbericht getrennte Nachweise führen. Eine reale Schreibfreigabe ist nicht beschlossen.
+**Beschluss** Für den Pilotbericht getrennte Nachweise führen. Aus dem Bericht folgt keine reale Schreibfreigabe. Für betreute Einzelimpulse gilt ADR-0010.
 
 **Folgen** Verantwortung für die Anlage, Schreiberwechsel und physische Grenzwerte bleiben extern zu klären.
 
 **Fundstelle** SRC-0005, Standortpilot § Nachweise am Standort
+
+## ADR-0009 · Vorläufiges Modell im Schnellstart
+
+```yaml
+requirements: [REQ-PLN-0031, REQ-PLN-0032, REQ-PLN-0033, REQ-PLN-0034, REQ-PLN-0040]
+```
+
+**Status** Gültig für den Schnellstart
+
+**Kontext** In einer neuen Wohnung fehlen häufig Geometrie, Rohrlängen und längere Zeiten mit auswertbarer Historie.
+
+**Alternativen** Vollständigen Erstscan abwarten oder eine begrenzte Schätzung mit offengelegten Annahmen verwenden.
+
+**Beschluss** Ein eigenes vorläufiges Profil nutzt zeitgleiche Anforderungen und die Raumtemperatur. Es schätzt die Heizwirkung in einem rollenden Fenster von höchstens 90 Tagen.
+
+**Folgen** Unbekannte Maße bleiben offen. Der rechnerische Trend, vollständige Impulse und die Prüfung eines regulären Modells behalten getrennte Nachweise.
+
+**Fundstelle** SRC-0004, Schnellstart und vorläufige Heizwirkung
+
+## ADR-0010 · Betreuten Einzelauftrag von OBSERVE trennen
+
+```yaml
+requirements: [REQ-SAFE-0001, REQ-PLN-0035, REQ-PLN-0036, REQ-PLN-0037, REQ-PLN-0038, REQ-PLN-0039]
+```
+
+**Status** Gültig für PILOT nach örtlicher Abnahme
+
+**Kontext** Ein Plan oder eine virtuelle Probe kann keine Freigabe der realen Hydraulik nachweisen.
+
+**Alternativen** Ausschließlich passiver Betrieb oder gesonderter Modus mit betreuten Einzelimpulsen.
+
+**Beschluss** Die lokale Standortdatei, die HA-Rekonfiguration, die Einzelbestätigung und die nachfolgende örtliche Freigabe sind getrennte Voraussetzungen. Eine dauerhafte Vormerkung bindet eine offene Abschaltung an die ursprünglichen Geräte.
+
+**Folgen** OBSERVE bleibt passiv. Die Standortabnahme bleibt extern. Ein Neustart darf keinen alten Impuls fortsetzen. Für die Wiederherstellung ist nur der Abschaltweg zulässig.
+
+**Fundstelle** SRC-0003, Betriebsart PILOT und örtliche Verantwortung

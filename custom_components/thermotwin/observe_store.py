@@ -64,8 +64,21 @@ CREATE TABLE IF NOT EXISTS coverage (
 CREATE INDEX IF NOT EXISTS coverage_by_window ON coverage (source, start, end);
 """
 _ROOM_FORECAST_SCHEMA = """
+CREATE TABLE IF NOT EXISTS room_installation (
+    singleton INTEGER PRIMARY KEY CHECK(singleton=1), data TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS room_training_blocks (
+    start TEXT PRIMARY KEY NOT NULL, data TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS room_comfort (
+    singleton INTEGER PRIMARY KEY CHECK(singleton=1), data TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS room_forecast_config (
     singleton INTEGER PRIMARY KEY CHECK (singleton = 1), data TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS room_cold_samples (
+    circuit TEXT NOT NULL, started TEXT NOT NULL, data TEXT NOT NULL,
+    PRIMARY KEY (circuit, started)
 );
 CREATE TABLE IF NOT EXISTS room_forecast_ledger (
     zone TEXT NOT NULL, horizon INTEGER NOT NULL, anchor TEXT NOT NULL,
@@ -272,8 +285,9 @@ def _evidence_stream(event: dict) -> str:
 class ObserveStore:
     """Use a separate transaction and connection for each operation."""
 
-    def __init__(self, path: str | Path):
+    def __init__(self, path: str | Path, *, retention=None):
         self.path = Path(path).resolve()
+        self._retention = retention
         try:
             fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         except FileExistsError:
@@ -298,6 +312,17 @@ class ObserveStore:
             if "actual_opened" not in columns:
                 db.execute("ALTER TABLE room_forecast_ledger ADD COLUMN actual_opened INTEGER")
 
+    def comfort_state(self):
+        with self._connection() as db:
+            row = db.execute("SELECT data FROM room_comfort WHERE singleton=1").fetchone()
+            return json.loads(row["data"]) if row else None
+
+    def save_comfort(self, state):
+        from .comfort import validate
+
+        with self._connection(write=True) as db:
+            db.execute("INSERT OR REPLACE INTO room_comfort VALUES (1, ?)", (_json(validate(state)),))
+
     def room_forecast_profile(self):
         with self._connection() as db:
             row = db.execute("SELECT data FROM room_forecast_config WHERE singleton=1").fetchone()
@@ -305,10 +330,84 @@ class ObserveStore:
 
     def put_room_forecast_profile(self, profile):
         with self._connection(write=True) as db:
-            if profile is None:
-                db.execute("DELETE FROM room_forecast_config WHERE singleton=1")
-            else:
-                db.execute("INSERT OR REPLACE INTO room_forecast_config VALUES (1, ?)", (_json(profile),))
+            self.replace_profile(db, profile)
+
+    @staticmethod
+    def replace_profile(db, profile):
+        """Keep profile, personal schedules and optional learning decision atomic."""
+        from .comfort import initial
+        from .room_cold import enabled
+
+        # Profile and retained program bindings must change in the same transaction.
+        row = db.execute("SELECT data FROM room_comfort WHERE singleton=1").fetchone()
+        if row:
+            old = json.loads(row["data"])
+            updated = initial(profile, old["timezone"], old)
+            updated["revision"] += 1
+            db.execute("UPDATE room_comfort SET data=? WHERE singleton=1", (_json(updated),))
+        if not enabled(profile):
+            db.execute("DELETE FROM room_cold_samples")
+        if profile is None:
+            db.execute("DELETE FROM room_forecast_config WHERE singleton=1")
+        else:
+            db.execute("INSERT OR REPLACE INTO room_forecast_config VALUES (1, ?)", (_json(profile),))
+
+    def cold_samples(self, *, strict=False):
+        """Only compact, verified derived samples. Fail closed on a malformed backup."""
+        from .room_cold import valid
+
+        with self._connection() as db:
+            saved = db.execute("SELECT * FROM room_cold_samples ORDER BY circuit,started").fetchall()
+        samples = []
+        for row in saved:
+            try:
+                data = json.loads(row["data"])
+                if valid(data) and data["group"] == row["circuit"] and utc_text(data["start"]) == row["started"]:
+                    samples.append(data)
+                    continue
+            except (ValueError, TypeError):
+                pass
+            if strict:
+                raise ValueError("Invalid cold-start sample")
+        return samples
+
+    def cold_retention(self):
+        """Maximum age at a new start, reserving its full 12 h observation window."""
+        from . import room_cold
+
+        if self._retention is None:
+            return room_cold.RETENTION
+        return min(room_cold.RETENTION, timedelta(days=self._retention().raw_days) - timedelta(hours=12))
+
+    def save_cold_samples(self, profile, samples, learned_at):
+        """First observation wins. Replaying a report or changing a profile cannot train it."""
+        from . import room_cold
+
+        if not room_cold.enabled(profile):
+            return
+        lifetime = self.cold_retention() + timedelta(hours=12)
+        with self._connection(write=True) as db:
+            row = db.execute("SELECT data FROM room_forecast_config WHERE singleton=1").fetchone()
+            if not row or row["data"] != _json(profile):
+                return
+            settings = profile["shadow_joint"]["slab_feedback"]
+            for sample in samples:
+                if (not room_cold.valid(sample) or sample["group"] not in settings
+                        or instant(sample["learned_at"]) > learned_at):
+                    continue
+                data = dict(sample, learned_at=room_cold.utc_text(learned_at))
+                if room_cold.valid(data):
+                    db.execute("INSERT OR IGNORE INTO room_cold_samples VALUES (?, ?, ?)",
+                               (data["group"], utc_text(data["start"]), _json(data)))
+            # Keep one extra entry and half a day so today's start cannot
+            # evict a valid predecessor while its slab correction is active.
+            since = learned_at - lifetime
+            db.execute("DELETE FROM room_cold_samples WHERE started < ?", (utc_text(since),))
+            for group, in db.execute("SELECT DISTINCT circuit FROM room_cold_samples").fetchall():
+                db.execute("DELETE FROM room_cold_samples WHERE circuit=? AND started IN ("
+                           "SELECT started FROM room_cold_samples WHERE circuit=? "
+                           "ORDER BY started DESC LIMIT -1 OFFSET ?)",
+                           (group, group, room_cold.LIMIT + 1 if group in settings else 0))
 
     def room_forecast_rows(self, cutoff, *, pending_before=None):
         clause = "AND settled=0 AND target_end <= ?" if pending_before is not None else ""
@@ -369,6 +468,8 @@ class ObserveStore:
                 db.execute(f"DELETE FROM {name} WHERE event_id IN (SELECT event_id FROM events WHERE event_at < ?)",
                            (raw_cutoff,))
             db.execute("DELETE FROM events WHERE event_at < ?", (raw_cutoff,))
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='room_cold_samples'").fetchone():
+                db.execute("DELETE FROM room_cold_samples WHERE started < ?", (raw_cutoff,))
             db.execute("""
                 INSERT OR IGNORE INTO coverage
                 SELECT source, signal_id, ?, end, json_set(data, '$.start', ?)

@@ -3,9 +3,12 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from dataclasses import asdict, fields
 from sys import float_info
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from . import room_presence
+from .room_rewarming import Rewarming
 from .room_shadow import HORIZONS
 
 from .room_thermal import FEATURES, POWER
@@ -134,8 +137,10 @@ def _shadow_stability(raw, number):
     return raw | {"switch_tolerance_k": float(number(raw["switch_tolerance_k"], 0, 1))}
 
 
-def _shadow_joint(raw, zones, circuits, number):
-    if _object(raw, 0).keys() - {"max_flow_lph", "max_groups", "rolling", "stability"}:
+def _shadow_joint(raw, zones, circuits, number, entity):
+    if _object(raw, 0).keys() - {"max_flow_lph", "max_groups", "rolling", "stability",
+                                  "return_feedback", "slab_feedback", "learn_cold_reference", "presence",
+                                  "shared_ventilation", "shared_rewarming"}:
         raise ValueError("Invalid joint SHADOW limits")
     flow, groups = raw.get("max_flow_lph"), raw.get("max_groups")
     if flow is not None:
@@ -156,10 +161,50 @@ def _shadow_joint(raw, zones, circuits, number):
     limits = dict(max_flow_lph=flow, max_groups=groups)
     if "rolling" in raw:
         limits["rolling"] = _flag(raw["rolling"])
+    if "presence" in raw:
+        if not limits.get("rolling"):
+            raise ValueError("Presence requires rolling SHADOW planning")
+        limits["presence"] = room_presence.validate(raw["presence"], zones, entity, number)
+    if "return_feedback" in raw:
+        limits["return_feedback"] = _flag(raw["return_feedback"])
+        if limits["return_feedback"] and not limits.get("rolling"):
+            raise ValueError("Return feedback requires rolling SHADOW planning")
+    if "slab_feedback" in raw:
+        if not limits.get("return_feedback"):
+            raise ValueError("Slab feedback requires return feedback")
+        known = {g for zone in zones.values() for g in zone["shadow"]["groups"]}
+        limits["slab_feedback"] = {}
+        for key, entry in _object(raw["slab_feedback"]).items():
+            if key not in known or _object(entry).keys() != {"capacity_wh_k", "offset_k"}:
+                raise ValueError("Slab feedback requires a configured group, capacity and offset")
+            capacity = number(entry["capacity_wh_k"], 0, float_info.max)
+            if not capacity:
+                raise ValueError("Slab capacity must be positive")
+            limits["slab_feedback"][key] = dict(capacity_wh_k=capacity,
+                                                 offset_k=number(entry["offset_k"], -50, 50))
+    if "learn_cold_reference" in raw:
+        limits["learn_cold_reference"] = _flag(raw["learn_cold_reference"])
+        if limits["learn_cold_reference"] and not limits.get("slab_feedback"):
+            raise ValueError("Learning cold references requires slab feedback")
     if "stability" in raw:
         if not limits.get("rolling"):
             raise ValueError("SHADOW stability requires rolling planning")
         limits["stability"] = _shadow_stability(raw["stability"], number)
+    if "shared_ventilation" in raw:
+        limits["shared_ventilation"] = _flag(raw["shared_ventilation"])
+        if limits["shared_ventilation"]:
+            if not limits.get("stability", {}).get("manual_ventilation") or len(zones) < 2:
+                raise ValueError("Shared airing requires several zones and manual ventilation")
+            contacts = [w for zone in zones.values() for w in zone["windows"]]
+            if len(contacts) != len(set(contacts)):
+                raise ValueError("Shared airing requires distinct window contacts per zone")
+    if "shared_rewarming" in raw:
+        if not limits.get("shared_ventilation"):
+            raise ValueError("Shared rewarming requires shared airing")
+        profile = _object(raw["shared_rewarming"])
+        if profile.keys() != {field.name for field in fields(Rewarming)}:
+            raise ValueError("Expected a complete shared rewarming curve")
+        limits["shared_rewarming"] = asdict(Rewarming(**profile))
     return limits
 
 
@@ -172,9 +217,18 @@ def validate_v2(raw, entity, number, validate_legacy):
             raise ValueError("Invalid signal list")
         return sorted({entity(v) for v in values})
 
+    starter = _flag(raw.get("starter", False))
+
+    def dimension(value, low, high):
+        return None if starter and value is None else number(value, low, high)
+
     result = {"schema_version": 2, "pump": entity(raw.get("pump")),
-              "outdoor": entity(raw.get("outdoor")), "zones": {}, "circuits": {},
+              "outdoor": (optional if starter else entity)(raw.get("outdoor")), "zones": {}, "circuits": {},
               "power": {}, "contacts": signals(raw.get("contacts", []))}
+    if starter:
+        if "shadow_joint" in raw or raw.get("legacy"):
+            raise ValueError("Starter model is independent of the qualified planner")
+        result["starter"] = True
     for key in ("fallback_outdoor", "supply", "hall"):
         result[key] = optional(raw.get(key))
     for role, values in _object(raw.get("power", {}), 0).items():
@@ -184,7 +238,7 @@ def validate_v2(raw, entity, number, validate_legacy):
     circuits = result["circuits"]
     for key, item in _object(raw.get("circuits")).items():
         item = _object(item)
-        length = number(item.get("length_m"), 0.01, 2000)
+        length = dimension(item.get("length_m"), 0.01, 2000)
         flow = item.get("flow_lph")
         circuits[key] = dict(valve=entity(item.get("valve")), length_m=length,
                              return_sensor=optional(item.get("return_sensor")),
@@ -204,28 +258,40 @@ def validate_v2(raw, entity, number, validate_legacy):
                 raise ValueError("Unknown heating circuit")
             part = _object(part)
             length = circuits[path]["length_m"]
+            if length is None and part.get("meters") is None:
+                paths[path] = dict(meters=None, fraction=None, own=_flag(part.get("own")))
+                continue
+            if length is None:
+                raise ValueError("Cannot allocate a pipe of unknown length")
             meters = number(part.get("meters"), 0.001, length)
             totals[path] += meters
             if totals[path] > length + 0.01:
                 raise ValueError("Pipe assigned to more than its physical length")
             paths[path] = dict(meters=meters, fraction=meters / length, own=_flag(part.get("own")))
         windows = signals(zone.get("windows"))
-        if not windows or not any(p["own"] for p in paths.values()):
+        if not windows and not starter or not any(p["own"] for p in paths.values()):
             raise ValueError("Missing window or own circuit")
         raw_models = _object(zone.get("models"))
         if not set(SHORT_HORIZONS) <= raw_models.keys() <= TEMPERATURE_HORIZONS:
             raise ValueError("Forecast models require horizons 1 and 3 and optionally 6, 12 and 24")
         result["zones"][key] = dict(
             name=name.strip(), indoor=entity(zone.get("indoor")), neighbor=optional(zone.get("neighbor")),
-            windows=windows, paths=paths, area_m2=number(zone.get("area_m2"), 0.1, 10000),
-            height_m=number(zone.get("height_m"), 0.1, 100), models=_models(raw_models, number),
+            windows=windows, paths=paths, area_m2=dimension(zone.get("area_m2"), 0.1, 10000),
+            height_m=dimension(zone.get("height_m"), 0.1, 100), models=_models(raw_models, number),
             provisional=_flag(zone.get("provisional", True)), co2=optional(zone.get("co2")),
             ventilation=validate_ventilation(zone.get("ventilation", {})),
         )
+        if starter:
+            if "shadow" in zone or not result["zones"][key]["provisional"]:
+                raise ValueError("Starter forecasts are always provisional")
         if "shadow" in zone:
             result["zones"][key]["shadow"] = _shadow(zone["shadow"], paths, circuits, number)
+    if starter:
+        owners = Counter(path for z in result["zones"].values() for path, part in z["paths"].items() if part["own"])
+        if owners != Counter(list(circuits)) or len({z["indoor"] for z in result["zones"].values()}) != len(result["zones"]):
+            raise ValueError("Confirm one owner per circuit and distinct room sensors")
     if "shadow_joint" in raw:
-        result["shadow_joint"] = _shadow_joint(raw["shadow_joint"], result["zones"], circuits, number)
+        result["shadow_joint"] = _shadow_joint(raw["shadow_joint"], result["zones"], circuits, number, entity)
     legacy = raw.get("legacy")
     if legacy is not None:
         if not isinstance(legacy, dict) or legacy.get("schema_version") != 1:
@@ -260,6 +326,12 @@ def roles(profile, add, legacy_roles):
             add(zone["co2"], "co2")
         for entity in zone["windows"]:
             add(entity, "window_contact")
+    if presence := profile.get("shadow_joint", {}).get("presence"):
+        for items in [*presence["sensors"].values(), presence["shared"]]:
+            for entity in items:
+                add(entity, "presence_contact")
+        if "state" in presence:
+            add(presence["state"], "presence_state")
     if profile.get("legacy"):
         for entity, kind in legacy_roles(profile["legacy"]).items():
             add(entity, kind)

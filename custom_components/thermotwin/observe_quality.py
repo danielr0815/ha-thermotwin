@@ -15,6 +15,7 @@ _MINUTE = timedelta(minutes=1)
 _BINARY = {
     "window",
     "window_contact",
+    "presence_contact",
     "pump",
     "pump_command",
     "pump_feedback",
@@ -26,7 +27,9 @@ _BINARY = {
     "door_contact",
 }
 _FEEDBACK = {"pump_feedback", "valve_feedback", "heat_feedback"}
-_STATE_KINDS = {"pump_command", "valve_command", "window_contact"}
+PRESENCE_KINDS = {"presence_contact", "presence_state"}
+PRESENCE_STATES = {"home": 1, "visit": 2, "vacation": 3, "unclear": 4}
+_STATE_KINDS = {"pump_command", "valve_command", "window_contact", "presence_contact", "presence_state"}
 _PIPE_TEMPERATURES = {"supply_temperature", "return_temperature"}
 _BINARY_VALUES = {
     "on": 1,
@@ -79,6 +82,8 @@ class _Span:
     quality: str
     origin: str | None = None
     end_value: float | None = None
+    # A connection snapshot may report a measurement made before this span.
+    measurement_at: datetime | None = None
 
     def integral(self, start: datetime, end: datetime) -> float:
         if self.value is None:
@@ -118,6 +123,10 @@ def _type(mapping: dict) -> str:
 
 def _normalize(event: dict, mapping: dict) -> _Sample:
     at = utc(event["event_at"])
+    if mapping["kind"] in PRESENCE_KINDS and (
+        event.get("restored") or (event.get("attributes") or {}).get("restored")
+    ):
+        return _Sample(at, event, None, None, "unverified_sample_age")
     raw = event.get("value", event.get("state"))
     availability = event.get("availability", "available")
     unit = event.get("unit")
@@ -135,6 +144,9 @@ def _normalize(event: dict, mapping: dict) -> _Sample:
             return _Sample(at, event, None, unit, "invalid_measurement_time")
         if measured_at > at:
             return _Sample(at, event, None, unit, "invalid_measurement_time")
+    if mapping["kind"] == "presence_state":
+        code = PRESENCE_STATES.get(str(raw).strip().lower())
+        return _Sample(at, event, code, None, "invalid_state" if code is None else None)
     value_type = _type(mapping)
     if value_type == "binary":
         value = _BINARY_VALUES.get(str(raw).strip().lower())
@@ -326,7 +338,8 @@ def _binary_spans(samples, coverage, start, end, max_age):
                 )
                 _append_span(
                     spans,
-                    _Span(confirmed_from, fresh_until, previous.value, None, "confirmed", previous.lineage[2]),
+                    _Span(confirmed_from, fresh_until, previous.value, None, "confirmed", previous.lineage[2],
+                          measurement_at=previous.measurement_at),
                     start,
                     end,
                 )
@@ -456,7 +469,8 @@ def _analog_spans(samples, mapping, coverage, hold, start, end):
             spans, _Span(sample.at, connected_from, None, sample.unit, "unverified_availability"), start, end
         )
         _append_span(
-            spans, _Span(connected_from, fresh_until, sample.value, sample.unit, quality, origin), start, end
+            spans, _Span(connected_from, fresh_until, sample.value, sample.unit, quality, origin,
+                         measurement_at=sample.measurement_at), start, end
         )
         _append_span(spans, _Span(fresh_until, connected_until, None, sample.unit, "stale"), start, end)
         _append_span(
@@ -516,7 +530,8 @@ def _collect_version(mapping, events, coverage, start, end):
     max_age = _seconds(mapping.get("max_age_seconds"))
     state_samples = []
     for sample in _resolve_order(samples):
-        must_verify_time = not persistent or (max_age is not None and sample.event.get("source_kind") == "ha_rest")
+        must_verify_time = (not persistent or mapping["kind"] in PRESENCE_KINDS
+                            or (max_age is not None and sample.event.get("source_kind") == "ha_rest"))
         if must_verify_time and sample.snapshot and sample.event.get("measurement_at") is None:
             # Query-start values prove what was stored, without proving when it was measured.
             if (

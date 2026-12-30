@@ -1,11 +1,11 @@
 """Use the existing floor contribution once, and compare heat before a predicted airing."""
 
 from collections import Counter
-from copy import deepcopy
 from dataclasses import replace
 from datetime import datetime, timedelta
 from math import fsum
 
+from . import room_airing
 from .observe_quality import utc_text
 from .room_heat_plan import hourly_baseline
 from .room_joint_plan import _QUARTER
@@ -30,6 +30,12 @@ def _storage_effect(model, snapshot, hour, now, at_h):
     # Interpolate just the storage terms with the same current-reading anchor
     # and midpoint convention as the dry temperature at the recovery deadline.
     baseline = hourly_baseline(effects)
+    if "shared_ventilation" in snapshot:
+        # Contrast the same measured episode with and without storage.
+        with_storage = room_airing.adjustment(snapshot, baseline)
+        without_storage = room_airing.adjustment(snapshot, [0.] * 24)
+        for i in (0, 1):
+            baseline[i] += with_storage[i] - without_storage[i]
     elapsed = (now - hour).total_seconds() / 3600
     return _point_baseline(baseline, 0., elapsed, at_h)
 
@@ -38,6 +44,8 @@ def reserves(config, snapshots, zones, hour, now, *, bridges=None):
     """Include a second anticipated airing while a measured recovery is still pending."""
     minutes = config["shadow_joint"]["stability"]["ventilation_recovery_minutes"]
     reports, goals = {}, {}
+    scenarios = (room_airing.scenarios(snapshots, config["zones"], now)
+                 if config["shadow_joint"].get("shared_ventilation") else {})
     for key, zone in zones.items():
         state = snapshots[key]
         vent = state["vent"]
@@ -50,17 +58,23 @@ def reserves(config, snapshots, zones, hour, now, *, bridges=None):
             gap_before_k=None, gap_after_k=None, preheat_minutes=0,
             probability=vent.get("probability"),
         )
+        if key in scenarios:
+            row["manual_scenario"] = scenario = scenarios[key]
+            if scenario["status"] == "away":
+                continue
+            vent = vent | {"threshold_at": scenario["opening"]}
+            state = state | {"vent": vent}
         if status != "expected":
             if status == "unknown":
                 row["status"] = "insufficient_data"
             continue
         start = datetime.fromisoformat(vent["threshold_at"])
         model = config["zones"][key]["shadow"]
-        scenario = deepcopy(zone)
+        scenario = zone.branch()
         if bridges is not None and start < hour + ((now - hour) // _QUARTER + 1) * _QUARTER:
             # At an off-grid query, withhold the whole uncertain bridge when
             # it touches the airing. Leave measured exposure and dry plan intact.
-            scenario.base = [v - b for v, b in zip(zone.base, bridges[key]["bridge_delta_k"], strict=True)]
+            scenario.base[:48] = [v - b for v, b in zip(zone.base[:48], bridges[key]["bridge_delta_k"], strict=True)]
         goal = recovery_target(scenario, state | {"last_window_closed_at": None},
                                model["schedule"], hour, now, minutes)
         if not goal or not goal.deadline or start <= now:

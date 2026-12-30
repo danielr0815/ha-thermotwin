@@ -249,5 +249,19 @@
       "NFR-07",
       "UI-05"
     ]
+  },
+  {
+    "id": "CHECK-0024",
+    "title": "Örtliche Abnahme des betreuten Einzelimpulses",
+    "kind": "extern",
+    "procedure": "Die verantwortliche Fachperson prüft und dokumentiert vor der Freigabe am Standort die exklusive Zuständigkeit, sichere Einzelhydraulik, Identitäten, Abschaltwege, Grenzwerte, Rückmeldungen, Laufzeiten, Ausfallsicherung, örtliche Bedienung und Betreuung.",
+    "expect": "Ohne vollständigen, aktuellen Standortnachweis bleibt PILOT gesperrt. Die örtliche Abnahme gilt nur für die benannte Anlage und die ausdrücklich geprüften Zonen. Sie bestätigt keinen unbeaufsichtigten Dauerbetrieb.",
+    "requirements": [
+      "REQ-PLN-0035",
+      "REQ-PLN-0036",
+      "REQ-PLN-0037",
+      "REQ-PLN-0038",
+      "REQ-PLN-0039"
+    ]
   }
 ]

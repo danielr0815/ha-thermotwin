@@ -29,11 +29,12 @@ _ARCHIVE_VERSION = 1
 _OBSERVE_ARCHIVE_VERSION = 2
 _MANIFEST = "manifest.json"
 _OBSERVE_FILES = {*OBSERVE_JOURNALS, "retention.json"}
+_SCAN_TABLES = {"room_installation", "room_training_blocks"}
 _ROOM_FORECAST_TABLES = {"room_forecast_config", "room_forecast_ledger"}
 _SQLITE_TABLES = {
     "observe.sqlite3": {"mappings", "mapping_versions", "events", "event_streams", "raw_inputs",
                         "event_inputs", "additional_observations", "import_blocks", "inventories", "coverage",
-                        "observation_daily_counts", *_ROOM_FORECAST_TABLES},
+                        "observation_daily_counts", "room_cold_samples", "room_comfort", *_SCAN_TABLES, *_ROOM_FORECAST_TABLES},
     "forecasts.sqlite3": {"forecasts", "forecast_rejections"},
     "meters.sqlite3": {"readings", "discontinuities", "alternatives", "confirmations"},
     "model_forecasts.sqlite3": {"model_forecasts"},
@@ -112,7 +113,7 @@ def _validate_migration(path: Path, name: str, scratch: Path, *, observe_only=Fa
     if observe_only:
         if name == "observe.sqlite3" and not has_room_forecasts:
             raise ValueError("OBSERVE backup requires an initialized room forecast schema")
-        required = _SQLITE_TABLES[name] - {"observation_daily_counts"}
+        required = _SQLITE_TABLES[name] - _SCAN_TABLES - {"observation_daily_counts", "room_cold_samples", "room_comfort"}
         if not required <= tables.keys():
             raise ValueError(f"Incomplete OBSERVE journal schema: {name}")
     current = scratch / name
@@ -125,6 +126,17 @@ def _validate_migration(path: Path, name: str, scratch: Path, *, observe_only=Fa
             ObserveStore(database).initialize_room_forecasts()
     if _schema_signature(path, name) != _schema_signature(current, name):
         raise ValueError(f"Incompatible database columns or constraints: {name}")
+
+
+def _validate_presence_binding(binding):
+    expected = {"presence_contact": ("binary_sensor", "binary"), "presence_state": ("sensor", "continuous")}
+    if binding["kind"] in expected:
+        domain, value_type = expected[binding["kind"]]
+        for item in (binding, *binding.get("aliases", ())):
+            if (not item["entity_id"].startswith(domain + ".")
+                    or not room_forecast.ENTITY_PATTERN.fullmatch(item["entity_id"])
+                    or binding.get("value_type") != value_type):
+                raise ValueError("Invalid presence binding")
 
 
 def _validated_observe_bindings(db) -> dict[str, dict]:
@@ -148,6 +160,7 @@ def _validated_observe_bindings(db) -> dict[str, dict]:
                 if (type(binding.get("enabled")) is not bool or binding.get("origin") != "observed"
                         or not room_forecast.ENTITY_PATTERN.fullmatch(binding["entity_id"])):
                     raise ValueError("Invalid live observation binding")
+                _validate_presence_binding(binding)
                 registry_id = binding.get("registry_id")
                 age = binding.get("max_age_seconds")
                 if (registry_id is not None and not isinstance(registry_id, str)
@@ -195,6 +208,7 @@ def _validate_observe_profile(profile, bindings) -> None:
         if (binding := bindings.get(signal)) is not None:
             if binding["kind"] != roles[entity]:
                 raise ValueError("Invalid OBSERVE forecast profile binding role")
+            _validate_presence_binding(binding)
             pinned.append(dict(binding, enabled=True))
     if room_forecast.bind_profile(normalized, pinned, previous=profile)["signal_ids"] != signals:
         raise ValueError("Invalid OBSERVE forecast profile signals")
@@ -213,6 +227,20 @@ def _validate_observe_data(paths: dict[str, Path]) -> None:
                 raise ValueError("OBSERVE backup cannot contain synthetic observations")
         bindings = _validated_observe_bindings(db)
     _validate_observe_profile(ObserveStore(observe).room_forecast_profile(), bindings)
+    from .comfort import apply, initial, validate
+    from .installation_store import validate_archive
+
+    validate_archive(ObserveStore(observe))
+
+    programs = ObserveStore(observe).comfort_state()
+    if programs is not None:
+        validate(programs)
+        profile = ObserveStore(observe).room_forecast_profile()
+        if initial(profile, programs["timezone"], programs) != programs:
+            raise ValueError("Inconsistent SHADOW program bindings")
+        if profile and profile.get("schema_version") == 2:
+            apply(profile, programs)
+    ObserveStore(observe).cold_samples(strict=True)
     with closing(_db_open(paths["forecasts.sqlite3"])) as db:
         if (db.execute("SELECT 1 FROM forecasts WHERE source = 'simulation' OR origin = 'synthetic' LIMIT 1")
                 .fetchone() or db.execute(

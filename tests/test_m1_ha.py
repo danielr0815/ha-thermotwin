@@ -137,7 +137,7 @@ class HeatingEditorTest(unittest.IsolatedAsyncioTestCase):
             {url for url in extra_modules if url.startswith("/thermotwin_ui/")},
             {f"{base}/room-forecast-card.js"},
         )
-        for name in ("heating-panel.js", "room-forecast-card.js", "planning-configuration.js"):
+        for name in ("heating-panel.js", "room-forecast-card.js", "planning-configuration.js", "installation-dialog.js"):
             expected = (integration / "frontend" / name).read_bytes()
             for prefix in (base, "/thermotwin_ui"):
                 path = f"{prefix}/{name}"
@@ -145,6 +145,47 @@ class HeatingEditorTest(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(response.status, 200, msg=path)
                     self.assertIn(response.content_type, {"application/javascript", "text/javascript"}, msg=path)
                     self.assertEqual(await response.read(), expected, msg=path)
+
+    async def test_observe_switch_retains_only_the_route_across_the_unloaded_gap(self):
+        from homeassistant.config_entries import SOURCE_RECONFIGURE
+
+        manager = self.hass.config_entries
+        route = self.hass.data[frontend.DATA_PANELS]["thermotwin"]
+        step = await manager.flow.async_init("thermotwin", context={
+            "source": SOURCE_RECONFIGURE, "entry_id": self.entry_id,
+        })
+        reload_entry = manager.async_reload
+
+        async def verify_gap(_manager, entry_id):
+            self.assertEqual(entry_id, self.entry_id)
+            self.assertIsNone(self.hass.data["thermotwin"].entry_id)
+            self.assertIs(self.hass.data[frontend.DATA_PANELS].get("thermotwin"), route)
+            await self._call("get", error="not_loaded")
+            await self._call("advance", seconds=60, error="not_loaded")
+            return await reload_entry(entry_id)
+
+        with patch.object(type(manager), "async_reload", verify_gap):
+            result = await manager.flow.async_configure(step["flow_id"], {})
+        self.assertEqual(result["reason"], "reconfigure_successful")
+        self.assertIs(self.hass.data[frontend.DATA_PANELS]["thermotwin"], route)
+        self.assertEqual((await self._call("get"))["mode"], "observe")
+        await self._call("advance", seconds=60, error="observe_only")
+        self.assertTrue(await manager.async_unload(self.entry_id))
+        self.assertNotIn("thermotwin", self.hass.data[frontend.DATA_PANELS])
+
+    async def test_failed_observe_reload_removes_the_retained_route(self):
+        from homeassistant.config_entries import SOURCE_RECONFIGURE
+
+        manager = self.hass.config_entries
+        step = await manager.flow.async_init("thermotwin", context={
+            "source": SOURCE_RECONFIGURE, "entry_id": self.entry_id,
+        })
+        with patch.object(type(manager), "async_reload", return_value=False):
+            result = await manager.flow.async_configure(step["flow_id"], {})
+        self.assertEqual(result["reason"], "observe_unavailable")
+        self.assertIsNone(self.hass.data["thermotwin"].entry_id)
+        self.assertNotIn("thermotwin", self.hass.data[frontend.DATA_PANELS])
+        await self._call("advance", seconds=60, error="not_loaded")
 
     async def test_saved_third_room_controls_two_circuits_and_survives_restart(self):
         view = await self._call("get")

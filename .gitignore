@@ -12,6 +12,7 @@ docs/planung/
 # Private Konfiguration und Zugangsdaten einer lokalen Installation.
 .env.local
 thermotwin_compute.json
+thermotwin_pilot.json
 compute-options.json
 *.token
 

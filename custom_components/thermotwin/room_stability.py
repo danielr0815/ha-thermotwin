@@ -1,16 +1,16 @@
 """Passive comparison of dwell-constrained requests, including shared valve travel."""
 
-from copy import deepcopy
 from datetime import datetime, timedelta
 from hashlib import sha256
 import json
 from math import ceil, fsum, isfinite
 from zoneinfo import ZoneInfo
 
-from .room_heat_plan import _band
+from .room_heat_plan import _band, _opening
 from .room_hour import stabilize
-from . import room_reserve
-from .room_joint_plan import _QUARTER, _WEIGHTS, _allocate, _bundle, _flow, _pump, _summary, _zone
+from .room_hydronics import elapsed_pulses
+from . import room_airing, room_reserve
+from .room_joint_plan import _QUARTER, _allocate, _bundle, _flow, _pump, _summary, _zone
 from .room_recovery import recovery_target
 from .room_shadow import response_hours
 
@@ -87,6 +87,9 @@ def _inputs(config, snapshots, hour, now, reference, settings, hold):
             if hold:
                 positions[group], mean = _stroke(positions[group], history[-1][1], hold, settings)
                 projected.append(mean * state["pump_history"][-1][1] * gain)
+        # Replacing the nominal elapsed signal also replaces its spread
+        # correction. Restore that difference once, after integrating stroke.
+        pulses.extend(elapsed_pulses(state, model["groups"]))
         heat = [fsum(gain * response_hours(left, right, h) for left, right, gain in pulses)
                 for h in range(1, 49)]
         elapsed_h = (now - hour).total_seconds() / 3600
@@ -94,17 +97,31 @@ def _inputs(config, snapshots, hour, now, reference, settings, hold):
         bridge = [power * response_hours(elapsed_h, elapsed_h + hold / 3600, h) for h in range(1, 49)]
         dry = [base - raw + corrected + future for base, raw, corrected, future in
                zip(old["baseline_c"], old["elapsed_delta_k"], heat, bridge, strict=True)]
+        bases[key] = dict(baseline_c=dry, elapsed_delta_k=heat, bridge_delta_k=bridge)
+        if event := old.get("shared_ventilation"):
+            # Replacing nominal demand with valve travel must not add the
+            # already observed part of the corrected pulse a second time.
+            replaced = room_airing.replaced_heat(state, pulses)
+            change = event["replaced_heat_k"] - replaced
+            dry[0] += change
+            delta = event["delta_k"].copy()
+            delta[0] += change
+            bases[key]["shared_ventilation"] = event | {"replaced_heat_k": replaced, "delta_k": delta}
         if not all(map(isfinite, dry)):
             raise OverflowError
-        bases[key] = dict(baseline_c=dry, elapsed_delta_k=heat, bridge_delta_k=bridge)
         schedule = model["schedule"]
         tz = ZoneInfo(schedule["timezone"])
         rows = []
         for i in range(24):
             period, due = _band(schedule["periods"], (hour + timedelta(hours=i + 1)).astimezone(tz))
             rows.append(period | dict(nominal_due=due, baseline_c=dry[i]))
+        extra = []
+        if minutes := settings.get("ventilation_recovery_minutes"):
+            close = _opening(hour, state["vent"])[2]
+            extra = [t + timedelta(minutes=minutes) for t in (state.get("last_window_closed_at"), close) if t]
         zones[key] = _zone(zone, dict(shadow_plan={"rows": rows}, ventilation={"3": state["vent"]},
-                                     paused=state["window"] == "open", tail_baseline=dry[24:]), hour, now)
+                                     indoor=state.get("indoor", state.get("vent_indoor_c")),
+                                     paused=state["window"] == "open", tail_baseline=dry[24:]), hour, now, extra=extra)
     ages[None] = _age(state["pump_history"], hold)
     return zones, positions, ages, bases
 
@@ -135,7 +152,7 @@ class _Schedule:
         self.zones = zones
         self.slots = [set() for _ in range(96)]
         self.opening = [{} for _ in range(96)]
-        self.heat = {z: [0.] * 48 for z in zones}
+        self.heat = {z: [0.] * len(zone.base) for z, zone in zones.items()}
         self.run = self.settings["minimum_run_minutes"] * 60
         self.pause = self.settings["minimum_pause_minutes"] * 60
 
@@ -206,9 +223,20 @@ class _Schedule:
             apertures[i] = values
             for k in sorted(values.keys() | self.opening[i].keys()):
                 z = self.owner[k]
-                delta = (values.get(k, 0.) - self.opening[i].get(k, 0.)) * self.zones[z].gains.get(k, 0.)
+                zone = self.zones[z]
+                gain = zone.gains.get(k, 0.)
+                delta = (values.get(k, 0.) - self.opening[i].get(k, 0.)) * gain
                 if delta:
-                    updated[z] = [a + delta * w for a, w in zip(updated.get(z, self.heat[z]), _WEIGHTS[i])]
+                    weights = zone.weights[i]
+                    updated[z] = [a + delta * w for a, w in zip(updated.get(z, self.heat[z]), weights)]
+                    if zone.timeline:
+                        # At a change inside a stroke use only the travel
+                        # completed before that instant, including a closing valve.
+                        for index, seconds in zone.timeline.partial.get(i, ()):
+                            change = self._partial(trial, values, i, k, seconds) - self._partial(
+                                self.slots, self.opening[i], i, k, seconds,
+                            )
+                            updated[z][index] += (gain * change - delta) * weights[index]
         if any(not self.zones[z].room_for(heat) for z, heat in updated.items()):
             return False
         self.slots = trial
@@ -216,6 +244,12 @@ class _Schedule:
         for i, values in apertures.items():
             self.opening[i] = values
         return True
+
+    def _partial(self, slots, opening, q, key, seconds):
+        if key not in opening:
+            return 0.
+        start = self.positions[key] if q == self.first else float(key in slots[q - 1])
+        return _stroke(start, float(key in slots[q]), seconds, self.settings)[1]
 
     def mean_until(self, q, key, at_h):
         """Use only the travelled part of a stroke in the deadline quarter."""
@@ -297,7 +331,7 @@ def _acceptable(fresh, retained):
         goal = fresh.recoveries.get(name)
         if goal and goal.gap(zone, retained) > goal.gap(zone, fresh):
             return False
-        for i in range(24):
+        for _, i in zone.checks():
             old = zone.base[i] + fresh.heat[name][i]
             new = zone.base[i] + retained.heat[name][i]
             if new >= old:
@@ -342,10 +376,10 @@ def stable_plan(*, config, snapshots, hour, now, reference, previous=None):
                 if goal:
                     recovery[name] = goal
         goals = {key: goal for key, goal in recovery.items() if goal.deadline}
-        if manual or any(any(goal.allowance) for goal in goals.values()):
+        if manual or any(any(goal.allowance) or zones[key].timeline for key, goal in goals.items()):
             # Reallocate against the adjusted lower band. The original rolling
             # plan is retained unmodified as the comparison in the report.
-            candidates = deepcopy(zones)
+            candidates = {name: zone.branch() for name, zone in zones.items()}
             refs = reference["group_flow_lph"]
             requested = _allocate(candidates, refs, config["shadow_joint"])
             _bundle(candidates, requested, refs, config["shadow_joint"])

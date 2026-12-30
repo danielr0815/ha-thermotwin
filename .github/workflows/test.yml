@@ -16,7 +16,7 @@ jobs:
       - name: Private Ablageorte aus der Versionsverwaltung ausschließen
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          if test -n "$(git ls-files -- docs/references/local docs/planung .codex-artifacts private ':(glob)**/.storage/**' ':(glob)**/*.token' ':(glob)**/secrets.yaml' ':(glob)**/thermotwin_compute.json')"; then
+          if test -n "$(git ls-files -- docs/references/local docs/planung .codex-artifacts private ':(glob)**/.storage/**' ':(glob)**/*.token' ':(glob)**/secrets.yaml' ':(glob)**/thermotwin_compute.json' ':(glob)**/thermotwin_pilot.json')"; then
             echo "Der Git-Index enthält eine private Ablage oder Zugangsdaten."
             exit 1
           fi

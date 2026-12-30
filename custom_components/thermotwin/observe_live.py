@@ -24,11 +24,13 @@ from homeassistant.helpers.event import (
 from homeassistant.helpers.start import async_at_started
 
 from . import room_forecast
+from .comfort_live import ComfortPrograms
 from .const import DOMAIN
+from .installation import Installation
 from .observe_forecast import ForecastArchive
 from .observe_live_buffer import LiveBuffer, LiveReportStore
 from .observe_meter import MeterJournal
-from .observe_quality import build_quality_report
+from .observe_quality import PRESENCE_KINDS, build_quality_report
 from .observe_shadow_diagnostics import (
     SHADOW_DIAGNOSTIC_INTERVAL,
     ShadowDiagnostics,
@@ -51,6 +53,8 @@ KINDS = {
     "pump_feedback",
     "valve_feedback",
     "window_contact",
+    "presence_contact",
+    "presence_state",
     "weather_forecast",
 }
 DEMO = (
@@ -73,8 +77,11 @@ def _has_shadow_profile(profile):
 class LiveObserver:
     def __init__(self, hass: HomeAssistant, entry_id: str, *, project=None, observe_only=False) -> None:
         self.hass = hass
+        self.pilot = None
+        self.pilot_mode = False
         self.observe_only = observe_only
         self.entry_id = entry_id
+        self._retention = getattr(project, "policy", None)
         self.directory = (
             project.observations if project else Path(hass.config.path(".storage", f"{DOMAIN}_observe_{entry_id}"))
         )
@@ -90,6 +97,8 @@ class LiveObserver:
         self.stop_at = None
         self.cancel_observers = []
         self.lock = asyncio.Lock()
+        self.comfort = ComfortPrograms(self) if observe_only else None
+        self.installation = Installation(self) if observe_only else None
         self._stored_mappings = None
         self.recorder_history = RecorderHistory(hass, entry_id) if observe_only else None
         self._recorder_warmup = None
@@ -107,7 +116,7 @@ class LiveObserver:
         self.directory.mkdir(mode=0o700, exist_ok=True)
         self.meters = MeterJournal(self.directory / "meters.sqlite3")
         self.forecasts = ForecastArchive(self.directory / "forecasts.sqlite3")
-        self.store = ObserveStore(self.directory / "observe.sqlite3")
+        self.store = ObserveStore(self.directory / "observe.sqlite3", retention=self._retention)
         if self.observe_only:
             self.store.initialize_room_forecasts()
         self.report_store = LiveReportStore(self.store, self._live_buffer) if self._live_buffer else self.store
@@ -164,6 +173,8 @@ class LiveObserver:
                 self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self._renamed)
             )
             if self.observe_only:
+                await self.comfort.async_load()
+                await self.installation.async_load()
                 self.cancel_observers.append(
                     # Recorder summarizes the preceding hour shortly after the turn of the hour.
                     async_track_utc_time_change(self.hass, self._room_forecast_hour, minute=0, second=30)
@@ -172,6 +183,7 @@ class LiveObserver:
             if self.observe_only:
                 self.cancel_observers.append(async_at_started(self.hass, self._start_recorder_warmup))
                 self.cancel_observers.append(async_at_started(self.hass, self._start_shadow_diagnostics))
+                self.cancel_observers.append(async_at_started(self.hass, self.installation.started))
         except BaseException:
             self._unsubscribe_all()
             self.closed = True
@@ -192,6 +204,9 @@ class LiveObserver:
         if synthetic and self.observe_only:
             raise ValueError("Select an external Home Assistant entity")
         domain = entity_id.split(".", 1)[0]
+        if ((kind == "presence_contact" and domain != "binary_sensor")
+                or (kind == "presence_state" and domain != "sensor")):
+            raise ValueError("Invalid presence sensor domain")
         if (kind == "weather_forecast") != (domain == "weather"):
             raise ValueError("Forecast bindings require a weather entity")
         if domain not in {
@@ -363,6 +378,7 @@ class LiveObserver:
                 self.hass, partial(
                     room_forecast.report, history=history, weather_archive=self.forecasts,
                     previous_stable=self._diagnostic_previous_stable, diagnostic_profile=profile,
+                    **self.comfort.options(),
                 ), self.report_store, now,
             )
             self._diagnostic_previous_stable = report.get("shadow_stable")
@@ -414,38 +430,65 @@ class LiveObserver:
             anchor = scheduled.replace(minute=0, second=0, microsecond=0)
             try:
                 await self.async_flush(end=anchor)
+                starter = self.installation.starter
+                if (self.installation._active or {}).get("starter") or self.pilot_mode and self.installation.assignment():
+                    starter.schedule()
+                    await asyncio.shield(starter.task)
                 history = await self._room_forecast_history(anchor, exact=True)
                 await project_job(
-                    self.hass, partial(room_forecast.tick, history=history),
+                    self.hass, partial(room_forecast.tick, history=history, **({"starter_models": starter.snapshot()} if starter.models else {})),
                     self.report_store, list(self.bindings.values()), anchor,
                 )
             except Exception:
                 self._previous_stable = None
                 _LOGGER.exception("Could not process passive room forecasts")
 
-    async def async_room_forecast(self, *, change=False, profile=None):
+        try:
+            await self.installation.async_check_due()
+        except Exception as error:
+            _LOGGER.warning("Deferred ThermoTwin model comparison (%s)", type(error).__name__)
+
+    async def async_room_forecast(self, *, change=False, profile=None, rehearsal=None):
         async with self.lock:
+            if rehearsal is not None and rehearsal["assignment"] != self.installation.assignment():
+                raise ValueError("Installation changed. Review the current assignments.")
             if not self.observe_only or self.closed or self.stop_at:
                 raise ValueError("Room forecasts are available only in the active OBSERVE mode")
             try:
                 if change:
                     self._previous_stable = None
                     normalized = room_forecast.validate_profile(profile) if profile is not None else None
-                    await project_job(
-                        self.hass, self._save_room_forecast_profile, normalized, list(self.bindings.values()),
-                    )
-                    self.recorder_history.invalidate_snapshot()
+                    try:
+                        await project_job(
+                            self.hass, self._save_room_forecast_profile, normalized, list(self.bindings.values()),
+                        )
+                    finally:
+                        self.recorder_history.invalidate_snapshot()
+                        await self.comfort.async_load()
+                        await self.installation.async_refresh_profile()
+                        self.installation.starter.schedule()
                 now = datetime.now(timezone.utc)
                 await self.async_flush(end=now)
                 history = await self._room_forecast_history(now)
-                options = {"history": history, "weather_archive": self.forecasts}
+                options = {"history": history, "weather_archive": self.forecasts, **self.comfort.options()}
+                if self.installation.starter.models:
+                    options["starter_models"] = self.installation.starter.snapshot()
                 if self._previous_stable is not None:
                     options["previous_stable"] = self._previous_stable
+                if rehearsal is not None:
+                    options["pilot_limits"] = rehearsal["limits"]
                 report = await project_job(
                     self.hass, partial(room_forecast.report, **options), self.report_store, now,
                 )
                 if (report.get("profile") or {}).get("schema_version") == 2:
                     report["recorder_status"] = self.recorder_history.status
+                if rehearsal is not None:
+                    from . import room_pilot
+
+                    evidence = self.installation.pilot_evidence()
+                    return await project_job(self.hass, partial(
+                        room_pilot.preview, report, rehearsal["zones"], rehearsal["limits"], now=now,
+                        evidence=evidence))
                 self._sync_recorder_routes()
                 active = {key for key in self.since if self.bindings[key]["kind"] != "weather_forecast"}
                 recorder_signals = len(active & self._recorder_signals)
@@ -455,7 +498,8 @@ class LiveObserver:
                 # The client receives its own object. Only this process holds the remembered plan.
                 self._previous_stable = deepcopy(report.get("shadow_stable"))
             except BaseException:
-                self._previous_stable = None
+                if rehearsal is None:
+                    self._previous_stable = None
                 raise
             return report
 
@@ -636,6 +680,9 @@ class LiveObserver:
             if state
             else None,
         }
+        if binding["kind"] in PRESENCE_KINDS and state and state.attributes.get("restored"):
+            # LiveBuffer drops arbitrary attributes. Retain the evidence flag only.
+            item["restored"] = True
         if reported_at:
             item["event_role"] = "report"
         if in_recorder:
@@ -717,6 +764,8 @@ class LiveObserver:
             self.shadow_diagnostics.forget(key)
 
     def _unsubscribe_all(self):
+        if self.comfort:
+            self.comfort.close()
         if self._shadow_diagnostic_task is not None:
             self._shadow_diagnostic_task.cancel()
             self._shadow_diagnostic_task = None
@@ -735,6 +784,8 @@ class LiveObserver:
 
     async def async_stop(self, _event=None):
         self.async_pause_shadow_diagnostics()
+        if self.installation:
+            await self.installation.async_close()
         async with self.lock:
             if self.closed:
                 return

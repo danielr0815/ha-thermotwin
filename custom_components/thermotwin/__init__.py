@@ -1,4 +1,4 @@
-"""Home Assistant integration for passive observation and simulation."""
+"""Home Assistant integration for observation, simulation and a separately commissioned pilot."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from .const import DOMAIN, MODE, MODE_OBSERVE
+from .const import DOMAIN, MODE, MODE_OBSERVE, MODE_PILOT
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     SimulationConfigEntry = ConfigEntry[SimulationRuntime | LiveObserver]
 
 PLATFORMS = ("sensor", "binary_sensor", "switch", "select", "button")
-OBSERVE_PLATFORMS = ("sensor",)
+OBSERVE_PLATFORMS = ("sensor", "switch")
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
@@ -46,7 +46,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SimulationConfigEntry) -
     panel.entry_id = entry.entry_id
     entry.async_on_unload(lambda: panel.detach(hass))
     project = ProjectData(Path(hass.config.path(".storage")), entry.entry_id)
-    observe_only = entry.data.get(MODE) == MODE_OBSERVE
+    observe_only = entry.data.get(MODE) in (MODE_OBSERVE, MODE_PILOT)
     lease = await hass.async_add_executor_job(
         partial(project.acquire, active=True, observe_only=observe_only)
     )
@@ -65,6 +65,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SimulationConfigEntry) -
         try:
             await hass.config_entries.async_forward_entry_setups(entry, OBSERVE_PLATFORMS)
             await observer.async_start()
+            if entry.data.get(MODE) == MODE_PILOT:
+                from . import pilot_live
+                await pilot_live.setup(observer, entry)
         except BaseException:
             await hass.config_entries.async_unload_platforms(entry, OBSERVE_PLATFORMS)
             raise
@@ -139,6 +142,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: SimulationConfigEntry) 
 
     runtime = entry.runtime_data
     if isinstance(runtime, LiveObserver):
+        if runtime.pilot and not await runtime.pilot.retire():
+            return False
         runtime.async_pause_shadow_diagnostics()
         try:
             unloaded = await hass.config_entries.async_unload_platforms(entry, OBSERVE_PLATFORMS)

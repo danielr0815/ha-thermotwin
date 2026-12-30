@@ -4,6 +4,12 @@
 
 **OBSERVE** erfasst ausgewählte Temperaturwerte, Zustände, Wetterprognosen und Wärmezählerstände in Home Assistant. Die Ansicht zeigt die letzten Werte und Datenlücken. Der Betrieb erfordert keine Komfortvorgaben. Für die virtuelle Demo gibt es die Betriebsart **Simulation** mit Räumen, Heizkreisen und Wochenprogrammen.
 
+[Zonenprogramme und HA-Schalter](docs/entwicklung/zonenprogramme.md) liefern optionale Ziele für die passive SHADOW-Vorschau. Der Schalter zeigt einen laufenden Programmzeitraum an. Er betätigt keine Heizungsaktoren.
+
+**Schnellstart** unter **Anlage einrichten** lernt bereits mit einem Raumfühler je Luftzone und den aufgezeichneten Anforderungen von Pumpe und Ventilen. Die vorläufigen Schätzungen lassen sich später zum [Vollmodell mit getrennten Prüftagen](docs/entwicklung/erstscan.md) erweitern. [Einrichtung und erster Versuch](docs/entwicklung/lernstart.md)
+
+**PILOT kann reale Ausgänge schalten.** Dieser separate Modus erfordert eine geprüfte unabhängige Abschaltung, örtliche Anlagenabnahme, eine private Konfigurationsdatei und eine bewusste Umstellung in Home Assistant. Für jeden einzelnen betreuten Impuls müssen Zone und Dauer bestätigt und ein örtlicher Kontakt neu betätigt werden. Die [virtuelle Trockenprobe](docs/entwicklung/standortpilot.md) bleibt passiv. Es gibt keine automatische Übernahme beim Update und keinen unbeaufsichtigten Dauerbetrieb. [Schutzprüfung und Bedienung](docs/entwicklung/lernstart.md#betreuter-pilot-mit-echten-ausgängen)
+
 ## Installieren und betreiben
 
 ThermoTwin ist eine Community-Integration. Die Mindestversion ist Home Assistant Core 2026.11.3. Die CI prüft die Integration mit 2026.11.3 und 2026.12.0.
@@ -51,7 +57,7 @@ Ab 0.18.0 erfasst Home Assistant bei eingerichtetem SHADOW-Profil die [Planverf�
 
 ### Bestehende Simulation auf OBSERVE umstellen
 
-Ab v0.9.0 unter **Einstellungen → Geräte & Dienste → ThermoTwin → ⋮ → Neu konfigurieren** den Wechsel zu **OBSERVE** bestätigen. ThermoTwin behält das Messjournal und die Zuordnungen zu echten Entitäten und entfernt seine virtuellen Entitäten. Die Betriebsart lässt sich über diesen Dialog einmalig umstellen.
+Ab v0.9.0 unter **Einstellungen → Geräte & Dienste → ThermoTwin → ⋮ → Neu konfigurieren** den Wechsel zu **OBSERVE** bestätigen. ThermoTwin behält das Messjournal und die Zuordnungen zu echten Entitäten und entfernt seine virtuellen Entitäten. Die Rückkehr von OBSERVE zur Simulation ist über diesen Dialog nicht vorgesehen.
 
 ## Demo öffnen
 

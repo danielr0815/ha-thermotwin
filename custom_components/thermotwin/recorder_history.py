@@ -16,6 +16,7 @@ from homeassistant.helpers.recorder import DATA_INSTANCE
 from homeassistant.util.unit_conversion import TemperatureConverter
 
 from . import room_forecast
+from .observe_quality import PRESENCE_KINDS
 from .observe_store import instant
 
 _LOGGER = logging.getLogger(__name__)
@@ -38,6 +39,7 @@ class _Target:
     identity_start: datetime
     temperature: bool
     config_version: int = 1
+    presence: bool = False
 
 
 @dataclass(frozen=True)
@@ -139,7 +141,7 @@ class RecorderHistory:
             lower = max(lower, instant(aliases[-1]["until"]))
         return _Target(
             binding["signal_id"], entity_id, registered.id, lower, binding["kind"] in _TEMPERATURES,
-            binding.get("config_version", 1),
+            binding.get("config_version", 1), presence=binding["kind"] in PRESENCE_KINDS,
         )
 
     @staticmethod
@@ -415,7 +417,8 @@ def _read_events(hass, targets, start, end, result, *, include_predecessor=True)
             if not max(start, target.identity_start) <= at < end:
                 continue
             unit = row.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
-            events.append((at, row.state, unit if isinstance(unit, str) else None))
+            state = "unknown" if target.presence and row.attributes.get("restored") else row.state
+            events.append((at, state, unit if isinstance(unit, str) else None))
         if events:
             signal = result.setdefault(target.signal_id, {"events": [], "means": {}})
             signal["events"] = sorted(events, key=lambda event: event[0])
@@ -503,6 +506,7 @@ def _read_predecessors(hass, targets, start):
 
     # HA's include_start_time_state creates an artificial timestamp at the
     # query boundary. Use the same indexed lookup but retain the row timestamp.
+    presence = {t.entity_id for t in targets if t.presence}
     batches = tuple(_predecessor_batches(targets, start))
     if not batches:
         return {}
@@ -533,9 +537,14 @@ def _read_predecessors(hass, targets, start):
                 if not isinstance(state, str):
                     continue
                 try:
-                    unit = json_loads_object(attributes).get(ATTR_UNIT_OF_MEASUREMENT) if attributes else None
+                    attrs = json_loads_object(attributes) if attributes else {}
+                    unit = attrs.get(ATTR_UNIT_OF_MEASUREMENT)
+                    if entity in presence and attrs.get("restored"):
+                        state = "unknown"
                 except ValueError:
                     unit = None
+                    if entity in presence:
+                        state = "unknown"
                 result.setdefault(entity, []).append(
                     (datetime.fromtimestamp(at, timezone.utc), state, unit if isinstance(unit, str) else None)
                 )

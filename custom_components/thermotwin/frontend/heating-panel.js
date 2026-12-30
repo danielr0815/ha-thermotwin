@@ -1,4 +1,5 @@
 import "./room-forecast-card.js";
+import {InstallationDialog} from "./installation-dialog.js";
 
 const styles = `
   :host {
@@ -80,6 +81,142 @@ const styles = `
   details > summary { cursor: pointer; margin-block: .8rem; }
   pre { margin: .4rem 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
   textarea.controller-json { min-height: 7rem; width: 100%; resize: vertical; font: inherit; }
+  .observe-title, .comfort-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+  .observe-title { flex-wrap: wrap; margin-bottom: 14px; }
+  .pilot-bar { position: sticky; inset-block-start: 0; z-index: 4; flex-wrap: wrap; padding: 10px 0;
+    background: var(--primary-background-color, #eef2f4); margin-bottom: 12px; }
+  .pilot-bar h2 { font-size: 1.1rem; margin: 0; }
+  .pilot-stop { min-height: 46px; }
+  .pilot-status { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .comfort-head:has(.pilot-stop) { flex-wrap: wrap; }
+  .installation a { color: var(--panel-accent); }
+  .observe-title h2, .comfort h2, .comfort h3, .comfort nav { margin: 0; }
+  .comfort {
+    --pad: clamp(14px, 4vw, 26px);
+    --tint: color-mix(in srgb, var(--panel-accent) 14%, var(--panel-card));
+    width: min(660px, calc(100vw - 16px)); max-width: none; max-height: 95dvh; margin: auto;
+    background: var(--panel-card); color: inherit; border: 0; border-radius: var(--panel-radius);
+    padding: 0; font-variant-numeric: tabular-nums; overflow: hidden; overflow-wrap: anywhere;
+    box-shadow: 0 12px 48px rgb(0 0 0 / 24%); caret-color: var(--panel-accent);
+  }
+  .installation .comfort-body { display: flex; flex-direction: column; }
+  .installation .comfort-body > * { flex-shrink: 0; }
+  .installation .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+  .installation .scan-zone { padding-top: 16px; border-top: 1px solid var(--panel-line); }
+  .installation .scan-zone h3 { font-size: 1rem; }
+  .installation .scan-zone:not(.grid) { display: grid; gap: 7px; }
+  .installation .comfort-foot > .actions { flex-shrink: 0; max-width: 100%; }
+  .installation .comfort-foot > span { flex-basis: 145px; flex-grow: 1; }
+  .installation .scan-signals span { overflow-wrap: anywhere; }
+  @media (max-width: 430px) {
+    .installation .comfort-foot { gap: 4px; }
+    .installation .comfort-foot > span { flex-basis: 100%; }
+  }
+  .installation .scan-zone.grid > .comfort-row:has(h3) { grid-column: 1 / -1; }
+  .installation .scan-zone.grid { align-items: end; }
+  .installation .scan-zone.grid > .comfort-row:has(select) { flex-wrap: nowrap; align-items: end; }
+  .installation .scan-zone.grid > .comfort-row .field { flex: 1; }
+  .installation .comfort-row { flex-wrap: wrap; }
+  .installation .check { padding: 8px 0; gap: 8px; }
+  .installation .check input { width: 18px; height: 18px; flex-shrink: 0; }
+  .installation .scan-steps { font-weight: 500; color: var(--panel-muted); font-size: .88rem; }
+  .installation progress { width: 100%; height: 10px; accent-color: var(--panel-accent); }
+  .installation th, .installation td { text-align: end; padding: 9px 5px; }
+  .installation tr > :first-child { text-align: start; white-space: normal; }
+  .installation summary { color: var(--panel-accent); }
+  .installation .score { font-weight: 600; }
+  .installation .scan-signals { display: grid; gap: 8px; }
+  .installation .scan-signals div { padding-block: 4px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; }
+  .installation .scan-signals span:first-child { overflow-wrap: anywhere; }
+  .installation .scan-signals span:last-child { color: var(--panel-muted); }
+  .installation .scan-alert { border-inline-start: 3px solid currentColor; padding-inline-start: 10px; }
+  .comfort[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .comfort-head, .comfort-foot { padding: 10px var(--pad); }
+  .comfort-head { border-bottom: 1px solid var(--panel-line); }
+  .comfort-foot { border-top: 1px solid var(--panel-line); flex-wrap: wrap; font-size: .88rem; }
+  .comfort-foot .actions { margin-inline-start: auto; }
+  .comfort-body { display: grid; gap: 13px; padding: 14px var(--pad); overflow: auto; overscroll-behavior: contain; }
+  .comfort-body *, .comfort-row > * { min-width: 0; }
+  .comfort-body > * { max-width: 100%; }
+  .comfort-body > .hint, .comfort-body p { margin: 0; line-height: 1.45; }
+  .comfort :is(input, select) { font-size: 1rem; }
+  .comfort button { transition: background-color .15s ease-out; }
+  .comfort button:not(:disabled, .primary):hover { background-color: var(--tint); }
+  .comfort nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .comfort nav button { font-size: .94rem; padding: 8px 0; height: 100%; }
+  .comfort nav [aria-current] { border-color: var(--panel-accent); font-weight: 600; }
+  .comfort .icon { display: inline-grid; place-items: center; width: 42px; border: 0; padding: 0; }
+  .comfort .icon svg { width: 22px; height: 22px; }
+  .comfort .comfort-now { flex-wrap: wrap; gap: 6px 12px; }
+  .comfort-now select { font-weight: 600; }
+  .comfort-now .field { flex: 1 1 115px; }
+  .comfort-now > div { flex: 1 1 140px; }
+  .comfort .comfort-days { display: grid; gap: 4px; grid-template-columns: repeat(7, 1fr); }
+  .comfort-days button { padding: 0; font-size: .88rem; }
+  .comfort-days [aria-pressed=true] { border-color: var(--panel-accent); background: var(--tint); }
+  .comfort .comfort-times { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) auto auto; align-items: end; }
+  .comfort .comfort-times button { padding-inline: 8px; }
+  .comfort-track { position: relative; height: 64px; margin-block: 4px 6px; touch-action: pan-y; }
+  .comfort-track .segment {
+    position: absolute; top: 0; height: 100%; overflow: hidden; white-space: nowrap; padding: 0;
+    background: color-mix(in srgb, var(--panel-muted) 13%, var(--panel-card));
+    border: 1px solid var(--panel-card); border-radius: 0; font-weight: 600; container-type: inline-size;
+  }
+  .comfort-track .segment .short { display: none; }
+  @container (max-width: 86px) {
+    .comfort-track .segment .long { display: none; }
+    .comfort-track .segment .short { display: inline; font-size: .82rem; }
+  }
+  @container (max-width: 51px) { .comfort-track .segment .short { display: none; } }
+  .comfort-track .segment:first-child { border-radius: 10px 0 0 10px; }
+  .comfort-track .segment:last-child { border-start-end-radius: 10px; border-end-end-radius: 10px; }
+  .comfort-track .segment[aria-pressed=true] {
+    background: var(--tint); border: 2px solid var(--panel-accent);
+  }
+  .comfort-track .handle {
+    position: absolute; top: 50%; transform: translate(-50%, -50%); touch-action: none;
+    color: var(--primary-text-color, #1d272c); background: transparent; padding: 0; border: none;
+    width: 32px; height: 44px; cursor: ew-resize; display: grid; place-items: center; z-index: 1;
+  }
+  .comfort-track .handle svg {
+    width: 27px; height: 27px; background: var(--panel-card); border: 1px solid var(--panel-accent);
+    border-radius: 50%; padding: 3px;
+  }
+  .comfort-track .handle:focus-visible, .comfort-track .handle:active { z-index: 2; }
+  .comfort-track .handle:active::after {
+    content: attr(aria-valuetext); position: absolute; bottom: 100%; padding: 3px 6px;
+    color: var(--primary-text-color, #1d272c); background: var(--panel-card); border: 1px solid var(--panel-line);
+    border-radius: 5px; font-size: .85rem;
+  }
+  .comfort .scale { color: var(--panel-muted); font-size: .78rem; }
+  .comfort .comfort-band { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
+  .comfort-band input { padding-inline: 7px; }
+  .comfort-band .nominal input { font-weight: 600; background: var(--tint); }
+  .comfort .comfort-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 10px; }
+  .comfort .comfort-days-title { margin-bottom: 6px; font-size: .88rem; color: var(--panel-muted); }
+  .comfort details { border-top: 1px solid var(--panel-line); }
+  .comfort summary { font-size: .92rem; margin-bottom: 0; }
+  .comfort details[open] summary { margin-bottom: 10px; }
+  .comfort details .hint { margin-top: 6px; }
+  .comfort .comfort-grace { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+  .comfort .comfort-switch { user-select: all; font-weight: 500; }
+  .comfort .comfort-note { font-size: .86rem; color: var(--panel-muted); }
+  @media (max-width: 440px) {
+    .comfort { max-height: calc(100dvh - 12px); }
+    .comfort .comfort-now > div { font-size: .88rem; }
+    .comfort .comfort-now select { padding-inline: 5px; font-size: .94rem; }
+    .comfort-body { gap: 12px; padding-block: 12px; }
+    .comfort nav button, .comfort-days button { font-size: .82rem; }
+    .comfort .comfort-times { gap: 4px; }
+    .comfort .comfort-grace { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .comfort .comfort-grace .field:last-child { grid-column: 1/-1; }
+    .comfort .comfort-fields input { padding-inline: 4px; }
+    .comfort .comfort-band, .comfort .comfort-fields { gap: 5px; }
+    .comfort label.field { font-size: .79rem; }
+    .comfort .comfort-foot { gap: 6px; }
+    .comfort-foot .actions { flex: 1; justify-content: end; gap: 4px; }
+    .comfort-foot .actions button { padding-inline: 5px; }
+  }
   @media (max-width: 550px) {
     main { padding-top: 14px; }
     nav { gap: 0; }
@@ -88,6 +225,57 @@ const styles = `
 `;
 
 const words = {
+  installation: ["Anlage einrichten", "Set up installation"],
+  comfort: ["Zonenprogramme", "Zone schedules"], comfortClose: ["Schließen", "Close"],
+  comfortWeek: ["Wochenplan", "Weekly plan"], comfortPresets: ["Programme", "Presets"],
+  comfortBaseline: ["Lege zuerst im Wochenplan einen Schaltpunkt an und speichere ihn.",
+    "Add a switch point to the weekly plan and save it first."],
+  comfortRequired: ["Diese Zone benötigt mindestens einen Schaltpunkt.", "This zone requires at least one switch point."],
+  comfortManual: ["Manuell", "Manual"], comfortNoZones: ["Lege zuerst eine Luftzone an.", "Set up an air zone first."],
+  comfortPreview: ["SHADOW-Vorschau · Keine Heizungssteuerung", "SHADOW preview · No heating control"],
+  comfortHourly: ["SHADOW prüft auch kurze Zeitabschnitte. Zwischen den Stundenwerten wird die Temperatur geschätzt.",
+    "SHADOW also checks short intervals. Temperatures between hourly estimates are interpolated."],
+  comfortUntrained: ["Die Vorgaben werden gespeichert. Für einen Heizplan fehlen noch geprüfte Heizwirkungen.",
+    "Settings will be saved. Heating plans require tested heating responses."],
+  comfortNow: ["Jetzt", "Now"], comfortEnd: ["Bis", "Until"], comfortReset: ["Beenden", "Stop"],
+  comfortRepeat: ["Wiederholen am", "Repeat on"], comfortDay: ["Tag anzeigen", "Show day"],
+  comfortPoint: ["Schaltpunkt", "Switch point"], comfortTime: ["Startzeit", "Start time"],
+  comfortNext: ["Nächste Startzeit", "Next start time"], comfortGrace: ["Toleranzzeit (min)", "Grace period (min)"],
+  comfortNoPoints: ["Noch kein Wochenplan. Füge den ersten Schaltpunkt hinzu.", "Add the first switch point to create a weekly plan."],
+  comfortCarry: ["Gilt vom Vortag weiter", "Continues from the previous day"],
+  comfortMove: ["Startzeit verschieben", "Move start time"], comfortAdd: ["Hinzufügen", "Add"],
+  comfortMin: ["Min. (°C)", "Min (°C)"], comfortNominal: ["Nominal (°C)", "Nominal (°C)"], comfortMax: ["Max. (°C)", "Max (°C)"],
+  comfortDefaults: ["Vorgaben für neue Schaltpunkte", "Defaults for new switch points"],
+  comfortDefaultsHint: ["Gilt für alle Zonen. Bereits angelegte Punkte bleiben unverändert.",
+    "Applies to all zones. Existing points stay unchanged."],
+  comfortBandHint: ["Der Nominalwert verschiebt beide Grenzen. Min. und Max. ändern den jeweiligen Abstand.",
+    "Changing nominal moves both limits. Edit min or max to adjust its offset."],
+  comfortBandError: ["Prüfe Min. ≤ Nominal ≤ Max. Alle Werte müssen zwischen 5 und 35 °C liegen.",
+    "Check min ≤ nominal ≤ max. All temperatures must be between 5 and 35 °C."],
+  comfortOffsetsError: ["Die Abstände müssen zwischen 0 und 30 K liegen.", "Offsets must be between 0 and 30 K."],
+  comfortGraceError: ["Gib eine Toleranzzeit von 0 bis 1380 ganzen Minuten an.", "Enter a grace period of 0 to 1380 whole minutes."],
+  comfortMode: ["Temperatur", "Temperature"], comfortAbsolute: ["Feste Werte", "Fixed values"],
+  comfortDelta: ["Relativ zum Start", "Relative to start"], comfortDeltaK: ["Verschiebung (K)", "Shift (K)"],
+  comfortDeltaError: ["Die Verschiebung muss das gesamte Wochenprogramm im Bereich 5 bis 35 °C halten.",
+    "The shift must keep the entire weekly plan between 5 and 35 °C."],
+  comfortLength: ["Laufzeit", "Timing"], comfortMinutes: ["Dauer (min)", "Duration (min)"],
+  comfortDuration: ["Feste Dauer", "Duration"], comfortClock: ["Enduhrzeit", "End time"],
+  comfortLengthError: ["Gib 1 bis 10 080 ganze Minuten oder eine Enduhrzeit an.", "Enter 1 to 10,080 whole minutes or an end time."],
+  comfortStart: ["Programm starten", "Start preset"], comfortOverride: ["Bis dahin übernehmen", "Apply until then"],
+  comfortManualEnd: ["Ende in Ortszeit", "End in local time"],
+  comfortEndError: ["Wähle eine eindeutige Ortszeit in der Zukunft. Beachte die Zeitumstellung.",
+    "Choose an unambiguous future local time. Check for daylight saving changes."],
+  comfortSwitch: ["HA-Schalter", "HA switch"],
+  comfortSwitchHint: ["Automationen können diesen Schalter ein- und ausschalten. Bei Ablauf schaltet er automatisch aus.",
+    "Automations can turn this switch on and off. It turns off automatically when the preset expires."],
+  comfortAfterSave: ["Nach dem Speichern verfügbar.", "Available after saving."],
+  comfortRunning: ["Ein Start ersetzt die aktuelle Änderung in dieser Zone. Danach gilt wieder der Wochenplan.",
+    "Starting replaces the current change in this zone. The weekly plan resumes afterwards."],
+  comfortPresetEmpty: ["Lege ein Programm an, z. B. für eine Party.", "Add a preset, for example for a party."],
+  comfortDiscard: ["Ungespeicherte Änderungen verwerfen?", "Discard unsaved changes?"],
+  comfortReload: ["Neu laden", "Reload"], comfortSave: ["Speichern", "Save"],
+  comfortSaveFirst: ["Speichere das Programm vor dem Start.", "Save the preset before starting it."],
+  comfortDeleted: ["Nicht verfügbar", "Unavailable"],
   operations: ["Betrieb", "Operations"],
   storagePolicy: ["Speicher und Aufbewahrung", "Storage and retention"],
   projectSpace: ["Projektkopien", "Project copies"], freeSpace: ["Freier Speicher", "Free space"],
@@ -419,6 +607,27 @@ const words = {
   controllerManualInvalid: ["Gib eine zulässige Dauer und einen Tastgrad von 0 bis 100 % an. Bei Heizbedarf wähle mindestens eine Ventilgruppe.", "Enter a permitted duration and a duty of 0 to 100%. Select at least one valve group to request heat."],
   observeAccess: ["Die Messdatenansicht ist für Administratoren verfügbar.", "The observation view is available to administrators."],
   observe: ["OBSERVE", "OBSERVE"], observeQuality: ["Datenqualität", "Data quality"],
+  pilotLive: ["PILOT · Reale Ausgänge", "PILOT · Physical outputs"],
+  pilotStop: ["Impuls abbrechen", "Cancel pulse"],
+  pilotOnce: ["Einzelimpuls freigeben", "Authorize a single pulse"],
+  pilotZone: ["Freigegebene Zone", "Approved zone"],
+  pilotSelect: ["Zone auswählen", "Select zone"],
+  pilotTest: ["Testimpuls", "Test pulse"],
+  pilotHeat: ["Planimpuls", "Planned pulse"],
+  pilotRelease: ["Nach der Bestätigung ist eine neue Freigabe vor Ort von AUS auf EIN erforderlich.",
+    "After confirmation, the local enable signal must change from OFF to ON."],
+  pilotConfirm: ["Einmalig reale Pumpe und Ventile für diese Zone freigeben?",
+    "Authorize the physical pump and valves for this zone once?"],
+  pilotWait: ["Warte auf Status …", "Waiting for status…"],
+  pilotStopping: ["Stopp angefordert. Rückmeldung abwarten.", "Stop requested. Awaiting feedback."],
+  pilotError: ["Zustand unbekannt. Anlage vor Ort prüfen.", "State unknown. Check the installation on site."],
+  pilotStopError: ["Stopp nicht bestätigt. Anlage sofort vor Ort prüfen.", "Stop unconfirmed. Check the installation on site immediately."],
+  pilotBlocked: ["Freigabe nicht bestätigt. Zustand und Schutzfunktionen prüfen.", "Authorization unconfirmed. Check status and safeguards."],
+  pilotLocked: ["Freigabe gesperrt. Anlage vor Ort prüfen.", "Authorization locked. Check the installation on site."],
+  pilotComfort: ["PILOT · Der Zeitplan beeinflusst die Dauer freizugebender Heizimpulse.",
+    "PILOT · The schedule affects the duration of planned pulses."],
+  pilotReadOnly: ["Zum Ändern der Signalzuordnung oder des Modells zuerst PILOT beenden und zu OBSERVE wechseln.",
+    "End PILOT and switch to OBSERVE before changing assignments or the model."],
   observePassive: ["Passive Datenerfassung. Physische Steuerung ist deaktiviert.", "Passive data capture. Physical control is disabled."],
   observeWindow: ["Auswertungszeitraum", "Report window"],
   observeBindings: ["Signalbindungen", "Signal bindings"], observeBind: ["Bindung speichern", "Save binding"],
@@ -446,6 +655,10 @@ const words = {
   observeConfirm: ["Zuordnung prüfen", "Confirm mapping"],
   observeInvalidBinding: ["Gib eine HA-Entität und bei Bedarf ein positives maximales Messwertalter ein.", "Enter a HA entity and, if applicable, a positive maximum reading age."],
   observePumpCommand: ["Pumpenbefehl", "Pump command"], observePumpFeedback: ["Pumpenrückmeldung", "Pump feedback"],
+  observePresenceContact: ["Präsenzmelder", "Occupancy detector"],
+  observeOccupancyHome: ["Anwesend", "Home"], observeOccupancyVisit: ["Besuch", "Visit"],
+  observeOccupancyVacation: ["Abwesend", "Vacation"], observeOccupancyUnclear: ["Unklar", "Unclear"],
+  observePresenceState: ["Anwesenheitsstatus der Wohnung", "Household occupancy state"],
   observeValveFeedback: ["Ventilrückmeldung", "Valve feedback"], observeWindowContact: ["Fensterkontakt", "Window contact"],
   observeCO2: ["CO₂-Konzentration (ppm)", "CO₂ concentration (ppm)"],
   observePower: ["Leistung (W)", "Power (W)"],
@@ -554,6 +767,7 @@ const sameData = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const observationKinds = [
   ["room_temperature", "roomTemp"], ["supply_temperature", "observeSupply"],
   ["return_temperature", "observeReturn"], ["outdoor_temperature", "observeOutdoor"],
+  ["presence_contact", "observePresenceContact"], ["presence_state", "observePresenceState"],
   ["co2", "observeCO2"], ["power", "observePower"], ["window_contact", "observeWindowContact"],
   ["pump_command", "observePumpCommand"], ["pump_feedback", "observePumpFeedback"],
   ["valve_command", "command"], ["valve_feedback", "observeValveFeedback"], ["weather_forecast", "observeForecast"],
@@ -650,19 +864,24 @@ class ThermoTwinPanel extends HTMLElement {
     this.render();
     this.refresh();
     if (!this.poll) this.poll = setInterval(() => {
-      this.refresh();
+      this.refresh(true);
+      if (this.live?.mode === "pilot") this.pilotRequest("status");
       if (this.tab === "observe" && Date.now() >= this.observationRefreshAt) this.requestObservation();
       if (this.tab === "model") this.refreshLearningInfo();
     }, 2000);
   }
 
   disconnectedCallback() {
+    this.pilotView = null;
+    this.comfortDialog?.close();
+    this.installationDialog?.close();
     clearInterval(this.poll);
     this.poll = null;
   }
 
   set hass(hass) {
     this._hass = hass;
+    this.comfortDialog?.checkSwitches();
     if (this.roomForecastCard) this.roomForecastCard.hass = hass;
     const lang = (hass.locale?.language ?? hass.language ?? "en").startsWith("de") ? 0 : 1;
     if (this.languageIndex !== lang) {
@@ -680,13 +899,25 @@ class ThermoTwinPanel extends HTMLElement {
     return this.draft && !sameData(this.draft, this.baseConfig);
   }
 
-  refresh() {
-    if (!this._hass || this.busy || this.refreshing || (!this.live && this.error)) return;
+  refresh(poll = false) {
+    if (!this._hass || this.busy || this.refreshing) return;
+    // A tab opened during reconfiguration may reach the retained route
+    // before HA has loaded the entry. Only retry this initial read on a tick.
+    if (!this.live && this.error && !(poll && this.waitingForEntry)) return;
     const request = this.live ? {revision: this.live.revision, runtime_id: this.live.snapshot?.publication?.runtime_id} : {};
     this.refreshing = this._hass.callWS({type: "thermotwin/get", ...request}).then(result => {
+      if (!this.live) this.error = "";
+      this.waitingForEntry = false;
       this.connectionError = "";
-      if (result.mode === "observe") {
+      if (["observe", "pilot"].includes(result.mode)) {
         const changed = this.live?.mode !== result.mode || this.live?.can_admin !== result.can_admin;
+        if (this.live && this.live.mode !== result.mode) {
+          // The retained element no longer has a simulation editor or revision.
+          this.baseRevision = undefined;
+          this.baseConfig = this.draft = this.preview = this.weekPreview = null;
+          this.error = this.observationError = "";
+          this.saved = false;
+        }
         this.live = result;
         this.tab = "observe";
         if (changed) {
@@ -700,8 +931,10 @@ class ThermoTwinPanel extends HTMLElement {
       }
       this.updateStatus();
     }).catch(error => {
-      if (!this.live) this.showError(error);
-      else {
+      if (!this.live) {
+        this.waitingForEntry = error?.code === "not_loaded";
+        this.showError(error);
+      } else {
         this.connectionError = String(error?.message ?? this.t("failures"));
         this.updateStatus();
       }
@@ -1082,6 +1315,9 @@ class ThermoTwinPanel extends HTMLElement {
 
   render() {
     if (!this.isConnected) return;
+    this.pilotView = null;
+    this.comfortDialog?.close();
+    this.installationDialog?.close();
     this.saveButton = this.discardButton = this.stepButton = this.automaticButton = this.previewButton = null;
     this.liveData = this.roomData = this.circuitData = this.previewData = null;
     this.weekButton = this.weekData = null;
@@ -1103,9 +1339,18 @@ class ThermoTwinPanel extends HTMLElement {
     const main = node("main");
     this.notice = node("div", {class: "notice", role: "status", "aria-live": "polite"});
     this.status = node("p", {role: "status", "aria-live": "polite"});
-    if (this.live?.mode === "observe") {
+    if (["observe", "pilot"].includes(this.live?.mode)) {
+      const pilot = this.live.mode === "pilot";
+      if (pilot) main.append(node("div", {class: "comfort-row pilot-bar"},
+        node("h2", {class: "danger"}, this.t("pilotLive")), this.pilotStop()));
       main.append(this.notice, this.live.can_admin
-        ? node("div", {}, node("h2", {}, this.t("observe")), this.observe())
+        ? node("div", {}, pilot ? this.pilotControls() : "",
+          node("div", {class: "observe-title"}, pilot ? "" : node("h2", {}, this.t("observe")),
+          node("div", {class: "actions"},
+            this.action("installation", () => { this.installationDialog = new InstallationDialog(this, node); },
+              {"aria-haspopup": "dialog"}),
+            this.action("comfort", () => { this.comfortDialog = new ComfortDialog(this); }, {"aria-haspopup": "dialog"}))),
+          this.observe())
         : this.hint("observeAccess"));
     } else if (this.live) {
       const menu = node("nav", {"aria-label": this.t("title")});
@@ -1146,6 +1391,7 @@ class ThermoTwinPanel extends HTMLElement {
         : node("p", {role: "status"}, this.t("loading")));
     }
     this.shadowRoot.replaceChildren(node("style", {}, styles), header, main);
+    if (this.pilotView) this.pilotRequest("status");
     this.updateLive();
     this.updateStatus();
   }
@@ -1294,10 +1540,115 @@ class ThermoTwinPanel extends HTMLElement {
     }
   }
 
+  pilotStop() {
+    if (this.live?.mode !== "pilot" || !this.live.can_admin) return "";
+    return this.action("pilotStop", () => this.pilotRequest("stop"), {class: "pilot-stop"});
+  }
+
+  pilotControls() {
+    const zone = this.select(this.t("pilotZone"), "", [], () => this.updatePilot());
+    const view = this.pilotView = {
+      select: zone.querySelector("select"), status: node("p", {class: "pilot-status", role: "status"}, this.t("pilotWait")),
+      error: node("p", {role: "alert", class: "error"}),
+      test: this.action("pilotTest", () => this.pilotRequest("arm_test")),
+      heat: this.action("pilotHeat", () => this.pilotRequest("arm_heat")),
+    };
+    view.test.disabled = view.heat.disabled = view.select.disabled = true;
+    return this.section("pilotOnce", view.status, view.error, node("div", {class: "fields"}, zone, view.test, view.heat),
+      this.hint("pilotRelease"));
+  }
+
+  updatePilot() {
+    const view = this.pilotView;
+    const {state, select, test, heat} = view;
+    const zones = Object.entries(state?.zones ?? {});
+    const choices = JSON.stringify(zones.map(([key, z]) => [key, z.name]));
+    if (choices !== view.choices) {
+      const selected = select.value;
+      select.replaceChildren(node("option", {value: ""}, this.t("pilotSelect")),
+        ...zones.map(([key, z]) => node("option", {value: key}, z.name)));
+      if (zones.some(([key]) => key === selected)) select.value = selected;
+      view.choices = choices;
+    }
+    const available = state?.phase === "idle" && state.pause_remaining_s === 0
+      && Number.isSafeInteger(state.test_s) && state.test_s > 0
+      && !view.command && !this.connectionError;
+    const zone = state?.zones[select.value];
+    select.disabled = !available || !zones.length;
+    test.disabled = select.disabled || !zone;
+    heat.disabled = test.disabled || ![15, 30, 60].includes(zone?.minutes);
+    test.textContent = this.t("pilotTest") + (state?.test_s > 0 ? " · " + this.formatNumber(state.test_s, " s") : "");
+    heat.textContent = this.t("pilotHeat") + (zone?.minutes > 0 ? " · " + this.formatNumber(zone.minutes, " min") : "");
+    const phases = {
+      idle: ["Kein Impuls aktiv", "No active pulse"], armed: ["Warte auf Freigabe vor Ort", "Waiting for local enable"],
+      opening: ["Ventile öffnen", "Opening valves"], starting: ["Pumpe startet", "Starting pump"],
+      running: ["Pumpe läuft", "Pump running"], stopping: ["Pumpe stoppt", "Stopping pump"],
+      coasting: ["Nachlauf", "Coasting"], closing: ["Ventile schließen", "Closing valves"],
+    };
+    const summary = !state ? this.t("pilotError") : [
+      phases[state.phase]?.[this.languageIndex] ?? this.t("pilotError"), state.zones[state.zone]?.name,
+      state.test_s === 0 || !zones.length ? this.t("pilotLocked") : "",
+      state.remaining_s > 0 ? this.formatNumber(state.remaining_s, " s") : "",
+      state.pause_remaining_s > 0 ? "Pause " + this.formatNumber(state.pause_remaining_s, " s") : "",
+      state.reason,
+    ].filter(Boolean).join(" · ");
+    const message = view.command === "stop" ? this.t("pilotStopping") : summary;
+    if (view.status.textContent !== message) view.status.textContent = message;
+    for (const dialog of this.shadowRoot.querySelectorAll("dialog[open] .pilot-stop")) {
+      dialog.title = message;
+      let output = dialog.parentNode.querySelector(".pilot-status");
+      if (!output) {
+        output = node("span", {role: "status", class: "pilot-status"});
+        dialog.parentNode.append(output);
+      }
+      output.textContent = view.error.textContent || message;
+    }
+  }
+
+  async pilotRequest(action) {
+    const view = this.pilotView;
+    if (!view || this.live?.mode !== "pilot" || !this.live.can_admin) return;
+    if (action === "status" && (view.command || view.reading)) return;
+    const msg = {type: "thermotwin/pilot", action};
+    if (action === "arm_test" || action === "arm_heat") {
+      const button = action === "arm_test" ? view.test : view.heat;
+      const zone = view.select.value;
+      if (button.disabled || !zone || this.connectionError || view.command) return;
+      if (!window.confirm([this.t("pilotConfirm"), view.state.zones[zone].name + " · " + button.textContent,
+        this.t("pilotRelease")].join("\n\n"))) return;
+      const duration_s = action === "arm_test" ? view.state.test_s : view.state.zones[zone].minutes * 60;
+      Object.assign(msg, {zone, confirmed: true, duration_s});
+    }
+    // Stop can always supersede an in-flight read or arm. Late replies must
+    // not re-enable a control, overwrite stop feedback or cross a mode change.
+    const token = view.token = {};
+    view.reading = action === "status";
+    if (!view.reading) {
+      view.command = action;
+      view.error.textContent = "";
+      this.updatePilot();
+    }
+    try {
+      const result = await this._hass.callWS(msg);
+      if (view !== this.pilotView || token !== view.token) return;
+      view.state = result;
+    } catch {
+      if (view !== this.pilotView || token !== view.token) return;
+      view.state = null;
+      if (!view.reading) view.error.textContent = this.t(action === "stop" ? "pilotStopError" : "pilotBlocked");
+    } finally {
+      if (view === this.pilotView && token === view.token) {
+        view.command = null;
+        view.reading = false;
+        this.updatePilot();
+      }
+    }
+  }
+
   observe() {
     const forecast = document.createElement("thermotwin-room-forecast");
-    if (this.live?.mode === "observe" && this.live?.can_admin) {
-      forecast.setConfig({configure: true});
+    if (["observe", "pilot"].includes(this.live?.mode) && this.live?.can_admin) {
+      forecast.setConfig({configure: this.live.mode !== "pilot", pilot: this.live.mode === "pilot"});
       forecast.hass = this._hass;
       this.roomForecastCard = forecast;
     } else {
@@ -1311,12 +1662,13 @@ class ThermoTwinPanel extends HTMLElement {
     this.observationMeterForm = node("div", {class: "stack"});
     this.observationStatus = node("p", {role: "status", "aria-live": "polite"});
     this.observationRefreshButton = this.action("retry", () => this.requestObservation());
-    this.renderObservationBinding();
+    if (this.live.mode === "pilot") this.observationBindingForm.append(this.hint("pilotReadOnly"));
+    else this.renderObservationBinding();
     this.renderObservationMeter();
     this.updateObservation();
     this.updateObservationStatus();
     return node("div", {}, forecast,
-      this.section("observeQuality", this.hint("observePassive"), this.observationSummary,
+      this.section("observeQuality", this.live.mode === "pilot" ? "" : this.hint("observePassive"), this.observationSummary,
         node("div", {class: "actions"}, this.observationRefreshButton), this.observationStatus),
       this.section("observeBindings", this.observationQuality, this.observationBindingForm),
       this.section("observeMeters", this.observationMeters, this.observationMeterForm),
@@ -1349,7 +1701,10 @@ class ThermoTwinPanel extends HTMLElement {
       const source = binding.source === "simulation" || binding.origin === "synthetic" ? "observeSynthetic" : "observeLocal";
       const room = byId(this.live.config?.rooms ?? [], binding.room_id)?.name ?? binding.room_id;
       const kind = observationKinds.find(([value]) => value === binding.kind)?.[1];
-      const state = latest?.value_type === "binary" ? this.state(Boolean(latest.value))
+      const statusLabel = {1: "observeOccupancyHome", 2: "observeOccupancyVisit",
+        3: "observeOccupancyVacation", 4: "observeOccupancyUnclear"};
+      const state = binding.kind === "presence_state" ? this.t(statusLabel[latest?.value] ?? "observeUnknown")
+        : latest?.value_type === "binary" ? this.state(Boolean(latest.value))
         : this.formatNumber(latest?.value, latest?.unit ? ` ${latest.unit}` : "");
       const coverage = quality?.usable_coverage_fraction ?? quality?.coverage_fraction;
       const partial = quality?.start && Date.parse(quality.start) > Date.parse(result.start);
@@ -1373,12 +1728,12 @@ class ThermoTwinPanel extends HTMLElement {
           relevance ? node("div", {class: "hint"}, this.t(relevance)) : "",
           freshness?.critical_max_age_missing ? node("div", {class: "hint danger"}, this.t("observeNeedsMaxAge")) : "",
           quality?.confirmation_required ? node("div", {class: "hint"}, this.t("observeConfirm")) : ""),
-        Number.isFinite(quality?.gaps?.length) ? quality.gaps.length : "—", edit];
+        Number.isFinite(quality?.gaps?.length) ? quality.gaps.length : "—", ...(this.live.mode === "pilot" ? [] : [edit])];
     });
     const focused = this.shadowRoot.activeElement?.dataset.binding;
     this.observationQuality.replaceChildren(this.table([
       "observeEntity", "observeKind", "source", "observeLastValue", "observeCoverage", "observeFreshness",
-      "observeGaps", "observeEditBinding",
+      "observeGaps", ...(this.live.mode === "pilot" ? [] : ["observeEditBinding"]),
     ], bindingRows));
     if (focused) {
       Array.from(this.observationQuality.querySelectorAll("button"))
@@ -1406,7 +1761,7 @@ class ThermoTwinPanel extends HTMLElement {
     const binding = this.observationBinding;
     const kinds = observationKinds.map(([id, label]) => [id, this.t(label)]);
     const rooms = [["", this.t("none")], ...(this.live.config?.rooms ?? []).map(({id, name}) => [id, name])];
-    const roomField = this.live.mode === "observe"
+    const roomField = ["observe", "pilot"].includes(this.live.mode)
       ? this.input(this.t("room"), binding.room_id ?? "", value => { binding.room_id = trim(value); }, {maxlength: 100})
       : this.select(this.t("room"), binding.room_id ?? "", rooms, value => { binding.room_id = value; });
     this.observationBindButton = this.action("observeBind", () => this.saveObservationBinding(), {class: "primary"});
@@ -3244,5 +3599,610 @@ class ThermoTwinPanel extends HTMLElement {
     dialog.showModal();
   }
 }
+
+const minuteOfDay = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+const clockTime = minute => [Math.floor(minute / 60), minute % 60].map(n => String(n).padStart(2, "0")).join(":");
+const roundedTemperature = value => Math.round(value * 1e8) / 1e8;
+const validComfortBand = (item, delta = 0) => {
+  const values = absoluteBand(item).map(value => roundedTemperature(value + delta));
+  return allFinite(values) && values[0] >= 5 && values[2] <= 35 &&
+    item.minimum_offset_k >= 0 && item.maximum_offset_k >= 0;
+};
+
+// A dialog owns its draft independently of the virtual plant editor and the OBSERVE poll.
+class ComfortDialog {
+  constructor(panel) {
+    this.panel = panel;
+    this.t = key => panel.t(key);
+    this.tab = "comfortWeek";
+    this.manual = new Map();
+    this.body = node("div", {class: "comfort-body"});
+    this.status = node("span", {role: "status"});
+    this.actions = node("div", {class: "actions"});
+    this.dialog = node("dialog", {class: "comfort", "aria-labelledby": "comfort-title"},
+      node("div", {class: "comfort-row comfort-head"}, node("h2", {id: "comfort-title"}, this.t("comfort")),
+        panel.pilotStop(),
+        this.icon("comfortClose", "M6 6L18 18M6 18L18 6", () => this.close(true))),
+      this.body, node("div", {class: "comfort-row comfort-foot"}, this.status, this.actions));
+    this.dialog.oncancel = event => {
+      event.preventDefault();
+      this.close(true);
+    };
+    panel.shadowRoot.append(this.dialog);
+    this.dialog.showModal();
+    this.onVisibility = () => {
+      clearTimeout(this.timer);
+      clearTimeout(this.switchTimer);
+      if (!document.hidden && this.state) this.request("get", {}, true);
+    };
+    document.addEventListener("visibilitychange", this.onVisibility);
+    this.request("get");
+  }
+
+  get dirty() {
+    return this.state && !sameData(this.state.config, this.draft);
+  }
+
+  close(ask = false) {
+    if (ask && (this.pending || this.dirty && !window.confirm(this.t("comfortDiscard")))) return;
+    document.removeEventListener("visibilitychange", this.onVisibility);
+    clearTimeout(this.timer);
+    clearTimeout(this.switchTimer);
+    this.dialog.close();
+    this.dialog.remove();
+    this.panel.comfortDialog = null;
+  }
+
+  icon(key, path, handler) {
+    const button = this.panel.action(key, handler, {class: "icon", "aria-label": this.t(key), title: this.t(key)});
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    const line = document.createElementNS(svg.namespaceURI, "path");
+    line.setAttribute("d", path);
+    line.setAttribute("fill", "none");
+    line.setAttribute("stroke", "currentColor");
+    line.setAttribute("stroke-width", "2");
+    line.setAttribute("stroke-linejoin", "round");
+    svg.append(line);
+    button.replaceChildren(svg);
+    return button;
+  }
+
+  switchStates() {
+    const states = this.panel._hass.states;
+    return Object.values(this.state.zones).flatMap(zone =>
+      Object.values(zone.switches).map(id => states?.[id]?.state));
+  }
+
+  checkSwitches() {
+    if (this.state && !sameData(this.observed, this.switchStates())) this.request("get", {}, true);
+  }
+
+  scheduleRefresh() {
+    clearTimeout(this.timer);
+    this.observed = this.switchStates();
+    if (document.hidden) return;
+    // Weekly points can change the current target without changing the revision
+    // or a switch. Use the server clock even when the browser clock differs.
+    const now = Date.parse(this.state.now);
+    if (!Number.isFinite(now)) return;
+    const nextMinute = now + 60000 - now % 60000;
+    const ends = Object.values(this.state.zones).map(zone => Date.parse(zone.active?.end)).filter(Number.isFinite);
+    const remaining = Math.min(nextMinute, ...ends) - now;
+    this.timer = setTimeout(() => this.request("get", {}, true), Math.max(100, remaining));
+  }
+
+  async request(action, payload = {}, background = false) {
+    if (background && document.hidden) return;
+    if (!this.panel.live?.can_admin || this.pending && (!this.refreshing || background)) {
+      if (background) this.refreshQueued = true;
+      return;
+    }
+    // A user action may overtake a read-only refresh. Never apply the older reply.
+    const ticket = this.ticket = Symbol();
+    this.refreshing = background;
+    const message = {type: "thermotwin/comfort", action, payload};
+    if (action !== "get") message.revision = this.state.revision;
+    this.pending = true;
+    if (!background) {
+      this.body.inert = true;
+      this.feedback(this.t("loading"));
+    }
+    try {
+      const result = await this.panel._hass.callWS(message);
+      if (ticket !== this.ticket || !this.dialog.open || !this.panel.live?.can_admin) return;
+      const changed = !sameData(this.state?.config, result.config);
+      if (background && changed && this.dirty) {
+        this.observed = this.switchStates();
+        this.stale = true;
+        this.feedback(this.t("revision"), true);
+        return;
+      }
+      this.state = result;
+      if (action === "save" || action === "get" && (!background || changed)) {
+        this.draft = structuredClone(result.config);
+        this.stale = false;
+      }
+      this.scheduleRefresh();
+      // HA registers a newly created switch asynchronously, after saving its preset.
+      if (action === "save" && Object.values(result.zones).some(z => Object.values(z.switches).includes(null))) {
+        clearTimeout(this.switchTimer);
+        this.switchTimer = setTimeout(() => this.request("get", {}, true), 1000);
+      }
+      if (action === "override") this.manual.delete(this.zone);
+      if (!background || changed) this.render();
+      else this.refreshActive();
+      if (!background) this.feedback(action === "save" ? this.t("saved") : "");
+    } catch (error) {
+      if (ticket !== this.ticket || !this.dialog.open) return;
+      this.feedback(String(error?.message ?? error?.code ?? this.t("failures")), true);
+      if (!this.state) this.actions.replaceChildren(this.panel.action("comfortReload", () => this.reload()));
+      if (background && !document.hidden) {
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => this.request("get", {}, true), 60000);
+      }
+    } finally {
+      if (ticket === this.ticket) {
+        this.pending = this.body.inert = false;
+        if (this.refreshQueued && this.dialog.open) {
+          this.refreshQueued = false;
+          this.request("get", {}, true);
+        }
+      }
+    }
+  }
+
+  reload() {
+    if (!this.dirty || window.confirm(this.t("comfortDiscard"))) this.request("get");
+  }
+
+  feedback(message = "", error = false) {
+    this.status.textContent = message || (this.dirty ? this.t("pending") : "");
+    this.status.classList.toggle("error", error);
+    if (this.saveButton) {
+      this.saveButton.disabled = !this.dirty || this.stale;
+      this.saveButton.hidden = !this.dirty && this.tab === "comfortManual";
+    }
+    if (this.discardButton) this.discardButton.textContent = this.t(this.dirty ? "discard" : "comfortReload");
+    this.updateStartButton();
+  }
+
+  updateStartButton() {
+    if (!this.startButton) return;
+    const saved = byId(this.state.config.zones[this.zone].presets, this.presetId);
+    const active = this.state.zones[this.zone].active?.preset === this.presetId;
+    const changed = !sameData(saved, byId(this.draft.zones[this.zone].presets, this.presetId));
+    this.startButton.disabled = this.stale || changed || active;
+    this.startButton.textContent = this.t(active ? "active" : changed ? "comfortSaveFirst" : "comfortStart");
+  }
+
+  changed() {
+    this.feedback(this.stale ? this.t("revision") : "", this.stale);
+  }
+
+  select(key, value, options, changed) {
+    return this.panel.select(this.t(key), value, options, changed);
+  }
+
+  field(key, value, change, attrs = {}) {
+    return this.panel.input(this.t(key), value, raw => {
+      change(raw);
+      this.changed();
+    }, attrs);
+  }
+
+  number(key, item, name, min, max, step = "any") {
+    return this.field(key, Number.isFinite(item[name]) ? item[name] : "", raw => {
+      item[name] = numeric(raw);
+    }, {type: "number", min, max, step});
+  }
+
+  render() {
+    const zones = Object.entries(this.state.zones);
+    this.saveButton = this.startButton = this.switchLabel = null;
+    this.discardButton = this.panel.action("comfortReload", () => this.reload());
+    this.actions.replaceChildren(this.discardButton);
+    this.body.replaceChildren();
+    if (!zones.length) {
+      this.body.append(this.panel.hint("comfortNoZones"));
+      return;
+    }
+    if (!Object.hasOwn(this.state.zones, this.zone)) this.zone = zones[0][0];
+    const current = this.state.zones[this.zone];
+    const zone = this.select("zone", this.zone, zones.map(([id, value]) => [id, value.name]), id => {
+      this.zone = id;
+      this.pointId = this.presetId = null;
+      this.render();
+    });
+    this.active = node("div", {"aria-live": "polite"});
+    const tabs = node("nav", {"aria-label": this.t("comfort")});
+    for (const key of ["comfortWeek", "comfortPresets", "comfortManual"]) {
+      const button = this.panel.action(key, () => {
+        this.tab = key;
+        this.render();
+        this.body.querySelector("[aria-current]")?.focus({preventScroll: true});
+      }, key === this.tab ? {"aria-current": "page"} : {});
+      tabs.append(button);
+    }
+    this.body.append(node("div", {class: "comfort-row comfort-now"}, zone, this.active),
+      node("p", {class: "comfort-note"}, this.t(this.panel.live.mode === "pilot" ? "pilotComfort" : "comfortPreview"), " · ", this.state.timezone),
+      this.panel.hint(current.has_response === false ? "comfortUntrained" : "comfortHourly"), tabs);
+    const schedule = this.draft.zones[this.zone];
+    if (this.tab === "comfortWeek") this.week(schedule.points);
+    else if (!schedule.points.length || !this.state.config.zones[this.zone].points.length) {
+      this.body.append(this.panel.hint("comfortBaseline"));
+    } else if (this.tab === "comfortPresets") this.presets(schedule.presets);
+    else this.override(current);
+    this.refreshActive();
+    this.saveButton = this.panel.action("comfortSave", () => this.save(), {class: "primary"});
+    this.actions.append(this.saveButton);
+    this.changed();
+  }
+
+  refreshActive() {
+    const zone = this.state.zones[this.zone];
+    if (!zone || !this.active) return;
+    const {effective, active} = zone;
+    const heading = node("strong", {}, active ? active.preset ? active.name : this.t("comfortManual") : this.t("program"));
+    const band = effective ? this.panel.formatBand([effective.minimum_c, effective.nominal_c, effective.maximum_c]) : "—";
+    this.active.replaceChildren(heading, node("p", {class: "comfort-note"}, this.t("comfortNow"), " · ", band));
+    if (active) {
+      const end = this.panel.isoInZone(active.end, this.state.timezone).slice(0, 16).replace("T", " ");
+      this.active.append(node("div", {class: "comfort-row comfort-now"}, node("span", {class: "comfort-note"},
+        active.source === "signal" ? this.t("comfortSwitch") + " · " : "", this.t("comfortEnd"), " ", end),
+        this.panel.action("comfortReset", () => this.request("stop", {zone: this.zone}))));
+    }
+    if (this.switchLabel) {
+      const saved = byId(this.state.config.zones[this.zone].presets, this.presetId);
+      this.switchLabel.textContent = zone.switches[this.presetId] || this.t(saved ? "comfortDeleted" : "comfortAfterSave");
+      this.updateStartButton();
+    }
+  }
+
+  band(item, updated = () => {}) {
+    const fields = node("div", {class: "comfort-band"});
+    const lower = this.field("comfortMin", "", raw => {
+      item.minimum_offset_k = roundedTemperature(item.nominal_c - numeric(raw));
+    }, {type: "number", min: 5, max: 35, step: "any"});
+    const upper = this.field("comfortMax", "", raw => {
+      item.maximum_offset_k = roundedTemperature(numeric(raw) - item.nominal_c);
+    }, {type: "number", min: 5, max: 35, step: "any"});
+    const updateLimits = () => {
+      const [min, , max] = absoluteBand(item);
+      lower.querySelector("input").value = Number.isFinite(min) ? roundedTemperature(min) : "";
+      upper.querySelector("input").value = Number.isFinite(max) ? roundedTemperature(max) : "";
+    };
+    const nominal = this.field("comfortNominal", Number.isFinite(item.nominal_c) ? item.nominal_c : "", raw => {
+      item.nominal_c = numeric(raw);
+      updateLimits();
+      updated();
+    }, {type: "number", min: 5, max: 35, step: "any"});
+    nominal.classList.add("nominal");
+    fields.append(lower, nominal, upper);
+    updateLimits();
+    return fields;
+  }
+
+  dayButtons(title, selected, change) {
+    return node("div", {class: "comfort-days", role: "group", "aria-label": this.t(title)},
+      ...days.map(day => {
+        const button = node("button", {type: "button", "aria-pressed": selected.includes(day)},
+          weekdays[day - 1][this.panel.languageIndex]);
+        button.onclick = () => {
+          change(day);
+          this.render();
+          this.body.querySelectorAll(".comfort-days")[title === "comfortDay" ? 0 : 1]?.children[day - 1]?.focus();
+        };
+        return button;
+      }));
+  }
+
+  week(points) {
+    const localDate = this.panel.isoInZone(this.state.now, this.state.timezone).slice(0, 10);
+    this.day ??= new Date(localDate).getUTCDay() || 7;
+    const dayPoints = points.filter(p => p.weekdays.includes(this.day))
+      .sort((a, b) => a.local_time.localeCompare(b.local_time));
+    const point = byId(dayPoints, this.pointId) ?? dayPoints[0];
+    this.pointId = point?.id;
+    const add = this.icon("addPoint", "M4 12H20M12 4V20", () => {
+      // Split the selected interval, or use the first free minute if it is full.
+      const start = point?.local_time ? minuteOfDay(point.local_time) : 0;
+      const next = dayPoints[dayPoints.indexOf(point) + 1];
+      const end = next?.local_time ? minuteOfDay(next.local_time) : 1440;
+      let minute = point ? Math.floor((start + end) / 2) : 420;
+      const taken = new Set(dayPoints.map(p => p.local_time));
+      while (taken.has(clockTime(minute))) minute = (minute + 1) % 1440;
+      this.pointId = nextId(points, "point", "point");
+      points.push({id: this.pointId, weekdays: [this.day], local_time: clockTime(minute),
+        nominal_c: point?.nominal_c ?? 20, ...this.draft.defaults, grace_minutes: 0});
+      this.render();
+      this.body.querySelector("input[type=time]")?.focus();
+    });
+    add.disabled = dayPoints.length >= 1440;
+    this.body.append(this.dayButtons("comfortDay", [this.day], day => {
+      this.day = day;
+      this.pointId = null;
+    }));
+    const timeline = node("div");
+    const redraw = () => this.timeline(timeline, dayPoints, point, points);
+    redraw();
+    this.body.append(timeline);
+    if (!point) {
+      this.body.append(node("div", {class: "comfort-row"}, this.panel.hint(points.length ? "comfortCarry" : "comfortNoPoints"), add));
+    } else {
+      const optionLabel = p => `${p.local_time || "—"} · ${this.panel.formatNumber(p.nominal_c, " °C")}`;
+      const choose = this.select("comfortPoint", point.id, dayPoints.map(p => [p.id, optionLabel(p)]), id => {
+        this.pointId = id;
+        this.render();
+      });
+      const remove = this.icon("removePoint", "M3 6H21M9 6V3H15V6M6 6L7 21H17L18 6M10 10V17M14 10V17", () => {
+        points.splice(points.indexOf(point), 1);
+        this.render();
+      });
+      remove.classList.add("danger");
+      if (points.length === 1 && (this.state.zones[this.zone].requires_baseline ||
+          this.draft.zones[this.zone].presets.length || this.state.zones[this.zone].active)) {
+        remove.disabled = true;
+        remove.title = this.t("comfortRequired");
+      }
+      const updateLabels = () => {
+        dayPoints.forEach((p, index) => { choose.querySelector("select").options[index].textContent = optionLabel(p); });
+        redraw();
+      };
+      const time = this.field("comfortTime", point.local_time, raw => {
+        point.local_time = raw;
+        updateLabels();
+      }, {type: "time"});
+      this.timeInput = time.querySelector("input");
+      const next = dayPoints[dayPoints.indexOf(point) + 1];
+      const adjacent = next && sameData(next.weekdays, point.weekdays);
+      const grace = this.number("comfortGrace", point, "grace_minutes", 0, 1380, 1);
+      const times = node("div", {class: adjacent ? "comfort-grace" : "comfort-fields"}, time);
+      if (adjacent) times.append(this.field("comfortNext", next.local_time, raw => {
+        next.local_time = raw;
+        updateLabels();
+      }, {type: "time"}));
+      times.append(grace);
+      this.body.append(node("div", {class: "comfort-times"}, choose, add, remove),
+        times,
+        node("div", {}, node("div", {class: "comfort-days-title"}, this.t("comfortRepeat")),
+          this.dayButtons("comfortRepeat", point.weekdays, day => {
+            if (point.weekdays.includes(day) && point.weekdays.length === 1) return;
+            point.weekdays = days.filter(n => n === day ? !point.weekdays.includes(n) : point.weekdays.includes(n));
+            if (!point.weekdays.includes(this.day)) this.day = point.weekdays[0];
+          })), this.band(point, updateLabels), this.panel.hint("comfortBandHint"));
+    }
+    const defaults = this.draft.defaults;
+    const settings = node("details", {}, node("summary", {}, this.t("comfortDefaults")),
+      node("div", {class: "comfort-fields"}, this.number("minOffset", defaults, "minimum_offset_k", 0, 30),
+        this.number("maxOffset", defaults, "maximum_offset_k", 0, 30)), this.panel.hint("comfortDefaultsHint"));
+    settings.open = Boolean(this.showDefaults);
+    settings.ontoggle = () => { if (settings.isConnected) this.showDefaults = settings.open; };
+    this.body.append(settings);
+  }
+
+  timeline(container, today, selected, points) {
+    const track = node("div", {class: "comfort-track"});
+    const segments = node("div");
+    const ordered = today.filter(p => p.local_time).sort((a, b) => a.local_time.localeCompare(b.local_time));
+    const boundaries = ordered.map(p => minuteOfDay(p.local_time));
+    let previous;
+    for (let back = 1; !previous && back <= 7; back++) {
+      const day = (this.day - back + 6) % 7 + 1;
+      const point = points.filter(p => p.local_time && p.weekdays.includes(day))
+        .sort((a, b) => b.local_time.localeCompare(a.local_time))[0];
+      if (point) previous = {day, point};
+    }
+    const percent = n => `${100 * n / 1440}%`;
+    const paint = () => {
+      segments.replaceChildren();
+      for (let i = -1; i < ordered.length; i++) {
+        const point = i < 0 ? previous?.point : ordered[i];
+        const from = boundaries[i] ?? 0;
+        const to = boundaries[i + 1] ?? 1440;
+        if (to <= from) continue;
+        const label = point ? this.panel.formatNumber(point.nominal_c, " °C") : "—";
+        const title = `${clockTime(from)} – ${clockTime(to)} · ${label}`;
+        const segment = node("button", {type: "button", class: "segment", title, "aria-label": title,
+          "aria-pressed": Boolean(point && point === selected && i >= 0)}, node("span", {class: "long"}, label),
+          node("span", {class: "short"}, label.replace(" °C", "°")));
+        segment.style.left = percent(from);
+        segment.style.width = percent(to - from);
+        segment.disabled = !point;
+        segment.onclick = () => {
+          if (i < 0) this.day = previous.day;
+          this.pointId = point.id;
+          this.render();
+        };
+        segments.append(segment);
+      }
+    };
+    track.append(segments);
+    paint();
+    ordered.forEach((point, index) => {
+      const min = index ? boundaries[index - 1] + 1 : 0;
+      const max = (boundaries[index + 1] ?? 1440) - 1;
+      const handle = this.icon("comfortMove", "M9 7L4 12L9 17M15 7L20 12L15 17", null);
+      handle.className = "handle";
+      handle.setAttribute("role", "slider");
+      handle.setAttribute("aria-valuemin", min);
+      handle.setAttribute("aria-valuemax", max);
+      const position = () => {
+        handle.style.left = percent(boundaries[index]);
+        handle.setAttribute("aria-valuenow", boundaries[index]);
+        handle.setAttribute("aria-valuetext", clockTime(boundaries[index]));
+      };
+      const commit = () => {
+        point.local_time = clockTime(boundaries[index]);
+        this.pointId = point.id;
+        this.render();
+        this.body.querySelectorAll(".handle")[index]?.focus({preventScroll: true});
+      };
+      position();
+      handle.onpointerdown = event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        handle.setPointerCapture(event.pointerId);
+      };
+      handle.onpointermove = event => {
+        if (!handle.hasPointerCapture(event.pointerId)) return;
+        const rect = track.getBoundingClientRect();
+        const minute = Math.round((event.clientX - rect.left) / rect.width * 288) * 5;
+        boundaries[index] = Math.max(min, Math.min(max, minute));
+        if (point === selected) this.timeInput.value = clockTime(boundaries[index]);
+        position();
+        paint();
+      };
+      handle.onpointerup = event => {
+        if (handle.hasPointerCapture(event.pointerId)) commit();
+      };
+      handle.onpointercancel = () => this.render();
+      handle.onkeydown = event => {
+        const value = boundaries[index], step = event.shiftKey ? 1 : 5;
+        const next = {ArrowRight: value + step, ArrowUp: value + step, ArrowLeft: value - step,
+          ArrowDown: value - step, Home: min, End: max}[event.key];
+        if (!Number.isFinite(next)) return;
+        event.preventDefault();
+        boundaries[index] = Math.max(min, Math.min(max, next));
+        commit();
+      };
+      track.append(handle);
+    });
+    container.replaceChildren(track, node("div", {class: "comfort-row scale", "aria-hidden": "true"},
+      ...[0, 6, 12, 18, 24].map(hour => node("span", {}, clockTime(hour * 60)))));
+  }
+
+  presets(presets) {
+    const preset = byId(presets, this.presetId) ?? presets[0];
+    const add = this.panel.action("comfortAdd", () => {
+      // Never reuse a deleted preset's switch identity, even after a reload.
+      this.presetId = "preset_" + Array.from(crypto.getRandomValues(new Uint8Array(12)),
+        n => n.toString(16).padStart(2, "0")).join("");
+      presets.push({id: this.presetId, name: "", mode: "absolute", nominal_c: 20,
+        minimum_offset_k: 1, maximum_offset_k: 2, delta_k: 1, duration_minutes: 120, end_time: null});
+      this.render();
+      this.body.querySelector('input[type="text"]').focus();
+    }, {"aria-label": this.t("addProgram")});
+    if (!preset) {
+      this.body.append(node("div", {class: "comfort-row"}, this.panel.hint("comfortPresetEmpty"), add));
+      return;
+    }
+    this.presetId = preset.id;
+    const select = this.select("comfortPresets", preset.id, presets.map(p => [p.id, p.name || this.t("newProgram")]), id => {
+      this.presetId = id;
+      this.render();
+    });
+    const remove = this.icon("deleteProgram", "M3 6H21M9 6V3H15V6M6 6L7 21H17L18 6M10 10V17M14 10V17", () => {
+      presets.splice(presets.indexOf(preset), 1);
+      this.render();
+    });
+    remove.classList.add("danger");
+    const mode = this.select("comfortMode", preset.mode,
+      [["absolute", this.t("comfortAbsolute")], ["delta", this.t("comfortDelta")]], value => {
+        preset.mode = value;
+        if (value === "absolute" && !(Math.abs(preset.delta_k) <= 30)) preset.delta_k = 0;
+        if (value === "delta" && !validComfortBand(preset)) {
+          Object.assign(preset, {nominal_c: 20, minimum_offset_k: 1, maximum_offset_k: 2});
+        }
+        this.render();
+      });
+    const duration = preset.duration_minutes !== null;
+    const length = this.select("comfortLength", duration ? "duration" : "clock",
+      [["duration", this.t("comfortDuration")], ["clock", this.t("comfortClock")]], value => {
+        preset.duration_minutes = value === "duration" ? 120 : null;
+        preset.end_time = value === "clock" ? "23:00" : null;
+        this.render();
+      });
+    this.body.append(node("div", {class: "comfort-times"}, select, add, remove),
+      node("div", {class: "comfort-fields"}, this.field("programName", preset.name, raw => {
+        preset.name = raw;
+        select.querySelector("select").selectedOptions[0].textContent = raw || this.t("newProgram");
+      }, {type: "text", maxlength: 64, placeholder: this.t("party")}), mode),
+      preset.mode === "absolute" ? this.band(preset) : this.number("comfortDeltaK", preset, "delta_k", -30, 30),
+      node("div", {class: "comfort-fields"}, length, duration
+        ? this.number("comfortMinutes", preset, "duration_minutes", 1, 10080, 1)
+        : this.field("comfortClock", preset.end_time, raw => { preset.end_time = raw; }, {type: "time"})));
+    this.switchLabel = node("p", {class: "comfort-switch"});
+    this.startButton = this.panel.action("comfortStart", () => this.request("start", {zone: this.zone, preset: preset.id}));
+    this.body.append(node("div", {}, node("p", {class: "comfort-note"}, this.t("comfortSwitch")),
+      this.switchLabel,
+      this.panel.hint("comfortSwitchHint")), this.panel.hint("comfortRunning"), this.startButton);
+  }
+
+  // Resolve the wall clock in the HA zone, independently of the browser. At a DST
+  // transition a missing or twice occurring time must not silently pick an instant.
+  resolveEnd(local) {
+    const wall = Date.parse(local + ":00Z");
+    if (!Number.isFinite(wall)) return null;
+    const iso = time => this.panel.isoInZone(time, this.state.timezone);
+    const offsets = new Set([-86400000, 0, 86400000].map(diff => iso(wall + diff).slice(-6)));
+    const matches = [...offsets].map(offset => local + ":00" + offset).filter(time => iso(time) === time);
+    return matches.length === 1 && Date.parse(matches[0]) > Date.parse(this.state.now) ? matches[0] : null;
+  }
+
+  override(current) {
+    if (!this.manual.has(this.zone)) {
+      const band = current.effective;
+      const end = this.panel.isoInZone(Date.parse(this.state.now) + 3600000, this.state.timezone).slice(0, 16);
+      this.manual.set(this.zone, {end, nominal_c: band?.nominal_c ?? 20,
+        minimum_offset_k: band ? roundedTemperature(band.nominal_c - band.minimum_c) : 1,
+        maximum_offset_k: band ? roundedTemperature(band.maximum_c - band.nominal_c) : 2});
+    }
+    const change = this.manual.get(this.zone);
+    this.body.append(this.band(change), this.panel.hint("comfortBandHint"),
+      this.field("comfortManualEnd", change.end, raw => { change.end = raw; }, {type: "datetime-local"}),
+      this.panel.hint("comfortRunning"), this.panel.action("comfortOverride", () => {
+        const end = this.resolveEnd(change.end);
+        if (!end) return this.feedback(this.t("comfortEndError"), true);
+        if (!validComfortBand(change)) return this.feedback(this.t("comfortBandError"), true);
+        this.request("override", {zone: this.zone, ...change, end});
+      }, {class: "primary"}));
+  }
+
+  save() {
+    const {defaults, zones} = this.draft;
+    const error = key => this.feedback(this.t(key), true);
+    if (![defaults.minimum_offset_k, defaults.maximum_offset_k].every(n => n >= 0 && n <= 30)) {
+      return error("comfortOffsetsError");
+    }
+    for (const [id, {points, presets}] of Object.entries(zones)) {
+      if (!points.length && (presets.length || this.state.zones[id].requires_baseline || this.state.zones[id].active)) {
+        return error("comfortRequired");
+      }
+      const invalid = (key, item) => {
+        this.zone = id;
+        this.tab = points.includes(item) ? "comfortWeek" : "comfortPresets";
+        this.pointId = this.presetId = item.id;
+        this.day = item.weekdays?.[0] ?? this.day;
+        this.render();
+        error(key);
+      };
+      const slots = new Set();
+      for (const point of points) {
+        if (!point.local_time || !point.weekdays.length) return invalid("invalidPoint", point);
+        if (!validComfortBand(point)) return invalid("comfortBandError", point);
+        const grace = point.grace_minutes;
+        if (!(Number.isInteger(grace) && grace >= 0 && grace <= 1380)) return invalid("comfortGraceError", point);
+        for (const day of point.weekdays) {
+          const key = day + point.local_time;
+          if (slots.has(key)) return invalid("overlap", point);
+          slots.add(key);
+        }
+      }
+      for (const preset of presets) {
+        if (!trim(preset.name)) return invalid("invalidName", preset);
+        if (!validComfortBand(preset)) return invalid("comfortBandError", preset);
+        if (!(Math.abs(preset.delta_k) <= 30) || preset.mode === "delta" &&
+            points.some(point => !validComfortBand(point, preset.delta_k))) return invalid("comfortDeltaError", preset);
+        const minutes = preset.duration_minutes;
+        if (!preset.end_time && !(Number.isInteger(minutes) && minutes > 0 && minutes <= 10080)) {
+          return invalid("comfortLengthError", preset);
+        }
+      }
+    }
+    this.request("save", this.draft);
+  }
+}
+
 
 if (!customElements.get("thermotwin-panel")) customElements.define("thermotwin-panel", ThermoTwinPanel);

@@ -1,6 +1,7 @@
 """Serve the local weekly editor and its authenticated Home Assistant commands."""
 
 import asyncio
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
@@ -23,7 +24,7 @@ PANEL_PATH = "thermotwin"
 ASSET_ROOT = "/thermotwin_ui"
 PANEL_ASSET = "heating-panel.js"
 FORECAST_ASSET = "room-forecast-card.js"
-ASSETS = (PANEL_ASSET, FORECAST_ASSET, "planning-configuration.js")
+ASSETS = (PANEL_ASSET, FORECAST_ASSET, "planning-configuration.js", "installation-dialog.js")
 
 
 class HeatingPanel:
@@ -33,6 +34,7 @@ class HeatingPanel:
         self.entry_id: str | None = None
         self._versioned_asset_root: str | None = None
         self._panel_registered = False
+        self._route_holds = 0
         self._lock = asyncio.Lock()
 
     async def async_register(self, hass: HomeAssistant, _domain: str = "frontend") -> None:
@@ -68,9 +70,20 @@ class HeatingPanel:
                 )
                 self._panel_registered = True
 
+    @contextmanager
+    def retain_route(self, hass: HomeAssistant):
+        """Keep HA on this page during reconfiguration, never retain a runtime."""
+        self._route_holds += 1
+        try:
+            yield
+        finally:
+            self._route_holds -= 1
+            if self.entry_id is None:
+                self.detach(hass)
+
     def detach(self, hass: HomeAssistant) -> None:
         self.entry_id = None
-        if self._panel_registered:
+        if self._panel_registered and not self._route_holds:
             frontend.async_remove_panel(hass, PANEL_PATH)
             self._panel_registered = False
 
@@ -83,6 +96,16 @@ def register(hass: HomeAssistant) -> None:
     async_when_setup(hass, "http", register_views)
     register_actions(hass)
     schemas = {
+        "pilot": {
+            vol.Required("action"): vol.In(["status", "template", "arm_test", "arm_heat", "stop"]),
+            vol.Optional("zone"): str, vol.Optional("confirmed"): bool, vol.Optional("duration_s"): int,
+        },
+        "installation": {
+            vol.Required("action"): vol.In(["get", "suggest", "enroll", "start", "pause", "resume", "discard", "apply", "revert", "stop_learning", "rehearse"]),
+            vol.Optional("revision"): int, vol.Optional("payload", default={}): dict,
+        },
+        "comfort": {vol.Required("action"): vol.In(["get", "save", "start", "stop", "override"]),
+                    vol.Optional("revision"): int, vol.Optional("payload", default={}): dict},
         "operations": {vol.Required("action"): vol.In(["status", "diagnostics", "retention"]),
                        vol.Optional("payload", default={}): dict},
         "config_export": {vol.Optional("payload", default={}): dict},
@@ -134,6 +157,7 @@ async def handle_message(hass, connection, msg: dict) -> None:
         and connection.user.is_admin
         and (
             action == "get"
+            or action == "pilot" and msg.get("action") in {"status", "stop"}
             or action == "controller"
             and msg.get("action") in {"transport", "external_change", "instruments"}
         )
@@ -145,9 +169,34 @@ async def handle_message(hass, connection, msg: dict) -> None:
     user = connection.user
     runtime = entry.runtime_data
     try:
+        if action == "pilot":
+            if not user.is_admin:
+                raise Unauthorized
+            if not isinstance(runtime, LiveObserver):
+                raise ValueError("No real output in simulation")
+            from . import pilot_live
+            result = await pilot_live.request(runtime, msg)
+            connection.send_result(msg["id"], result)
+            return
+        if isinstance(runtime, LiveObserver) and runtime.pilot_mode and (
+            action == "observe_bind" or action == "room_forecast" and "profile" in msg
+            or action == "installation" and msg["action"] not in {"get", "suggest", "pause", "rehearse"}
+        ):
+            raise ValueError("Disarm and switch to OBSERVE to change the installation")
+        if action in {"comfort", "installation"}:
+            if not user.is_admin:
+                raise Unauthorized
+            if not isinstance(runtime, LiveObserver):
+                raise ValueError("Programs require OBSERVE mode")
+            handler = runtime.comfort if action == "comfort" else runtime.installation
+            result = await handler.async_request(msg["action"], msg.get("payload", {}), msg.get("revision"))
+            if not user.is_admin:
+                raise Unauthorized
+            connection.send_result(msg["id"], result)
+            return
         if isinstance(runtime, LiveObserver):
             if action == "get":
-                connection.send_result(msg["id"], {"mode": "observe", "can_admin": user.is_admin})
+                connection.send_result(msg["id"], {"mode": "pilot" if runtime.pilot_mode else "observe", "can_admin": user.is_admin})
                 return
             if action not in {"observe", "observe_bind", "observe_meter", "room_forecast"}:
                 connection.send_error(msg["id"], "observe_only", "Only observation is available")

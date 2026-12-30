@@ -2,6 +2,16 @@
 
 Der Standortpilot beginnt nach gesonderter Software- und Hardwarefreigabe. Für die spätere prädiktive Regelung ist ein eigener zeitlich unabhängiger Modellnachweis erforderlich. Der Pilot umfasst mindestens 14 Tage. Zur Pilotzone gehören auch die thermisch verbundenen Räume und die Räume, durch die ihre Heizkreise verlaufen. Die Auswahl wird im privaten Standortprotokoll begründet. Für alle übrigen Räume an derselben Pumpe werden Bedienung, zulässige Zustände und Grenzwerte vorab festgehalten.
 
+Für einzelne reale Inbetriebnahmeversuche gibt es den [betreuten PILOT mit direkten HA-Ausgängen](lernstart.md#betreuter-pilot-mit-echten-ausgängen). Installieren oder Aktualisieren schaltet ihn nicht ein. Der folgende virtuelle Nachweis und der 14-tägige Nachweis an der Anlage sind getrennt zu führen.
+
+## Erste Planstunde im Panel
+
+Unter **Anlage einrichten → Trockenprobe** die gewünschten Zonen auswählen. Für diese Probe Mindest- und Höchstdurchfluss in l/h, zulässige Zahl paralleler Ventilgruppen, Öffnung, Schließen, Mindestlauf, Mindestpause, Watchdog-Frist und hydraulischen Nachlauf in Sekunden eingeben. Die Eingabebereiche von 1 bis 32 Gruppen und 1 bis 3 600 Sekunden sind technische Grenzen der Simulation. Ein Wert braucht eine anlagenspezifische Grundlage. Das Formular setzt keine Werte für das Gebäude voraus.
+
+**Virtuell prüfen** berechnet den aktuellen gemeinsamen Plan auf dem Server. Aus dem Browser werden weder ein Plan noch Freigaben übernommen. Ab der nächsten Viertelstundengrenze werden vier volle Viertelstunden geprüft. Die strengste eingerichtete Planungsstufe muss verfügbar sein. Fehlende Kreise, fremde Anforderungen und unplausible Übergänge bleiben sichtbar. Die Simulation unterscheidet den elektrischen Ausschaltzeitpunkt, hydraulischen Stillstand und das Schließen der Ventile. Manueller Abbruch und Watchdog-Ausfall sind separate Gegenproben. Änderungen an dieser Eingabe sind temporär.
+
+Die Probe ist ein Vorbereitungsschritt für die folgenden Nachweise. Sie spricht keine HA-Aktoren an. Auch ein plausibler Lauf lässt die physische Übernahme gesperrt.
+
 ## Synthetischer Probelauf
 
 ```bash

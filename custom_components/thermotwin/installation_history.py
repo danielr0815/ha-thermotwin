@@ -1,0 +1,292 @@
+"""Causal, read-only survey of the Recorder history for a pinned room profile."""
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from copy import deepcopy
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta
+from math import isfinite
+
+from homeassistant.helpers.recorder import DATA_INSTANCE, session_scope
+
+from . import room_forecast, room_thermal
+from .observe_quality import _Span, _normalize, _seconds, measurement_warning_seconds, utc
+from .observe_store import signal_id_for_entity
+from .recorder_history import RecorderHistory
+from .recorder_merge import _raw_samples
+from .room_gaps import FLOW_SETTLE, command_value
+from .room_ventilation import MAX_REPORT_GAP
+
+HOUR = timedelta(hours=1)
+
+
+class SurveyChanged(RuntimeError):
+    """A completed Recorder query no longer belongs to the selected scope."""
+
+
+@dataclass(frozen=True)
+class _Target:
+    alias: str
+    signal_id: str
+    entity_id: str
+    registry_id: str
+    identity_start: datetime
+    config_version: int
+    kind: str
+    value_type: str
+    dimensionless: bool
+    age: float | None
+
+    @property
+    def step(self):
+        return self.kind in room_forecast.STEP_KINDS
+
+    @property
+    def mapping(self):
+        return dict(kind=self.kind, value_type=self.value_type, dimensionless=self.dimensionless)
+
+
+@dataclass(frozen=True)
+class _Scope:
+    recorder_id: int
+    targets: tuple
+    excluded: tuple
+
+    def identity(self):
+        """Return the restart-stable part of this scope in JSON-native form."""
+        return {
+            "targets": [asdict(t) | {"identity_start": t.identity_start.isoformat()} for t in self.targets],
+            "excluded": [list(item) for item in self.excluded],
+        }
+
+
+def _hour(value):
+    point = utc(value)
+    if point.minute or point.second or point.microsecond:
+        raise ValueError("Expected a complete UTC hour boundary")
+    return point
+
+
+def _age(binding):
+    if binding["kind"] in room_forecast.STEP_KINDS:
+        return None
+    if maximum := _seconds(binding.get("max_age_seconds")):
+        return maximum
+    if binding["kind"] == "co2":
+        return MAX_REPORT_GAP.total_seconds()
+    # Do not infer the age of an early sample from later rows in this block.
+    return measurement_warning_seconds(_seconds(binding.get("expected_interval_seconds")), persistent=False)
+
+
+class InstallationHistory:
+    """Use HA's Recorder executor and reject results crossing an identity change."""
+
+    def __init__(self, observer):
+        self._history = RecorderHistory(observer.hass, observer.entry_id)
+
+    def _target(self, recorder, alias, kind, binding):
+        if not binding or binding["kind"] != kind:
+            return None
+        target = self._history._target(recorder, binding)
+        if target is None or target.signal_id != signal_id_for_entity(
+            "ha-local", target.entity_id, target.registry_id
+        ):
+            return None
+        if alias != target.entity_id and not any(a["entity_id"] == alias for a in binding.get("aliases", ())):
+            return None
+        lower = target.identity_start
+        # The first binding has no lower bound unless explicitly supplied.
+        # Never backdate a later role or an unverified legacy migration.
+        if effective := binding.get("effective_from"):
+            lower = max(lower, utc(effective))
+        elif target.config_version != 1:
+            return None
+        value_type = binding.get("value_type", "binary" if kind in room_forecast.STEP_KINDS else "continuous")
+        if value_type != "continuous" and (value_type != "binary" or kind not in room_forecast.STEP_KINDS):
+            return None
+        return _Target(
+            alias, target.signal_id, target.entity_id, target.registry_id, lower, target.config_version,
+            kind, value_type, binding.get("dimensionless") is True, _age(binding),
+        )
+
+    def scope(self, profile, bindings, cutoff):
+        """Freeze only V2 thermal inputs. Presence and legacy-only inputs are out of scope."""
+        _hour(cutoff)
+        recorder = self._history.hass.data.get(DATA_INSTANCE)
+        if not self._history._ready(recorder):
+            raise RuntimeError("Recorder is unavailable")
+        if profile.get("schema_version") != 2:
+            raise ValueError("Installation history requires a V2 profile")
+        expected = room_forecast.required_entities(dict(profile, legacy=None, shadow_joint={}))
+        pinned = profile["signal_ids"]
+        identities = Counter(pinned.values())
+        active = defaultdict(list)
+        for binding in bindings:
+            active[binding["signal_id"]].append(binding)
+        selected, excluded = [], []
+        for alias, kind in sorted(expected.items()):
+            signal = pinned.get(alias)
+            candidates = active.get(signal, ())
+            binding = candidates[0] if len(candidates) == 1 and identities[signal] == 1 else None
+            if target := self._target(recorder, alias, kind, binding):
+                selected.append(target)
+            else:
+                excluded.append((alias, kind, signal))
+        return _Scope(id(recorder), tuple(selected), tuple(excluded))
+
+    async def _query(self, profile, bindings, start, end):
+        scope = self.scope(profile, bindings, end)
+        recorder = self._history.hass.data[DATA_INSTANCE]
+        result = await recorder.async_add_executor_job(_read, recorder, scope, deepcopy(profile), start, end)
+        if not self._history._current(recorder) or self.scope(profile, bindings, end) != scope:
+            raise SurveyChanged("Recorder scope changed during survey")
+        return result
+
+    async def async_inventory(self, profile, bindings, cutoff):
+        """Return inclusive raw edges and exclusive ends for completed statistics."""
+        return await self._query(profile, bindings, None, _hour(cutoff))
+
+    async def async_block(self, profile, bindings, start, end):
+        """Return one row per UTC hour, including intervals with no usable evidence."""
+        start, end = _hour(start), _hour(end)
+        if not start < end <= start + timedelta(days=7):
+            raise ValueError("Expected a non-empty history block of at most seven days")
+        return await self._query(profile, bindings, start, end)
+
+
+def _read(recorder, scope, profile, start, end):
+    from . import installation_history_db as db
+
+    with session_scope(session=recorder.get_session(), read_only=True) as session:
+        if start is None:
+            result = db.inventory(session, scope.targets, end)
+            for alias, kind, signal in scope.excluded:
+                result["signals"][alias] = dict(
+                    kind=kind, signal_id=signal, entity_id=alias, status="ineligible", identity_start=None,
+                    raw_start=None, raw_end=None, statistics_start=None, statistics_end=None,
+                )
+            return result
+        hours = {}
+        stamp = start
+        while stamp < end:
+            hours[stamp] = dict(start=stamp.isoformat(), values={}, sources={})
+            stamp += HOUR
+        raw, means = db.sources(session, scope.targets, end)
+        runs = db.runs(session, start - FLOW_SETTLE, end) if raw else []
+        commands = defaultdict(dict)
+        for target in scope.targets:
+            entity = target.entity_id
+            rows = db.events(session, raw[entity], target.identity_start, start - FLOW_SETTLE, end) if entity in raw else ()
+            first = _integrate(target, rows, runs, hours, commands, start, end)
+            if entity in means:
+                # A mean is a coarser, separate source for hours before raw
+                # history. Never cover a known outage, stale carry or ambiguity.
+                lower = max(start, target.identity_start)
+                for at, value, unit in db.means(session, means[entity], lower, min(end, first)):
+                    sample = _normalize(dict(event_at=at, value=value, unit=unit), target.mapping)
+                    if (value := _value(sample, target)) is not None:
+                        hours[at]["values"][target.alias] = value
+                        hours[at]["sources"][target.alias] = "statistics"
+
+    for at, hour in hours.items():
+        _project(profile, hour, commands[at], at)
+    signals = {}
+    for key in [*(target.alias for target in scope.targets), *(key for key, _, _ in scope.excluded)]:
+        counts = Counter(hour["sources"].get(key) for hour in hours.values())
+        signals[key] = dict(raw_hours=counts["raw"], statistics_hours=counts["statistics"], missing_hours=counts[None])
+    return dict(hours=list(hours.values()), signals=signals)
+
+
+def _value(sample, target):
+    value = sample.value
+    if value is None:
+        return None
+    if target.step:
+        value = value if sample.unit == "1" else command_value(sample)
+        if value is None or not 0 <= value <= 1 or target.kind == "window_contact" and value not in (0, 1):
+            return None
+    elif target.kind == "power":
+        if sample.unit == "kW":
+            value *= 1000
+        elif sample.unit != "W":
+            return None
+        if abs(value) > 1_000_000:
+            return None
+    return value
+
+
+def _integrate(target, rows, runs, hours, commands, start, end):
+    """Stream weighted values and retain steps only for joint duty and contacts."""
+    totals = defaultdict(float)
+    covered = defaultdict(timedelta)
+    samples = iter(_raw_samples(rows, target.mapping))
+    sample = next(samples, None)
+    first = sample.at if sample else end
+    run = 0
+    while sample is not None:
+        following = next(samples, None)
+        while run < len(runs) and sample.at >= runs[run][1]:
+            run += 1
+        value = _value(sample, target)
+        if run < len(runs) and runs[run][0] <= sample.at and value is not None:
+            right = min(runs[run][1], following.at if following else end)
+            if target.age is not None and (right - sample.at).total_seconds() > target.age:
+                right = sample.at + timedelta(seconds=target.age)
+            left = max(sample.at, start - FLOW_SETTLE if target.step else start)
+            while left < right:
+                at = max(start, left.replace(minute=0, second=0, microsecond=0))
+                finish = min(right, at + HOUR)
+                if target.step:
+                    span = _Span(left, finish, value, None, "recorder_raw", "observed")
+                    commands[at].setdefault(target.alias, []).append(span)
+                    if finish > at + HOUR - FLOW_SETTLE and at + HOUR < end:
+                        commands[at + HOUR].setdefault(target.alias, []).append(span)
+                if finish > at:
+                    duration = finish - max(left, at)
+                    totals[at] += value * (duration / HOUR)
+                    covered[at] += duration
+                left = finish
+        sample = following
+
+    for at, duration in covered.items():
+        if duration == HOUR and isfinite(totals[at]):
+            hours[at]["values"][target.alias] = totals[at]
+            hours[at]["sources"][target.alias] = "raw"
+    return first
+
+
+def _project(profile, hour, spans, at):
+    """Keep unknown commands out of all heat paths, including crossing pipes."""
+    values = hour["values"]
+    pump = profile["pump"]
+    circuits = profile["circuits"]
+    pairs = {}
+    for valve in {c["valve"] for c in circuits.values()}:
+        if pump in values and valve in values:
+            duty, settled = room_forecast._joint(spans, pump, valve, at)
+            pairs[valve] = (min(1.0, duty), settled)
+    if profile.get("starter"):
+        hour["duties"] = {key: pairs.get(path["valve"], (None,))[0] for key, path in circuits.items()}
+        hour["zones"] = {}
+        return
+    returns = {key: values.get(path["return_sensor"]) for key, path in circuits.items()}
+    heat = room_thermal.heat_inputs(circuits, pairs, values.get(profile["supply"]), returns)
+    hour["duties"] = {key: heat[key][2] if key in heat else None for key in circuits}
+    outside = values.get(profile["outdoor"], values.get(profile["fallback_outdoor"]))
+    power = {key: sum(values[k] for k in sources) for key, sources in profile["power"].items()
+             if all(k in values for k in sources)}
+    zones = hour["zones"] = {}
+    for key, zone in profile["zones"].items():
+        windows = zone["windows"]
+        known = all(k in values for k in windows)
+        if not zone["paths"].keys() <= heat.keys():
+            zones[key] = None
+            continue
+        zones[key] = room_thermal.frame(
+            zone, heat, indoor=values.get(zone["indoor"]), outdoor=outside,
+            neighbor=values.get(zone["neighbor"]), hall=values.get(profile["hall"]),
+            opened=room_forecast._windows(spans, windows, at) if known else None,
+            end_open=max(room_forecast._window_at(spans, w, at + HOUR) for w in windows) if known else None,
+            others=sum(min(1, 4 * values[k]) for k in profile["contacts"] if k not in windows and k in values),
+            power=power, ppm=values.get(zone["co2"]),
+        )

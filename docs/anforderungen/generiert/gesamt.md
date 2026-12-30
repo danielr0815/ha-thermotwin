@@ -9,7 +9,7 @@ Erzeugt aus den [Fachquellen](../README.md). Änderungen dort pflegen.
 - [Abläufe](#uses)
 - [Anforderungen](#rules)
   - [Aktoren und hydraulische Ablaufplanung](#TIM-03)
-  - [Aktuelle Produktzusagen für OBSERVE und Installation](#REQ-DAT-0001)
+  - [Aktuelle Produktzusagen für OBSERVE, Installation und PILOT](#REQ-DAT-0001)
   - [Komfort, Zeitpläne und Lüftung](#SCH-01)
   - [Datenvertrag und Historie](#DAT-01)
   - [Thermisches und hydraulisches Modell](#MOD-01)
@@ -331,21 +331,21 @@ Kontext oder Prüfabschnitt ohne eigene Regel-ID.
 
 ### UC-0002 · Anlage modellieren
 
-**Akteur** Administrator der Simulation
+**Akteur** Administrator der Simulation oder des lokalen OBSERVE-Systems
 
 **Ziel** Räume, Kreise, gemeinsame Ausgänge und thermische Beziehungen konfigurieren.
 
-**Voraussetzungen** Virtuelle Anlage und aktuelle Konfigurationsrevision.
+**Voraussetzungen** Virtuelle Anlage oder lokales OBSERVE mit zugänglichem Recorder und aktueller Revision.
 
-**Auslöser** Grundriss oder Zuordnung ändert sich.
+**Auslöser** Ersteinrichtung, Änderung der Zuordnung oder fällige Nachprüfung.
 
-**Normalablauf** 1. Räume und Zonen anlegen. 2. Kreise und Stellgruppen zuordnen. 3. Parameter samt Herkunft prüfen und speichern.
+**Normalablauf** 1. Räume und Zonen anlegen. 2. Kreise und Stellgruppen zuordnen. 3. Parameter samt Herkunft prüfen und speichern. 4. In OBSERVE den Historienlauf bestätigen, Prüfzeiträume und Fehler je Zone vergleichen und erst danach geeignete Ergebnisse übernehmen. 5. Optional die automatische Nachprüfung verfolgen oder beenden.
 
-**Fehlerpfade** Ungültige Beziehungen und überholte Revision ablehnen. Entwurf mit neuem Stand abgleichen.
+**Fehlerpfade** Ungültige Beziehungen und überholte Revision ablehnen. Entwurf mit neuem Stand abgleichen. Bei fehlenden Daten den bisherigen Stand erhalten, bei Quellwechsel neu prüfen.
 
 **Ergebnis** Nach erneutem Laden gelten die gespeicherten Beziehungen unter stabilen IDs.
 
-[Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [CFG-01](gesamt.md#CFG-01) · [CFG-02](gesamt.md#CFG-02) · [CFG-03](gesamt.md#CFG-03) · [CFG-04](gesamt.md#CFG-04) · [CFG-05](gesamt.md#CFG-05) · [SYS-05](gesamt.md#SYS-05) · [PAR-01](gesamt.md#PAR-01) · [DEF-01](gesamt.md#DEF-01) · [DEF-05](gesamt.md#DEF-05) · [DEF-06](gesamt.md#DEF-06) · [API-05](gesamt.md#API-05)
+[Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [CFG-01](gesamt.md#CFG-01) · [CFG-02](gesamt.md#CFG-02) · [CFG-03](gesamt.md#CFG-03) · [CFG-04](gesamt.md#CFG-04) · [CFG-05](gesamt.md#CFG-05) · [SYS-05](gesamt.md#SYS-05) · [PAR-01](gesamt.md#PAR-01) · [DEF-01](gesamt.md#DEF-01) · [DEF-05](gesamt.md#DEF-05) · [DEF-06](gesamt.md#DEF-06) · [API-05](gesamt.md#API-05) · [REQ-PLN-0025](gesamt.md#REQ-PLN-0025) · [REQ-PLN-0026](gesamt.md#REQ-PLN-0026) · [REQ-PLN-0027](gesamt.md#REQ-PLN-0027) · [REQ-PLN-0028](gesamt.md#REQ-PLN-0028)
 
 <a id="UC-0003"></a>
 
@@ -399,13 +399,13 @@ Kontext oder Prüfabschnitt ohne eigene Regel-ID.
 
 **Auslöser** Stundengrenze oder Öffnen der Karte.
 
-**Normalablauf** 1. Horizont und Zielstunde lesen. 2. Qualität prüfen. 3. Bei konfiguriertem SHADOW-Vergleich die Heizdauer je Ventilgruppe mit der Basis ohne neuen Impuls vergleichen. 4. Bei hinterlegtem Testband Heizintervalle und verbleibende Zielkonflikte mit und ohne Lüftung lesen. 5. Bei aktivierter Gesamtvorschau Pumpenzeiten, parallele Gruppen und Nachlauf am Folgetag vergleichen. 6. Bei laufender Neuplanung beobachtete und nächste modellierte Gruppen, Fenster und Wetterabdeckung unterscheiden. 7. Bei aktivierter Stabilisierung Mindestzeiten, Gruppenwechsel und mögliche Unterbrechungen mit der freien Variante vergleichen. Bei einer Lüftung die Grundlage der Schließzeit, die Erholungsfrist und den verbleibenden Abstand zum Minimum prüfen. Falls aktiviert, die bereits berücksichtigte Bodenwärme und die Pumpenvorschläge für dieselben vier Viertelstunden vergleichen. 8. Für regulär ausgegebene Prognosen nach Ende der Zielstunde Istwert und Fehler vergleichen.
+**Normalablauf** 1. Horizont und Zielstunde lesen. 2. Qualität prüfen. 3. Bei konfiguriertem SHADOW-Vergleich die Heizdauer je Ventilgruppe mit der Basis ohne neuen Impuls vergleichen. 4. Bei hinterlegtem Testband Heizintervalle und verbleibende Zielkonflikte mit und ohne Lüftung lesen. 5. Bei aktivierter Gesamtvorschau Pumpenzeiten, parallele Gruppen und Nachlauf am Folgetag vergleichen. 6. Bei laufender Neuplanung beobachtete und nächste modellierte Gruppen, Fenster und Wetterabdeckung unterscheiden. 7. Bei aktivierter Stabilisierung Mindestzeiten, Gruppenwechsel und mögliche Unterbrechungen mit der freien Variante vergleichen. Bei einer Lüftung die Grundlage der Schließzeit, die Erholungsfrist und den verbleibenden Abstand zum Minimum prüfen. Falls aktiviert, die bereits berücksichtigte Bodenwärme und die Pumpenvorschläge für dieselben vier Viertelstunden vergleichen. 8. Für regulär ausgegebene Prognosen nach Ende der Zielstunde Istwert und Fehler vergleichen. 9. Als Administrator die erste Stunde mit ausgewählten Zonen und Prüfgrenzen virtuell durchspielen und offene Standortnachweise festhalten.
 
 **Fehlerpfade** Bei unzureichender Historie vereinfachte Prognose kennzeichnen. Bei abweichender Identität oder fehlendem Beleg kein bestätigtes Ergebnis ausgeben. Ein fehlender SHADOW-Vergleich sperrt die reguläre Prognose nicht.
 
 **Ergebnis** Ausgabe und Nachmessung bleiben getrennt nachvollziehbar.
 
-[Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [EST-04](gesamt.md#EST-04) · [EST-06](gesamt.md#EST-06) · [UI-05](gesamt.md#UI-05) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [REQ-PLN-0015](gesamt.md#REQ-PLN-0015)
+[Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [EST-04](gesamt.md#EST-04) · [EST-06](gesamt.md#EST-06) · [UI-05](gesamt.md#UI-05) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [REQ-PLN-0015](gesamt.md#REQ-PLN-0015) · [REQ-PLN-0016](gesamt.md#REQ-PLN-0016) · [REQ-PLN-0017](gesamt.md#REQ-PLN-0017) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019) · [REQ-PLN-0020](gesamt.md#REQ-PLN-0020) · [REQ-PLN-0021](gesamt.md#REQ-PLN-0021) · [REQ-PLN-0030](gesamt.md#REQ-PLN-0030)
 
 <a id="UC-0006"></a>
 
@@ -435,17 +435,17 @@ Kontext oder Prüfabschnitt ohne eigene Regel-ID.
 
 **Ziel** Wirksame Komfortgrenzen für einen Zeitpunkt prüfen.
 
-**Voraussetzungen** Simulation mit Raum und lokalem Zeitprogramm. Präsenzfunktionen sind Zielumfang.
+**Voraussetzungen** Simulation mit Raum oder SHADOW mit Luftzone. In SHADOW konfiguriert der Administrator die Vorgaben. Die Schalterbedienung folgt den HA-Entitätsrechten.
 
 **Auslöser** Geänderter Wochenablauf oder befristete Ausnahme.
 
-**Normalablauf** 1. Nominalwert und Abstände festlegen. 2. Geteilte Nutzung kontrollieren. 3. Speichern und Wochenvorschau prüfen.
+**Normalablauf** 1. Nominalwert und Abstände festlegen. 2. Geteilte Nutzung kontrollieren. 3. Speichern und Wochenvorschau prüfen. 4. In SHADOW ein befristetes Programm über den zugehörigen Schalter starten, den Zustand und das Ende prüfen.
 
 **Fehlerpfade** Bei Konflikt neu laden und Entwurf abgleichen. Ungültige Abstände ablehnen. Unbekannte Präsenz ergibt keine Abwesenheit.
 
-**Ergebnis** Wirksames Band und Ende der Ausnahme sind je Zeitpunkt nachvollziehbar.
+**Ergebnis** Wirksames Band und Ende der Ausnahme sind je Zeitpunkt nachvollziehbar. Der Programmschalter fällt bei Ablauf auf AUS zurück. SHADOW bleibt ohne Aktorzugriff.
 
-[Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [SCH-01](gesamt.md#SCH-01) · [SCH-02](gesamt.md#SCH-02) · [SCH-03](gesamt.md#SCH-03) · [SCH-04](gesamt.md#SCH-04) · [SCH-05](gesamt.md#SCH-05) · [SCH-06](gesamt.md#SCH-06) · [SCH-07](gesamt.md#SCH-07) · [TIM-01](gesamt.md#TIM-01) · [TIM-02](gesamt.md#TIM-02) · [OVR-01](gesamt.md#OVR-01) · [OVR-02](gesamt.md#OVR-02) · [OVR-03](gesamt.md#OVR-03) · [OVR-04](gesamt.md#OVR-04) · [OCC-01](gesamt.md#OCC-01) · [OCC-02](gesamt.md#OCC-02) · [COM-01](gesamt.md#COM-01) · [COM-02](gesamt.md#COM-02) · [COM-03](gesamt.md#COM-03) · [COM-04](gesamt.md#COM-04) · [COM-05](gesamt.md#COM-05) · [COM-06](gesamt.md#COM-06) · [UI-02](gesamt.md#UI-02) · [UI-03](gesamt.md#UI-03) · [UI-06](gesamt.md#UI-06)
+[Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [SCH-01](gesamt.md#SCH-01) · [SCH-02](gesamt.md#SCH-02) · [SCH-03](gesamt.md#SCH-03) · [SCH-04](gesamt.md#SCH-04) · [SCH-05](gesamt.md#SCH-05) · [SCH-06](gesamt.md#SCH-06) · [SCH-07](gesamt.md#SCH-07) · [TIM-01](gesamt.md#TIM-01) · [TIM-02](gesamt.md#TIM-02) · [OVR-01](gesamt.md#OVR-01) · [OVR-02](gesamt.md#OVR-02) · [OVR-03](gesamt.md#OVR-03) · [OVR-04](gesamt.md#OVR-04) · [OCC-01](gesamt.md#OCC-01) · [OCC-02](gesamt.md#OCC-02) · [COM-01](gesamt.md#COM-01) · [COM-02](gesamt.md#COM-02) · [COM-03](gesamt.md#COM-03) · [COM-04](gesamt.md#COM-04) · [COM-05](gesamt.md#COM-05) · [COM-06](gesamt.md#COM-06) · [UI-02](gesamt.md#UI-02) · [UI-03](gesamt.md#UI-03) · [UI-06](gesamt.md#UI-06) · [REQ-PLN-0022](gesamt.md#REQ-PLN-0022) · [REQ-PLN-0023](gesamt.md#REQ-PLN-0023) · [REQ-PLN-0024](gesamt.md#REQ-PLN-0024) · [REQ-PLN-0029](gesamt.md#REQ-PLN-0029)
 
 <a id="UC-0008"></a>
 
@@ -606,6 +606,46 @@ Kontext oder Prüfabschnitt ohne eigene Regel-ID.
 **Ergebnis** Status, Sicherung und verbleibende Datenbestände sind festgehalten. Ein Pilotbericht erteilt keine reale Schaltfreigabe.
 
 [Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [SET-07](gesamt.md#SET-07) · [SAFE-08](gesamt.md#SAFE-08) · [ARC-03](gesamt.md#ARC-03) · [ARC-04](gesamt.md#ARC-04) · [NFR-04](gesamt.md#NFR-04) · [NFR-05](gesamt.md#NFR-05)
+
+<a id="UC-0016"></a>
+
+### UC-0016 · Mit wenigen Messwerten beginnen
+
+**Akteur** HA-Administrator
+
+**Ziel** Eine neue Wohnung mit zunächst unbekannten Raum- und Rohrmaßen einschätzen.
+
+**Voraussetzungen** Unbelegte Einrichtung in OBSERVE, je Zone ein eigener Raumfühler und bestätigbare Anforderungen von Pumpe und Ventilen.
+
+**Auslöser** Die ersten Messwerte oder ein weiterer beobachteter Einzelimpuls liegen vor.
+
+**Normalablauf** 1. Schnellstart wählen und Zuordnungen prüfen. 2. Unbekannte Maße leer lassen und bestätigen. 3. Herkunft, Unsicherheit und Trend nach einem Einzelimpuls prüfen. 4. Nach dem Nachlauf und weiteren vergleichbaren Impulsen die Schätzung erneut ablesen. 5. Mit einem Komfortprogramm den vorläufigen Bedarf prüfen. 6. Sobald Maße und Sensoren vorliegen, den Übergang zum Vollmodell prüfen und gegebenenfalls alle Zonen gemeinsam übernehmen.
+
+**Fehlerpfade** Unterbrochene Historie und überlagerte Anforderungen begrenzen den Nachweis. Ohne frische Temperatur fehlt die aktuelle Vorschau.
+
+**Ergebnis** Vorläufige Temperaturprognosen und die Herkunft ihrer Parameter sind sichtbar. Das Modell erteilt keine Anlagenfreigabe.
+
+[Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [REQ-PLN-0031](gesamt.md#REQ-PLN-0031) · [REQ-PLN-0032](gesamt.md#REQ-PLN-0032) · [REQ-PLN-0033](gesamt.md#REQ-PLN-0033) · [REQ-PLN-0034](gesamt.md#REQ-PLN-0034) · [REQ-PLN-0040](gesamt.md#REQ-PLN-0040)
+
+<a id="UC-0017"></a>
+
+### UC-0017 · Betreuten Einzelimpuls überwachen
+
+**Akteur** HA-Administrator und örtlich verantwortliche Fachperson
+
+**Ziel** Einen örtlich abgenommenen Impuls genau einer Zone unter Aufsicht verfolgen.
+
+**Voraussetzungen** Geprüfte Pumpengruppe, unabhängige Schutztechnik, vollständige Standortabnahme und exklusive Schreibzuständigkeit.
+
+**Auslöser** Die Fachperson hat einen einmaligen Test oder Planimpuls am Standort freigegeben.
+
+**Normalablauf** 1. Lokale Datei und Betriebsart getrennt bestätigen. 2. Reale Ausgänge, Zone und Dauer prüfen. 3. Den Einzelimpuls bestätigen und danach örtlich freigeben. 4. Anlauf, Lauf, Pumpen-Aus und Nachlauf bis zum Abschluss überwachen.
+
+**Fehlerpfade** Bei unklarem Zustand keine neue Freigabe erteilen. Bei fehlender Stoppbestätigung ist die unabhängige örtliche Sicherung maßgeblich. Eine offene Abschaltung nach Neustart vor Ort klären.
+
+**Ergebnis** Der betreute Einzelauftrag endet ohne automatischen Wiederanlauf. Dauerbetrieb und eine allgemeine Anlagenübernahme bleiben außerhalb dieses Ablaufs.
+
+[Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [REQ-PLN-0035](gesamt.md#REQ-PLN-0035) · [REQ-PLN-0036](gesamt.md#REQ-PLN-0036) · [REQ-PLN-0037](gesamt.md#REQ-PLN-0037) · [REQ-PLN-0038](gesamt.md#REQ-PLN-0038) · [REQ-PLN-0039](gesamt.md#REQ-PLN-0039)
 
 <a id="rules"></a>
 
@@ -1149,7 +1189,7 @@ Abnahme · [AT-08](gesamt.md#AT-08) · [AT-37](gesamt.md#AT-37)
 
 Ursprung · [PMP-06](gesamt.md#PMP-06)
 
-### Aktuelle Produktzusagen für OBSERVE und Installation
+### Aktuelle Produktzusagen für OBSERVE, Installation und PILOT
 
 
 <a id="REQ-DAT-0001"></a>
@@ -1220,7 +1260,7 @@ Die Beobachtung funktioniert ohne Komfortprogramm und darf weder Heizbefehle sen
 
 Anwendungsfälle · [UC-0001](gesamt.md#UC-0001) · [UC-0003](gesamt.md#UC-0003)
 
-Entscheidungen · [ADR-0001](gesamt.md#ADR-0001)
+Entscheidungen · [ADR-0001](gesamt.md#ADR-0001) · [ADR-0010](gesamt.md#ADR-0010)
 
 Abnahme · —
 
@@ -1512,6 +1552,276 @@ Entscheidungen · —
 
 Abnahme · —
 
+<a id="REQ-PLN-0016"></a>
+
+#### REQ-PLN-0016 · Gemessene Spreizung in der passiven Neuplanung
+
+*verbindlich · PLN · OBSERVE mit optionaler SHADOW-Neuplanung und Rücklaufauswertung*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0016)
+
+SHADOW muss bei eingeschalteter Rücklaufauswertung die bisher angesetzte Wärme im rollenden und im stabilisierten Plan auf den belegten Zeitabschnitten anhand des Rücklaufminimums und der gleichzeitigen Spreizung korrigieren.
+
+**Abnahme** Ein nachgewiesener Einzelstart mit fallendem und anschließend ansteigendem Rücklauf ermöglicht nach der Einschwingzeit die Korrektur. Ein warmer ruhender Fühler, vor dem Start gemessene Werte, widersprüchliche Zeitfolgen, Rekonstruktionen, unklare Kreiszuordnungen, Teillast und Parallelbetrieb liefern dafür keinen Nachweis. Ohne geeignete Messung bleibt die bisherige Rechnung erhalten. Der Heizbeitrag geht genau einmal ein, auch bei Stundenwechsel und nach Abschalten. Die Anzeige trennt die aktuelle Beobachtung von der geschätzten Wärme der verwertbaren Abschnitte. Pflichtdaten, Schutzgrenzen, reguläre Prognosen, gespeicherte Messungen und die passive Betriebsgrenze bleiben unverändert.
+
+Anwendungsfälle · [UC-0005](gesamt.md#UC-0005)
+
+Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-PLN-0017"></a>
+
+#### REQ-PLN-0017 · Restwärme beim beobachteten Einzelstart
+
+*verbindlich · PLN · OBSERVE mit optionalem SHADOW-Vergleich der Bodenwärme*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0017)
+
+SHADOW muss bei aktivierter experimenteller Speicherschätzung aus dem bestätigten Rücklaufminimum und der Raumluft bei Start je kalibriertem Kreis die geschätzte Restwärme mit der bereits angesetzten Vorwärme abgleichen und nur die noch wirksame Differenz in die passive Neuplanung übernehmen.
+
+**Abnahme** Im rollenden und im stabilisierten Plan ergibt ein bestätigter Temperaturabstand nach Abzug der Kreisreferenz, multipliziert mit der angegebenen Kapazität in Wh/K, eine nichtnegative Schätzung in Wh. Gleicher Schätzwert und Modellvorrat lassen die Planung unverändert. Mehr und weniger Restwärme wirken mit entsprechendem Vorzeichen erst ab dem Abruf. Bei gestörtem Anlauf, ungeeigneter Startluft, Lüftung im Bezugsfenster, Identitätswechsel oder abgelaufener Beobachtung entsteht daraus kein zusätzlicher Beitrag. Die Karte kennzeichnet Schätzung, Bezugszeit, Vorwärme und Restdifferenz oder eine fehlende Schätzung. Der Vergleich lässt reguläre Prognosen, Datenhaltung und passive Betriebsgrenzen unverändert. Eine Verbesserung der Vorhersage ist gesondert nachzuweisen.
+
+Anwendungsfälle · [UC-0005](gesamt.md#UC-0005)
+
+Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-PLN-0018"></a>
+
+#### REQ-PLN-0018 · Kaltstartreferenz aus früheren Einzelstarts
+
+*verbindlich · PLN · OBSERVE mit ausdrücklich aktiviertem Lernen für den SHADOW-Speichervergleich*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0018)
+
+SHADOW muss die Referenz der Restwärmeschätzung für einen Kreis ausschließlich aus dessen Profilwert und vor dem jeweiligen Start bekannten, eindeutig zugeordneten Kaltstarts ermitteln.
+
+**Abnahme** Ohne geeignete Lernprobe gilt der feste Wert in K. Der stündliche Abgleich übernimmt einen bestätigten Einzelstart nach zwölf Stunden belegter Zonenruhe höchstens einmal. Erstmals nach dem Start gelernte Werte, fremde Kreise, wechselnde Messidentität, unsichere Vorruhe oder Lüftung im Bezugsfenster gehen für diesen Start nicht ein. Kurze bestätigte Unterbrechungen vor dem Anlauf erhalten vermindertes Gewicht. Beide Planvarianten weisen Herkunft und Stichprobe aus. Berichtsabrufe verändern weder Lernstand noch reguläre Prognosen. Der Lernstand bleibt über Neustart und private Sicherung erhalten, läuft gemäß der [Aufbewahrung](../../entwicklung/observe-prognose.md#lernende-kaltstartreferenz) aus und entfällt beim Abschalten der Option. Die passive Betriebsgrenze gilt unverändert.
+
+Anwendungsfälle · [UC-0005](gesamt.md#UC-0005)
+
+Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-PLN-0019"></a>
+
+#### REQ-PLN-0019 · Präsenz in der passiven Neuplanung
+
+*verbindlich · PLN · OBSERVE mit optionalem Präsenzprofil im rollenden SHADOW-Vergleich*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0019)
+
+SHADOW muss den [Präsenzeinfluss](../../entwicklung/observe-prognose.md#passive-präsenzkorrektur) aus den zum Abruf bekannten Melderverläufen und dem optionalen Anwesenheitsstatus genau einmal in die Temperaturbasis der rollenden und der stabilisierten Planung einrechnen.
+
+**Abnahme** Im zurückliegenden Zeitfenster von 60 Minuten zählen überlappende Aktivphasen je Betrachtung einmal. Fehlende Melderabdeckung oder anhaltende Bewegung bei gemeldeter Abwesenheit ergeben 0 K Korrektur. Ein unbekannter Wohnungsstatus lässt die reine Melderauswertung bestehen. Spätere, wiederhergestellte und veraltete Zustände ersetzen keine neueren belegten Beobachtungen. Ohne Profil gilt der bisherige Plan. Die administrative Ansicht zeigt Herkunft und Wirkung. Allgemeine HA-Diagnoseentitäten enthalten keine individuellen Meldetermine der Präsenzquellen. Reguläre Temperaturprognosen, Stellgrößen und Komfortvorgaben bleiben unverändert.
+
+Anwendungsfälle · [UC-0005](gesamt.md#UC-0005)
+
+Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-PLN-0020"></a>
+
+#### REQ-PLN-0020 · Gemeinsame Lüftung und örtliche Wiedererwärmung
+
+*verbindlich · PLN · OBSERVE mit optionalem gemeinsamen Lüften im manuellen SHADOW-Modus*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0020)
+
+SHADOW muss bei [gemeinsamem Lüften](../../entwicklung/observe-prognose.md#gemeinsames-lüften-und-wiedererwärmung) den belegten Temperaturverlauf der betroffenen Zonen genau einmal in die rollende und stabilisierte Vergleichsrechnung übernehmen.
+
+**Abnahme** Ein positives gemeinsames Zeitintervall zweier verschiedener Zonen ist erforderlich. Mehrere Fenster einer Zone zählen einmal. Die Frist beginnt je Zone mit dem letzten örtlichen Schließen. Kontaktlücken belegen keine Überschneidung. Ohne Temperaturvergleich bleibt die Korrektur null. Bereits gemessene Zeiten erhalten keinen erneuten Wärmeeintrag. Ab der dritten Zielstunde bleibt die Temperaturbasis unverändert. Eine reine CO₂-Vorschau darf bei manueller Lüftung weder eine tatsächliche Pause noch eine neue Erholungsfrist auslösen. Die Vorschau erhält die geschützte erste Stunde. Ohne aktivierte Option bleiben bisherige Ergebnisse gültig. Die administrative Karte trennt Schätzung und Messung. Es entstehen keine Stellbefehle.
+
+Anwendungsfälle · [UC-0005](gesamt.md#UC-0005)
+
+Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-PLN-0021"></a>
+
+#### REQ-PLN-0021 · Dreiphasige Erholung nach gemeinsamer Lüftung
+
+*verbindlich · PLN · Optionale SHADOW-Kurve bei belegtem gemeinsamen Lüften*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0021)
+
+Die [Dreiphasenkurve](../../entwicklung/observe-prognose.md#dreiphasige-erholung) muss die verbleibende Absenkung ab dem aktuellen Messwert anhand des Alters seit der örtlichen Schließung fortschreiben.
+
+**Abnahme** Nachkühlung, schnelle und langsame Erholung schließen stetig an. Eine neue Meldung startet die Phasen nicht neu. Nur noch zukünftige Teile der ersten beiden Stunden werden einmal angepasst. Ohne freigegebene Kurvenparameter oder gesichertes Alter bleibt die bisherige Halbwertszeit von 60 Minuten erhalten. Eine laufende Öffnung erhält keinen Erholungsvorschuss.
+
+Anwendungsfälle · [UC-0005](gesamt.md#UC-0005)
+
+Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-PLN-0022"></a>
+
+#### REQ-PLN-0022 · Persönliche Wochenpunkte der Luftzone
+
+*verbindlich · PLN · Administrativer SHADOW-Editor und Planvorschau*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0022)
+
+Die [Wochenvorgabe](../../entwicklung/zonenprogramme.md#wochenplan-einrichten) muss je Zone, Wochentag und Ortszeit den Nominalwert und die beim Anlegen oder Bearbeiten festgelegten beiden Abstände erhalten.
+
+**Abnahme** Bei 19 / 20 / 21,5 °C und Änderung allein auf 21 °C nominal ergeben sich 20 / 21 / 22,5 °C. Neue allgemeine Abstände lassen gespeicherte Punkte unverändert. Mehrfache Startzeiten je Tag und Bänder außerhalb von 5 bis 35 °C werden abgelehnt. Die Wochenfortsetzung, Toleranzzeit in Minuten, wirksame Ausnahme und die stündlichen Messmittel sind von der minutenbezogenen Zielprüfung unterscheidbar. Ohne Vorgabe entsteht kein erfundener Sollwert.
+
+Anwendungsfälle · [UC-0007](gesamt.md#UC-0007)
+
+Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-PLN-0023"></a>
+
+#### REQ-PLN-0023 · Befristete Übersteuerung je Zone
+
+*verbindlich · PLN · SHADOW mit gespeichertem Wochenpunkt*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0023)
+
+Eine [befristete Vorgabe](../../entwicklung/zonenprogramme.md) muss bis zum exklusiven Ende ausschließlich in der ausgewählten Zone den Wochenpunkt ersetzen.
+
+**Abnahme** Manuelle Vorgabe bis zu einem Zeitpunkt sowie gespeichertes Festband oder Verschiebung des beim Start gültigen Bandes prüfen. Eine Laufzeit von 1 bis 10 080 ganzen Minuten oder die nächste feste lokale Endzeit bestimmt das Ende. Das jüngste Programm ersetzt das alte. Änderungen an einer Vorlage verlängern keinen Lauf. Danach gilt der dann aktuelle Wochenpunkt. Vorlagendaten und das ursprüngliche Ende überstehen einen Neustart und eine private Sicherung.
+
+Anwendungsfälle · [UC-0007](gesamt.md#UC-0007)
+
+Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-PLN-0024"></a>
+
+#### REQ-PLN-0024 · Binäres Signal je Raumprogramm
+
+*verbindlich · PLN · ThermoTwin-eigene HA-Schalter im passiven Betrieb*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0024)
+
+Für jede gespeicherte Programmvorlage muss ein [eigener HA-Schalter](../../entwicklung/zonenprogramme.md#ein-programm-mit-einem-binären-signal-bedienen) den Lauf starten, beenden und seinen aktuellen Zustand abbilden.
+
+**Abnahme** EIN startet einmal, erneutes EIN verlängert nicht. AUS, Ablauf ohne Browser, Verdrängung und manuelle Übernahme beenden die Anzeige EIN. Ein späteres AUS des vorherigen Schalters beendet keinen anderen Lauf. Zwei Zonen mit verschiedenen Fristen schalten auch unter blockierter Berichtsberechnung getrennt zurück. Bei Löschung entfällt der Schalter. Es gibt keinen weitergeleiteten Stellaufruf. Fremde Ziele werden abgewiesen. Das Bearbeiten im Panel erfordert Administratorrechte.
+
+Anwendungsfälle · [UC-0007](gesamt.md#UC-0007)
+
+Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-PLN-0025"></a>
+
+#### REQ-PLN-0025 · Bestätigte Anlagenzuordnung
+
+*verbindlich · PLN · Administrativer Erstscan mit einer Pumpengruppe*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0025)
+
+Die [Ersteinrichtung](../../entwicklung/erstscan.md) muss eine vom Betreiber bestätigte Zuordnung von HA-Messidentitäten, Luftzonen und Heizkreisen verwenden.
+
+**Abnahme** Vorschläge verändern weder Profil noch Bindungen. Unbestätigte, doppeldeutige, veraltete oder fremde Zuordnungen erhalten keine aktive Prognose. Mehrere Kreise eines Ventils derselben Zone bleiben zulässig. Eine Messwertfrist je neuem Temperaturfühler ist einstellbar. Ein nicht berechtigter Nutzer kann die Einrichtung nicht ausführen.
+
+Anwendungsfälle · [UC-0002](gesamt.md#UC-0002)
+
+Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-PLN-0026"></a>
+
+#### REQ-PLN-0026 · Wiederaufnehmbarer Historienscan
+
+*verbindlich · PLN · Rohverlauf und geeignete Stundenstatistiken des lokalen HA-Recorders*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0026)
+
+Der [Scan](../../entwicklung/erstscan.md) muss die verfügbare, einer bestätigten Quelle zuordenbare Historie bis zum festen Stundenstichtag blockweise auswerten.
+
+**Abnahme** Pro Signal Rohstunden, Statistikstunden und Lücken getrennt zählen. Eine Statistik ersetzt keine fehlende Schaltflanke oder bekannte Ausfallzeit. Pause und Neustart erhalten den letzten vollständigen Block. Bei Identitätswechsel keine Fortsetzung auf gemischtem Stand. Abgeschlossene und verworfene Läufe hinterlassen keine temporären Stundenblöcke.
+
+Anwendungsfälle · [UC-0002](gesamt.md#UC-0002)
+
+Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-PLN-0027"></a>
+
+#### REQ-PLN-0027 · Geprüfte Parameter je Luftzone
+
+*verbindlich · PLN · Versioniertes passives Temperaturmodell, optionaler Nachweis der Heizwirkung*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0027)
+
+Der [Erstfit](../../entwicklung/erstscan.md) muss Training, Auswahl und Prüfung zeitlich trennen und die Übernahme an einen ausdrücklichen zonenbezogenen Entscheid binden.
+
+**Abnahme** Für 1, 3, 6, 12 und 24 Stunden werden MAE, Bias und P90 auf vergleichbaren Zeitpunkten berechnet. Geänderte Prüftemperaturen ändern keine Koeffizienten. Nicht unterscheidbare Ventilgruppen erzeugen keinen erfundenen Heizgewinn. Unvollständige Evidenz oder Platzhalter sperren die Übernahme. Der Bediener sieht fehlende, schwächere und bessere Ergebnisse.
+
+Anwendungsfälle · [UC-0002](gesamt.md#UC-0002)
+
+Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-PLN-0028"></a>
+
+#### REQ-PLN-0028 · Fortlaufende Prüfung und Rücknahme
+
+*verbindlich · PLN · Explizit eingeschaltete automatische Temperaturanpassung*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0028)
+
+Eine [Folgeprüfung](../../entwicklung/erstscan.md#laufende-nachprüfung) darf ausschließlich Temperaturkoeffizienten freigegebener Zonen anhand des festgelegten gepaarten Vergleichs aktualisieren oder zurücknehmen.
+
+**Abnahme** Prüftage nach dem bisherigen Evidenzende, alle fünf Horizonte und ausreichende Heiz- und Ruhephasen verlangen. Bei fehlendem Vergleich oder Verschlechterung bleibt der Kandidat gesperrt. Gewinnt der eingefrorene Vorgänger auf neuen Daten nach den Rücknahmekriterien, hat er Vorrang. Programme, Heizwirkungen und Anlagenparameter bleiben erhalten. Geänderte Identität oder ein beendeter Lernbetrieb verhindert den automatischen Wechsel.
+
+Anwendungsfälle · [UC-0002](gesamt.md#UC-0002)
+
+Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-PLN-0029"></a>
+
+#### REQ-PLN-0029 · Zeitgenaue Komfortprüfung
+
+*verbindlich · PLN · SHADOW-Planung mit persönlichen Wochenpunkten und Ausnahmen*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0029)
+
+Die [Planprüfung](../../entwicklung/zonenprogramme.md) muss wirksame Zeitintervalle samt Fälligkeit des Nominalziels auch zwischen zwei vollen Stunden berücksichtigen.
+
+**Abnahme** Eine einminütige Vorgabe erhält keinen Beitrag aus späteren Viertelstunden. Die Wirkung endet am exklusiven Ende. Die zweite Tageshälfte des 48-Stunden-Blicks berücksichtigt kurze Obergrenzen. Erholung nach Lüftung und Ventilhub dürfen keine zusätzliche Überschreitung erlauben. Die UI kennzeichnet die Interpolation. Ohne Heizmodell darf die Zone ein Programm speichern, jedoch keinen daraus erfundenen Heizplan ausgeben.
+
+Anwendungsfälle · [UC-0007](gesamt.md#UC-0007)
+
+Entscheidungen · —
+
+Abnahme · —
+
+<a id="REQ-PLN-0030"></a>
+
+#### REQ-PLN-0030 · Virtuelle Pilotprobe
+
+*verbindlich · PLN · Gemeinsame Pumpengruppe und bewusst ausgewählte Zonen*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0030)
+
+Die [Trockenprobe](../../entwicklung/standortpilot.md) muss die erste Planstunde ausschließlich mit virtuellen Ausgängen aus einem aktuellen serverseitigen SHADOW-Plan prüfen.
+
+**Abnahme** Fehlende oder widersprüchliche Plan-, Zeit-, Zuordnungs- und Durchflussdaten sowie nicht einbezogene Anforderungen derselben Pumpe sperren die Probe. Lauf, Abbruch, Ausfall, Nachlauf und Wiederanlaufsperre sind getrennt überprüfbar. Die Ausgabe trennt Modell- und Standortlücken. Kein erfolgreicher Lauf bewirkt eine reale Freigabe, einen Stellbefehl oder einen nachgewiesenen 14-Tage-Betrieb.
+
+Anwendungsfälle · [UC-0005](gesamt.md#UC-0005)
+
+Entscheidungen · —
+
+Abnahme · —
+
 <a id="REQ-DAT-0004"></a>
 
 #### REQ-DAT-0004 · Frist je Messbindung
@@ -1545,6 +1855,186 @@ Ein verspätetes Ergebnis darf nur für dieselbe Recorder-Instanz, passende akti
 Anwendungsfälle · [UC-0003](gesamt.md#UC-0003)
 
 Entscheidungen · [ADR-0002](gesamt.md#ADR-0002)
+
+Abnahme · —
+
+<a id="REQ-PLN-0031"></a>
+
+#### REQ-PLN-0031 · Schnellstart ohne Geometrieangaben
+
+*verbindlich · PLN · Neue Installation einer Pumpengruppe im Schnellstart*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0031)
+
+Der Administrator kann mit einem eigenen Temperaturfühler je Luftzone, der Pumpenanforderung und den Ventilanforderungen ein vorläufiges Profil der Version 2 einrichten. Er muss die Signalidentitäten und Zuordnungen bestätigen.
+
+**Abnahme** Ohne Außenfühler, Fensterkontakte, Durchfluss, Rücklauf, Fläche, Höhe oder Rohrlänge ist der Schnellstart möglich. Unbekannte Maße und Anteile bleiben leer. Jeder Kreis hat genau einen Besitzer. Die Einrichtung ersetzt kein vorhandenes Modell. Weder der reguläre Erstscan noch ein qualifiziertes SHADOW-Profil übernehmen die gelockerten Pflichtfelder.
+
+Anwendungsfälle · [UC-0016](gesamt.md#UC-0016)
+
+Entscheidungen · [ADR-0009](gesamt.md#ADR-0009)
+
+Abnahme · —
+
+<a id="REQ-PLN-0032"></a>
+
+#### REQ-PLN-0032 · Begrenzte fortlaufende Auswertung
+
+*verbindlich · PLN · Schnellstart mit lokalem Recorder*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0032)
+
+Die Schätzung muss aus höchstens 90 Tagen abgeschlossener UTC-Stunden der bestätigten Quellen ableitbar sein. Die Integration liest den Verlauf bei der Einrichtung und nach Neustart ein und aktualisiert ihn stündlich.
+
+**Abnahme** Gleiche Stunden derselben Zuordnung ergeben nach Neustart dasselbe Modell. Die Aktualisierung zählt erneut gelesene Stunden nur einmal. Identitätswechsel und Lücken dürfen weder fremde Messungen einmischen noch eine unbekannte Anforderung in Ruhe umdeuten. Fehlende Historie und nicht erreichbarer Recorder sind sichtbar. Ein ausgefallener Lauf liefert keine aktuelle Freigabegrundlage für einen Planimpuls.
+
+Anwendungsfälle · [UC-0016](gesamt.md#UC-0016)
+
+Entscheidungen · [ADR-0009](gesamt.md#ADR-0009)
+
+Abnahme · —
+
+<a id="REQ-PLN-0033"></a>
+
+#### REQ-PLN-0033 · Herkunft der vorläufigen Heizwirkung
+
+*verbindlich · PLN · Einzelne Luftzone mit zeitgleichen Pumpen- und Ventilanforderungen*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0033)
+
+Die Anzeige muss Startannahme, vorläufigen Temperaturtrend und Schätzung aus wiederholten Einzelimpulsen unterscheiden. Betriebsruhe, beobachtete Temperaturänderung und Zahl vollständiger Impulse sind getrennt zu bewerten.
+
+**Abnahme** Ein einstündiger Test über zwei Stundenfelder zählt höchstens einmal. Als vollständiger Impuls gelten 30 bis 90 äquivalente Anforderungsminuten in höchstens zwei benachbarten Stundenfeldern mit zwei ruhigen Vorstunden und drei Nachstunden. Mit einer Vorstunde oder noch offenem Nachlauf bleibt der Trend vorläufig. Unbekannte oder parallele Anforderungen, offene oder unbekannte zugeordnete Fenster und unplausible Sprünge unterbrechen die Auswertung. Für die Stufe mit wiederholtem Nachweis sind mindestens drei vollständige Impulse und eine konsistente positive Wirkung nötig. Auch diese Schätzung bleibt vorläufig. Ein Stundenanteil belegt weder eine genaue Schaltflanke noch einen Durchfluss.
+
+Anwendungsfälle · [UC-0016](gesamt.md#UC-0016)
+
+Entscheidungen · [ADR-0009](gesamt.md#ADR-0009)
+
+Abnahme · —
+
+<a id="REQ-PLN-0034"></a>
+
+#### REQ-PLN-0034 · Vorläufige Prognose und Wärmebedarf
+
+*verbindlich · PLN · Schnellstart mit Raumtemperatur und optionalem Komfortband*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0034)
+
+Das Modell muss Trägheit und Nachwärme einbeziehen und eine vorläufige Vorschau für 1, 3, 6, 12 und 24 Stunden liefern. Die stündlich archivierte Prognose bezeichnet das Mittel der Zielstunde. Die aktuelle Vorschau bezeichnet den Wert am Zielzeitpunkt.
+
+**Abnahme** Neue Schätzungen verändern keine früher ausgegebenen Prognosen. Ohne aktuellen Raumwert bleibt die Vorschau offen. Ohne wirksames Band, bei fehlendem Messwert oder bei offenem oder unklarem zugeordnetem Fenster gibt es keinen Planimpuls. Ein Vorschlag von 15, 30 oder 60 Minuten berücksichtigt die Obergrenzen an Viertelstunden und Programmwechseln der nächsten 24 Stunden. Auch ein positiver Bedarf startet keinen Impuls.
+
+Anwendungsfälle · [UC-0016](gesamt.md#UC-0016)
+
+Entscheidungen · [ADR-0009](gesamt.md#ADR-0009)
+
+Abnahme · —
+
+<a id="REQ-PLN-0035"></a>
+
+#### REQ-PLN-0035 · Gesonderte Betriebsart für betreute Einzelimpulse
+
+*verbindlich · PLN · Örtlich abgenommene Pumpengruppe mit eigener PILOT-Konfiguration*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0003 · [Nachweise](nachweismatrix.md#REQ-PLN-0035)
+
+PILOT erfordert die separate, zeitlich begrenzte örtliche Abnahme, eine private Datei `thermotwin_pilot.json` und die ausdrückliche Umstellung eines OBSERVE-Eintrags in Home Assistant. Die Dateivorlage enthält keine erteilten Freigaben.
+
+**Abnahme** Eine fehlende oder unvollständige Prüfung, doppelte Endpunkte, fremde Identitäten, widersprüchliche Grenzwerte, eine abgelaufene Freigabe oder eine geänderte Konfiguration sperren den Start. Ausschließliche Schreibzuständigkeit, unabhängige Abschaltung, Pumpenverriegelung, Vorlauf- und Bodenschutz, sichere Einzelhydraulik, Ventilzeiten, Rückmeldungen und Wiederanlaufschutz müssen vor Ort geprüft sein. Testbericht, Modellergebnis und bloßes Vorhandensein der Datei erteilen keine Schaltfreigabe. OBSERVE und Simulation bleiben getrennt.
+
+Anwendungsfälle · [UC-0017](gesamt.md#UC-0017)
+
+Entscheidungen · [ADR-0010](gesamt.md#ADR-0010)
+
+Abnahme · —
+
+<a id="REQ-PLN-0036"></a>
+
+#### REQ-PLN-0036 · Einmalige Freigabe von Zone und Dauer
+
+*verbindlich · PLN · Betreuter Test- oder Planimpuls in PILOT*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0003 · [Nachweise](nachweismatrix.md#REQ-PLN-0036)
+
+Nur ein Administrator darf für genau eine örtlich zugelassene Zone die angezeigte Dauer eines Test- oder Planimpulses bestätigen. Die Oberfläche kennzeichnet reale Ausgänge und bietet einen unmittelbaren Stopp. Nach der Bestätigung ist eine neue örtliche Freigabe von AUS auf EIN erforderlich.
+
+**Abnahme** Geänderte Dauer, unzulässige Zone, fehlende Berechtigung und laufende Mindestpause sperren den Impuls. Ein Test verwendet die geprüfte Testdauer bis höchstens 3 600 Sekunden. Ein Planimpuls benötigt zusätzlich einen aktuellen Modellnachweis, belegte jüngere Anforderungen und einen zulässigen Bedarf. Beim Schnellstart muss mindestens ein vollständiger Einzelimpuls eine plausible positive Heizwirkung stützen. Startannahmen und frühe Trends dienen nur der passiven Vorschau. Im vollständigen Profil sind getrennte Temperatur- und Wirkungsnachweise erforderlich. Die Prüfung umfasst auch gespeicherte Wärme und die örtliche Obergrenze. Ein vorgemerkter Impuls, ein bestehendes EIN, ein Zeitprogramm, ein Neuladen und die Statusabfrage senden allein keinen Einschaltbefehl. Die Freigabe erlischt bei Abbruch und Fristablauf.
+
+Anwendungsfälle · [UC-0017](gesamt.md#UC-0017)
+
+Entscheidungen · [ADR-0010](gesamt.md#ADR-0010)
+
+Abnahme · —
+
+<a id="REQ-PLN-0037"></a>
+
+#### REQ-PLN-0037 · Überwachung und Anlauf der Pumpengruppe
+
+*verbindlich · PLN · Einschaltfolge und Lauf eines einzelnen PILOT-Impulses*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0003 · [Nachweise](nachweismatrix.md#REQ-PLN-0037)
+
+Der Adapter muss die bestätigten Ausgänge, Raum- und Schutztemperaturen, örtliche Freigabe, Dienste, Identitäten und Laufgrenzen prüfen. Erst nach gültiger Ventilrückmeldung und Ablauf der Öffnungszeit darf er die Pumpe einschalten.
+
+**Abnahme** Unbekannte, gealterte, wiederhergestellte, bloß angenommene oder vom Benutzer geschriebene Zustände reichen nicht aus. Alle konfigurierten Temperaturen müssen strikt innerhalb ihrer Grenzen liegen. Neue Zustandsmeldungen müssen zur angeforderten Stellung passen. Fehlende Quittung verlängert die zulässige Zeit nicht. Auch bei einer nur kurzzeitig gemeldeten Öffnung eines zugeordneten Fensters verfällt die Freigabe. Ein Fehler während eines laufenden Dienstaufrufs verhindert weitere Einschaltbefehle. Die Software-Rückmeldung allein belegt keine mechanische Stellung.
+
+Anwendungsfälle · [UC-0017](gesamt.md#UC-0017)
+
+Entscheidungen · [ADR-0010](gesamt.md#ADR-0010)
+
+Abnahme · —
+
+<a id="REQ-PLN-0038"></a>
+
+#### REQ-PLN-0038 · Abbruch und gesicherte Abschaltfolge
+
+*verbindlich · PLN · Ende, Störung, Stopp oder Freigabeverlust in PILOT*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0003 · [Nachweise](nachweismatrix.md#REQ-PLN-0038)
+
+Bei Ende, Stopp, unzulässigem Zustand oder konkurrierendem Zugriff muss die Abschaltung Vorrang haben. Nach einem begonnenen Einschaltvorgang muss der Adapter zuerst das Pumpen-Aus bestätigen und die örtlich festgelegte Nachlaufzeit abwarten, bevor er Ventile schließt.
+
+**Abnahme** Fehlende Rückmeldung, verspätetes Einschalten und offene Dienstaufrufe verhindern eine verfrühte Rückkehr in Bereitschaft. Eine erneut aktive Pumpe unterbricht das Schließen. Erst bei bestätigtem Abschluss und nach Mindestpause ist ein neuer Einzelimpuls zulässig. Der Bedienweg zeigt fehlende Stoppbestätigung an. Die unabhängige örtliche Abschaltung bleibt auch bei Ausfall von Home Assistant erforderlich.
+
+Anwendungsfälle · [UC-0017](gesamt.md#UC-0017)
+
+Entscheidungen · [ADR-0010](gesamt.md#ADR-0010)
+
+Abnahme · —
+
+<a id="REQ-PLN-0039"></a>
+
+#### REQ-PLN-0039 · Wiederanlauf nach unvollständigem Impuls
+
+*verbindlich · PLN · Lokale Speicherung, Entladen und Neustart von PILOT*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0003 · [Nachweise](nachweismatrix.md#REQ-PLN-0039)
+
+Vor der ersten Ansteuerung muss die Integration den offenen Impuls mit seinen geprüften Identitäten dauerhaft vormerken. Nach einem Abbruch darf die Wiederherstellung ausschließlich die Abschaltung dieser Ausgänge verfolgen.
+
+**Abnahme** Ohne dauerhaft gespeicherten Auftrag kein Einschalten. Bei ausstehender Abschaltung darf ein Entladen keinen erfolgreichen Abschluss vortäuschen. Ein Neustart mit offenem Auftrag löst keinen neuen Heizlauf aus. Ersatzgeräte erhalten keine Befehle für die vorige Identität. Die Vormerkung bleibt bis zum bestätigten Abschluss erhalten. Ein ungeklärter Zustand verlangt die Prüfung vor Ort.
+
+Anwendungsfälle · [UC-0017](gesamt.md#UC-0017)
+
+Entscheidungen · [ADR-0010](gesamt.md#ADR-0010)
+
+Abnahme · —
+
+<a id="REQ-PLN-0040"></a>
+
+#### REQ-PLN-0040 · Bestehenden Schnellstart zum Vollmodell ergänzen
+
+*verbindlich · PLN · Vom Administrator bestätigter Übergang in OBSERVE*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0040)
+
+Der Administrator kann im Schnellstart fehlende Geometrie und Sensoren für den regulären Erstscan ergänzen. Die bisherige Zuordnung von Pumpe, Zonen, Raumfühlern, Heizkreisen und Ventilen bleibt erhalten. Der Wechsel erfordert die gemeinsame Bestätigung aller erfolgreich geprüften Zonen.
+
+**Abnahme** Ein veralteter Zuordnungsstand und ein Tausch bestehender Raumfühler oder Ventile sperren den Übergang. Während der Prüfung bleibt das bisherige Modell erhalten. PILOT bleibt gesperrt. Abbruch, fehlende Nachweise und eine unvollständige Auswahl bewirken keinen Teilwechsel. Nach erfolgreicher gemeinsamer Übernahme bleiben die bisherigen Programme und Signalidentitäten erhalten. Die Rücknahme stellt den vorherigen Schnellstart wieder her.
+
+Anwendungsfälle · [UC-0016](gesamt.md#UC-0016)
+
+Entscheidungen · [ADR-0009](gesamt.md#ADR-0009)
 
 Abnahme · —
 
@@ -5762,7 +6252,7 @@ Abnahme · [AT-24](gesamt.md#AT-24) · [AT-34](gesamt.md#AT-34)
 
 **Alternativen** Virtuelle Nachweise allein oder zusätzliche externe Qualifikation.
 
-**Beschluss** Für den Pilotbericht getrennte Nachweise führen. Eine reale Schreibfreigabe ist nicht beschlossen.
+**Beschluss** Für den Pilotbericht getrennte Nachweise führen. Aus dem Bericht folgt keine reale Schreibfreigabe. Für betreute Einzelimpulse gilt ADR-0010.
 
 **Folgen** Verantwortung für die Anlage, Schreiberwechsel und physische Grenzwerte bleiben extern zu klären.
 
@@ -5771,6 +6261,46 @@ Abnahme · [AT-24](gesamt.md#AT-24) · [AT-34](gesamt.md#AT-34)
 [Quelle](../../../docs/anforderungen/architekturentscheidungen/entscheidungen.md) · [SAFE-01](gesamt.md#SAFE-01) · [SAFE-08](gesamt.md#SAFE-08) · [SET-07](gesamt.md#SET-07) · [ARC-04](gesamt.md#ARC-04)
 
 [Implementierung und Prüfbezüge](nachweismatrix.md#ADR-0008)
+
+<a id="ADR-0009"></a>
+
+### ADR-0009 · Vorläufiges Modell im Schnellstart
+
+**Status** Gültig für den Schnellstart
+
+**Kontext** In einer neuen Wohnung fehlen häufig Geometrie, Rohrlängen und längere Zeiten mit auswertbarer Historie.
+
+**Alternativen** Vollständigen Erstscan abwarten oder eine begrenzte Schätzung mit offengelegten Annahmen verwenden.
+
+**Beschluss** Ein eigenes vorläufiges Profil nutzt zeitgleiche Anforderungen und die Raumtemperatur. Es schätzt die Heizwirkung in einem rollenden Fenster von höchstens 90 Tagen.
+
+**Folgen** Unbekannte Maße bleiben offen. Der rechnerische Trend, vollständige Impulse und die Prüfung eines regulären Modells behalten getrennte Nachweise.
+
+**Fundstelle** SRC-0004, Schnellstart und vorläufige Heizwirkung
+
+[Quelle](../../../docs/anforderungen/architekturentscheidungen/entscheidungen.md) · [REQ-PLN-0031](gesamt.md#REQ-PLN-0031) · [REQ-PLN-0032](gesamt.md#REQ-PLN-0032) · [REQ-PLN-0033](gesamt.md#REQ-PLN-0033) · [REQ-PLN-0034](gesamt.md#REQ-PLN-0034) · [REQ-PLN-0040](gesamt.md#REQ-PLN-0040)
+
+[Implementierung und Prüfbezüge](nachweismatrix.md#ADR-0009)
+
+<a id="ADR-0010"></a>
+
+### ADR-0010 · Betreuten Einzelauftrag von OBSERVE trennen
+
+**Status** Gültig für PILOT nach örtlicher Abnahme
+
+**Kontext** Ein Plan oder eine virtuelle Probe kann keine Freigabe der realen Hydraulik nachweisen.
+
+**Alternativen** Ausschließlich passiver Betrieb oder gesonderter Modus mit betreuten Einzelimpulsen.
+
+**Beschluss** Die lokale Standortdatei, die HA-Rekonfiguration, die Einzelbestätigung und die nachfolgende örtliche Freigabe sind getrennte Voraussetzungen. Eine dauerhafte Vormerkung bindet eine offene Abschaltung an die ursprünglichen Geräte.
+
+**Folgen** OBSERVE bleibt passiv. Die Standortabnahme bleibt extern. Ein Neustart darf keinen alten Impuls fortsetzen. Für die Wiederherstellung ist nur der Abschaltweg zulässig.
+
+**Fundstelle** SRC-0003, Betriebsart PILOT und örtliche Verantwortung
+
+[Quelle](../../../docs/anforderungen/architekturentscheidungen/entscheidungen.md) · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001) · [REQ-PLN-0035](gesamt.md#REQ-PLN-0035) · [REQ-PLN-0036](gesamt.md#REQ-PLN-0036) · [REQ-PLN-0037](gesamt.md#REQ-PLN-0037) · [REQ-PLN-0038](gesamt.md#REQ-PLN-0038) · [REQ-PLN-0039](gesamt.md#REQ-PLN-0039)
+
+[Implementierung und Prüfbezüge](nachweismatrix.md#ADR-0010)
 
 <a id="scenarios"></a>
 

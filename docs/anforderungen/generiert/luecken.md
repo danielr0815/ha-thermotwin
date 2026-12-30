@@ -6,14 +6,14 @@ Ein direkter Teilnachweis ist keine Gesamtabnahme. CI bezeichnet ein Verfahren, 
 
 [P0-Prüfstand einschließlich abgeschlossener Fälle](p0.md)
 
-Testdefinitionen insgesamt · 662
+Testdefinitionen insgesamt · 859
 
-- Testdefinitionen · direkt · 593
+- Testdefinitionen · direkt · 788
 - Testdefinitionen · infrastruktur · 30
-- Testdefinitionen · thematisch · 39
+- Testdefinitionen · thematisch · 41
 - Regeln · CI · 17
-- Regeln · direkt · 231
-- Regeln · extern · 10
+- Regeln · direkt · 256
+- Regeln · extern · 15
 - Regeln · manuell · 8
 - Regeln · ohne Zuordnung · 19
 - Regeln · ohne direkten Test · 21
@@ -35,10 +35,15 @@ Testdefinitionen insgesamt · 662
 - [ARC-03](gesamt.md#ARC-03) · Ablösung der bisherigen Steuerung — Installationsnachweis offen, [Prüfumfang](p0.md#ARC-03)
 - [ARC-04](gesamt.md#ARC-04) · Geprüfte und exklusive Übernahme — Installationsnachweis offen, [Prüfumfang](p0.md#ARC-04)
 
-## P1 · 21
+## P1 · 26
 
 - [PWM-02](gesamt.md#PWM-02) · Gemeinsame Wahl von Kreisen und Impuls — keine Prüfzuordnung
 - [REQ-OPS-0001](gesamt.md#REQ-OPS-0001) · Passende Browsermodule laden — gesonderter Ergebnisbeleg erforderlich
+- [REQ-PLN-0035](gesamt.md#REQ-PLN-0035) · Gesonderte Betriebsart für betreute Einzelimpulse — gesonderter Ergebnisbeleg erforderlich
+- [REQ-PLN-0036](gesamt.md#REQ-PLN-0036) · Einmalige Freigabe von Zone und Dauer — gesonderter Ergebnisbeleg erforderlich
+- [REQ-PLN-0037](gesamt.md#REQ-PLN-0037) · Überwachung und Anlauf der Pumpengruppe — gesonderter Ergebnisbeleg erforderlich
+- [REQ-PLN-0038](gesamt.md#REQ-PLN-0038) · Abbruch und gesicherte Abschaltfolge — gesonderter Ergebnisbeleg erforderlich
+- [REQ-PLN-0039](gesamt.md#REQ-PLN-0039) · Wiederanlauf nach unvollständigem Impuls — gesonderter Ergebnisbeleg erforderlich
 - [WAT-06](gesamt.md#WAT-06) · Manueller Sollwert und Vorlaufmessung — gesonderter Ergebnisbeleg erforderlich
 - [SET-01](gesamt.md#SET-01) · Geführte Anlagenzuordnung — keine Prüfzuordnung
 - [SET-02](gesamt.md#SET-02) · Installierbares Konfigurationsprofil — keine Prüfzuordnung

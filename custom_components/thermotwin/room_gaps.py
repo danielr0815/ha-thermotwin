@@ -12,6 +12,24 @@ MAX_GAP = timedelta(minutes=30)
 FLOW_SETTLE = timedelta(minutes=10)
 
 
+def span_overlaps(spans, entities, start, end):
+    """Yield the exact overlaps of usable spans across all requested entities."""
+    streams = [[s for s in spans.get(entity, ()) if s.start < end and start < s.end] for entity in entities]
+    if not streams or not all(streams):
+        return
+    indexes = [0] * len(streams)
+    while all(index < len(stream) for index, stream in zip(indexes, streams, strict=True)):
+        active = [stream[index] for index, stream in zip(indexes, streams, strict=True)]
+        left, right = max(start, *(s.start for s in active)), min(end, *(s.end for s in active))
+        if left < right:
+            yield left, right, active
+        if right >= end:
+            break
+        for index, span in enumerate(active):
+            if span.end == right:
+                indexes[index] += 1
+
+
 def command_value(span):
     if span.unit is None and 0 <= span.value <= 1:
         return span.value

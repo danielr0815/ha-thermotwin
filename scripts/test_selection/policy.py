@@ -7,15 +7,16 @@ GROUPS = {
     "freshness": ("observe_quality", "observe_shadow_diagnostics", "shadow_diagnostics"),
     "recorder": ("recorder_", "observe_live_buffer", "observe_forecast_reads", "room_gaps"),
     "storage": ("observe_store", "primary_storage", "project_", "p0_backup", "m7_project_data"),
-    "ventilation": ("room_ventilation", "room_recovery", "model_ventilation", "room_reserve"),
-    "shadow": ("room_heat_plan", "room_joint_plan", "room_rolling", "room_stability",
-               "room_hour", "room_shadow", "shadow", "joint_profile", "stable_profile", "rolling_weather"),
+    "ventilation": ("room_ventilation", "room_airing", "room_rewarming", "room_recovery", "model_ventilation", "room_reserve"),
+    "shadow": ("room_timeline", "comfort", "room_heat_plan", "room_joint_plan", "room_rolling", "room_stability", "room_hydronics",
+               "room_hour", "room_shadow", "room_slab", "room_cold", "room_presence", "shadow", "joint_profile", "stable_profile", "rolling_weather"),
     "forecast": ("observe_forecast", "room_forecast", "room_profile", "room_thermal", "primary_forecast", "p1_"),
     "observe": ("observe_", "history_"),
     "physics": ("fast_physics", "m4_", "thermal_", "model_"),
-    "learning": ("m5_", "learning_"),
+    "learning": ("m5_", "learning_", "installation", "starter_"),
     "planning": ("m6_", "plan", "anticipation", "energy"),
-    "safety": ("m3_", "p0_", "actuat", "safety_", "virtual_", "fallback", "local_control"),
+    "safety": ("room_pilot", "pilot_adapter", "pilot_live", "pilot_site", "m3_", "p0_",
+               "actuat", "safety_", "virtual_", "fallback", "local_control"),
     "compute": ("m7_", "benchmark_compute", "pilot_report", "stage_compute", "release_bundle"),
     "ha": ("m1_", "ha_", "profiles", "configuration", "config_flow", "simulation", "sensor",
            "entity", "button", "binary_sensor", "select", "switch", "diagnostics", "runtime", "targets", "const", "__init__"),
@@ -36,12 +37,12 @@ BOUNDARIES = {
 
 # Small independent witnesses. Their definitions and IDs are checked by contract tests.
 WITNESSES = {
-    "freshness": (627, 628, 629, 330, 637), "recorder": (382, 383, 377, 385, 387, 611, 619, 623, 624, 631, 645),
-    "shadow": (582, 584, 585, 595, 603, 608, 537, 553),
-    "ventilation": (410, 413, 595, 607, 608),
+    "freshness": (627, 628, 629, 330, 637), "recorder": (382, 383, 377, 385, 387, 611, 619, 623, 624, 631, 645, 700),
+    "shadow": (582, 584, 585, 595, 603, 608, 537, 553, 664, 665, 673, 675, 678, 680, 681, 683, 684, 686, 688, 689, 690, 693, 694, 695, 696, 697, 698, 721, 722, 723, 724, 727, 728, 730, 774, 777, 778, 780),
+    "ventilation": (410, 413, 595, 607, 608, 702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 714, 719, 720),
     "forecast": (505, 508, 520, 537), "physics": (170, 174, 505, 508),
-    "safety": (470, 472, 474, 488, 494, 659, 660), "storage": (357, 485),
-    "frontend": (24, 25), "planning": (269, 584, 585), "learning": (230,),
+    "safety": (470, 472, 474, 488, 494, 659, 660), "storage": (357, 485, 685, 687, 691, 699),
+    "frontend": (24, 25), "planning": (269, 584, 585), "learning": (230, 756, 757, 759, 766, 767, 770),
     "observe": (318, 319, 330, 627), "ha": (45, 46, 470),
     "compute": (293,), "contract": (436, 437),
 }
@@ -67,7 +68,16 @@ def classify(test):
     path = test["path"]
     group = domain(path) or "unknown"
     name = Path(path).stem
-    if test["id"] in {"TEST-00377", "TEST-00631", "TEST-00637", "TEST-00645"}:
+    if name in {"test_installation", "test_installation_end_to_end", "test_pilot_adapter",
+                "test_pilot_live", "test_pilot_site", "test_starter_learning"} or test["id"] == "TEST-00755":
+        stage, runtime = "integration", "ha"
+    elif name in {"test_installation_history", "test_room_pilot"} or test["id"] == "TEST-00782":
+        stage, runtime = "integration", "python-sqlite"
+    elif test["id"] == "TEST-00726":
+        stage, runtime = "integration", "ha"
+    elif test["id"] in {"TEST-00725", "TEST-00729", "TEST-00731"}:
+        stage, runtime = "integration", "python-sqlite"
+    elif test["id"] in {"TEST-00377", "TEST-00631", "TEST-00637", "TEST-00645"}:
         stage, runtime = "quick", "python-sqlite"
     elif test["id"] in {"TEST-00643", "TEST-00644"}:
         stage, runtime = "integration", "ha"
@@ -93,16 +103,16 @@ def classify(test):
 # closure (including unrelated HA fixtures) stays in feature, not in every dev run.
 INTEGRATIONS = {
     "freshness": (69, 358, 379, 380, 381, 632, 635, 638, 639, 640),
-    "shadow": (69, 358, 381, 407, 519, 638, 640),
+    "shadow": (69, 358, 381, 407, 519, 638, 640, 725, 726, 729, 731),
     "ventilation": (74, 403, 408, 519, 525),
     "forecast": (74, 315, 316, 317, 358, 381, 523),
     "physics": (76, 407, 516, 517, 643, 644),
     "planning": (87, 92, 93, 285, 288, 643, 644),
     "recorder": (69, 70, 340, 351, 357, 358, 359, 526, 638, 640),
     "observe": (5, 8, 12, 69, 70, 351, 359, 381, 638),
-    "frontend": (60, 61),
+    "frontend": (60, 61, 726),
     "compute": (80, 93, 644),
-    "learning": (4, 78, 79, 80, 286, 641, 643),
+    "learning": (4, 78, 79, 80, 286, 641, 643, 738, 741, 744, 755, 773),
     "safety": (2, 14, 15, 16, 17, 69, 80, 81, 82, 83, 84, 85, 86, 87, 93, 643, 644),
-    "storage": (10, 15, 16, 68, 69, 70, 79, 82, 86, 87, 315, 316, 317, 381),
+    "storage": (10, 15, 16, 68, 69, 70, 79, 82, 86, 87, 315, 316, 317, 381, 731),
 }

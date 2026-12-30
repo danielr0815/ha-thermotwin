@@ -7,7 +7,7 @@ from datetime import timedelta
 from itertools import groupby
 from math import isfinite
 
-from .observe_quality import _Span, _active_entity, _normalize, _rename_times, utc
+from .observe_quality import PRESENCE_KINDS, _Span, _active_entity, _normalize, _rename_times, utc
 from .room_ventilation import MAX_REPORT_GAP
 
 HOUR = timedelta(hours=1)
@@ -50,6 +50,9 @@ def _raw_spans(recorded, binding, start, end):
     kind = mapping["kind"]
     temperature = "temperature" in kind
     max_age = binding.max_age or (MAX_REPORT_GAP.total_seconds() if kind == "co2" else binding.warning)
+    presence = kind in PRESENCE_KINDS
+    if presence:
+        max_age = binding.max_age
     journal = [sample for sample in binding.samples if sample.reason not in UNVERIFIED]
     journal_times = [sample.at for sample in journal]
     for index, sample in enumerate(recorded):
@@ -66,8 +69,11 @@ def _raw_spans(recorded, binding, start, end):
             unit = sample.unit
             if unit == "1" and kind in {"pump_command", "valve_command"}:
                 unit = None
-            span = _Span(left, right, sample.value, unit, sample.reason or RECORDER_RAW, "observed")
-            if sample.value is not None and max_age is not None and (temperature or kind in {"co2", "power"}):
+            span = _Span(left, right, sample.value, unit, sample.reason or RECORDER_RAW, "observed",
+                         measurement_at=sample.at)
+            if (sample.value is not None and max_age is not None
+                    and (temperature or presence or kind in {"co2", "power"})
+                    and (right - sample.at).total_seconds() > max_age):
                 fresh_until = sample.at + timedelta(seconds=max_age)
                 if not temperature:
                     if left < min(right, fresh_until):
@@ -156,7 +162,7 @@ def _raw_periods(period, entity, rows):
 
 def _journal_spans(binding, recorded):
     """End each live carry at newer Recorder evidence, even across a subsequent gap."""
-    analog = binding.mapping["kind"] not in {"window_contact", "pump_command", "valve_command"}
+    use_measurement = binding.mapping["kind"] not in {"window_contact", "pump_command", "valve_command"}
     samples = binding.samples
     live_times = [sample.at for sample in samples]
     recorded_times = [sample.at for sample in recorded]
@@ -172,7 +178,7 @@ def _journal_spans(binding, recorded):
         if span.value is None:
             cutoff = bisect_right(recorded_times, sample.at)
         else:
-            at = sample.measurement_at if analog else sample.at
+            at = sample.measurement_at if use_measurement else sample.at
             cutoff = bisect_left(recorded_times, at)
         right = min(span.end, recorded_times[cutoff]) if cutoff < len(recorded_times) else span.end
         if span.start < right:

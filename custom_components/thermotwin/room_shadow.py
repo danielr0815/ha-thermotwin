@@ -11,6 +11,19 @@ _SLAB_RATE = log(2) / 4
 _ROOM_RATE = log(2) / 12
 
 
+def stored_response(elapsed_h, horizon_h):
+    """Mean room response to one unit already in the slab at the report instant."""
+    right = horizon_h - elapsed_h
+    if right <= 0:
+        return 0.
+    left = max(0., right - 1)
+
+    def integral(rate):
+        return (expm1(-rate * left) - expm1(-rate * right)) / rate
+
+    return _SLAB_RATE / (_SLAB_RATE - _ROOM_RATE) * (integral(_ROOM_RATE) - integral(_SLAB_RATE))
+
+
 def _integrated_step(hours):
     """Integral of the room response to a unit step, starting at hour zero."""
     if hours <= 0:

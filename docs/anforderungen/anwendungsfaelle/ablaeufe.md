@@ -23,20 +23,20 @@ requirements: [SET-01, SET-02, SYS-01, SYS-02, SYS-03, SYS-04, SYS-05, SYS-06, A
 ## UC-0002 · Anlage modellieren
 
 ```yaml
-requirements: [CFG-01, CFG-02, CFG-03, CFG-04, CFG-05, SYS-05, PAR-01, DEF-01, DEF-05, DEF-06, API-05]
+requirements: [CFG-01, CFG-02, CFG-03, CFG-04, CFG-05, SYS-05, PAR-01, DEF-01, DEF-05, DEF-06, API-05, REQ-PLN-0025, REQ-PLN-0026, REQ-PLN-0027, REQ-PLN-0028]
 ```
 
-**Akteur** Administrator der Simulation
+**Akteur** Administrator der Simulation oder des lokalen OBSERVE-Systems
 
 **Ziel** Räume, Kreise, gemeinsame Ausgänge und thermische Beziehungen konfigurieren.
 
-**Voraussetzungen** Virtuelle Anlage und aktuelle Konfigurationsrevision.
+**Voraussetzungen** Virtuelle Anlage oder lokales OBSERVE mit zugänglichem Recorder und aktueller Revision.
 
-**Auslöser** Grundriss oder Zuordnung ändert sich.
+**Auslöser** Ersteinrichtung, Änderung der Zuordnung oder fällige Nachprüfung.
 
-**Normalablauf** 1. Räume und Zonen anlegen. 2. Kreise und Stellgruppen zuordnen. 3. Parameter samt Herkunft prüfen und speichern.
+**Normalablauf** 1. Räume und Zonen anlegen. 2. Kreise und Stellgruppen zuordnen. 3. Parameter samt Herkunft prüfen und speichern. 4. In OBSERVE den Historienlauf bestätigen, Prüfzeiträume und Fehler je Zone vergleichen und erst danach geeignete Ergebnisse übernehmen. 5. Optional die automatische Nachprüfung verfolgen oder beenden.
 
-**Fehlerpfade** Ungültige Beziehungen und überholte Revision ablehnen. Entwurf mit neuem Stand abgleichen.
+**Fehlerpfade** Ungültige Beziehungen und überholte Revision ablehnen. Entwurf mit neuem Stand abgleichen. Bei fehlenden Daten den bisherigen Stand erhalten, bei Quellwechsel neu prüfen.
 
 **Ergebnis** Nach erneutem Laden gelten die gespeicherten Beziehungen unter stabilen IDs.
 
@@ -83,7 +83,7 @@ requirements: [HIS-01, HIS-02, HIS-03, HIS-04, HIS-05, HIS-06, HIS-07, HIS-08, D
 ## UC-0005 · Passive Raumprognose vergleichen
 
 ```yaml
-requirements: [EST-04, EST-06, UI-05, REQ-PLN-0001, REQ-DAT-0003, REQ-PLN-0003, REQ-PLN-0005, REQ-PLN-0006, REQ-PLN-0007, REQ-PLN-0008, REQ-PLN-0009, REQ-PLN-0010, REQ-PLN-0011, REQ-PLN-0012, REQ-PLN-0013, REQ-PLN-0014, REQ-PLN-0015]
+requirements: [EST-04, EST-06, UI-05, REQ-PLN-0001, REQ-DAT-0003, REQ-PLN-0003, REQ-PLN-0005, REQ-PLN-0006, REQ-PLN-0007, REQ-PLN-0008, REQ-PLN-0009, REQ-PLN-0010, REQ-PLN-0011, REQ-PLN-0012, REQ-PLN-0013, REQ-PLN-0014, REQ-PLN-0015, REQ-PLN-0016, REQ-PLN-0017, REQ-PLN-0018, REQ-PLN-0019, REQ-PLN-0020, REQ-PLN-0021, REQ-PLN-0030]
 ```
 
 **Akteur** Bewohner mit Lesezugriff
@@ -94,7 +94,7 @@ requirements: [EST-04, EST-06, UI-05, REQ-PLN-0001, REQ-DAT-0003, REQ-PLN-0003, 
 
 **Auslöser** Stundengrenze oder Öffnen der Karte.
 
-**Normalablauf** 1. Horizont und Zielstunde lesen. 2. Qualität prüfen. 3. Bei konfiguriertem SHADOW-Vergleich die Heizdauer je Ventilgruppe mit der Basis ohne neuen Impuls vergleichen. 4. Bei hinterlegtem Testband Heizintervalle und verbleibende Zielkonflikte mit und ohne Lüftung lesen. 5. Bei aktivierter Gesamtvorschau Pumpenzeiten, parallele Gruppen und Nachlauf am Folgetag vergleichen. 6. Bei laufender Neuplanung beobachtete und nächste modellierte Gruppen, Fenster und Wetterabdeckung unterscheiden. 7. Bei aktivierter Stabilisierung Mindestzeiten, Gruppenwechsel und mögliche Unterbrechungen mit der freien Variante vergleichen. Bei einer Lüftung die Grundlage der Schließzeit, die Erholungsfrist und den verbleibenden Abstand zum Minimum prüfen. Falls aktiviert, die bereits berücksichtigte Bodenwärme und die Pumpenvorschläge für dieselben vier Viertelstunden vergleichen. 8. Für regulär ausgegebene Prognosen nach Ende der Zielstunde Istwert und Fehler vergleichen.
+**Normalablauf** 1. Horizont und Zielstunde lesen. 2. Qualität prüfen. 3. Bei konfiguriertem SHADOW-Vergleich die Heizdauer je Ventilgruppe mit der Basis ohne neuen Impuls vergleichen. 4. Bei hinterlegtem Testband Heizintervalle und verbleibende Zielkonflikte mit und ohne Lüftung lesen. 5. Bei aktivierter Gesamtvorschau Pumpenzeiten, parallele Gruppen und Nachlauf am Folgetag vergleichen. 6. Bei laufender Neuplanung beobachtete und nächste modellierte Gruppen, Fenster und Wetterabdeckung unterscheiden. 7. Bei aktivierter Stabilisierung Mindestzeiten, Gruppenwechsel und mögliche Unterbrechungen mit der freien Variante vergleichen. Bei einer Lüftung die Grundlage der Schließzeit, die Erholungsfrist und den verbleibenden Abstand zum Minimum prüfen. Falls aktiviert, die bereits berücksichtigte Bodenwärme und die Pumpenvorschläge für dieselben vier Viertelstunden vergleichen. 8. Für regulär ausgegebene Prognosen nach Ende der Zielstunde Istwert und Fehler vergleichen. 9. Als Administrator die erste Stunde mit ausgewählten Zonen und Prüfgrenzen virtuell durchspielen und offene Standortnachweise festhalten.
 
 **Fehlerpfade** Bei unzureichender Historie vereinfachte Prognose kennzeichnen. Bei abweichender Identität oder fehlendem Beleg kein bestätigtes Ergebnis ausgeben. Ein fehlender SHADOW-Vergleich sperrt die reguläre Prognose nicht.
 
@@ -123,22 +123,22 @@ requirements: [AIR-01, AIR-02, AIR-03, AIR-04, AIR-05, AIR-06, AIR-07, AIR-08, A
 ## UC-0007 · Zeitprogramm und Ausnahme ändern
 
 ```yaml
-requirements: [SCH-01, SCH-02, SCH-03, SCH-04, SCH-05, SCH-06, SCH-07, TIM-01, TIM-02, OVR-01, OVR-02, OVR-03, OVR-04, OCC-01, OCC-02, COM-01, COM-02, COM-03, COM-04, COM-05, COM-06, UI-02, UI-03, UI-06]
+requirements: [SCH-01, SCH-02, SCH-03, SCH-04, SCH-05, SCH-06, SCH-07, TIM-01, TIM-02, OVR-01, OVR-02, OVR-03, OVR-04, OCC-01, OCC-02, COM-01, COM-02, COM-03, COM-04, COM-05, COM-06, UI-02, UI-03, UI-06, REQ-PLN-0022, REQ-PLN-0023, REQ-PLN-0024, REQ-PLN-0029]
 ```
 
 **Akteur** Bearbeitungsberechtigter Bewohner
 
 **Ziel** Wirksame Komfortgrenzen für einen Zeitpunkt prüfen.
 
-**Voraussetzungen** Simulation mit Raum und lokalem Zeitprogramm. Präsenzfunktionen sind Zielumfang.
+**Voraussetzungen** Simulation mit Raum oder SHADOW mit Luftzone. In SHADOW konfiguriert der Administrator die Vorgaben. Die Schalterbedienung folgt den HA-Entitätsrechten.
 
 **Auslöser** Geänderter Wochenablauf oder befristete Ausnahme.
 
-**Normalablauf** 1. Nominalwert und Abstände festlegen. 2. Geteilte Nutzung kontrollieren. 3. Speichern und Wochenvorschau prüfen.
+**Normalablauf** 1. Nominalwert und Abstände festlegen. 2. Geteilte Nutzung kontrollieren. 3. Speichern und Wochenvorschau prüfen. 4. In SHADOW ein befristetes Programm über den zugehörigen Schalter starten, den Zustand und das Ende prüfen.
 
 **Fehlerpfade** Bei Konflikt neu laden und Entwurf abgleichen. Ungültige Abstände ablehnen. Unbekannte Präsenz ergibt keine Abwesenheit.
 
-**Ergebnis** Wirksames Band und Ende der Ausnahme sind je Zeitpunkt nachvollziehbar.
+**Ergebnis** Wirksames Band und Ende der Ausnahme sind je Zeitpunkt nachvollziehbar. Der Programmschalter fällt bei Ablauf auf AUS zurück. SHADOW bleibt ohne Aktorzugriff.
 
 ## UC-0008 · Virtuellen Pumpenimpuls prüfen
 
@@ -299,3 +299,43 @@ requirements: [SET-07, SAFE-08, ARC-03, ARC-04, NFR-04, NFR-05]
 **Fehlerpfade** Bei unklarer Zuständigkeit keine Übernahme. Fehlende Freigaben als offen dokumentieren. Löschung nicht automatisch auslösen.
 
 **Ergebnis** Status, Sicherung und verbleibende Datenbestände sind festgehalten. Ein Pilotbericht erteilt keine reale Schaltfreigabe.
+
+## UC-0016 · Mit wenigen Messwerten beginnen
+
+```yaml
+requirements: [REQ-PLN-0031, REQ-PLN-0032, REQ-PLN-0033, REQ-PLN-0034, REQ-PLN-0040]
+```
+
+**Akteur** HA-Administrator
+
+**Ziel** Eine neue Wohnung mit zunächst unbekannten Raum- und Rohrmaßen einschätzen.
+
+**Voraussetzungen** Unbelegte Einrichtung in OBSERVE, je Zone ein eigener Raumfühler und bestätigbare Anforderungen von Pumpe und Ventilen.
+
+**Auslöser** Die ersten Messwerte oder ein weiterer beobachteter Einzelimpuls liegen vor.
+
+**Normalablauf** 1. Schnellstart wählen und Zuordnungen prüfen. 2. Unbekannte Maße leer lassen und bestätigen. 3. Herkunft, Unsicherheit und Trend nach einem Einzelimpuls prüfen. 4. Nach dem Nachlauf und weiteren vergleichbaren Impulsen die Schätzung erneut ablesen. 5. Mit einem Komfortprogramm den vorläufigen Bedarf prüfen. 6. Sobald Maße und Sensoren vorliegen, den Übergang zum Vollmodell prüfen und gegebenenfalls alle Zonen gemeinsam übernehmen.
+
+**Fehlerpfade** Unterbrochene Historie und überlagerte Anforderungen begrenzen den Nachweis. Ohne frische Temperatur fehlt die aktuelle Vorschau.
+
+**Ergebnis** Vorläufige Temperaturprognosen und die Herkunft ihrer Parameter sind sichtbar. Das Modell erteilt keine Anlagenfreigabe.
+
+## UC-0017 · Betreuten Einzelimpuls überwachen
+
+```yaml
+requirements: [REQ-PLN-0035, REQ-PLN-0036, REQ-PLN-0037, REQ-PLN-0038, REQ-PLN-0039]
+```
+
+**Akteur** HA-Administrator und örtlich verantwortliche Fachperson
+
+**Ziel** Einen örtlich abgenommenen Impuls genau einer Zone unter Aufsicht verfolgen.
+
+**Voraussetzungen** Geprüfte Pumpengruppe, unabhängige Schutztechnik, vollständige Standortabnahme und exklusive Schreibzuständigkeit.
+
+**Auslöser** Die Fachperson hat einen einmaligen Test oder Planimpuls am Standort freigegeben.
+
+**Normalablauf** 1. Lokale Datei und Betriebsart getrennt bestätigen. 2. Reale Ausgänge, Zone und Dauer prüfen. 3. Den Einzelimpuls bestätigen und danach örtlich freigeben. 4. Anlauf, Lauf, Pumpen-Aus und Nachlauf bis zum Abschluss überwachen.
+
+**Fehlerpfade** Bei unklarem Zustand keine neue Freigabe erteilen. Bei fehlender Stoppbestätigung ist die unabhängige örtliche Sicherung maßgeblich. Eine offene Abschaltung nach Neustart vor Ort klären.
+
+**Ergebnis** Der betreute Einzelauftrag endet ohne automatischen Wiederanlauf. Dauerbetrieb und eine allgemeine Anlagenübernahme bleiben außerhalb dieses Ablaufs.

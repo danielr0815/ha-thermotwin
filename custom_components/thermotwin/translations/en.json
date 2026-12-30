@@ -8,6 +8,11 @@
           "mode": "Operating mode"
         }
       },
+      "pilot": {
+        "title": "Supervised pilot with real outputs",
+        "description": "Requires a tested independent shutdown, local approval and exclusive control of the entire manifold. Each pulse needs a new physical release.",
+        "data": {"confirm": "I confirm site acceptance and want to switch to PILOT"}
+      },
       "reconfigure": {
         "title": "Switch to OBSERVE",
         "description": "Measurement journals and live signal bindings are retained. The virtual entities are removed from Home Assistant. Open ThermoTwin to view observations."

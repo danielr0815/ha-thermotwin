@@ -1,4 +1,4 @@
-# Aktuelle Produktzusagen für OBSERVE und Installation
+# Aktuelle Produktzusagen für OBSERVE, Installation und PILOT
 
 ## REQ-DAT-0001 · Recorder unabhängig vom Modell prüfen
 
@@ -260,6 +260,201 @@ OBSERVE muss den Status der konfigurierten Einzel- und Gesamtpläne einschließl
 
 **Abnahme** Mit vollständigen Daten zeigen die vier konfigurierten Varianten ihren Status. Eine beobachtete Fensteröffnung erscheint als Fensterpause. Eine unveränderte Messmeldung aktualisiert ihren tatsächlichen Meldezeitpunkt und die berechnete Frist. Nach Fristüberschreitung wird das Signal als veraltet ausgewiesen. Rechenzeitpunkt, Messmeldezeitpunkte und primäre Blockiergründe sind als Sensorzustände für den HA-Verlaufs-CSV-Export verfügbar. Die Berechnung braucht keinen Panelabruf, legt keine zusätzlichen Prognoseausgaben an und ruft keine Stellbefehle auf.
 
+## REQ-PLN-0016 · Gemessene Spreizung in der passiven Neuplanung
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: OBSERVE mit optionaler SHADOW-Neuplanung und Rücklaufauswertung
+status: verbindlich
+```
+
+SHADOW muss bei eingeschalteter Rücklaufauswertung die bisher angesetzte Wärme im rollenden und im stabilisierten Plan auf den belegten Zeitabschnitten anhand des Rücklaufminimums und der gleichzeitigen Spreizung korrigieren.
+
+**Abnahme** Ein nachgewiesener Einzelstart mit fallendem und anschließend ansteigendem Rücklauf ermöglicht nach der Einschwingzeit die Korrektur. Ein warmer ruhender Fühler, vor dem Start gemessene Werte, widersprüchliche Zeitfolgen, Rekonstruktionen, unklare Kreiszuordnungen, Teillast und Parallelbetrieb liefern dafür keinen Nachweis. Ohne geeignete Messung bleibt die bisherige Rechnung erhalten. Der Heizbeitrag geht genau einmal ein, auch bei Stundenwechsel und nach Abschalten. Die Anzeige trennt die aktuelle Beobachtung von der geschätzten Wärme der verwertbaren Abschnitte. Pflichtdaten, Schutzgrenzen, reguläre Prognosen, gespeicherte Messungen und die passive Betriebsgrenze bleiben unverändert.
+
+## REQ-PLN-0017 · Restwärme beim beobachteten Einzelstart
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: OBSERVE mit optionalem SHADOW-Vergleich der Bodenwärme
+status: verbindlich
+```
+
+SHADOW muss bei aktivierter experimenteller Speicherschätzung aus dem bestätigten Rücklaufminimum und der Raumluft bei Start je kalibriertem Kreis die geschätzte Restwärme mit der bereits angesetzten Vorwärme abgleichen und nur die noch wirksame Differenz in die passive Neuplanung übernehmen.
+
+**Abnahme** Im rollenden und im stabilisierten Plan ergibt ein bestätigter Temperaturabstand nach Abzug der Kreisreferenz, multipliziert mit der angegebenen Kapazität in Wh/K, eine nichtnegative Schätzung in Wh. Gleicher Schätzwert und Modellvorrat lassen die Planung unverändert. Mehr und weniger Restwärme wirken mit entsprechendem Vorzeichen erst ab dem Abruf. Bei gestörtem Anlauf, ungeeigneter Startluft, Lüftung im Bezugsfenster, Identitätswechsel oder abgelaufener Beobachtung entsteht daraus kein zusätzlicher Beitrag. Die Karte kennzeichnet Schätzung, Bezugszeit, Vorwärme und Restdifferenz oder eine fehlende Schätzung. Der Vergleich lässt reguläre Prognosen, Datenhaltung und passive Betriebsgrenzen unverändert. Eine Verbesserung der Vorhersage ist gesondert nachzuweisen.
+
+## REQ-PLN-0018 · Kaltstartreferenz aus früheren Einzelstarts
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: OBSERVE mit ausdrücklich aktiviertem Lernen für den SHADOW-Speichervergleich
+status: verbindlich
+```
+
+SHADOW muss die Referenz der Restwärmeschätzung für einen Kreis ausschließlich aus dessen Profilwert und vor dem jeweiligen Start bekannten, eindeutig zugeordneten Kaltstarts ermitteln.
+
+**Abnahme** Ohne geeignete Lernprobe gilt der feste Wert in K. Der stündliche Abgleich übernimmt einen bestätigten Einzelstart nach zwölf Stunden belegter Zonenruhe höchstens einmal. Erstmals nach dem Start gelernte Werte, fremde Kreise, wechselnde Messidentität, unsichere Vorruhe oder Lüftung im Bezugsfenster gehen für diesen Start nicht ein. Kurze bestätigte Unterbrechungen vor dem Anlauf erhalten vermindertes Gewicht. Beide Planvarianten weisen Herkunft und Stichprobe aus. Berichtsabrufe verändern weder Lernstand noch reguläre Prognosen. Der Lernstand bleibt über Neustart und private Sicherung erhalten, läuft gemäß der [Aufbewahrung](../../entwicklung/observe-prognose.md#lernende-kaltstartreferenz) aus und entfällt beim Abschalten der Option. Die passive Betriebsgrenze gilt unverändert.
+
+## REQ-PLN-0019 · Präsenz in der passiven Neuplanung
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: OBSERVE mit optionalem Präsenzprofil im rollenden SHADOW-Vergleich
+status: verbindlich
+```
+
+SHADOW muss den [Präsenzeinfluss](../../entwicklung/observe-prognose.md#passive-präsenzkorrektur) aus den zum Abruf bekannten Melderverläufen und dem optionalen Anwesenheitsstatus genau einmal in die Temperaturbasis der rollenden und der stabilisierten Planung einrechnen.
+
+**Abnahme** Im zurückliegenden Zeitfenster von 60 Minuten zählen überlappende Aktivphasen je Betrachtung einmal. Fehlende Melderabdeckung oder anhaltende Bewegung bei gemeldeter Abwesenheit ergeben 0 K Korrektur. Ein unbekannter Wohnungsstatus lässt die reine Melderauswertung bestehen. Spätere, wiederhergestellte und veraltete Zustände ersetzen keine neueren belegten Beobachtungen. Ohne Profil gilt der bisherige Plan. Die administrative Ansicht zeigt Herkunft und Wirkung. Allgemeine HA-Diagnoseentitäten enthalten keine individuellen Meldetermine der Präsenzquellen. Reguläre Temperaturprognosen, Stellgrößen und Komfortvorgaben bleiben unverändert.
+
+## REQ-PLN-0020 · Gemeinsame Lüftung und örtliche Wiedererwärmung
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: OBSERVE mit optionalem gemeinsamen Lüften im manuellen SHADOW-Modus
+status: verbindlich
+```
+
+SHADOW muss bei [gemeinsamem Lüften](../../entwicklung/observe-prognose.md#gemeinsames-lüften-und-wiedererwärmung) den belegten Temperaturverlauf der betroffenen Zonen genau einmal in die rollende und stabilisierte Vergleichsrechnung übernehmen.
+
+**Abnahme** Ein positives gemeinsames Zeitintervall zweier verschiedener Zonen ist erforderlich. Mehrere Fenster einer Zone zählen einmal. Die Frist beginnt je Zone mit dem letzten örtlichen Schließen. Kontaktlücken belegen keine Überschneidung. Ohne Temperaturvergleich bleibt die Korrektur null. Bereits gemessene Zeiten erhalten keinen erneuten Wärmeeintrag. Ab der dritten Zielstunde bleibt die Temperaturbasis unverändert. Eine reine CO₂-Vorschau darf bei manueller Lüftung weder eine tatsächliche Pause noch eine neue Erholungsfrist auslösen. Die Vorschau erhält die geschützte erste Stunde. Ohne aktivierte Option bleiben bisherige Ergebnisse gültig. Die administrative Karte trennt Schätzung und Messung. Es entstehen keine Stellbefehle.
+
+## REQ-PLN-0021 · Dreiphasige Erholung nach gemeinsamer Lüftung
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: Optionale SHADOW-Kurve bei belegtem gemeinsamen Lüften
+status: verbindlich
+```
+
+Die [Dreiphasenkurve](../../entwicklung/observe-prognose.md#dreiphasige-erholung) muss die verbleibende Absenkung ab dem aktuellen Messwert anhand des Alters seit der örtlichen Schließung fortschreiben.
+
+**Abnahme** Nachkühlung, schnelle und langsame Erholung schließen stetig an. Eine neue Meldung startet die Phasen nicht neu. Nur noch zukünftige Teile der ersten beiden Stunden werden einmal angepasst. Ohne freigegebene Kurvenparameter oder gesichertes Alter bleibt die bisherige Halbwertszeit von 60 Minuten erhalten. Eine laufende Öffnung erhält keinen Erholungsvorschuss.
+
+## REQ-PLN-0022 · Persönliche Wochenpunkte der Luftzone
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: Administrativer SHADOW-Editor und Planvorschau
+status: verbindlich
+```
+
+Die [Wochenvorgabe](../../entwicklung/zonenprogramme.md#wochenplan-einrichten) muss je Zone, Wochentag und Ortszeit den Nominalwert und die beim Anlegen oder Bearbeiten festgelegten beiden Abstände erhalten.
+
+**Abnahme** Bei 19 / 20 / 21,5 °C und Änderung allein auf 21 °C nominal ergeben sich 20 / 21 / 22,5 °C. Neue allgemeine Abstände lassen gespeicherte Punkte unverändert. Mehrfache Startzeiten je Tag und Bänder außerhalb von 5 bis 35 °C werden abgelehnt. Die Wochenfortsetzung, Toleranzzeit in Minuten, wirksame Ausnahme und die stündlichen Messmittel sind von der minutenbezogenen Zielprüfung unterscheidbar. Ohne Vorgabe entsteht kein erfundener Sollwert.
+
+## REQ-PLN-0023 · Befristete Übersteuerung je Zone
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: SHADOW mit gespeichertem Wochenpunkt
+status: verbindlich
+```
+
+Eine [befristete Vorgabe](../../entwicklung/zonenprogramme.md) muss bis zum exklusiven Ende ausschließlich in der ausgewählten Zone den Wochenpunkt ersetzen.
+
+**Abnahme** Manuelle Vorgabe bis zu einem Zeitpunkt sowie gespeichertes Festband oder Verschiebung des beim Start gültigen Bandes prüfen. Eine Laufzeit von 1 bis 10 080 ganzen Minuten oder die nächste feste lokale Endzeit bestimmt das Ende. Das jüngste Programm ersetzt das alte. Änderungen an einer Vorlage verlängern keinen Lauf. Danach gilt der dann aktuelle Wochenpunkt. Vorlagendaten und das ursprüngliche Ende überstehen einen Neustart und eine private Sicherung.
+
+## REQ-PLN-0024 · Binäres Signal je Raumprogramm
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: ThermoTwin-eigene HA-Schalter im passiven Betrieb
+status: verbindlich
+```
+
+Für jede gespeicherte Programmvorlage muss ein [eigener HA-Schalter](../../entwicklung/zonenprogramme.md#ein-programm-mit-einem-binären-signal-bedienen) den Lauf starten, beenden und seinen aktuellen Zustand abbilden.
+
+**Abnahme** EIN startet einmal, erneutes EIN verlängert nicht. AUS, Ablauf ohne Browser, Verdrängung und manuelle Übernahme beenden die Anzeige EIN. Ein späteres AUS des vorherigen Schalters beendet keinen anderen Lauf. Zwei Zonen mit verschiedenen Fristen schalten auch unter blockierter Berichtsberechnung getrennt zurück. Bei Löschung entfällt der Schalter. Es gibt keinen weitergeleiteten Stellaufruf. Fremde Ziele werden abgewiesen. Das Bearbeiten im Panel erfordert Administratorrechte.
+
+## REQ-PLN-0025 · Bestätigte Anlagenzuordnung
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: Administrativer Erstscan mit einer Pumpengruppe
+status: verbindlich
+```
+
+Die [Ersteinrichtung](../../entwicklung/erstscan.md) muss eine vom Betreiber bestätigte Zuordnung von HA-Messidentitäten, Luftzonen und Heizkreisen verwenden.
+
+**Abnahme** Vorschläge verändern weder Profil noch Bindungen. Unbestätigte, doppeldeutige, veraltete oder fremde Zuordnungen erhalten keine aktive Prognose. Mehrere Kreise eines Ventils derselben Zone bleiben zulässig. Eine Messwertfrist je neuem Temperaturfühler ist einstellbar. Ein nicht berechtigter Nutzer kann die Einrichtung nicht ausführen.
+
+## REQ-PLN-0026 · Wiederaufnehmbarer Historienscan
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: Rohverlauf und geeignete Stundenstatistiken des lokalen HA-Recorders
+status: verbindlich
+```
+
+Der [Scan](../../entwicklung/erstscan.md) muss die verfügbare, einer bestätigten Quelle zuordenbare Historie bis zum festen Stundenstichtag blockweise auswerten.
+
+**Abnahme** Pro Signal Rohstunden, Statistikstunden und Lücken getrennt zählen. Eine Statistik ersetzt keine fehlende Schaltflanke oder bekannte Ausfallzeit. Pause und Neustart erhalten den letzten vollständigen Block. Bei Identitätswechsel keine Fortsetzung auf gemischtem Stand. Abgeschlossene und verworfene Läufe hinterlassen keine temporären Stundenblöcke.
+
+## REQ-PLN-0027 · Geprüfte Parameter je Luftzone
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: Versioniertes passives Temperaturmodell, optionaler Nachweis der Heizwirkung
+status: verbindlich
+```
+
+Der [Erstfit](../../entwicklung/erstscan.md) muss Training, Auswahl und Prüfung zeitlich trennen und die Übernahme an einen ausdrücklichen zonenbezogenen Entscheid binden.
+
+**Abnahme** Für 1, 3, 6, 12 und 24 Stunden werden MAE, Bias und P90 auf vergleichbaren Zeitpunkten berechnet. Geänderte Prüftemperaturen ändern keine Koeffizienten. Nicht unterscheidbare Ventilgruppen erzeugen keinen erfundenen Heizgewinn. Unvollständige Evidenz oder Platzhalter sperren die Übernahme. Der Bediener sieht fehlende, schwächere und bessere Ergebnisse.
+
+## REQ-PLN-0028 · Fortlaufende Prüfung und Rücknahme
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: Explizit eingeschaltete automatische Temperaturanpassung
+status: verbindlich
+```
+
+Eine [Folgeprüfung](../../entwicklung/erstscan.md#laufende-nachprüfung) darf ausschließlich Temperaturkoeffizienten freigegebener Zonen anhand des festgelegten gepaarten Vergleichs aktualisieren oder zurücknehmen.
+
+**Abnahme** Prüftage nach dem bisherigen Evidenzende, alle fünf Horizonte und ausreichende Heiz- und Ruhephasen verlangen. Bei fehlendem Vergleich oder Verschlechterung bleibt der Kandidat gesperrt. Gewinnt der eingefrorene Vorgänger auf neuen Daten nach den Rücknahmekriterien, hat er Vorrang. Programme, Heizwirkungen und Anlagenparameter bleiben erhalten. Geänderte Identität oder ein beendeter Lernbetrieb verhindert den automatischen Wechsel.
+
+## REQ-PLN-0029 · Zeitgenaue Komfortprüfung
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: SHADOW-Planung mit persönlichen Wochenpunkten und Ausnahmen
+status: verbindlich
+```
+
+Die [Planprüfung](../../entwicklung/zonenprogramme.md) muss wirksame Zeitintervalle samt Fälligkeit des Nominalziels auch zwischen zwei vollen Stunden berücksichtigen.
+
+**Abnahme** Eine einminütige Vorgabe erhält keinen Beitrag aus späteren Viertelstunden. Die Wirkung endet am exklusiven Ende. Die zweite Tageshälfte des 48-Stunden-Blicks berücksichtigt kurze Obergrenzen. Erholung nach Lüftung und Ventilhub dürfen keine zusätzliche Überschreitung erlauben. Die UI kennzeichnet die Interpolation. Ohne Heizmodell darf die Zone ein Programm speichern, jedoch keinen daraus erfundenen Heizplan ausgeben.
+
+## REQ-PLN-0030 · Virtuelle Pilotprobe
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: Gemeinsame Pumpengruppe und bewusst ausgewählte Zonen
+status: verbindlich
+```
+
+Die [Trockenprobe](../../entwicklung/standortpilot.md) muss die erste Planstunde ausschließlich mit virtuellen Ausgängen aus einem aktuellen serverseitigen SHADOW-Plan prüfen.
+
+**Abnahme** Fehlende oder widersprüchliche Plan-, Zeit-, Zuordnungs- und Durchflussdaten sowie nicht einbezogene Anforderungen derselben Pumpe sperren die Probe. Lauf, Abbruch, Ausfall, Nachlauf und Wiederanlaufsperre sind getrennt überprüfbar. Die Ausgabe trennt Modell- und Standortlücken. Kein erfolgreicher Lauf bewirkt eine reale Freigabe, einen Stellbefehl oder einen nachgewiesenen 14-Tage-Betrieb.
+
 ## REQ-DAT-0004 · Frist je Messbindung
 
 ```yaml
@@ -285,3 +480,133 @@ status: verbindlich
 Ein verspätetes Ergebnis darf nur für dieselbe Recorder-Instanz, passende aktive Bindungen und den zulässigen Zeitbereich wiederverwendet werden. Die Prognosekarte zeigt eine Abfrageverzögerung unabhängig von der Speicherroute.
 
 **Abnahme** Eine verspätete Antwort wird für einen neueren exakten Stichtag um den erneut gelesenen letzten Abschnitt ergänzt. Nach Wechsel der Identität, des Filters oder der Recorder-Instanz wird die alte Antwort verworfen. Ein fehlgeschlagener Abruf liefert keine erfundene Historie.
+
+## REQ-PLN-0031 · Schnellstart ohne Geometrieangaben
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: Neue Installation einer Pumpengruppe im Schnellstart
+status: verbindlich
+```
+
+Der Administrator kann mit einem eigenen Temperaturfühler je Luftzone, der Pumpenanforderung und den Ventilanforderungen ein vorläufiges Profil der Version 2 einrichten. Er muss die Signalidentitäten und Zuordnungen bestätigen.
+
+**Abnahme** Ohne Außenfühler, Fensterkontakte, Durchfluss, Rücklauf, Fläche, Höhe oder Rohrlänge ist der Schnellstart möglich. Unbekannte Maße und Anteile bleiben leer. Jeder Kreis hat genau einen Besitzer. Die Einrichtung ersetzt kein vorhandenes Modell. Weder der reguläre Erstscan noch ein qualifiziertes SHADOW-Profil übernehmen die gelockerten Pflichtfelder.
+
+## REQ-PLN-0032 · Begrenzte fortlaufende Auswertung
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: Schnellstart mit lokalem Recorder
+status: verbindlich
+```
+
+Die Schätzung muss aus höchstens 90 Tagen abgeschlossener UTC-Stunden der bestätigten Quellen ableitbar sein. Die Integration liest den Verlauf bei der Einrichtung und nach Neustart ein und aktualisiert ihn stündlich.
+
+**Abnahme** Gleiche Stunden derselben Zuordnung ergeben nach Neustart dasselbe Modell. Die Aktualisierung zählt erneut gelesene Stunden nur einmal. Identitätswechsel und Lücken dürfen weder fremde Messungen einmischen noch eine unbekannte Anforderung in Ruhe umdeuten. Fehlende Historie und nicht erreichbarer Recorder sind sichtbar. Ein ausgefallener Lauf liefert keine aktuelle Freigabegrundlage für einen Planimpuls.
+
+## REQ-PLN-0033 · Herkunft der vorläufigen Heizwirkung
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: Einzelne Luftzone mit zeitgleichen Pumpen- und Ventilanforderungen
+status: verbindlich
+```
+
+Die Anzeige muss Startannahme, vorläufigen Temperaturtrend und Schätzung aus wiederholten Einzelimpulsen unterscheiden. Betriebsruhe, beobachtete Temperaturänderung und Zahl vollständiger Impulse sind getrennt zu bewerten.
+
+**Abnahme** Ein einstündiger Test über zwei Stundenfelder zählt höchstens einmal. Als vollständiger Impuls gelten 30 bis 90 äquivalente Anforderungsminuten in höchstens zwei benachbarten Stundenfeldern mit zwei ruhigen Vorstunden und drei Nachstunden. Mit einer Vorstunde oder noch offenem Nachlauf bleibt der Trend vorläufig. Unbekannte oder parallele Anforderungen, offene oder unbekannte zugeordnete Fenster und unplausible Sprünge unterbrechen die Auswertung. Für die Stufe mit wiederholtem Nachweis sind mindestens drei vollständige Impulse und eine konsistente positive Wirkung nötig. Auch diese Schätzung bleibt vorläufig. Ein Stundenanteil belegt weder eine genaue Schaltflanke noch einen Durchfluss.
+
+## REQ-PLN-0034 · Vorläufige Prognose und Wärmebedarf
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: Schnellstart mit Raumtemperatur und optionalem Komfortband
+status: verbindlich
+```
+
+Das Modell muss Trägheit und Nachwärme einbeziehen und eine vorläufige Vorschau für 1, 3, 6, 12 und 24 Stunden liefern. Die stündlich archivierte Prognose bezeichnet das Mittel der Zielstunde. Die aktuelle Vorschau bezeichnet den Wert am Zielzeitpunkt.
+
+**Abnahme** Neue Schätzungen verändern keine früher ausgegebenen Prognosen. Ohne aktuellen Raumwert bleibt die Vorschau offen. Ohne wirksames Band, bei fehlendem Messwert oder bei offenem oder unklarem zugeordnetem Fenster gibt es keinen Planimpuls. Ein Vorschlag von 15, 30 oder 60 Minuten berücksichtigt die Obergrenzen an Viertelstunden und Programmwechseln der nächsten 24 Stunden. Auch ein positiver Bedarf startet keinen Impuls.
+
+## REQ-PLN-0035 · Gesonderte Betriebsart für betreute Einzelimpulse
+
+```yaml
+area: PLN
+origin: SRC-0003
+scope: Örtlich abgenommene Pumpengruppe mit eigener PILOT-Konfiguration
+status: verbindlich
+```
+
+PILOT erfordert die separate, zeitlich begrenzte örtliche Abnahme, eine private Datei `thermotwin_pilot.json` und die ausdrückliche Umstellung eines OBSERVE-Eintrags in Home Assistant. Die Dateivorlage enthält keine erteilten Freigaben.
+
+**Abnahme** Eine fehlende oder unvollständige Prüfung, doppelte Endpunkte, fremde Identitäten, widersprüchliche Grenzwerte, eine abgelaufene Freigabe oder eine geänderte Konfiguration sperren den Start. Ausschließliche Schreibzuständigkeit, unabhängige Abschaltung, Pumpenverriegelung, Vorlauf- und Bodenschutz, sichere Einzelhydraulik, Ventilzeiten, Rückmeldungen und Wiederanlaufschutz müssen vor Ort geprüft sein. Testbericht, Modellergebnis und bloßes Vorhandensein der Datei erteilen keine Schaltfreigabe. OBSERVE und Simulation bleiben getrennt.
+
+## REQ-PLN-0036 · Einmalige Freigabe von Zone und Dauer
+
+```yaml
+area: PLN
+origin: SRC-0003
+scope: Betreuter Test- oder Planimpuls in PILOT
+status: verbindlich
+```
+
+Nur ein Administrator darf für genau eine örtlich zugelassene Zone die angezeigte Dauer eines Test- oder Planimpulses bestätigen. Die Oberfläche kennzeichnet reale Ausgänge und bietet einen unmittelbaren Stopp. Nach der Bestätigung ist eine neue örtliche Freigabe von AUS auf EIN erforderlich.
+
+**Abnahme** Geänderte Dauer, unzulässige Zone, fehlende Berechtigung und laufende Mindestpause sperren den Impuls. Ein Test verwendet die geprüfte Testdauer bis höchstens 3 600 Sekunden. Ein Planimpuls benötigt zusätzlich einen aktuellen Modellnachweis, belegte jüngere Anforderungen und einen zulässigen Bedarf. Beim Schnellstart muss mindestens ein vollständiger Einzelimpuls eine plausible positive Heizwirkung stützen. Startannahmen und frühe Trends dienen nur der passiven Vorschau. Im vollständigen Profil sind getrennte Temperatur- und Wirkungsnachweise erforderlich. Die Prüfung umfasst auch gespeicherte Wärme und die örtliche Obergrenze. Ein vorgemerkter Impuls, ein bestehendes EIN, ein Zeitprogramm, ein Neuladen und die Statusabfrage senden allein keinen Einschaltbefehl. Die Freigabe erlischt bei Abbruch und Fristablauf.
+
+## REQ-PLN-0037 · Überwachung und Anlauf der Pumpengruppe
+
+```yaml
+area: PLN
+origin: SRC-0003
+scope: Einschaltfolge und Lauf eines einzelnen PILOT-Impulses
+status: verbindlich
+```
+
+Der Adapter muss die bestätigten Ausgänge, Raum- und Schutztemperaturen, örtliche Freigabe, Dienste, Identitäten und Laufgrenzen prüfen. Erst nach gültiger Ventilrückmeldung und Ablauf der Öffnungszeit darf er die Pumpe einschalten.
+
+**Abnahme** Unbekannte, gealterte, wiederhergestellte, bloß angenommene oder vom Benutzer geschriebene Zustände reichen nicht aus. Alle konfigurierten Temperaturen müssen strikt innerhalb ihrer Grenzen liegen. Neue Zustandsmeldungen müssen zur angeforderten Stellung passen. Fehlende Quittung verlängert die zulässige Zeit nicht. Auch bei einer nur kurzzeitig gemeldeten Öffnung eines zugeordneten Fensters verfällt die Freigabe. Ein Fehler während eines laufenden Dienstaufrufs verhindert weitere Einschaltbefehle. Die Software-Rückmeldung allein belegt keine mechanische Stellung.
+
+## REQ-PLN-0038 · Abbruch und gesicherte Abschaltfolge
+
+```yaml
+area: PLN
+origin: SRC-0003
+scope: Ende, Störung, Stopp oder Freigabeverlust in PILOT
+status: verbindlich
+```
+
+Bei Ende, Stopp, unzulässigem Zustand oder konkurrierendem Zugriff muss die Abschaltung Vorrang haben. Nach einem begonnenen Einschaltvorgang muss der Adapter zuerst das Pumpen-Aus bestätigen und die örtlich festgelegte Nachlaufzeit abwarten, bevor er Ventile schließt.
+
+**Abnahme** Fehlende Rückmeldung, verspätetes Einschalten und offene Dienstaufrufe verhindern eine verfrühte Rückkehr in Bereitschaft. Eine erneut aktive Pumpe unterbricht das Schließen. Erst bei bestätigtem Abschluss und nach Mindestpause ist ein neuer Einzelimpuls zulässig. Der Bedienweg zeigt fehlende Stoppbestätigung an. Die unabhängige örtliche Abschaltung bleibt auch bei Ausfall von Home Assistant erforderlich.
+
+## REQ-PLN-0039 · Wiederanlauf nach unvollständigem Impuls
+
+```yaml
+area: PLN
+origin: SRC-0003
+scope: Lokale Speicherung, Entladen und Neustart von PILOT
+status: verbindlich
+```
+
+Vor der ersten Ansteuerung muss die Integration den offenen Impuls mit seinen geprüften Identitäten dauerhaft vormerken. Nach einem Abbruch darf die Wiederherstellung ausschließlich die Abschaltung dieser Ausgänge verfolgen.
+
+**Abnahme** Ohne dauerhaft gespeicherten Auftrag kein Einschalten. Bei ausstehender Abschaltung darf ein Entladen keinen erfolgreichen Abschluss vortäuschen. Ein Neustart mit offenem Auftrag löst keinen neuen Heizlauf aus. Ersatzgeräte erhalten keine Befehle für die vorige Identität. Die Vormerkung bleibt bis zum bestätigten Abschluss erhalten. Ein ungeklärter Zustand verlangt die Prüfung vor Ort.
+
+## REQ-PLN-0040 · Bestehenden Schnellstart zum Vollmodell ergänzen
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: Vom Administrator bestätigter Übergang in OBSERVE
+status: verbindlich
+```
+
+Der Administrator kann im Schnellstart fehlende Geometrie und Sensoren für den regulären Erstscan ergänzen. Die bisherige Zuordnung von Pumpe, Zonen, Raumfühlern, Heizkreisen und Ventilen bleibt erhalten. Der Wechsel erfordert die gemeinsame Bestätigung aller erfolgreich geprüften Zonen.
+
+**Abnahme** Ein veralteter Zuordnungsstand und ein Tausch bestehender Raumfühler oder Ventile sperren den Übergang. Während der Prüfung bleibt das bisherige Modell erhalten. PILOT bleibt gesperrt. Abbruch, fehlende Nachweise und eine unvollständige Auswahl bewirken keinen Teilwechsel. Nach erfolgreicher gemeinsamer Übernahme bleiben die bisherigen Programme und Signalidentitäten erhalten. Die Rücknahme stellt den vorherigen Schnellstart wieder her.

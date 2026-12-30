@@ -1,5 +1,6 @@
 """Set up the synthetic system through Home Assistant."""
 
+from contextlib import nullcontext
 from typing import Any
 from uuid import uuid4
 
@@ -13,7 +14,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
 )
 
-from .const import DEMO_ID, DOMAIN, MODE, MODE_OBSERVE, MODE_SIMULATION, PRODUCT_NAME
+from .const import DEMO_ID, DOMAIN, MODE, MODE_OBSERVE, MODE_PILOT, MODE_SIMULATION, PRODUCT_NAME
 from .runtime import RevisionConflict
 
 
@@ -31,16 +32,51 @@ class SimulationConfigFlow(ConfigFlow, domain=DOMAIN):
         """Switch the existing entry to passive observation with its journals intact."""
         entry = self._get_reconfigure_entry()
         if entry.data.get(MODE) == MODE_OBSERVE and entry.state is ConfigEntryState.LOADED:
-            return self.async_abort(reason="already_observing")
+            from .pilot_site import load
+            try:
+                _, key, _ = await load(entry.runtime_data)
+            except ValueError:
+                return self.async_abort(reason="already_observing")
+            self._pilot_key = key
+            return await self.async_step_pilot()
         if user_input is None:
             return self.async_show_form(step_id="reconfigure")
         if entry.disabled_by or not entry.state.recoverable:
             return self.async_abort(reason="observe_unavailable")
         manager = self.hass.config_entries
-        if entry.data.get(MODE) != MODE_OBSERVE:
-            if not await manager.async_unload(entry.entry_id):
+        # HA navigates away if the current sidebar route disappears, even
+        # briefly. Unloading still releases the entry and its writer as usual.
+        panel = self.hass.data.get(DOMAIN)
+        with panel.retain_route(self.hass) if panel is not None else nullcontext():
+            if entry.data.get(MODE) != MODE_OBSERVE:
+                if not await manager.async_unload(entry.entry_id):
+                    return self.async_abort(reason="observe_unavailable")
+                data = {**entry.data, MODE: MODE_OBSERVE}
+                data.pop("pilot_key", None)
+                manager.async_update_entry(entry, data=data)
+            if not await manager.async_reload(entry.entry_id):
                 return self.async_abort(reason="observe_unavailable")
-            manager.async_update_entry(entry, data={**entry.data, MODE: MODE_OBSERVE})
+        return self.async_abort(reason="reconfigure_successful", translation_domain="homeassistant")
+
+    async def async_step_pilot(self, user_input=None):
+        """Only available for an existing installation with a verified local file."""
+        if user_input is None:
+            return self.async_show_form(step_id="pilot", data_schema=vol.Schema({
+                vol.Required("confirm", default=False): bool,
+            }))
+        entry = self._get_reconfigure_entry()
+        if (user_input.get("confirm") is not True or entry.data.get(MODE) != MODE_OBSERVE
+                or entry.state is not ConfigEntryState.LOADED):
+            return self.async_abort(reason="observe_unavailable")
+        from .pilot_site import load
+        try:
+            _, key, _ = await load(entry.runtime_data)
+        except ValueError:
+            return self.async_abort(reason="observe_unavailable")
+        manager = self.hass.config_entries
+        if key != self._pilot_key or not await manager.async_unload(entry.entry_id):
+            return self.async_abort(reason="observe_unavailable")
+        manager.async_update_entry(entry, data={**entry.data, MODE: MODE_PILOT, "pilot_key": key})
         if not await manager.async_reload(entry.entry_id):
             return self.async_abort(reason="observe_unavailable")
         return self.async_abort(reason="reconfigure_successful", translation_domain="homeassistant")
@@ -60,6 +96,8 @@ class SimulationConfigFlow(ConfigFlow, domain=DOMAIN):
                 ),
             })
             return self.async_show_form(step_id="user", data_schema=schema)
+        if user_input[MODE] not in (MODE_OBSERVE, MODE_SIMULATION):
+            return self.async_abort(reason="observe_unavailable")
         return self.async_create_entry(title=PRODUCT_NAME, data={MODE: user_input[MODE]})
 
 
@@ -69,7 +107,7 @@ class HeatingOptionsFlow(OptionsFlow):
     def _simulation_loaded(self):
         return (
             self.config_entry.state is ConfigEntryState.LOADED
-            and self.config_entry.data.get(MODE) != MODE_OBSERVE
+            and self.config_entry.data.get(MODE) not in (MODE_OBSERVE, MODE_PILOT)
         )
 
     async def async_step_init(self, user_input=None):

@@ -11,6 +11,9 @@ const browser = browserSuite(chromium, before, after);
 const script = await readFile(new URL(
   "../custom_components/thermotwin/frontend/heating-panel.js", import.meta.url,
 ));
+const installationDialog = await readFile(new URL(
+  "../custom_components/thermotwin/frontend/installation-dialog.js", import.meta.url,
+));
 const forecastCard = await readFile(new URL(
   "../custom_components/thermotwin/frontend/room-forecast-card.js", import.meta.url,
 ));
@@ -32,7 +35,7 @@ async function withPanel(mode, scenario) {
     page.setDefaultTimeout(7500);
     await page.route("https://heating.test/**", route => {
       const path = new URL(route.request().url()).pathname;
-      const asset = path === "/heating-panel.js" ? script : path === "/room-forecast-card.js" ? forecastCard : null;
+      const asset = path === "/installation-dialog.js" ? installationDialog : path === "/heating-panel.js" ? script : path === "/room-forecast-card.js" ? forecastCard : null;
       return route.fulfill({contentType: asset ? "text/javascript" : "text/html", body: asset ?? html});
     });
     const errors = [];
@@ -157,6 +160,293 @@ async function withPanel(mode, scenario) {
     await context.close();
   }
 }
+
+async function withComfort(scenario, language = "de") {
+  await withPanel({language, admin: true, forecastResult: {configured: false, rows: []}}, async page => {
+    await startInteractionTrace(page);
+    await page.evaluate(() => {
+      const panel = document.querySelector("thermotwin-panel");
+      const original = panel._hass.callWS;
+      const defaults = {minimum_offset_k: 1, maximum_offset_k: 2};
+      const points = [["morning", "06:00", 21], ["day", "09:00", 19], ["evening", "16:00", 22],
+        ["night", "22:00", 18]].map(([id, local_time, nominal_c]) =>
+        ({id, local_time, nominal_c, weekdays: [1, 2, 3, 4, 5], ...defaults, grace_minutes: 20}));
+      const presets = [{id: "party", name: "Party", ...defaults, nominal_c: 22, mode: "absolute",
+        delta_k: 1, duration_minutes: 120, end_time: null}];
+      window.comfort = {
+        revision: 3, timezone: "Europe/Berlin", now: "2026-01-05T05:30:00Z",
+        zones: {dining: {name: "Esszimmer", active: null, requires_baseline: true,
+          effective: {minimum_c: 20, nominal_c: 21, maximum_c: 23},
+          switches: {party: "switch.thermotwin_dining_party"}}, hall: {name: "Flur", active: null, switches: {}, effective: null}},
+        config: {defaults, zones: {dining: {points, presets}, hall: {points: [], presets: []}}},
+      };
+      panel._hass.states = {"switch.thermotwin_dining_party": {state: "off"}};
+      panel._hass.callWS = async message => {
+        if (message.type !== "thermotwin/comfort") return original(message);
+        window.calls.push(structuredClone(message));
+        const {action, payload, revision} = message;
+        const state = window.comfort;
+        if (action !== "get") {
+          if (revision !== state.revision) throw new Error("Revision conflict");
+          state.revision++;
+        }
+        if (action === "save") {
+          state.config = structuredClone(payload);
+          for (const [id, zone] of Object.entries(state.config.zones)) {
+            state.zones[id].switches = Object.fromEntries(zone.presets.map(preset =>
+              [preset.id, `switch.thermotwin_${id}_${preset.id}`]));
+          }
+        }
+        if (action === "start" || action === "override") {
+          const preset = state.config.zones[payload.zone].presets.find(p => p.id === payload.preset);
+          state.zones[payload.zone].active = {name: preset?.name ?? "Manuell", source: "manual",
+            end: payload.end ?? "2026-01-05T07:30:00Z", preset: payload.preset ?? null};
+        }
+        if (action === "stop") state.zones[payload.zone].active = null;
+        const reply = structuredClone(state);
+        if (action === "save" && window.deferSwitch) {
+          reply.zones.dining.switches[reply.config.zones.dining.presets.at(-1).id] = null;
+        }
+        return reply;
+      };
+    });
+    const trace = () => page.evaluate(() => window.calls.filter(c => c.type === "thermotwin/comfort"));
+    assert.deepEqual(await trace(), []);
+    await page.getByRole("button", {name: language === "de" ? "Zonenprogramme" : "Zone schedules"}).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByText(/SHADOW-Vorschau|SHADOW preview/).waitFor();
+    await dialog.getByText(/kurze Zeitabschnitte.*geschätzt|short intervals.*interpolated/).waitFor();
+    assert.deepEqual(await trace(), [{type: "thermotwin/comfort", action: "get", payload: {}}]);
+    await scenario(page, dialog, trace);
+  });
+}
+
+async function captureComfort(page, dialog, name) {
+  assert.ok(await dialog.evaluate(el => [el, ...el.querySelectorAll(".comfort-body, .comfort-foot, .comfort-days")]
+    .every(node => node.scrollWidth <= node.clientWidth)), name);
+  if (process.env.THERMOTWIN_COMFORT_SHOTS) {
+    await page.screenshot({path: `${process.env.THERMOTWIN_COMFORT_SHOTS}/${name}.png`, animations: "disabled"});
+  }
+}
+
+test("OBSERVE comfort schedule edits absolute limits, moves boundaries, repeats points and copies defaults", async () => {
+  await withComfort(async (page, dialog, trace) => {
+    await page.setViewportSize({width: 1100, height: 900});
+    await captureComfort(page, dialog, "week-desktop");
+    const number = name => dialog.getByLabel(name, {exact: true});
+    const min = number("Min. (°C)"), nominal = number("Nominal (°C)"), max = number("Max. (°C)");
+    await min.fill("19.5");
+    await max.fill("23.5");
+    await nominal.fill("22");
+    assert.equal(await min.inputValue(), "20.5");
+    assert.equal(await max.inputValue(), "24.5");
+    const handles = dialog.getByRole("slider");
+    const track = await dialog.locator(".comfort-track").boundingBox();
+    const handle = await handles.first().boundingBox();
+    await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(track.x + track.width * 7 / 24, handle.y + handle.height / 2, {steps: 3});
+    await page.mouse.up();
+    assert.equal(await number("Startzeit").inputValue(), "07:00");
+    await handles.first().press("ArrowRight");
+    assert.equal(await number("Startzeit").inputValue(), "07:05");
+    await number("Startzeit").fill("07:15");
+    await number("Nächste Startzeit").fill("09:10");
+    await dialog.getByRole("group", {name: "Wiederholen am"}).getByRole("button", {name: "Sa"}).click();
+    await dialog.getByText("Vorgaben für neue Schaltpunkte").click();
+    await number("Abstand nach unten (K)").fill("0.5");
+    await number("Abstand nach oben (K)").fill("1.2");
+    await dialog.getByRole("button", {name: "Schaltpunkt hinzufügen"}).click();
+    assert.equal(await min.inputValue(), "21.5");
+    assert.equal(await max.inputValue(), "23.2");
+    await dialog.getByRole("button", {name: "Speichern", exact: true}).click();
+    const saved = (await trace()).at(-1);
+    assert.equal(saved.revision, 3);
+    assert.equal(saved.action, "save");
+    assert.deepEqual(saved.payload.defaults, {minimum_offset_k: 0.5, maximum_offset_k: 1.2});
+    const points = saved.payload.zones.dining.points;
+    assert.equal(points.length, 5);
+    assert.deepEqual(points[0], {id: "morning", local_time: "07:15", weekdays: [1, 2, 3, 4, 5, 6],
+      nominal_c: 22, minimum_offset_k: 1.5, maximum_offset_k: 2.5, grace_minutes: 20});
+    assert.equal(points[1].minimum_offset_k, 1);
+    assert.equal(points[1].local_time, "09:10");
+    assert.equal(points[1].maximum_offset_k, 2);
+    await dialog.getByRole("button", {name: "Schaltpunkt entfernen"}).click();
+    await dialog.getByRole("button", {name: "Speichern", exact: true}).click();
+    assert.equal((await trace()).at(-1).payload.zones.dining.points.length, 4);
+    await number("Komfortzone").selectOption("hall");
+    await dialog.getByText(/Noch kein Wochenplan/).waitFor();
+    await dialog.getByRole("button", {name: "Manuell", exact: true}).click();
+    await dialog.getByText(/Lege zuerst im Wochenplan/).waitFor();
+    await dialog.getByRole("button", {name: "Wochenplan", exact: true}).click();
+    await dialog.getByRole("button", {name: "Schaltpunkt hinzufügen"}).click();
+    await number("Startzeit").fill("00:00");
+    await dialog.getByRole("button", {name: "Speichern", exact: true}).click();
+    assert.equal((await trace()).at(-1).payload.zones.hall.points[0].local_time, "00:00");
+  });
+});
+
+test("OBSERVE comfort presets use their own switch, validate delta, start, stop and preserve unsaved edits", async () => {
+  await withComfort(async (page, dialog, trace) => {
+    await page.setViewportSize({width: 320, height: 800});
+    await captureComfort(page, dialog, "week-mobile");
+    const button = name => dialog.getByRole("button", {name, exact: true});
+    await button("Programme").click();
+    await dialog.getByText("switch.thermotwin_dining_party", {exact: true}).waitFor();
+    await captureComfort(page, dialog, "preset-mobile");
+    await button("Programm hinzufügen").click();
+    await dialog.getByLabel("Programmname").fill("Abend");
+    await dialog.getByLabel("Temperatur", {exact: true}).selectOption("delta");
+    await dialog.getByLabel("Verschiebung (K)").fill("20");
+    await dialog.getByLabel("Laufzeit").selectOption("clock");
+    await dialog.getByLabel("Enduhrzeit", {exact: true}).fill("01:30");
+    await button("Speichern").click();
+    await dialog.getByText(/gesamte Wochenprogramm/).waitFor();
+    assert.equal((await trace()).length, 1);
+    await dialog.getByLabel("Verschiebung (K)").fill("-1.5");
+    await page.evaluate(() => { window.deferSwitch = true; });
+    await button("Speichern").click();
+    const preset = (await trace()).at(-1).payload.zones.dining.presets.at(-1);
+    assert.match(preset.id, /^preset_[a-f0-9]{24}$/);
+    assert.deepEqual(preset, {id: preset.id, name: "Abend", mode: "delta", nominal_c: 20,
+      minimum_offset_k: 1, maximum_offset_k: 2, delta_k: -1.5, duration_minutes: null, end_time: "01:30"});
+    await dialog.getByText("switch.thermotwin_dining_" + preset.id).waitFor();
+    await page.evaluate(() => { window.deferSwitch = false; });
+    await button("Programm starten").click();
+    assert.deepEqual((await trace()).at(-1), {type: "thermotwin/comfort", action: "start", revision: 4,
+      payload: {zone: "dining", preset: preset.id}});
+    await button("Wochenplan").click();
+    const nominal = dialog.getByLabel("Nominal (°C)");
+    await nominal.fill("21.5");
+    await button("Beenden").click();
+    assert.equal(await nominal.inputValue(), "21.5");
+    assert.deepEqual((await trace()).at(-1).payload, {zone: "dining"});
+    await page.evaluate(() => {
+      const panel = document.querySelector("thermotwin-panel");
+      window.comfort.zones.dining.active = {name: "Party", source: "signal", end: "2026-01-05T07:30:00Z", preset: "party"};
+      window.comfort.revision++;
+      panel.hass = {...panel._hass, states: {"switch.thermotwin_dining_party": {state: "on"}}};
+    });
+    await dialog.getByText("Party", {exact: true}).waitFor();
+    assert.equal(await nominal.inputValue(), "21.5");
+    await button("Speichern").click();
+    assert.equal((await trace()).at(-1).revision, 7);
+    await button("Programme").click();
+    await button("Programm entfernen").click();
+    await button("Speichern").click();
+    assert.equal((await trace()).at(-1).payload.zones.dining.presets.length, 1);
+    await button("Schließen").click();
+    assert.equal(await dialog.count(), 0);
+    assert.deepEqual(await page.evaluate(() => [...new Set(window.calls.map(c => c.type))].sort()),
+      ["thermotwin/comfort", "thermotwin/get", "thermotwin/observe", "thermotwin/room_forecast"]);
+  });
+});
+
+test("OBSERVE comfort manual end uses the HA zone, rejects DST gaps and conflicts keep the draft", async () => {
+  await withComfort(async (page, dialog, trace) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await page.locator("thermotwin-panel").evaluate(panel => {
+      panel.style.cssText = "--primary-text-color:#eee;--secondary-text-color:#bbb;--primary-color:#16c6ef;" +
+        "--text-primary-color:#121212;--card-background-color:#202020;--divider-color:#505050; color-scheme:dark";
+    });
+    await captureComfort(page, dialog, "week-dark");
+    await dialog.getByRole("button", {name: "Manual", exact: true}).click();
+    const until = dialog.getByLabel("End in local time");
+    const apply = dialog.getByRole("button", {name: "Apply until then"});
+    await captureComfort(page, dialog, "manual-dark");
+    for (const time of ["2026-01-05T05:30", "2026-03-29T02:30", "2026-10-25T02:30"]) {
+      await until.fill(time);
+      await apply.click();
+      await dialog.getByText(/unambiguous future/).waitFor();
+    }
+    assert.equal((await trace()).length, 1);
+    await until.fill("2026-06-10T18:30");
+    await dialog.getByLabel("Nominal (°C)").fill("20");
+    await apply.click();
+    assert.deepEqual((await trace()).at(-1), {type: "thermotwin/comfort", action: "override", revision: 3,
+      payload: {zone: "dining", end: "2026-06-10T18:30:00+02:00", nominal_c: 20, minimum_offset_k: 1, maximum_offset_k: 2}});
+    await dialog.getByRole("button", {name: "Weekly plan"}).click();
+    const nominal = dialog.getByLabel("Nominal (°C)");
+    await nominal.fill("22.5");
+    await page.evaluate(() => { window.comfort.revision++; });
+    await dialog.getByRole("button", {name: "Save", exact: true}).click();
+    await dialog.getByText("Revision conflict").waitFor();
+    assert.equal(await nominal.inputValue(), "22.5");
+    page.once("dialog", async alert => alert.dismiss());
+    await page.keyboard.press("Escape");
+    assert.equal(await nominal.inputValue(), "22.5");
+    page.once("dialog", async alert => alert.accept());
+    await page.keyboard.press("Escape");
+    assert.equal(await dialog.count(), 0);
+  }, "en");
+});
+
+test("OBSERVE comfort access is hidden from non-admins", async () => {
+  await withPanel({language: "de", admin: false, forecastResult: {configured: false, rows: []}}, async page => {
+    assert.equal(await page.getByRole("button", {name: "Zonenprogramme"}).count(), 0);
+    assert.equal(await page.getByRole("button", {name: "Anlage einrichten"}).count(), 0);
+    assert.equal(await page.evaluate(() => window.calls.some(c => c.type === "thermotwin/comfort")), false);
+  });
+});
+
+test("OBSERVE comfort refreshes at expiry without replacing the open draft", async () => {
+  await withComfort(async (page, dialog, trace) => {
+    await page.clock.install();
+    const nominal = dialog.getByLabel("Nominal (°C)");
+    await nominal.fill("23.5");
+    await page.evaluate(() => {
+      const panel = document.querySelector("thermotwin-panel");
+      window.comfort.zones.dining.active = {name: "Party", source: "signal", end: "2026-01-05T05:30:05Z", preset: "party"};
+      window.comfort.revision++;
+      panel.hass = {...panel._hass, states: {"switch.thermotwin_dining_party": {state: "on"}}};
+    });
+    const running = dialog.getByText("Party", {exact: true});
+    await running.waitFor();
+    await page.evaluate(() => {
+      window.comfort.zones.dining.active = null;
+      window.comfort.revision++;
+      window.comfort.now = "2026-01-05T05:30:06Z";
+    });
+    await page.clock.fastForward(6000);
+    await running.waitFor({state: "hidden"});
+    assert.equal(await nominal.inputValue(), "23.5");
+    const beforeMinute = (await trace()).length;
+    await page.evaluate(() => {
+      window.comfort.now = "2026-01-05T05:31:00Z";
+      window.comfort.zones.dining.effective = {minimum_c: 17, nominal_c: 18, maximum_c: 20};
+    });
+    await page.clock.fastForward(52000);
+    assert.equal((await trace()).length, beforeMinute);
+    await page.clock.fastForward(2500);
+    await dialog.getByText("Jetzt · 17 / 18 / 20 °C").waitFor();
+    assert.equal((await trace()).length, beforeMinute + 1);
+    assert.equal(await nominal.inputValue(), "23.5");
+    const hidden = value => page.evaluate(hidden => {
+      Object.defineProperty(document, "hidden", {configurable: true, value: hidden});
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, value);
+    await hidden(true);
+    await page.evaluate(() => {
+      window.comfort.now = "2026-01-05T05:33:00Z";
+      window.comfort.zones.dining.effective = {minimum_c: 18, nominal_c: 19, maximum_c: 21};
+      const panel = document.querySelector("thermotwin-panel");
+      panel.hass = {...panel._hass, states: {"switch.thermotwin_dining_party": {state: "off"}}};
+    });
+    await page.clock.fastForward(120000);
+    assert.equal((await trace()).length, beforeMinute + 1);
+    await hidden(false);
+    await dialog.getByText("Jetzt · 18 / 19 / 21 °C").waitFor();
+    assert.equal(await nominal.inputValue(), "23.5");
+    await dialog.getByRole("button", {name: "Speichern", exact: true}).click();
+    assert.equal((await trace()).at(-1).revision, 5);
+    await dialog.getByRole("button", {name: "Schließen"}).click();
+    const afterClose = (await trace()).length;
+    await hidden(true);
+    await hidden(false);
+    await page.clock.fastForward(120000);
+    assert.equal((await trace()).length, afterClose);
+  });
+});
 
 test("admin opens OBSERVE without losing an edited weekly program", async () => {
   await withPanel({language: "de", admin: true, control: true}, async page => {
@@ -429,6 +719,7 @@ test("versioned frontend loads the current card and planning module with a warm 
   const assets = {
     [cardName]: forecastCard,
     [panelName]: script,
+    "installation-dialog.js": installationDialog,
     [planningName]: await readFile(new URL(
       "../custom_components/thermotwin/frontend/planning-configuration.js", import.meta.url,
     )),
@@ -1174,7 +1465,26 @@ test("OBSERVE distinguishes absent and blocked rolling plans and shows full arch
   const base = {configured: true, profile: {schema_version: 2}, rows: [], shadow_joint: shadowJointFixture(),
     current: {study: {name: "Study"}}};
   const plan = {...fixture, weather_hours: 24, missing_weather_hours: [], pump_running: false, zones: {
-    study: {...fixture.zones.study, active_groups: [], window: "closed", ventilation: "unquantified"},
+    study: {...fixture.zones.study, active_groups: [], window: "closed", ventilation: "unquantified",
+      shared_ventilation: {status: "open", zones: 2, overlap_minutes: 4.5, residual_k: null},
+      presence: {status: "available", occupancy: "visit", active_minutes: 17, shared_minutes: 31,
+        delta_k: {1: 0.02, 3: -0.01, 6: 0.02, 12: 0.03, 24: 0.04}},
+      return_feedback: {
+        "<b>study</b>": {status: "inactive", minimum_c: null, rise_k: null, start_offset_k: null,
+          spread_k: null, observed_minutes: 42, estimated_wh: 640.5, adjustment_wh: -25.8},
+        unused: {status: "inactive", observed_minutes: 0},
+      },
+      slab_feedback: {
+        "<b>study</b>": {status: "estimated", started_at: "2026-10-24T23:25:00.000Z",
+          age_minutes: 42, offset_k: 1.25, estimated_wh: 210.5, prior_wh: 88.4, residual_wh: 104.6},
+        standby: {status: "unavailable"},
+        unused: {status: "unavailable"},
+      },
+      cold_reference: {
+        "<b>study</b>": {status: "learned", reference_k: 0.35, count: 8, bridged_count: 2,
+          last_at: "2026-10-23T15:40:00.000Z"},
+        standby: {status: "fixed", reference_k: 0, count: 0, bridged_count: 0, last_at: null},
+      }},
   }};
   for (const report of [base, {...base, shadow_rolling: null}, {...base, shadow_rolling: plan}]) {
     await withPanel({language: "en", admin: true, forecastResult: report}, async page => {
@@ -1205,6 +1515,44 @@ test("OBSERVE distinguishes absent and blocked rolling plans and shows full arch
       }
       await rolling.getByText(/After hour 24.*outdoor temperature assumption, weather contribution and unheated reference.*requested and planned heating intervals.*hour 48/).waitFor();
       assert.equal(await rolling.getByText(/carries forward|paused while|Missing weather target hours/).count(), 0);
+      const airing = rolling.locator(".shared-airing");
+      assert.match(await airing.textContent(), /Shared airing · window open.*Temperature comparison missing/);
+      assert.deepEqual(await airing.locator("dd").allTextContents(), ["2", "4.5 min"]);
+      const activity = rolling.locator(".presence-effect");
+      assert.deepEqual(await activity.locator("dd").allTextContents(),
+        ["Visit", "17 min", "31 min", "+0.02 K / -0.01 K / +0.02 K / +0.03 K / +0.04 K"]);
+      const feedback = rolling.locator(".return-feedback");
+      assert.equal(await feedback.count(), 1);
+      assert.equal(await feedback.locator("h6").textContent(), "Return temperature · <b>study</b>");
+      assert.equal(await feedback.locator("b").count(), 0);
+      await feedback.getByText("No joint pump and valve request", {exact: true}).waitFor();
+      assert.deepEqual(await feedback.locator("dd").allTextContents(), ["42 min", "640.5 Wh", "-25.8 Wh"]);
+      await rolling.getByText(/only usable periods in the last twelve complete hours and the current hour/).waitFor();
+      const slab = rolling.locator(".slab-feedback").filter({hasText: "Floor heat · <b>study</b>"});
+      assert.equal(await slab.locator("b").count(), 0);
+      await slab.getByText("Preliminary estimate from the minimum return temperature.", {exact: true}).waitFor();
+      const start = slab.getByText("Start of heating request", {exact: true}).locator("+ dd time");
+      assert.match(await start.textContent(), /01:25:00 GMT\+2/);
+      const sample = slab.getByText("Start time of last learning sample", {exact: true}).locator("+ dd time");
+      assert.equal(await sample.getAttribute("datetime"), plan.zones.study.cold_reference["<b>study</b>"].last_at);
+      assert.match(await sample.textContent(), /17:40:00 GMT\+2/);
+      for (const [label, value] of [
+        ["Time since start", "42 min"], ["Minimum minus room temperature at start", "+1.25 K"],
+        ["Estimated heat remaining at start", "210.5 Wh"], ["Heat already modelled at start", "88.4 Wh"],
+        ["Remaining difference from modelled heat", "+104.6 Wh"],
+        ["Cold-start reference (learned, provisional)", "+0.35 K"], ["Usable previous starts", "8"],
+        ["Starts with a short prior signal gap (off or closed on both sides)", "2"],
+      ]) {
+        assert.equal(await slab.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
+      }
+      const fixed = rolling.locator(".slab-feedback").filter({hasText: "Floor heat · standby"});
+      await fixed.getByText("Estimate unavailable", {exact: true}).waitFor();
+      assert.deepEqual(await fixed.locator("dt").allTextContents(),
+        ["Cold-start reference (fixed profile value)", "Usable previous starts"]);
+      assert.deepEqual(await fixed.locator("dd").allTextContents(), ["0.00 K", "0"]);
+      const missing = rolling.locator(".slab-feedback").filter({hasText: "Floor heat · unused"});
+      await missing.getByText("Estimate unavailable", {exact: true}).waitFor();
+      assert.equal(await missing.locator("dl, time").count(), 0);
       assert.ok(await rolling.evaluate(element => element.scrollWidth <= element.clientWidth));
     });
   }
@@ -1229,6 +1577,26 @@ function shadowStableFixture() {
 
 test("OBSERVE compares the passive stabilised and rolling plans in German at 320 pixels", async () => {
   const stablePlan = shadowStableFixture();
+  const active = stablePlan.zones.study.active_groups[0];
+  stablePlan.zones.study.return_feedback = {
+    [active]: {status: "active", minimum_c: 20.25, rise_k: 2.5, start_offset_k: -0.5,
+      spread_k: 13.75, observed_minutes: 23.5, estimated_wh: 534.2, adjustment_wh: 55.8},
+  };
+  stablePlan.zones.hall.return_feedback = {valve_hall: {status: "inactive", observed_minutes: 0}};
+  stablePlan.zones.study.shared_ventilation = {
+    status: "recovery", zones: 3, overlap_minutes: 8.5, residual_k: 0.35,
+    closed_at: "2026-10-25T00:07:00.000Z", delta_k: [0.15, -0.02],
+  };
+  stablePlan.zones.study.presence = {status: "conflict", occupancy: "vacation", active_minutes: 10, shared_minutes: 26};
+  stablePlan.zones.hall.presence = {status: "missing", occupancy: "unknown", active_minutes: null, shared_minutes: null};
+  stablePlan.zones.study.slab_feedback = {
+    [active]: {status: "estimated", started_at: "2026-10-24T23:43:30.000Z",
+      age_minutes: 23.5, offset_k: -0.5, estimated_wh: 0, prior_wh: 74.4, residual_wh: -68.2},
+  };
+  stablePlan.zones.hall.slab_feedback = {valve_hall: {status: "unavailable"}};
+  stablePlan.zones.study.cold_reference = {
+    [active]: {status: "learned", reference_k: -0.15, count: 6, bridged_count: 1, last_at: "2026-10-23T21:15:00.000Z"},
+  };
   const deadline = "2026-10-25T01:07:00.000Z";
   stablePlan.stability.ventilation_recovery_minutes = 60;
   stablePlan.zones.study.recovery = {status: "observed", deadline, gap_k: 0.12, allowed_kh: 0.38};
@@ -1293,10 +1661,60 @@ test("OBSERVE compares the passive stabilised and rolling plans in German at 320
     assert.match(await deadlineTime.textContent(), /02:07:00 GMT\+1/);
     await hall.getByText("Neue Bewertung nach Fensterschließung", {exact: true}).waitFor();
     assert.equal(await hall.getByText("Ende der modellierten Lüftungsfrist", {exact: true}).count(), 0);
+    const feedback = study.locator(".return-feedback");
+    assert.equal(await feedback.locator("h6").textContent(), `Rücklauf · ${active}`);
+    await feedback.getByText("Spreizung auswertbar", {exact: true}).waitFor();
+    for (const [label, value] of [
+      ["Rücklaufminimum", "20,25 °C"], ["Anstieg seit dem Minimum", "2,50 K"],
+      ["Minimum minus Raumtemperatur bei Start", "-0,50 K"], ["Letzte Spreizung", "13,75 K"],
+      ["Auswertbare Dauer", "23,5 min"], ["Geschätzter Wärmeeintrag", "534,2 Wh"],
+      ["Abweichung zur 12-K-Referenz", "+55,8 Wh"],
+    ]) {
+      assert.equal(await feedback.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
+    }
+    assert.equal(await hall.locator(".return-feedback").count(), 0);
+    assert.equal(await rolling.locator(".return-feedback").count(), 0);
+    const airing = study.locator(".shared-airing");
+    assert.equal(await airing.locator("h6").textContent(), "Wiedererwärmung nach gemeinsamem Lüften");
+    assert.equal(await airing.locator("time").getAttribute("datetime"), stablePlan.zones.study.shared_ventilation.closed_at);
+    const values = await airing.locator("dd").allTextContents();
+    assert.deepEqual([values[0], values[1], values[3], values[4]], ["3", "8,5 min", "0,35 K", "+0,15 K / -0,02 K"]);
+    assert.equal(await hall.locator(".shared-airing").count(), 0);
+    const activity = study.locator(".presence-effect");
+    assert.deepEqual(await activity.locator("dd").allTextContents(), ["Abwesend", "10 min", "26 min"]);
+    assert.match(await activity.textContent(), /Meldungen widersprechen sich/);
+    assert.match(await hall.locator(".presence-effect").textContent(), /Präsenzverlauf lückenhaft/);
+    const slab = study.locator(".slab-feedback");
+    assert.equal(await slab.locator("h6").textContent(), `Bodenwärme · ${active}`);
+    await slab.getByText("Vorläufige Schätzung aus dem Rücklaufminimum.", {exact: true}).waitFor();
+    const start = slab.getByText("Beginn der Heizanforderung", {exact: true}).locator("+ dd time");
+    assert.equal(await start.getAttribute("datetime"), stablePlan.zones.study.slab_feedback[active].started_at);
+    assert.match(await start.textContent(), /25\.10\.2026.*01:43:30 GMT\+2/);
+    const sample = slab.getByText("Startzeit der letzten Lernprobe", {exact: true}).locator("+ dd time");
+    assert.equal(await sample.getAttribute("datetime"), stablePlan.zones.study.cold_reference[active].last_at);
+    assert.match(await sample.textContent(), /23\.10\.2026.*23:15:00 GMT\+2/);
+    for (const [label, value] of [
+      ["Zeit seit Start", "23,5 min"], ["Minimum minus Raumtemperatur bei Start", "-0,50 K"],
+      ["Geschätzte Restwärme bei Start", "0 Wh"], ["Bereits modellierte Vorwärme bei Start", "74,4 Wh"],
+      ["Noch wirksame Differenz zur Vorwärme", "-68,2 Wh"],
+      ["Kaltstartreferenz (vorläufig gelernt)", "-0,15 K"], ["Frühere nutzbare Starts", "6"],
+      ["Davon mit kurzer Signallücke vor dem Start (beidseitig aus oder geschlossen)", "1"],
+    ]) {
+      assert.equal(await slab.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
+    }
+    const missing = hall.locator(".slab-feedback");
+    await missing.getByText("Schätzung nicht verfügbar", {exact: true}).waitFor();
+    assert.equal(await missing.locator("dl, time").count(), 0);
+    assert.equal(await rolling.locator(".slab-feedback").count(), 0);
     assert.equal(await stable.locator("button, input, select, textarea, a").count(), 0);
     assert.ok(await stable.evaluate(element => element.scrollWidth <= element.clientWidth));
     await rolling.locator("summary").press("Enter");
-    await card.evaluate(element => element.render());
+    await card.evaluate((element, group) => {
+      delete element.result.shadow_stable.zones.study.cold_reference[group].bridged_count;
+      element.render();
+    }, active);
+    assert.equal(await slab.getByText(/Signallücke/).count(), 0);
+    assert.equal(await slab.getByText("Frühere nutzbare Starts", {exact: true}).locator("+ dd").textContent(), "6");
     assert.notEqual(await stable.getAttribute("open"), null);
     assert.notEqual(await rolling.getAttribute("open"), null);
     await rolling.locator("summary").press("Enter");
@@ -1384,6 +1802,7 @@ test("OBSERVE compares the passive SHADOW hour and floor heat in German at 320 p
     pump_slots: [true, false, false, true], previous_slots: [true, null, false, false],
   };
   stablePlan.zones.study.floor_reserve = {
+    manual_scenario: {status: "expected", zones: 2},
     status: "expected", opening, deadline: "2026-10-25T02:30:00.000Z", gap_final_k: 0.02, stored_wh_m2: 18.4, stored_effect_k: -0.12,
     gap_before_k: 0.21, gap_after_k: 0.06, preheat_minutes: 15, probability: 0.825,
   };
@@ -1408,6 +1827,7 @@ test("OBSERVE compares the passive SHADOW hour and floor heat in German at 320 p
     assert.equal(await reasons.locator("time").last().getAttribute("datetime"), "2026-10-25T01:00:28Z");
     await summary.press("Enter");
     await stable.getByText(/1\.500 ppm nur als Orientierung.*geschlossenem Fenster.*keine Heizpause.*vom Fensterkontakt bestätigten Schließung/).waitFor();
+    await stable.getByText(/Mögliches gemeinsames Lüften laut CO₂-Verlauf/).waitFor();
     const hour = stable.locator(".stable-hour");
     await hour.getByRole("heading", {name: "Vergleich der nächsten vier Viertelstunden"}).waitFor();
     await hour.getByText(/Änderungen beziehen sich jeweils auf denselben Vorplan/).waitFor();
@@ -1441,7 +1861,7 @@ test("OBSERVE compares the passive SHADOW hour and floor heat in German at 320 p
       ["Defizit zum Minimum am Fristende ohne diese Impulse", "0,21 K"],
       ["Defizit zum Minimum am Fristende mit diesen Impulsen", "0,06 K"],
       ["Defizit am Fristende mit allen geplanten Impulsen", "0,02 K"],
-      ["Kalibrierte Öffnungswahrscheinlichkeit", "82,5\u00a0%"],
+      ["Kalibrierte Öffnungswahrscheinlichkeit dieser Zone", "82,5\u00a0%"],
     ]) {
       assert.equal(await floor.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
     }
@@ -1476,7 +1896,10 @@ test("OBSERVE shows missing SHADOW hour history and floor estimates in English a
   for (const showHour of [true, false]) {
     const forecastResult = structuredClone(report);
     if (showHour) forecastResult.shadow_gaps = {count: 2, uncertain: 0, max_seconds: 21};
-    if (showHour) forecastResult.shadow_stable.stability.manual_ventilation = true;
+    if (showHour) {
+      forecastResult.shadow_stable.stability.manual_ventilation = true;
+      forecastResult.shadow_stable.zones.none.floor_reserve.manual_scenario = {status: "away"};
+    }
     else delete forecastResult.shadow_stable.stability.hour_comparison;
     await withPanel({language: "en", admin: true, forecastResult}, async page => {
       await page.setViewportSize({width: 320, height: 900});
@@ -1515,7 +1938,8 @@ test("OBSERVE shows missing SHADOW hour history and floor estimates in English a
       await floor.getByText(/assumes the window opens and closes.*no guarantee/).waitFor();
       for (const text of [
         "Insufficient data for an estimate", "Window already open",
-        showHour ? "CO₂ guide level reached" : "Airing is due", "No window opening expected",
+        showHour ? "CO₂ guide level reached" : "Airing is due",
+        showHour ? "With absence reported and little activity" : "No window opening expected",
       ]) {
         const status = stable.locator(".stable-floor").filter({hasText: text});
         assert.equal(await status.count(), 1);
@@ -1533,17 +1957,20 @@ test("OBSERVE shows report age and edits a single entity expiry", async () => {
     {entity_id: "sensor.air", signal_id: "air", enabled: true, kind: "room_temperature", max_age_seconds: 900},
     {entity_id: "number.pump", signal_id: "pump", enabled: true, kind: "pump_command"},
     {entity_id: "sensor.pipe", signal_id: "pipe", enabled: true, kind: "return_temperature"},
+    {entity_id: "sensor.household_state", signal_id: "presence", enabled: true, kind: "presence_state"},
   ];
   const quality = {
     air: {freshness: {status: "stale", age_seconds: 950, warning_seconds: 300,
       last_report_at: "2026-01-05T05:10:00Z", last_change_at: "2026-01-05T05:00:00Z"}},
     pump: {freshness: {status: "available", state_status: "unchanged"}},
     pipe: {heating_relevance: "pump_command_off", freshness: {status: "unavailable"}},
+    presence: {latest: {value_type: "continuous", value: 3}},
   };
   await withPanel({language: "de", admin: true, forecastResult: {
     configured: false, profile: null, rows: [], bindings, quality, recorder_status: "timeout",
   }}, async page => {
     const air = page.getByRole("row").filter({hasText: "sensor.air"});
+    await page.getByRole("row").filter({hasText: "sensor.household_state"}).getByText("Abwesend", {exact: true}).waitFor();
     await air.getByText("Veraltet ab 900 s", {exact: true}).waitFor();
     await air.getByText(/Letzte Meldung/).waitFor();
     await air.getByText(/Letzte beobachtete Änderung/).waitFor();
@@ -1572,14 +1999,16 @@ test("OBSERVE signal bindings offer CO₂ and power with their units", async () 
     const signal = page.getByLabel("Signalart");
     const entity = page.getByLabel("HA-Entität");
     for (const [label, entityId] of [["CO₂-Konzentration (ppm)", "sensor.synthetic_co2"],
-      ["Leistung (W)", "sensor.synthetic_power"]]) {
+      ["Leistung (W)", "sensor.synthetic_power"], ["Präsenzmelder", "binary_sensor.local_activity"],
+      ["Anwesenheitsstatus der Wohnung", "sensor.household_state"]]) {
       await signal.selectOption({label});
       await entity.fill(entityId);
       await page.getByRole("button", {name: "Bindung speichern"}).click();
     }
     const writes = await page.evaluate(() => window.calls.filter(call => call.type === "thermotwin/observe_bind"));
     assert.deepEqual(writes.map(call => [call.binding.kind, call.binding.entity_id]),
-      [["co2", "sensor.synthetic_co2"], ["power", "sensor.synthetic_power"]]);
+      [["co2", "sensor.synthetic_co2"], ["power", "sensor.synthetic_power"],
+        ["presence_contact", "binary_sensor.local_activity"], ["presence_state", "sensor.household_state"]]);
   });
 });
 
@@ -1650,5 +2079,497 @@ test("virtual flow sample uses the configured source and the visible simulation 
     await page.getByRole("button", {name: "Messausfall simulieren"}).click();
     assert.deepEqual(await page.evaluate(() => window.calls.filter(c => c.action === "instruments")
       .map(c => c.payload.signals.flow_measurement)), [{source: "test-meter", observed_at: 25, value: 0.6}, null]);
+  });
+});
+
+async function withInstallation(language, scenario) {
+  await withPanel({language, admin: true, forecastResult: {configured: false, rows: []}}, async page => {
+    await startInteractionTrace(page);
+    await page.evaluate(() => {
+      const panel = document.querySelector("thermotwin-panel");
+      const original = panel._hass.callWS.bind(panel._hass);
+      window.installationCalls = [];
+      const candidates = Object.entries({
+        "switch.pump": "pump_command", "switch.valve": "valve_command", "sensor.air": "room_temperature",
+        "binary_sensor.window": "window_contact", "sensor.weather": "outdoor_temperature",
+      }).map(([entity_id, role]) => ({entity_id, role, roles: [role], name: entity_id, area: "Studio", identity: "id_" + entity_id}));
+      window.setup = {status: "idle", revision: 1, configured: false, busy: false};
+      panel._hass.callWS = async msg => {
+        if (msg.type !== "thermotwin/installation") return original(msg);
+        window.installationCalls.push(msg);
+        if (msg.action === "suggest") return {...window.setup, candidates};
+        if (msg.action === "enroll") window.setup = window.enrolled;
+        if (msg.action === "rehearse") return {status: "blocked", scope: "synthetic", site_takeover_authorized: false,
+          blockers: [{code: "plan_missing"}], site_blockers: [{code: "model_validation", zone: "a"}]};
+        if (msg.action === "start") window.setup = {status: "reading", busy: true, revision: 2, inventory: {
+          start: "2026-01-01T00:00Z", signals: {"sensor.air": {status: "ok"}}}, cutoff: "2026-02-01T00:00Z",
+          cursor: "2026-01-05T00:00Z", coverage: {"sensor.air": {raw_hours: 96, statistics_hours: 0, missing_hours: 0}}};
+        if (msg.action === "pause") window.setup = {...window.setup, busy: false, status: "paused", revision: 3};
+        if (msg.action === "apply") window.setup = {...window.setup, status: "applied", revision: 5, can_scan: true};
+        return structuredClone(window.setup);
+      };
+    });
+    const open = page.getByRole("button", {name: language === "de" ? "Anlage einrichten" : "Set up installation"});
+    const dialog = page.locator("dialog.installation");
+    await scenario(page, open, dialog);
+    assert.deepEqual(await page.evaluate(() => window.calls.filter(c => c.type.includes("automatic"))), []);
+  });
+}
+
+test("OBSERVE installation confirms identities and ages before scanning and can pause", async () => {
+  await withInstallation("de", async (page, open, dialog) => {
+    await page.setViewportSize({width: 320, height: 640});
+    await open.click();
+    await dialog.getByText("Zuordnung vorschlagen").click();
+    await dialog.getByText("Weiter", {exact: true}).click();
+    await dialog.getByLabel("Fläche (m²)").fill("12");
+    await dialog.getByLabel("Höhe (m)").fill("2.7");
+    await dialog.getByLabel("Rohrlänge (m)").fill("90");
+    await dialog.getByText("+ Heizkreis", {exact: true}).click();
+    await dialog.getByText("Entfernen", {exact: true}).last().click();
+    if (process.env.THERMOTWIN_UI_REPORT) await page.screenshot({path: process.env.THERMOTWIN_UI_REPORT + "/setup.png"});
+    assert.equal(await dialog.locator(".comfort-body").evaluate(b => b.scrollWidth <= b.clientWidth), true);
+    await dialog.getByText("Weiter", {exact: true}).click();
+    await dialog.getByLabel(/sensor\.air/).fill("3600");
+    assert.equal(await dialog.getByText("Scan starten").isDisabled(), true);
+    await dialog.getByRole("checkbox").check();
+    await dialog.getByText("Scan starten").click();
+    await dialog.getByText("Messabdeckung", {exact: false}).click();
+    await dialog.getByText("96 / 0 / 0 h").waitFor();
+    await dialog.getByText("Pausieren", {exact: true}).click();
+    await dialog.getByText("Scan pausiert").waitFor();
+    const calls = await page.evaluate(() => window.installationCalls);
+    assert.deepEqual(calls.map(c => c.action), ["get", "suggest", "start", "pause"]);
+    assert.equal(calls[2].revision, 1);
+    assert.equal(calls[2].payload.confirmed, true);
+    assert.equal(calls[2].payload.proposal.zones.zone_1.paths.loop_1.meters, 90);
+    assert.equal(calls[2].payload.proposal.zones.zone_1.indoor, "sensor.air");
+    assert.equal(Object.keys(calls[2].payload.identities).length, 5);
+    assert.equal(calls[2].payload.identities["switch.valve"], "id_switch.valve");
+    assert.deepEqual(calls[2].payload.ages, {"sensor.air": 3600});
+  });
+});
+
+test("OBSERVE installation distinguishes held-out evidence and applies only explicit zones", async () => {
+  await withInstallation("en", async (page, open, dialog) => {
+    await page.setViewportSize({width: 1080, height: 900});
+    await page.evaluate(() => {
+      const metrics = Object.fromEntries([1, 3, 6, 12, 24].map(h => [h, {test: 240, mae_k: h / 20,
+        previous_mae_k: null, persistence_mae_k: h / 24}]));
+      window.setup = {status: "review", revision: 4, fresh: true, zones: {a: "Studio", b: "Upper floor"},
+        fit: {zones: {a: {status: "tested", metrics, hours: 1050, heating_days: 25}, b: {status: "insufficient"}}}};
+    });
+    await open.click();
+    await dialog.getByText("At least one comparison forecast performs better.").waitFor();
+    assert.equal(await dialog.locator("tbody tr").count(), 5);
+    assert.equal(await dialog.locator("tbody tr").first().locator("td").nth(1).textContent(), "—");
+    assert.equal(await dialog.getByRole("checkbox").count(), 2);
+    assert.equal(await dialog.getByText("Apply selection").isDisabled(), true);
+    if (process.env.THERMOTWIN_UI_REPORT) await page.screenshot({path: process.env.THERMOTWIN_UI_REPORT + "/review.png"});
+    const learn = dialog.getByRole("checkbox", {name: /Keep checking forecasts/});
+    assert.equal(await learn.isChecked(), false);
+    await learn.check();
+    await dialog.getByRole("checkbox", {name: "Studio · apply"}).check();
+    await dialog.getByText("Apply selection").click();
+    await dialog.getByText("Model applied").waitFor();
+    assert.deepEqual(await page.evaluate(() => window.installationCalls.at(-1).payload), {confirmed: true, zones: ["a"], learn: true});
+    await page.keyboard.press("Escape");
+    assert.equal(await dialog.count(), 0);
+  });
+});
+
+test("OBSERVE installation dry run requires site limits and reports blocked plans without commands", async () => {
+  await withInstallation("de", async (page, open, dialog) => {
+    await page.evaluate(() => {
+      window.setup = {status: "idle", revision: 3, configured: true, can_scan: true, assignment: "version-3",
+        assignments: {zones: {a: {name: "Studio", paths: {}, windows: []}}}};
+    });
+    await open.click();
+    await dialog.getByText("Trockenprobe", {exact: true}).click();
+    const simulate = dialog.getByText("Virtuell prüfen", {exact: true});
+    assert.equal(await simulate.isDisabled(), true);
+    await dialog.getByRole("checkbox", {name: "Studio"}).check();
+    await simulate.click();
+    assert.equal(await page.evaluate(() => window.installationCalls.length), 1);
+    const fields = dialog.getByRole("spinbutton");
+    for (const [i, value] of [15, 120, 2, 60, 120, 180, 180, 15, 5].entries()) await fields.nth(i).fill(String(value));
+    await simulate.click();
+    await dialog.getByText("Probe gesperrt").waitFor();
+    await dialog.getByText(/Studio.*Modellnachweis/).waitFor();
+    const msg = await page.evaluate(() => window.installationCalls.at(-1));
+    assert.deepEqual(msg.payload.zones, ["a"]);
+    assert.equal(msg.payload.limits.opening_s, 180);
+    assert.deepEqual(Object.keys(msg.payload).sort(), ["assignment", "limits", "zones"]);
+  });
+});
+
+test("OBSERVE installation shows short comfort intervals and their interpolated deviations", async () => {
+  const plan = shadowPlanFixture();
+  plan.timeline = [{source: "signal", start: "2026-10-25T01:08:00Z", end: "2026-10-25T01:22:00Z",
+    minimum_c: 19, nominal_c: 20, maximum_c: 22, nominal_due: false, min_gap_k: .16, nominal_gap_k: 0, max_excess_k: .37}];
+  const forecastResult = {configured: true, profile: {schema_version: 2}, rows: [], current: {lab: {name: "Lab", shadow_plan: plan}}};
+  await withPanel({language: "de", admin: true, forecastResult}, async page => {
+    await startInteractionTrace(page);
+    const block = page.locator(".shadow-plan");
+    await block.getByText("Passiver SHADOW-Heizplan", {exact: true}).click();
+    const view = block.locator(".target-timeline");
+    await view.getByText("Zeitgenaue Ziele").click();
+    await view.getByText(/interpoliert/).waitFor();
+    assert.deepEqual(await view.locator("time").evaluateAll(items => items.map(el => Date.parse(el.dateTime))),
+      [Date.parse(plan.timeline[0].start), Date.parse(plan.timeline[0].end)]);
+    assert.match(await view.textContent(), /Programm.*0,16 K.*0,37 K/);
+  });
+});
+
+test("OBSERVE first read retries not_loaded only on a poll without replaying commands", async () => {
+  await withPanel({language: "de", admin: true}, async page => {
+    const attempts = await page.evaluate(async () => {
+      const current = document.querySelector("thermotwin-panel");
+      current.remove();
+      const testRead = async code => {
+        const panel = document.createElement("thermotwin-panel");
+        const interval = window.setInterval;
+        let poll;
+        try {
+          window.setInterval = fn => { poll = fn; return 0; };
+          document.body.append(panel);
+        } finally {
+          window.setInterval = interval;
+        }
+        const calls = [];
+        const hass = {locale: {language: "de"}, async callWS(message) {
+          calls.push(message.type);
+          if (calls.length === 1) throw {code, message: "Initial error"};
+          return {mode: "observe", can_admin: false};
+        }};
+        panel.hass = hass;
+        await panel.refreshing;
+        panel.hass = hass;
+        const before = calls.length;
+        poll();
+        await panel.refreshing;
+        const result = {before, calls, mode: panel.live?.mode ?? null, error: panel.error};
+        panel.remove();
+        return result;
+      };
+      return [await testRead("not_loaded"), await testRead("unauthorized")];
+    });
+    assert.deepEqual(attempts, [
+      {before: 1, calls: ["thermotwin/get", "thermotwin/get"], mode: "observe", error: ""},
+      {before: 1, calls: ["thermotwin/get"], mode: null, error: "Initial error"},
+    ]);
+  });
+});
+
+test("OBSERVE retained view drops obsolete simulation revision and draft warnings", async () => {
+  await withPanel({language: "de", admin: true}, async page => {
+    await page.getByRole("navigation").waitFor();
+    const status = await page.locator("thermotwin-panel").evaluate(async panel => {
+      clearInterval(panel.poll);
+      await panel.refreshing;
+      const previous = panel.baseRevision;
+      panel.draft.rooms[0].name = "Unsaved simulation";
+      panel.error = "Obsolete error";
+      const call = panel._hass.callWS;
+      panel._hass.callWS = async message => {
+        if (message.type === "thermotwin/get") return {mode: "observe", can_admin: true};
+        if (message.type === "thermotwin/room_forecast") return {configured: false, rows: []};
+        return call(message);
+      };
+      panel.refresh();
+      await panel.refreshing;
+      return [previous, Boolean(panel.dirty), Boolean(panel.stale), panel.notice.textContent];
+    });
+    assert.deepEqual(status, [1, false, false, ""]);
+    await page.getByRole("heading", {name: "OBSERVE", exact: true}).waitFor();
+    assert.equal(await page.getByRole("navigation").count(), 0);
+  });
+});
+
+test("OBSERVE installation quick start preserves unknown dimensions and reports provisional demand", async () => {
+  await withInstallation("de", async (page, open, dialog) => {
+    await page.setViewportSize({width: 320, height: 640});
+    await page.evaluate(() => {
+      window.enrolled = {status: "idle", revision: 2, configured: true, can_scan: false, starter: {
+        status: "ready", cutoff: "2026-01-05T05:00:00Z", zones: {
+          zone_1: {name: "Studio", indoor: 18.7, minutes: 30, reason: "demand", forecasts: {1: 18.6, 3: 18.5},
+            model: {status: "learning", source: "provisional_trend", samples: 0, drift_samples: 1,
+              gain_k_per_h: 0.65, drift_k_per_h: -0.07, uncertainty: "high", pending: {trend_k: 0.07, tail_hours: 1}}},
+        },
+      }};
+      const panel = document.querySelector("thermotwin-panel");
+      const original = panel._hass.callWS;
+      panel._hass.callWS = async msg => {
+        if (msg.type !== "thermotwin/pilot") return original(msg);
+        window.calls.push(msg);
+        return {template: {site_id: "<test>"}};
+      };
+    });
+    await open.click();
+    assert.equal(await dialog.getByText("PILOT-Vorlage anzeigen").count(), 0);
+    await dialog.getByRole("button", {name: "Schnellstart"}).click();
+    await dialog.getByLabel("Außentemperatur (optional)").selectOption("");
+    await dialog.getByText("Weiter", {exact: true}).click();
+    await dialog.getByLabel("Fenster 1 (optional)").selectOption("");
+    await dialog.getByText("Weiter", {exact: true}).click();
+    assert.doesNotMatch(await dialog.innerText(), /undefined|null m/);
+    await dialog.getByLabel(/sensor\.air/).fill("3600");
+    const save = dialog.getByRole("button", {name: "Schnellstart bestätigen"});
+    assert.equal(await save.isDisabled(), true);
+    await dialog.getByRole("checkbox").check();
+    await save.click();
+    await dialog.getByText("Geschätzter Heizbedarf · 30 min").waitFor();
+    assert.match(await dialog.innerText(), /Erster Temperaturtrend 0,07 K/);
+    assert.match(await dialog.innerText(), /hohe Unsicherheit/);
+    assert.equal(await dialog.getByText("Scan starten").count(), 0);
+    assert.equal(await dialog.locator(".comfort-body").evaluate(b => b.scrollWidth <= b.clientWidth), true);
+    if (process.env.THERMOTWIN_UI_REPORT) await page.screenshot({path: process.env.THERMOTWIN_UI_REPORT + "/starter.png"});
+    const calls = await page.evaluate(() => window.installationCalls);
+    assert.deepEqual(calls.map(c => c.action), ["get", "suggest", "enroll"]);
+    const {proposal, ages, identities, confirmed} = calls.at(-1).payload;
+    assert.equal(confirmed, true);
+    assert.equal(proposal.outdoor, null);
+    assert.deepEqual(proposal.zones.zone_1, {name: "Studio", indoor: "sensor.air", windows: [],
+      area_m2: null, height_m: null, co2: null, paths: {loop_1: {meters: null, own: true}}});
+    assert.equal(proposal.circuits.loop_1.length_m, null);
+    assert.deepEqual(ages, {"sensor.air": 3600});
+    assert.deepEqual(Object.keys(identities).sort(), ["sensor.air", "switch.pump", "switch.valve"]);
+    await dialog.getByRole("button", {name: "PILOT-Vorlage anzeigen"}).click();
+    await dialog.getByText(/Schutzfunktionen vor Ort/).waitFor();
+    assert.equal(await dialog.getByRole("link").getAttribute("download"), "thermotwin_pilot.json");
+    assert.deepEqual(JSON.parse(await dialog.locator("pre").textContent()), {site_id: "<test>"});
+    assert.deepEqual(await page.evaluate(() => window.calls.filter(c => c.type === "thermotwin/pilot")),
+      [{type: "thermotwin/pilot", action: "template"}]);
+  });
+});
+
+test("OBSERVE starter forecast shows only supplied endpoint estimates and the provisional label", async () => {
+  const state = {name: "Studio", quality: ["starter"], provisional: true, mode: "unknown", ventilation: {},
+    indoor: 20.5, gaps: [], forecasts: {1: 20.3, 3: 20.1, 24: 19.8}};
+  const forecastResult = {configured: true, rows: [], current: {studio: state}};
+  await withPanel({language: "en", admin: true, forecastResult}, async page => {
+    const card = page.locator("thermotwin-room-forecast .zone");
+    await card.getByText(/Quick start/).waitFor();
+    const text = await card.innerText();
+    assert.match(text, /Provisional/);
+    assert.match(text, /24 h forecast/);
+    assert.match(text, /19\.8/);
+    assert.doesNotMatch(text, /12 h forecast|CO₂|Airing outlook|Room state/);
+  });
+});
+
+async function withPilot(admin, scenario, language = "en") {
+  await withPanel({language, admin, forecastResult: {configured: false, rows: []}}, async page => {
+    await startInteractionTrace(page);
+    await page.evaluate(async admin => {
+      const panel = document.querySelector("thermotwin-panel");
+      const original = panel._hass.callWS;
+      window.pilotCalls = [];
+      window.pilotState = {phase: "idle", safe: true, armed: false, zone: null, remaining_s: 0,
+        pause_remaining_s: 0, test_s: 3600, zones: {a: {name: "Studio", minutes: 30}, b: {name: "Hall", minutes: 0}}};
+      panel._hass.callWS = async msg => {
+        if (msg.type === "thermotwin/get") return {mode: "pilot", can_admin: admin};
+        if (msg.type === "thermotwin/installation") return {status: "idle", configured: false, revision: 1};
+        if (msg.type !== "thermotwin/pilot") return original(msg);
+        window.pilotCalls.push(msg);
+        if (msg.action === "stop") {
+          if (window.failStop) throw Error("offline");
+          window.pilotState = {...window.pilotState, phase: "idle", zone: null, armed: false, safe: true, pause_remaining_s: 60};
+        }
+        if (msg.action.startsWith("arm_")) {
+          window.pilotState = {...window.pilotState, phase: "armed", zone: msg.zone, armed: true, safe: false, remaining_s: 60};
+          if (window.holdArm) {
+            const stale = structuredClone(window.pilotState);
+            await new Promise(resolve => { window.completeArm = resolve; });
+            return stale;
+          }
+        }
+        return structuredClone(window.pilotState);
+      };
+      await panel.refreshing;
+      panel.refresh();
+      await panel.refreshing;
+    }, admin);
+    await page.getByText(language === "de" ? "PILOT · Reale Ausgänge" : "PILOT · Physical outputs", {exact: true}).waitFor();
+    await scenario(page);
+  });
+}
+
+test("PILOT confirms each physical pulse, waits for local enable and never replays requests", async () => {
+  await withPilot(true, async page => {
+    await page.setViewportSize({width: 320, height: 680});
+    const zone = page.getByLabel("Approved zone");
+    const test = page.getByRole("button", {name: /Test pulse/});
+    const heat = page.getByRole("button", {name: /Planned pulse/});
+    const stop = page.getByRole("button", {name: "Cancel pulse", exact: true});
+    const style = button => button.evaluate(el => {
+      const {backgroundColor, color, fontWeight} = getComputedStyle(el);
+      return {backgroundColor, color, fontWeight};
+    });
+    assert.deepEqual(await style(stop), await style(test));
+    assert.ok((await stop.boundingBox()).height >= 46);
+    assert.equal(await page.getByText(/Physical control is disabled/).count(), 0);
+    assert.equal(await test.isDisabled(), true);
+    await zone.selectOption("b");
+    assert.equal(await heat.isDisabled(), true);
+    await zone.selectOption("a");
+    await page.getByText(/from OFF to ON/).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    if (process.env.THERMOTWIN_UI_REPORT) await page.screenshot({path: process.env.THERMOTWIN_UI_REPORT + "/pilot.png"});
+    const confirm = async (button, accept, duration) => {
+      const prompt = page.waitForEvent("dialog");
+      const click = button.click();
+      const dialog = await prompt;
+      const message = dialog.message();
+      await (accept ? dialog.accept() : dialog.dismiss());
+      await click;
+      assert.match(message, /physical pump and valves/);
+      assert.match(message, /Studio/);
+      assert.match(message, duration);
+    };
+    await confirm(test, false, /3,600 s/);
+    await confirm(test, true, /3,600 s/);
+    await page.getByText(/Waiting for local enable/).waitFor();
+    assert.equal(await heat.isDisabled(), true);
+    await stop.click();
+    await page.getByText(/Pause 60 s/).waitFor();
+    assert.equal(await test.isDisabled(), true);
+    await page.evaluate(async () => {
+      window.pilotState.pause_remaining_s = 0;
+      window.holdArm = true;
+      await document.querySelector("thermotwin-panel").pilotRequest("status");
+    });
+    await confirm(heat, true, /30 min/);
+    await stop.click();
+    await page.evaluate(() => window.completeArm());
+    await page.getByText(/No active pulse.*Pause 60 s/).waitFor();
+    assert.deepEqual(await page.evaluate(() => window.pilotCalls.map(({type, ...c}) => c)), [
+      {action: "status"}, {action: "arm_test", zone: "a", confirmed: true, duration_s: 3600}, {action: "stop"},
+      {action: "status"}, {action: "arm_heat", zone: "a", confirmed: true, duration_s: 1800}, {action: "stop"},
+    ]);
+  });
+});
+
+test("PILOT keeps stop accessible on setup and surfaces unconfirmed stops", async () => {
+  await withPilot(true, async page => {
+    await page.getByRole("button", {name: "Set up installation"}).click();
+    const dialog = page.locator("dialog.installation");
+    await dialog.getByText(/End PILOT and switch to OBSERVE/).waitFor();
+    assert.equal(await dialog.getByRole("button", {name: "Quick start"}).count(), 0);
+    assert.equal(await page.getByRole("button", {name: "Save binding"}).count(), 0);
+    await page.evaluate(() => { window.failStop = true; });
+    await dialog.getByRole("button", {name: "Cancel pulse", exact: true}).click();
+    await dialog.getByText(/Stop unconfirmed/).waitFor();
+    await dialog.getByRole("button", {name: "Close"}).click();
+    assert.equal(await page.getByRole("button", {name: /Test pulse/}).isDisabled(), true);
+    assert.deepEqual(await page.evaluate(() => window.pilotCalls.map(msg => msg.action)), ["status", "stop"]);
+  });
+  await withPilot(true, async page => {
+    await page.setViewportSize({width: 320, height: 680});
+    const cancel = page.getByRole("button", {name: "Impuls abbrechen", exact: true});
+    await cancel.waitFor();
+    if (process.env.THERMOTWIN_UI_REPORT) await page.screenshot({path: process.env.THERMOTWIN_UI_REPORT + "/pilot-de.png"});
+    await cancel.focus();
+    await page.keyboard.press("Enter");
+    assert.deepEqual(await page.evaluate(() => window.pilotCalls.map(msg => msg.action)), ["status", "stop"]);
+  }, "de");
+});
+
+test("PILOT non-admin sees the physical mode without commands, status requests or template access", async () => {
+  await withPilot(false, async page => {
+    assert.equal(await page.getByRole("button").count(), 0);
+    assert.deepEqual(await page.evaluate(() => window.pilotCalls), []);
+  });
+});
+
+test("OBSERVE installation upgrades quick start with fixed identities and applies all verified zones together", async () => {
+  await withInstallation("de", async (page, open, dialog) => {
+    await page.setViewportSize({width: 320, height: 720});
+    await page.evaluate(() => {
+      const panel = document.querySelector("thermotwin-panel");
+      const original = panel._hass.callWS;
+      const profile = {
+        status: "idle", revision: 2, configured: true, can_scan: false, assignment: "original",
+        starter: {status: "ready", cutoff: null, zones: {}},
+        assignments: {
+          pump: "switch.pump", outdoor: null, supply: null,
+          circuits: {north: {valve: "switch.valve", length_m: null}, south: {valve: "switch.second", length_m: 50}},
+          zones: {
+            custom: {name: "Studio", indoor: "sensor.air", windows: [], area_m2: null, height_m: 2.5,
+              paths: {north: {own: true, meters: null}}},
+            hall: {name: "Flur", indoor: "sensor.hall", windows: ["binary_sensor.window"], area_m2: 12, height_m: 2.4,
+              paths: {south: {own: true, meters: 50}}},
+          },
+        },
+      };
+      window.setup = profile;
+      panel._hass.callWS = async msg => {
+        if (msg.type !== "thermotwin/installation") return original(msg);
+        if (msg.action === "suggest") {
+          const menu = await original(msg);
+          for (const [entity_id, role] of [["switch.second", "valve_command"], ["sensor.hall", "room_temperature"]]) {
+            menu.candidates.push({role, roles: [role], name: entity_id, entity_id, identity: "id_" + entity_id});
+          }
+          for (const c of menu.candidates) c.bound = c.entity_id !== "sensor.weather";
+          return menu;
+        }
+        if (msg.action === "start") {
+          window.setup = {...profile, status: "review", revision: 3, zones: {custom: "Studio", hall: "Flur"},
+            fresh: true, fit: {zones: {custom: {status: "tested"}, hall: {status: "insufficient"}}}};
+        } else if (msg.action === "discard") window.setup = profile;
+        else if (msg.action === "apply") {
+          window.setup = {...window.setup, starter: null, status: "applied", revision: 4, can_scan: true};
+        } else return original(msg);
+        window.installationCalls.push(msg);
+        return structuredClone(window.setup);
+      };
+    });
+    await open.click();
+    await dialog.getByRole("button", {name: "Zum Vollmodell erweitern"}).click();
+    assert.equal(await dialog.getByLabel("Pumpenanforderung").isDisabled(), true);
+    await dialog.getByText("Weiter", {exact: true}).click();
+    await dialog.getByLabel("Außentemperatur").selectOption("sensor.weather");
+    await dialog.getByText("Weiter", {exact: true}).click();
+    assert.equal(await dialog.getByLabel("Zonenname").count(), 2);
+    assert.equal(await dialog.getByLabel("Raumtemperatur").first().isDisabled(), true);
+    assert.equal(await dialog.getByLabel("Ventilanforderung").last().isDisabled(), true);
+    assert.equal(await dialog.getByText(/Zone hinzufügen|Heizkreis hinzufügen|Entfernen|\+ Heizkreis/).count(), 0);
+    assert.equal(await dialog.getByLabel("Fläche (m²)").last().inputValue(), "12");
+    await dialog.getByLabel("Fläche (m²)").first().fill("17");
+    await dialog.getByLabel("Rohrlänge (m)").first().fill("85");
+    await dialog.getByLabel("Fenster 1").first().selectOption("binary_sensor.window");
+    await dialog.getByText("Weiter", {exact: true}).click();
+    await dialog.getByLabel("sensor.weather").fill("3600");
+    await dialog.getByRole("checkbox").check();
+    await dialog.getByText("Scan starten").click();
+    await dialog.getByText(/bis alle Zonen erfolgreich geprüft/).waitFor();
+    assert.equal(await dialog.getByRole("button", {name: /übernehmen|PILOT/}).count(), 0);
+    const start = await page.evaluate(() => window.installationCalls.at(-1));
+    assert.equal(start.action, "start");
+    assert.equal(start.payload.assignment, "original");
+    assert.equal(start.payload.confirmed, true);
+    assert.deepEqual(start.payload.ages, {"sensor.weather": 3600});
+    assert.deepEqual(Object.keys(start.payload.proposal.zones), ["custom", "hall"]);
+    assert.equal(start.payload.proposal.zones.custom.paths.north.meters, 85);
+    assert.equal(start.payload.proposal.circuits.south.valve, "switch.second");
+    assert.equal(start.payload.identities["sensor.hall"], "id_sensor.hall");
+    await page.evaluate(() => { window.review = structuredClone(window.setup); });
+    page.once("dialog", d => d.accept());
+    await dialog.getByText("Verwerfen", {exact: true}).click();
+    await dialog.getByText("Zum Vollmodell erweitern").waitFor();
+    await dialog.getByText("Schließen", {exact: true}).click();
+    await page.evaluate(() => {
+      window.setup = window.review;
+      window.setup.fit.zones.hall.status = "tested";
+    });
+    await open.click();
+    const apply = dialog.getByRole("button", {name: "Vollmodell übernehmen"});
+    assert.equal(await apply.isDisabled(), true);
+    await dialog.getByRole("checkbox", {name: "Alle geprüften Zonen gemeinsam übernehmen"}).check();
+    if (process.env.THERMOTWIN_UI_REPORT) await page.screenshot({path: process.env.THERMOTWIN_UI_REPORT + "/upgrade.png"});
+    await apply.click();
+    await dialog.getByText("Modell übernommen").waitFor();
+    assert.deepEqual(await page.evaluate(() => window.installationCalls.at(-1).payload),
+      {confirmed: true, zones: ["custom", "hall"], learn: false});
   });
 });

@@ -13,6 +13,8 @@ const strings = {
   mode: ["Raumzustand", "Room state"],
   outdoor: ["Außentemperaturquelle", "Outdoor temperature source"],
   provisional: ["Vorläufig", "Provisional"],
+  starter: ["Schnellstart · Vorläufige Schätzung aus Temperatur und Heizanforderung.",
+    "Quick start · Provisional estimate from temperature and heating requests."],
   heating: ["Heizt", "Heating"],
   idle: ["Ruhe", "Idle"],
   ventilating: ["Lüftet", "Airing"],
@@ -79,6 +81,8 @@ const strings = {
   comparison: ["Vergleichswerte", "Reference forecasts"],
   shadow: ["Passiver Impulsvergleich", "Passive heat-pulse comparison"],
   shadowNote: ["Vorläufige Modellschätzung ohne Ansteuerung.", "Provisional model estimate. No equipment is controlled."],
+  pilotNote: ["SHADOW ist eine Vorschau. Freigegebene PILOT-Impulse schalten reale Ausgänge.",
+    "SHADOW is a preview. Authorized PILOT pulses operate physical outputs."],
   shadowMissing: ["Vergleich derzeit nicht verfügbar.", "Comparison currently unavailable."],
   shadowAnchor: ["Stundenmittel ab Modellstart", "Hourly averages from model start"],
   shadowBaseline: ["Basis ohne neuen eigenen Heizimpuls", "Baseline without a new heating pulse in this zone"],
@@ -110,6 +114,10 @@ const strings = {
   planAirUnquantified: ["CO₂-bedingte Öffnung nicht quantifizierbar", "CO₂-related opening cannot be quantified"],
   planAirUnknown: ["Lüftungslage unbekannt, Öffnung nicht quantifiziert", "Airing status unknown, opening not quantified"],
   planBand: ["Zielband am Stundenende", "Target band at hour end"],
+  planTimeline: ["Zeitgenaue Ziele", "Timed targets"],
+  timelineMethod: ["Die Zeitgrenzen sind exakt. Die geschätzten Temperaturabstände zwischen Stundenwerten sind interpoliert.",
+    "Boundaries use exact times. Temperature gaps between hourly values are interpolated."],
+  weeklySource: ["Wochenplan", "Weekly plan"], manualSource: ["Manuell", "Manual"], signalSource: ["Programm", "Program"],
   planMinimum: ["Minimum", "Minimum"],
   planNominal: ["Nominalziel", "Nominal target"],
   planMaximum: ["Maximum", "Maximum"],
@@ -208,6 +216,66 @@ const strings = {
   rollingPaused: ["Neuplanung für diese Zone pausiert bei offenem Fenster.",
     "Replanning for this zone is paused while its window is open."],
   rollingSlab: ["Modellierte gespeicherte Bodenwärme", "Modelled heat stored in the floor"],
+  returnFeedback: ["Rücklauf", "Return temperature"],
+  return_active: ["Spreizung auswertbar", "Temperature difference available"],
+  return_settling: ["Anlaufphase", "Warming up"],
+  return_inactive: ["Keine gemeinsame Anforderung", "No joint pump and valve request"],
+  return_unsupported: ["Für diese Gruppe nicht verfügbar", "Unavailable for this group"],
+  return_uncertain: ["Unsichere Messlage", "Uncertain readings"],
+  return_parallel: ["Mehrere Gruppen angefordert", "Multiple groups requested"],
+  return_partial: ["Teillast", "Partial load"],
+  return_missing_temperature: ["Rohrtemperatur fehlt", "Pipe temperature unavailable"],
+  returnMinimum: ["Rücklaufminimum", "Minimum return temperature"],
+  returnRise: ["Anstieg seit dem Minimum", "Rise since the minimum"],
+  returnOffset: ["Minimum minus Raumtemperatur bei Start", "Minimum minus room temperature at start"],
+  returnSpread: ["Letzte Spreizung", "Latest supply–return difference"],
+  returnMinutes: ["Auswertbare Dauer", "Usable duration"],
+  returnHeat: ["Geschätzter Wärmeeintrag", "Estimated heat input"],
+  returnAdjustment: ["Abweichung zur 12-K-Referenz", "Difference from the 12 K reference"],
+  returnPeriod: [
+    "Dauer und Wärme umfassen nur auswertbare Abschnitte der letzten zwölf vollen Stunden und der laufenden Stunde.",
+    "Duration and heat cover only usable periods in the last twelve complete hours and the current hour.",
+  ],
+  slabFeedback: ["Bodenwärme", "Floor heat"],
+  slabEstimate: ["Vorläufige Schätzung aus dem Rücklaufminimum.", "Preliminary estimate from the minimum return temperature."],
+  slabUnavailable: ["Schätzung nicht verfügbar", "Estimate unavailable"],
+  slabStart: ["Beginn der Heizanforderung", "Start of heating request"],
+  slabAge: ["Zeit seit Start", "Time since start"],
+  slabEstimated: ["Geschätzte Restwärme bei Start", "Estimated heat remaining at start"],
+  slabPrior: ["Bereits modellierte Vorwärme bei Start", "Heat already modelled at start"],
+  slabResidual: ["Noch wirksame Differenz zur Vorwärme", "Remaining difference from modelled heat"],
+  activity: ["Präsenzeinfluss (vorläufig)", "Occupancy effect (provisional)"],
+  activityZone: ["Präsenz in der Zone (letzte 60 min)", "Zone activity (last 60 min)"],
+  activityTotal: ["Präsenz in der Wohnung (letzte 60 min)", "Household activity (last 60 min)"],
+  activityState: ["Anwesenheitsstatus der Wohnung", "Household occupancy state"],
+  activityHome: ["Anwesend", "Home"],
+  activityVisit: ["Besuch", "Visit"],
+  activityAway: ["Abwesend", "Vacation"],
+  activityUnclear: ["Unklar", "Unclear"],
+  activityConflict: ["Meldungen widersprechen sich. Die Temperaturkurve bleibt unverändert.",
+    "Conflicting readings. The temperature curve is unchanged."],
+  activityMissing: ["Präsenzverlauf lückenhaft. Die Temperaturkurve bleibt unverändert.",
+    "Incomplete detector history. The temperature curve is unchanged."],
+  sharedOpen: ["Gemeinsames Lüften · Fenster offen", "Shared airing · window open"],
+  sharedRecovery: ["Wiedererwärmung nach gemeinsamem Lüften", "Recovery after shared airing"],
+  sharedZones: ["Beteiligte Zonen", "Participating zones"],
+  sharedMinutes: ["Überschneidung mit anderen Zonen", "Overlap with other zones"],
+  sharedClosed: ["Letztes Fenster der Zone geschlossen", "Last window in this zone closed"],
+  sharedResidual: ["Unter der Temperatur vor dem Lüften", "Below the pre-airing temperature"],
+  sharedDelta: ["Korrektur für Stunde 1 / 2", "Correction for hours 1 / 2"],
+  sharedNoSample: ["Temperaturvergleich fehlt. Keine Korrektur.", "Temperature comparison missing. No correction."],
+  sharedProbability: ["Kalibrierte Öffnungswahrscheinlichkeit dieser Zone", "Calibrated opening probability for this zone"],
+  sharedPreview: ["Mögliches gemeinsames Lüften laut CO₂-Verlauf. Die Fensterkontakte entscheiden über die Heizpause.", "CO₂ trends suggest possible shared airing. Window contacts determine the heating pause."],
+  sharedAway: ["Bei gemeldeter Abwesenheit und ruhigen Meldern wird keine Lüftungsreserve vorgezogen.", "With absence reported and little activity, no airing reserve is moved forward."],
+  activityDelta: ["Korrektur für Stunde 1 / 3 / 6 / 12 / 24", "Correction for hour 1 / 3 / 6 / 12 / 24"],
+  coldLearned: ["Kaltstartreferenz (vorläufig gelernt)", "Cold-start reference (learned, provisional)"],
+  coldFixed: ["Kaltstartreferenz (fester Profilwert)", "Cold-start reference (fixed profile value)"],
+  coldCount: ["Frühere nutzbare Starts", "Usable previous starts"],
+  coldBridged: [
+    "Davon mit kurzer Signallücke vor dem Start (beidseitig aus oder geschlossen)",
+    "Starts with a short prior signal gap (off or closed on both sides)",
+  ],
+  coldLast: ["Startzeit der letzten Lernprobe", "Start time of last learning sample"],
   stablePlan: ["Passive stabilisierte Neuplanung", "Passive stabilised heating plan"],
   stableBlocked: [
     "Die stabilisierte Neuplanung ist derzeit gesperrt.",
@@ -398,8 +466,8 @@ const strings = {
   missing: ["Messlücke", "Missing measurement"],
   inactive: ["Keine Prognose konfiguriert.", "No room forecast configured."],
   collecting: ["Warte auf drei ausreichend erfasste Stunden.", "Waiting for three sufficiently observed hours."],
-  unavailable: ["Prognosen sind nur für Administratoren im OBSERVE-Modus verfügbar.",
-    "Forecasts are available only to administrators in OBSERVE mode."],
+  unavailable: ["Prognosen sind nur für Administratoren im OBSERVE- oder PILOT-Modus verfügbar.",
+    "Forecasts are available only to administrators in OBSERVE or PILOT mode."],
   loading: ["Messverlauf und Prognosen werden geladen …", "Loading measurement history and forecasts …"],
   loadError: ["Prognosen konnten nicht geladen werden.", "Forecasts could not be loaded."],
   profile: ["Lokales Modellprofil (JSON)", "Local model profile (JSON)"],
@@ -478,7 +546,7 @@ const css = `
   .shadow-plan .plan-hours { max-height:30rem; overflow:auto; padding:2px; }
   .shadow-plan .plan-hour h5 { margin-top:10px; }
   .shadow-plan .plan-hour time { color:inherit; }
-  .stable-floor h6 { margin:12px 0 0; font-size:.84rem; }
+  :is(.stable-floor, .return-feedback, .slab-feedback) h6 { margin:12px 0 0; font-size:.84rem; overflow-wrap:anywhere; }
   strong, dd, time { font-variant-numeric:tabular-nums; }
 `;
 
@@ -527,6 +595,7 @@ function formats(language, timeZone) {
     minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "exceptZero",
   });
   const amount = new Intl.NumberFormat(language, {maximumFractionDigits: 1});
+  const signedAmount = new Intl.NumberFormat(language, {maximumFractionDigits: 1, signDisplay: "exceptZero"});
   const exact = new Intl.NumberFormat(language, {maximumSignificantDigits: 17});
   const percent = new Intl.NumberFormat(language, {style: "percent", maximumFractionDigits: 1});
   return {
@@ -537,6 +606,7 @@ function formats(language, timeZone) {
       ? `< ${numeric(temp, unit, 0.01)}` : numeric(temp, unit, value),
     signedDifference: value => numeric(signedTemp, "K", value),
     number: (value, unit) => numeric(amount, unit, value),
+    signedAmount: (value, unit) => numeric(signedAmount, unit, value),
     positiveAmount: (value, unit) => value > 0 && value < 0.05
       ? `< ${numeric(amount, unit, 0.1)}` : numeric(amount, unit, value),
     exactNumber: (value, unit) => numeric(exact, unit, value),
@@ -589,6 +659,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
   }
 
   setConfig(config) {
+    this.pilot = config.pilot === true;
     this.configure = config.configure === true;
     this.settings.hidden = !this.configure;
     this.render();
@@ -633,7 +704,10 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
 
   language() { return this.languageFor(this._hass); }
 
-  t(key) { return strings[key]?.[this.language().startsWith("de") ? 0 : 1]; }
+  t(key) {
+    if (this.pilot && (key === "shadowNote" || key === "planNote")) key = "pilotNote";
+    return strings[key]?.[this.language().startsWith("de") ? 0 : 1];
+  }
 
   async refresh() {
     if (!this._hass || !this.isConnected || this.saving || this.readSession === this.session) return;
@@ -799,7 +873,8 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     const name = node("h3", state.name ?? id);
     header.append(name);
     if (state.provisional) header.append(styled("span", "badge", this.t("provisional")));
-    section.append(header, this.labeledFacts([
+    const starter = state.quality?.includes("starter");
+    section.append(header, this.labeledFacts(starter ? [["indoor", format.temperature(state.indoor)]] : [
       ["indoor", format.temperature(state.indoor)],
       ["co2", format.number(state.ppm, "ppm")],
       ["mode", this.t(state.mode) ?? this.t("unknown")],
@@ -810,6 +885,14 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       const quality = styled("ul", "quality");
       quality.append(...messages.map(label => node("li", label)));
       section.append(quality);
+    }
+
+    if (starter) {
+      const forecast = temperatureHorizons.filter(([h]) => Number.isFinite(state.forecasts?.[h]))
+        .map(([h, label]) => [label, format.temperature(state.forecasts[h])]);
+      section.append(forecast.length ? this.labeledFacts(forecast, "metrics") : node("p", this.t("forecastsMissing")));
+      if (points.length) section.append(this.renderHistory(id, points, format));
+      return section;
     }
 
     if (state.gaps?.length) {
@@ -1001,6 +1084,11 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       ];
       if (stable) outcome.splice(1, 0, ["stableEffectiveMinutes", positiveAmount(zone.effective_minutes, "min")]);
       card.append(this.labeledFacts(outcome));
+      this.renderTimeline(card, [id, variant], zone, format);
+      if (rolling && zone.return_feedback) this.renderReturnFeedback(card, zone, format);
+      if (rolling && zone.shared_ventilation) this.renderSharedAiring(card, zone.shared_ventilation, format);
+      if (rolling && zone.presence) this.renderPresence(card, zone.presence, format);
+      if (rolling && zone.slab_feedback) this.renderSlabFeedback(card, zone, format);
       if (stable && zone.recovery) this.renderStabilityRecovery(card, zone.recovery, format);
       if (stable && zone.floor_reserve) {
         this.renderStabilityFloor(card, zone.floor_reserve, format, plan.stability.manual_ventilation === true);
@@ -1105,7 +1193,11 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     };
     const section = styled("section", "stable-floor");
     const estimate = value => Number.isFinite(value) ? magnitude(value, "K") : this.t("unknown");
-    section.append(node("h6", this.t("stableFloor")), styled("p", "note", this.t(status[reserve.status] ?? "unknown")));
+    const label = reserve.manual_scenario?.status === "away" ? "sharedAway" : status[reserve.status] ?? "unknown";
+    section.append(node("h6", this.t("stableFloor")), styled("p", "note", this.t(label)));
+    if (reserve.manual_scenario?.status === "expected") {
+      section.append(styled("p", "note", this.t("sharedPreview")));
+    }
     if (reserve.status === "expected") {
       const rows = [
         [manualVentilation ? "stableFloorManualOpening" : "stableFloorOpening", timestamp(local, reserve.opening)],
@@ -1119,10 +1211,109 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
         ["stableFloorFinal", estimate(reserve.gap_final_k)],
       ];
       if (Number.isFinite(reserve.probability) && reserve.probability >= 0 && reserve.probability <= 1) {
-        rows.push(["stableFloorProbability", percent(reserve.probability)]);
+        rows.push([reserve.manual_scenario ? "sharedProbability" : "stableFloorProbability", percent(reserve.probability)]);
       }
       section.append(this.labeledFacts(rows), styled("p", "note", this.t("stableFloorBasis")));
     }
+    card.append(section);
+  }
+
+  renderReturnFeedback(card, zone, format) {
+    let showPeriod = false;
+    for (const [group, feedback] of Object.entries(zone.return_feedback)) {
+      const history = Number.isFinite(feedback.observed_minutes) && feedback.observed_minutes > 0;
+      if (!history && !zone.active_groups.includes(group)) continue;
+      const section = styled("section", "return-feedback");
+      section.append(node("h6", `${this.t("returnFeedback")} · ${group}`),
+        styled("p", "note", this.t(`return_${feedback.status}`) ?? this.t("unknown")));
+      const rows = [];
+      for (const [key, value, display] of [
+        ["returnMinimum", feedback.minimum_c, format.temperature],
+        ["returnRise", feedback.rise_k, format.difference],
+        ["returnOffset", feedback.start_offset_k, format.signedDifference],
+        ["returnSpread", feedback.spread_k, format.difference],
+      ]) {
+        if (Number.isFinite(value)) rows.push([key, display(value)]);
+      }
+      if (history) {
+        showPeriod = true;
+        rows.push(["returnMinutes", format.positiveAmount(feedback.observed_minutes, "min")],
+          ["returnHeat", format.positiveAmount(feedback.estimated_wh, "Wh")],
+          ["returnAdjustment", format.signedAmount(feedback.adjustment_wh, "Wh")]);
+      }
+      if (rows.length) section.append(this.labeledFacts(rows));
+      card.append(section);
+    }
+    if (showPeriod) card.append(styled("p", "note", this.t("returnPeriod")));
+  }
+
+  renderSlabFeedback(card, zone, {local, number, positiveAmount, signedDifference, signedAmount}) {
+    for (const [group, feedback] of Object.entries(zone.slab_feedback)) {
+      const section = styled("section", "slab-feedback");
+      const estimated = feedback.status === "estimated";
+      section.append(node("h6", `${this.t("slabFeedback")} · ${group}`),
+        styled("p", "note", this.t(estimated ? "slabEstimate" : "slabUnavailable")));
+      if (estimated) {
+        section.append(this.labeledFacts([
+          ["slabStart", timestamp(local, feedback.started_at)],
+          ["slabAge", positiveAmount(feedback.age_minutes, "min")],
+          ["returnOffset", signedDifference(feedback.offset_k)],
+          ["slabEstimated", positiveAmount(feedback.estimated_wh, "Wh")],
+          ["slabPrior", positiveAmount(feedback.prior_wh, "Wh")],
+          ["slabResidual", signedAmount(feedback.residual_wh, "Wh")],
+        ]));
+      }
+      const reference = zone.cold_reference?.[group];
+      if (reference?.status === "learned" || reference?.status === "fixed") {
+        const rows = [];
+        if (Number.isFinite(reference.reference_k)) {
+          rows.push([reference.status === "learned" ? "coldLearned" : "coldFixed", signedDifference(reference.reference_k)]);
+        }
+        if (Number.isInteger(reference.count)) rows.push(["coldCount", number(reference.count, "")]);
+        if (Number.isInteger(reference.bridged_count) && reference.bridged_count > 0) {
+          rows.push(["coldBridged", number(reference.bridged_count, "")]);
+        }
+        if (reference.last_at) rows.push(["coldLast", timestamp(local, reference.last_at)]);
+        if (rows.length) section.append(this.labeledFacts(rows));
+      }
+      card.append(section);
+    }
+  }
+
+  renderSharedAiring(card, event, {local, number, positiveAmount, magnitude, signedDifference}) {
+    const section = styled("section", "shared-airing");
+    section.append(node("h6", this.t(event.status === "open" ? "sharedOpen" : "sharedRecovery")));
+    const rows = [
+      ["sharedZones", number(event.zones, "")],
+      ["sharedMinutes", positiveAmount(event.overlap_minutes, "min")],
+    ];
+    if (event.closed_at) rows.push(["sharedClosed", timestamp(local, event.closed_at)]);
+    if (Number.isFinite(event.residual_k)) {
+      rows.push(["sharedResidual", magnitude(event.residual_k, "K")],
+        ["sharedDelta", [0, 1].map(i => Number.isFinite(event.delta_k?.[i])
+          ? signedDifference(event.delta_k[i] || 0) : this.t("unknown")).join(" / ")]);
+    } else {
+      section.append(styled("p", "note", this.t("sharedNoSample")));
+    }
+    section.append(this.labeledFacts(rows));
+    card.append(section);
+  }
+
+  renderPresence(card, activity, {positiveAmount, signedDifference}) {
+    const section = styled("section", "presence-effect");
+    section.append(node("h6", this.t("activity")));
+    const labels = new Map([["home", "activityHome"], ["visit", "activityVisit"],
+      ["vacation", "activityAway"], ["unclear", "activityUnclear"]]);
+    const rows = [["activityState", this.t(labels.get(activity.occupancy) ?? "unknown")]];
+    if (Number.isFinite(activity.active_minutes)) rows.push(["activityZone", positiveAmount(activity.active_minutes, "min")]);
+    if (Number.isFinite(activity.shared_minutes)) rows.push(["activityTotal", positiveAmount(activity.shared_minutes, "min")]);
+    if (activity.status === "available") {
+      const differences = [1, 3, 6, 12, 24].map(h => activity.delta_k?.[h]);
+      rows.push(["activityDelta", differences.map(d => Number.isFinite(d) ? signedDifference(d || 0) : this.t("unknown")).join(" / ")]);
+    } else {
+      section.append(styled("p", "note", this.t(activity.status === "conflict" ? "activityConflict" : "activityMissing")));
+    }
+    section.append(this.labeledFacts(rows));
     card.append(section);
   }
 
@@ -1142,6 +1333,27 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       ["rollingWeatherDelta", signedDifference(zone.weather_delta_24_k)],
     ]));
     if (zone.window === "open") card.append(styled("p", "note", this.t("rollingPaused")));
+  }
+
+  renderTimeline(container, scope, plan, format) {
+    if (!plan.timeline?.length) return;
+    const block = details(this.t("planTimeline"), JSON.stringify([...scope, "timeline"]),
+      styled("p", "note", this.t("timelineMethod")));
+    block.className = "target-timeline";
+    for (const row of plan.timeline) {
+      const source = {weekly: "weeklySource", manual: "manualSource", signal: "signalSource"};
+      const label = node("p", this.t(source[row.source] ?? "weeklySource") + " · ");
+      label.append(timestamp(format.local, row.start), " – ", timestamp(format.local, row.end));
+      block.append(label, this.labeledFacts([
+        ["planMinimum", format.temperature(row.minimum_c)], ["planNominal", format.temperature(row.nominal_c)],
+        ["planMaximum", format.temperature(row.maximum_c)],
+        ["planNominalDue", this.t(row.nominal_due ? "planYes" : "planNo")],
+        ["planMinGap", format.magnitude(row.min_gap_k, "K")],
+        ["planNominalGap", format.magnitude(row.nominal_gap_k, "K")],
+        ["planMaxExcess", format.magnitude(row.max_excess_k, "K")],
+      ]));
+    }
+    container.append(block);
   }
 
   renderShadowPlan(id, plan) {
@@ -1189,6 +1401,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       panel.append(styled("p", "note", this.t("planEmpty")));
     }
 
+    this.renderTimeline(panel, [id, "individual"], plan, format);
     const hours = styled("div", "grid plan-hours");
     hours.tabIndex = 0;
     hours.setAttribute("role", "region");
