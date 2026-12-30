@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from itertools import pairwise
 
 from .observe_quality import _Span
 from .recorder_merge import RECORDER_HELD, SHADOW_OUTAGE
@@ -10,6 +11,7 @@ from .recorder_merge import RECORDER_HELD, SHADOW_OUTAGE
 SHORT_GAP = timedelta(minutes=5)
 MAX_GAP = timedelta(minutes=30)
 FLOW_SETTLE = timedelta(minutes=10)
+RECORDER_OUTAGE_FRAGMENT = SHADOW_OUTAGE | {"missing"}
 
 
 def span_overlaps(spans, entities, start, end):
@@ -58,6 +60,31 @@ def _outages(blocked, recorder_outages):
             right = span.end
     if right is not None:
         yield left, right
+
+
+def _fragmented_command_outages(blocked, observed, recorder_outages, by_end, by_start):
+    """Use a complete Recorder interval across holes between live outage fragments."""
+    for left, right in recorder_outages:
+        before, after = by_end.get(left), by_start.get(right)
+        if before is None or after is None:
+            continue
+        value = command_value(before)
+        if value is None or value != command_value(after):
+            continue
+        if any(span.start < right and left < span.end for span in observed):
+            continue
+        fragments = sorted((span for span in blocked if span.start < right and left < span.end),
+                           key=lambda span: span.start)
+        if (
+            any(span.quality == "missing" for span in fragments)
+            and all(a.end <= b.start for a, b in pairwise(fragments))
+            and all(
+                left <= span.start < span.end <= right
+                and span.value is None and span.quality in RECORDER_OUTAGE_FRAGMENT
+                for span in fragments
+            )
+        ):
+            yield left, right
 
 
 def _fully_on(spans, start, end):
@@ -137,12 +164,18 @@ def reconstruct(config, spans, evidence, start, end, *, diagnostic=None):
     for entity in sorted(kinds.keys() - {None}):
         kind = kinds[entity]
         observed = spans.get(entity, ())
-        if not evidence.blocked.get(entity):
+        invalid = evidence.blocked.get(entity, ())
+        if not invalid:
             continue
         by_end = {span.end: span for span in observed}
         by_start = {span.start: span for span in observed}
         estimated = []
-        for left, right in _outages(evidence.blocked[entity], evidence.shadow_raw_outages.get(entity, ())):
+        command_outages = list(_fragmented_command_outages(
+            invalid, observed, evidence.shadow_command_outages.get(entity, ()), by_end, by_start,
+        )) if kind == "command" else []
+        remaining = (span for span in invalid if not _covered_by_recorder(span.start, span.end, command_outages))
+        outages = _outages(remaining, evidence.shadow_raw_outages.get(entity, ()))
+        for left, right in sorted([*outages, *command_outages]):
             if right <= start or end <= left:
                 continue
             before, after = by_end.get(left), by_start.get(right)

@@ -4547,6 +4547,12 @@
     "TEST-00859": {
       "initial": "tests/test_heating_panel.mjs::OBSERVE installation upgrades quick start with fixed identities and applies all verified zones together"
     },
+    "TEST-00860": {
+      "initial": "tests/test_room_gaps.py::test_shadow_recovers_command_history_across_fragmented_restarts"
+    },
+    "TEST-00861": {
+      "initial": "tests/test_room_gaps.py::test_shadow_reconstructs_only_uncontested_fragmented_command_evidence"
+    },
     "TIM-01": {
       "initial": "Zeitzone und UTC-Zeitpunkte"
     },
@@ -14688,7 +14694,7 @@
     },
     "REQ-PLN-0014": {
       "area": "PLN",
-      "body": "SHADOW muss kurze, ausdrücklich als unbekannt oder nicht verfügbar gemeldete Ausfälle mit verwertbaren Werten derselben Bindung an beiden Rändern für die Modellrechnung überbrücken und Schätzungen kennzeichnen.\n\n**Abnahme** Bei gleichen Befehlen oder Kontakten gilt bis einschließlich fünf Minuten der eingerahmte Zustand. Bis einschließlich 30 Minuten ist die Fortsetzung mit erhöhter Unsicherheit zulässig. Unterschiedliche Befehle wechseln in der Mitte, unterschiedliche Kontakte zählen während der Lücke als offen. Beide Fälle gelten auch bei kurzen Lücken als erhöht unsicher. Temperaturen werden zeitlinear geschätzt, Rohrtemperaturen nur bei belegtem, eingeschwungenem Fluss. Längere Ausfälle, Bindungswechsel und ein fehlender aktueller Rand bleiben ungefüllt. Diese Modellannahmen gelten auch für die Pumpenruhe und die bisherige Lauf- oder Pausendauer in der Planung. Für nicht mitgeplante Ventile muss die Schließzeit weiterhin lückenlos beobachtet sein. Die Anzeige nennt Anzahl, längste Dauer und Zahl der erhöht unsicheren Schätzungen. Recorder, Journal, Messabgleich, reale Fensterereignisse und Steuerung bleiben von der Rekonstruktion unberührt.",
+      "body": "SHADOW muss kurze, ausdrücklich als unbekannt oder nicht verfügbar gemeldete Ausfälle mit verwertbaren Werten derselben Bindung an beiden Rändern für die Modellrechnung überbrücken und Schätzungen kennzeichnen.\n\nGetrennte Ausfallabschnitte nach abgebrochenen Starts dürfen bei einem Pumpen- oder Ventilbefehl als ein Ausfall zählen, wenn der Recorder den Gesamtzeitraum als Ausfall mit gleichem gültigem Befehl an beiden Rändern derselben Bindung belegt. Wertgleiche Live-Meldungen ohne durchgängige Erfassungsabdeckung sind damit vereinbar. Widersprüche oder überlappende Beobachtungen sperren die Zusammenfassung.\n\n**Abnahme** Bei gleichen Befehlen oder Kontakten gilt bis einschließlich fünf Minuten der eingerahmte Zustand. Bis einschließlich 30 Minuten ist die Fortsetzung mit erhöhter Unsicherheit zulässig. Unterschiedliche Befehle wechseln in der Mitte, unterschiedliche Kontakte zählen während der Lücke als offen. Beide Fälle gelten auch bei kurzen Lücken als erhöht unsicher. Temperaturen werden zeitlinear geschätzt, Rohrtemperaturen nur bei belegtem, eingeschwungenem Fluss. Längere Ausfälle, Bindungswechsel und ein fehlender aktueller Rand bleiben ungefüllt. Diese Modellannahmen gelten auch für die Pumpenruhe und die bisherige Lauf- oder Pausendauer in der Planung. Für nicht mitgeplante Ventile muss die Schließzeit weiterhin lückenlos beobachtet sein. Die Anzeige nennt Anzahl, längste Dauer und Zahl der erhöht unsicheren Schätzungen. Recorder, Journal, Messabgleich, reale Fensterereignisse und Steuerung bleiben von der Rekonstruktion unberührt.",
       "checks": [],
       "children": [],
       "decisions": [],
@@ -14739,7 +14745,9 @@
         "TEST-00623",
         "TEST-00624",
         "TEST-00625",
-        "TEST-00626"
+        "TEST-00626",
+        "TEST-00860",
+        "TEST-00861"
       ],
       "title": "Geschätzte Messabschnitte im Heizplan",
       "uses": [
@@ -19483,11 +19491,11 @@
     "custom_components/thermotwin/recorder_history.py::_prepend_cached_events": 444,
     "custom_components/thermotwin/recorder_history.py::_read_events": 400,
     "custom_components/thermotwin/recorder_history.py::_read_predecessors": 495,
-    "custom_components/thermotwin/recorder_merge.py::_closed_raw_outages": 103,
-    "custom_components/thermotwin/recorder_merge.py::_journal_spans": 187,
-    "custom_components/thermotwin/recorder_merge.py::_raw_spans": 47,
-    "custom_components/thermotwin/recorder_merge.py::_shadow_return_value": 89,
-    "custom_components/thermotwin/recorder_merge.py::merge": 228,
+    "custom_components/thermotwin/recorder_merge.py::_closed_raw_outages": 104,
+    "custom_components/thermotwin/recorder_merge.py::_journal_spans": 196,
+    "custom_components/thermotwin/recorder_merge.py::_raw_spans": 48,
+    "custom_components/thermotwin/recorder_merge.py::_shadow_return_value": 90,
+    "custom_components/thermotwin/recorder_merge.py::merge": 237,
     "custom_components/thermotwin/room_airing.py::_elapsed": 60,
     "custom_components/thermotwin/room_airing.py::_episode": 21,
     "custom_components/thermotwin/room_airing.py::_observed": 17,
@@ -19525,13 +19533,13 @@
     "custom_components/thermotwin/room_forecast.py::report": 1213,
     "custom_components/thermotwin/room_forecast.py::tick": 338,
     "custom_components/thermotwin/room_forecast.py::validate_profile": 48,
-    "custom_components/thermotwin/room_gaps.py::_covered_by_recorder": 41,
-    "custom_components/thermotwin/room_gaps.py::_fully_on": 63,
-    "custom_components/thermotwin/room_gaps.py::_outages": 45,
-    "custom_components/thermotwin/room_gaps.py::_replacements": 76,
-    "custom_components/thermotwin/room_gaps.py::coverage_gaps": 99,
-    "custom_components/thermotwin/room_gaps.py::reconstruct": 119,
-    "custom_components/thermotwin/room_gaps.py::span_overlaps": 15,
+    "custom_components/thermotwin/room_gaps.py::_covered_by_recorder": 43,
+    "custom_components/thermotwin/room_gaps.py::_fully_on": 90,
+    "custom_components/thermotwin/room_gaps.py::_outages": 47,
+    "custom_components/thermotwin/room_gaps.py::_replacements": 103,
+    "custom_components/thermotwin/room_gaps.py::coverage_gaps": 126,
+    "custom_components/thermotwin/room_gaps.py::reconstruct": 146,
+    "custom_components/thermotwin/room_gaps.py::span_overlaps": 17,
     "custom_components/thermotwin/room_heat_plan.py::_band": 28,
     "custom_components/thermotwin/room_heat_plan.py::_intervals": 122,
     "custom_components/thermotwin/room_heat_plan.py::_opening": 39,
@@ -20367,6 +20375,8 @@
     "tests/test_room_gaps.py::test_shadow_gap_estimates_stay_out_of_observed_report_and_journal": "55493aa152ad4da168a3aab5814de00f38c5c6dd86cef4a5adc33a91da5af50c",
     "tests/test_room_gaps.py::test_shadow_pipe_temperature_requires_proven_stable_flow": "937121465c25c593267b4db1a257e5685cfe7feb0dea92db13b3c05cf0579de7",
     "tests/test_room_gaps.py::test_shadow_reconstructs_bounded_explicit_state_outages": "a56d6637d2e8fb7be5ec3da3f3f4d30caac73fa160feaeacd5b6ef2fa52c7764",
+    "tests/test_room_gaps.py::test_shadow_reconstructs_only_uncontested_fragmented_command_evidence": "6666b16d5516c792e8eab02cebbb7732f39e5e5b33195a8d8fd7417d472a3ef5",
+    "tests/test_room_gaps.py::test_shadow_recovers_command_history_across_fragmented_restarts": "969bff68db3c0e8d14519633539824846022dc9f12455a3173c786a65462b63a",
     "tests/test_room_gaps.py::test_shadow_rejects_gaps_that_cross_a_binding_boundary": "fa9f186985584a2c57bc92c3f15303d16107044f70e4e1bbd27875210150cbcb",
     "tests/test_room_gaps.py::test_shadow_rejects_gaps_without_an_explicit_unavailable_or_unknown_state": "7741b4871f53419ba126d9ee2489b0e75bbf53d234a4e217f65cf0b1f7903603",
     "tests/test_room_gaps.py::test_shadow_temperature_interpolates_in_time_across_the_hour_boundary": "82814fb777584a13d3f2fafbe78d14b0b9d71847c92f4483205fb233a1c04c4d",
@@ -31537,7 +31547,7 @@
       "group": "recorder",
       "id": "TEST-00615",
       "kind": "direkt",
-      "line": 280,
+      "line": 347,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00611"
@@ -31554,7 +31564,7 @@
       "group": "recorder",
       "id": "TEST-00616",
       "kind": "direkt",
-      "line": 370,
+      "line": 468,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00617"
@@ -31571,7 +31581,7 @@
       "group": "recorder",
       "id": "TEST-00617",
       "kind": "direkt",
-      "line": 385,
+      "line": 483,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00616"
@@ -31588,7 +31598,7 @@
       "group": "recorder",
       "id": "TEST-00618",
       "kind": "direkt",
-      "line": 394,
+      "line": 492,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00619"
@@ -31605,7 +31615,7 @@
       "group": "recorder",
       "id": "TEST-00619",
       "kind": "direkt",
-      "line": 405,
+      "line": 503,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00618"
@@ -31622,7 +31632,7 @@
       "group": "recorder",
       "id": "TEST-00620",
       "kind": "direkt",
-      "line": 428,
+      "line": 526,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00621"
@@ -31639,7 +31649,7 @@
       "group": "recorder",
       "id": "TEST-00621",
       "kind": "direkt",
-      "line": 436,
+      "line": 534,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00620"
@@ -31656,7 +31666,7 @@
       "group": "recorder",
       "id": "TEST-00622",
       "kind": "direkt",
-      "line": 300,
+      "line": 367,
       "path": "tests/test_room_gaps.py",
       "related": [],
       "requirements": [
@@ -31688,7 +31698,9 @@
       "kind": "direkt",
       "line": 172,
       "path": "tests/test_room_gaps.py",
-      "related": [],
+      "related": [
+        "TEST-00860"
+      ],
       "requirements": [
         "REQ-PLN-0014"
       ],
@@ -35853,6 +35865,41 @@
       "runtime": "chromium",
       "stage": "quick",
       "symbol": "OBSERVE installation upgrades quick start with fixed identities and applies all verified zones together"
+    },
+    "TEST-00860": {
+      "expect": "Bei sechs Startfragmenten und 431,86 Sekunden belegtem Recorder-Ausfall erholen sich Pumpen- und Ventilpläne. Abweichende Werte oder beobachtete Überlappungen sperren die Ergänzung. Rohbefunde, Prognosezeilen und das Journal bleiben gleich.",
+      "group": "recorder",
+      "id": "TEST-00860",
+      "kind": "direkt",
+      "line": 280,
+      "path": "tests/test_room_gaps.py",
+      "related": [
+        "TEST-00624",
+        "TEST-00861"
+      ],
+      "requirements": [
+        "REQ-PLN-0014"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_shadow_recovers_command_history_across_fragmented_restarts"
+    },
+    "TEST-00861": {
+      "expect": "Ein geschlossener Recorder-Ausfall mit fragmentierten Startmeldungen wird einmal mit Gesamtdauer gezählt. Fehlender Recorder-Beleg, Bindungsgrenzen, Mehrdeutigkeit oder überlappende Abschnitte verhindern die Ergänzung.",
+      "group": "recorder",
+      "id": "TEST-00861",
+      "kind": "direkt",
+      "line": 438,
+      "path": "tests/test_room_gaps.py",
+      "related": [
+        "TEST-00860"
+      ],
+      "requirements": [
+        "REQ-PLN-0014"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_shadow_reconstructs_only_uncontested_fragmented_command_evidence"
     }
   },
   "uses": {

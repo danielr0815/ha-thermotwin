@@ -3674,6 +3674,12 @@
   "TEST-00859": {
     "initial": "tests/test_heating_panel.mjs::OBSERVE installation upgrades quick start with fixed identities and applies all verified zones together"
   },
+  "TEST-00860": {
+    "initial": "tests/test_room_gaps.py::test_shadow_recovers_command_history_across_fragmented_restarts"
+  },
+  "TEST-00861": {
+    "initial": "tests/test_room_gaps.py::test_shadow_reconstructs_only_uncontested_fragmented_command_evidence"
+  },
   "TIM-01": {
     "initial": "Zeitzone und UTC-Zeitpunkte"
   },

@@ -8518,7 +8518,9 @@
     "path": "tests/test_room_gaps.py",
     "symbol": "test_recorder_outage_covers_empty_restart_snapshot_only_in_shadow",
     "expect": "Bei leerer Startmeldung innerhalb eines expliziten Recorder-Ausfalls bleibt die vollständige Lückendauer erkennbar. Einzelplan und beide Neuplanungen erholen sich ohne Änderung der Beobachtungsdaten oder Fensterbilanz.",
-    "related": [],
+    "related": [
+      "TEST-00860"
+    ],
     "requirements": [
       "REQ-PLN-0014"
     ],
@@ -11614,6 +11616,33 @@
     "kind": "direkt",
     "related": [
       "TEST-00858"
+    ]
+  },
+  {
+    "id": "TEST-00860",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_shadow_recovers_command_history_across_fragmented_restarts",
+    "expect": "Bei sechs Startfragmenten und 431,86 Sekunden belegtem Recorder-Ausfall erholen sich Pumpen- und Ventilpläne. Abweichende Werte oder beobachtete Überlappungen sperren die Ergänzung. Rohbefunde, Prognosezeilen und das Journal bleiben gleich.",
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00624",
+      "TEST-00861"
+    ]
+  },
+  {
+    "id": "TEST-00861",
+    "path": "tests/test_room_gaps.py",
+    "symbol": "test_shadow_reconstructs_only_uncontested_fragmented_command_evidence",
+    "expect": "Ein geschlossener Recorder-Ausfall mit fragmentierten Startmeldungen wird einmal mit Gesamtdauer gezählt. Fehlender Recorder-Beleg, Bindungsgrenzen, Mehrdeutigkeit oder überlappende Abschnitte verhindern die Ergänzung.",
+    "requirements": [
+      "REQ-PLN-0014"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00860"
     ]
   }
 ]

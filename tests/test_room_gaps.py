@@ -277,6 +277,73 @@ def test_restart_snapshot_needs_uncontested_recorder_recovery(journal, recorder_
     assert "shadow_gaps" not in report
 
 
+@pytest.mark.parametrize("entity", [PUMP, VALVE])
+@pytest.mark.parametrize("obstacle", [None, "changed-live", "covered-live", "changed-recovery"])
+def test_shadow_recovers_command_history_across_fragmented_restarts(journal, entity, obstacle):
+    store, bindings = journal
+    shadow = _scheduled_profile() | {"shadow_joint": {"rolling": True, "stability": STABILITY}}
+    now = _show_shadow(store, bindings, shadow)
+    binding = bindings[entity]
+    left = NOW - 40 * MIN + timedelta(milliseconds=176)
+    duration = 431.86
+    right = left + timedelta(seconds=duration)
+    rf.tick(store, bindings.values(), NOW - HOUR, lambda: NOW - HOUR)
+
+    # Each failed start reports a missing state and then the original command,
+    # but never establishes a certified capture window for the command.
+    with store._connection(write=True) as db:
+        db.execute("DELETE FROM coverage WHERE signal_id = ?", (binding["signal_id"],))
+    for lower, upper in [(NOW - 13 * HOUR, left), (right, now)]:
+        store.put_coverage([binding | dict(start=rf.utc_text(lower), end=rf.utc_text(upper),
+                                           complete=True, source_kind="ha_live")])
+    for index, (missing, reported) in enumerate([(29, 29.5), (86, 87), (150, 151), (225, 227),
+                                                   (352, 368), (425, 431.5)]):
+        missing_at, reported_at = (left + timedelta(seconds=offset) for offset in (missing, reported))
+        store.append_event({key: binding[key] for key in ("entity_id", "signal_id", "source", "origin")} | dict(
+            state=None, unit=None, measurement_at=None, boundary=True, source_kind="ha_live",
+            event_at=rf.utc_text(missing_at), received_at=rf.utc_text(missing_at),
+        ))
+        event(store, binding, reported_at, 0 if index == 2 and obstacle == "changed-live" else 100)
+        if index == 2 and obstacle == "covered-live":
+            store.put_coverage([binding | dict(start=rf.utc_text(reported_at), end=rf.utc_text(reported_at + MIN),
+                                               complete=True, source_kind="ha_live")])
+    history = {binding["signal_id"]: {"events": [
+        (left - MIN, "100", "%"), (left, "unavailable", None),
+        (right, "0" if obstacle == "changed-recovery" else "100", "%"),
+    ]}}
+    rf.tick(store, bindings.values(), NOW, lambda: NOW, history=history)
+
+    evidence = RecorderEvidence()
+    selected = rf._selected(store.room_forecast_profile(), bindings.values())
+    raw_spans = rf._spans(store, selected.values(), NOW - 12 * HOUR, now, history=history, evidence=evidence)
+    assert len([span for span in evidence.blocked[entity] if span.quality == "missing"]) == 6
+    assert rf._demand(raw_spans, entity, left + 2 * MIN) is None
+    no_shadow = _scheduled_profile()
+    del no_shadow["zones"][ZONE]["shadow"]
+    _activate(store, bindings, no_shadow)
+    observed = rf.report(store, now, history=history)
+
+    _activate(store, bindings, shadow)
+    database = _database_contents(store)
+    report = rf.report(store, now, history=history)
+    zone = report["current"][ZONE]
+    if obstacle is None:
+        assert report["shadow_gaps"] == dict(count=1, uncertain=1, max_seconds=duration)
+        assert "shadow_diagnostics" not in report
+        assert zone["shadow_plan"] is not None
+        assert report["shadow_rolling"] is not None
+        assert report["shadow_stable"] is not None
+    else:
+        assert "shadow_gaps" not in report
+        assert zone["shadow_plan"] is None
+        assert report["shadow_rolling"] is None
+        assert report["shadow_stable"] is None
+    raw = {key: value for key, value in zone.items() if key not in {"shadow", "shadow_plan"}}
+    assert raw == observed["current"][ZONE]
+    assert report["rows"] == observed["rows"]
+    assert _database_contents(store) == database
+
+
 @pytest.mark.parametrize("entity", [PUMP, VALVE, WIN, ROOM])
 def test_current_unavailable_state_still_blocks_shadow(journal, entity):
     store, bindings = journal
@@ -357,14 +424,45 @@ def _span(left, right, value, unit, quality="confirmed"):
     return _Span(NOW + left * MIN, NOW + right * MIN, value, unit, quality, "observed")
 
 
-def _recover(entity, spans, *blocked, binding_bounds=None):
+def _recover(entity, spans, *blocked, binding_bounds=None, command_outages=()):
     from custom_components.thermotwin.room_gaps import reconstruct
 
     start, end = NOW - HOUR, NOW + HOUR
     evidence = RecorderEvidence(
         blocked={entity: list(blocked)}, gap_bounds={entity: binding_bounds or [(start, end)]},
+        shadow_command_outages={entity: command_outages},
     )
     return reconstruct(rf.validate_profile(_scheduled_profile()), spans, evidence, start, end)
+
+
+@pytest.mark.parametrize("obstacle", [
+    None, "binding-boundary", "ambiguous-order", "overlapping-fragments", "observed-overlap", "no-proof",
+])
+def test_shadow_reconstructs_only_uncontested_fragmented_command_evidence(obstacle):
+    before, after = _span(-60, -8, 100, "%"), _span(-1, 60, 100, "%")
+    spans = {PUMP: [before, after]}
+    blocked = [_span(-8, -7, None, "%", "unavailable"), _span(-6, -5, None, None, "missing"),
+               _span(-3, -2, None, None, "missing")]
+    bounds = None
+    if obstacle == "binding-boundary":
+        bounds = [(NOW - HOUR, NOW - 4 * MIN), (NOW - 4 * MIN, NOW + HOUR)]
+    elif obstacle == "ambiguous-order":
+        blocked.append(_span(-4, -3, None, None, "ambiguous_order"))
+    elif obstacle == "overlapping-fragments":
+        blocked.append(_span(-4, -2.5, None, None, "missing"))
+    elif obstacle == "observed-overlap":
+        spans[PUMP].insert(1, _span(-4, -3, 100, "%"))
+    proof = [] if obstacle == "no-proof" else [(before.end, after.start)]
+
+    result, summary = _recover(PUMP, spans, *blocked, binding_bounds=bounds, command_outages=proof)
+    if obstacle is None:
+        assert summary == dict(count=1, uncertain=1, max_seconds=420)
+        assert result[PUMP] == [before, _Span(
+            before.end, after.start, 1, None, "shadow_uncertain", "estimated",
+        ), after]
+    else:
+        assert summary["count"] == 0
+        assert result == spans
 
 
 @pytest.mark.parametrize("entity", [PUMP, VALVE])
