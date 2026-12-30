@@ -104,24 +104,48 @@ def _closed_raw_outages(recorded, binding, start):
     """Prove complete raw outage chains with a consistent Recorder recovery."""
     journal = [sample for sample in binding.samples if sample.reason not in UNVERIFIED]
     journal_times = [sample.at for sample in journal]
+    kind = binding.mapping["kind"]
+    command = kind in {"pump_command", "valve_command"}
     first_outage = None
+    before_outage = previous = None
+    removed = False
     for sample in recorded:
         if sample.reason in SHADOW_OUTAGE:
             if first_outage is None:
                 first_outage = sample.at
+                before_outage = previous
+            previous = sample
             continue
+        previous = sample
         if first_outage is None:
+            continue
+        if command and sample.reason == "missing" and sample.event.get("state") == "":
+            # HA history exposes Recorder's entity-removal rows as empty
+            # states. Only continue an already explicit command outage.
+            removed = True
             continue
         left = max(start, first_outage)
         first = bisect_left(journal_times, first_outage)
         last = bisect_right(journal_times, sample.at)
-        if left < sample.at and _shadow_return_value(sample, binding.mapping["kind"]) and all(
+        matching = True
+        if removed:
+            matching = False
+            if before_outage is not None and _shadow_return_value(before_outage, kind):
+                # The older Recorder command cannot override a newer or
+                # simultaneous conflicting report before the outage.
+                prior = bisect_left(journal_times, before_outage.at)
+                expected = _signature(before_outage)
+                matching = expected == _signature(sample) and all(
+                    _signature(live) == expected for live in journal[prior:first]
+                )
+        if left < sample.at and matching and _shadow_return_value(sample, kind) and all(
             live.reason == "missing"
             or (live.reason in SHADOW_OUTAGE if live.at < sample.at else _signature(live) == _signature(sample))
             for live in journal[first:last]
         ):
             yield left, sample.at
         first_outage = None
+        removed = False
 
 
 def _uncovered(raw, journal):
@@ -223,7 +247,7 @@ def merge(periods, selected, entry, end, evidence, *, samples=None):
         for start, right, states in _raw_periods(period, entity, rows):
             estimate_ranges.append((start, right))
             raw.extend(_raw_spans(states, period.binding, start, right))
-            if has_missing:
+            if has_missing or kind in {"pump_command", "valve_command"}:
                 shadow_raw_outages.extend(_closed_raw_outages(states, period.binding, start))
             recorded.extend(states)
         journal = list(_journal_spans(period.binding, recorded))

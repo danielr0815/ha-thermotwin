@@ -19484,10 +19484,10 @@
     "custom_components/thermotwin/recorder_history.py::_read_events": 400,
     "custom_components/thermotwin/recorder_history.py::_read_predecessors": 495,
     "custom_components/thermotwin/recorder_merge.py::_closed_raw_outages": 103,
-    "custom_components/thermotwin/recorder_merge.py::_journal_spans": 163,
+    "custom_components/thermotwin/recorder_merge.py::_journal_spans": 187,
     "custom_components/thermotwin/recorder_merge.py::_raw_spans": 47,
     "custom_components/thermotwin/recorder_merge.py::_shadow_return_value": 89,
-    "custom_components/thermotwin/recorder_merge.py::merge": 204,
+    "custom_components/thermotwin/recorder_merge.py::merge": 228,
     "custom_components/thermotwin/room_airing.py::_elapsed": 60,
     "custom_components/thermotwin/room_airing.py::_episode": 21,
     "custom_components/thermotwin/room_airing.py::_observed": 17,
@@ -20361,8 +20361,8 @@
     "tests/test_room_gaps.py::test_differing_shadow_contact_endpoints_keep_the_whole_gap_open": "56c61cb094ccbc88ecc6d52ce445ba67aafb8d275a9550f64b5cf1801583ce26",
     "tests/test_room_gaps.py::test_missing_rolling_command_frame_names_only_the_signal_with_an_outage": "6fb62d8b97904d61e92bc911b3c0ba3800b873094ad45a029267b9649b7bd245",
     "tests/test_room_gaps.py::test_recorder_contact_outage_does_not_create_an_observed_opening": "fb9ed53f4c32164f6cf04fc024c4f1c506a38d9c958ee6d3e42f749d62aba2d2",
-    "tests/test_room_gaps.py::test_recorder_outage_covers_empty_restart_snapshot_only_in_shadow": "e1ab93d4e1783c40511774c72eb3d19f83ee0072cbab01cf5c5de7e4663b7ca4",
-    "tests/test_room_gaps.py::test_restart_snapshot_cannot_extend_or_replace_recorder_outage_evidence": "40b799c401bf3762c5761e7b3aded797a5a081c7c9580f0a4c8185c36f4596ab",
+    "tests/test_room_gaps.py::test_recorder_outage_covers_empty_restart_snapshot_only_in_shadow": "b3ba509398ec79f3ba253b1545b03a759804ce28f64fe8c76b86723ff47206bb",
+    "tests/test_room_gaps.py::test_restart_snapshot_cannot_extend_or_replace_recorder_outage_evidence": "dc11810947ec28292a6a8502f90343ea7113715234551f76fafa6c6067c2ef84",
     "tests/test_room_gaps.py::test_restart_snapshot_needs_uncontested_recorder_recovery": "93b50013444bf684a3e4cc6291cc740bc4780e4a60ec88ebeb88d69f214e54f2",
     "tests/test_room_gaps.py::test_shadow_gap_estimates_stay_out_of_observed_report_and_journal": "55493aa152ad4da168a3aab5814de00f38c5c6dd86cef4a5adc33a91da5af50c",
     "tests/test_room_gaps.py::test_shadow_pipe_temperature_requires_proven_stable_flow": "937121465c25c593267b4db1a257e5685cfe7feb0dea92db13b3c05cf0579de7",
@@ -31537,7 +31537,7 @@
       "group": "recorder",
       "id": "TEST-00615",
       "kind": "direkt",
-      "line": 254,
+      "line": 280,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00611"
@@ -31554,7 +31554,7 @@
       "group": "recorder",
       "id": "TEST-00616",
       "kind": "direkt",
-      "line": 344,
+      "line": 370,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00617"
@@ -31571,7 +31571,7 @@
       "group": "recorder",
       "id": "TEST-00617",
       "kind": "direkt",
-      "line": 359,
+      "line": 385,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00616"
@@ -31588,7 +31588,7 @@
       "group": "recorder",
       "id": "TEST-00618",
       "kind": "direkt",
-      "line": 368,
+      "line": 394,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00619"
@@ -31605,7 +31605,7 @@
       "group": "recorder",
       "id": "TEST-00619",
       "kind": "direkt",
-      "line": 379,
+      "line": 405,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00618"
@@ -31622,7 +31622,7 @@
       "group": "recorder",
       "id": "TEST-00620",
       "kind": "direkt",
-      "line": 402,
+      "line": 428,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00621"
@@ -31639,7 +31639,7 @@
       "group": "recorder",
       "id": "TEST-00621",
       "kind": "direkt",
-      "line": 410,
+      "line": 436,
       "path": "tests/test_room_gaps.py",
       "related": [
         "TEST-00620"
@@ -31656,7 +31656,7 @@
       "group": "recorder",
       "id": "TEST-00622",
       "kind": "direkt",
-      "line": 274,
+      "line": 300,
       "path": "tests/test_room_gaps.py",
       "related": [],
       "requirements": [
@@ -31686,7 +31686,7 @@
       "group": "recorder",
       "id": "TEST-00624",
       "kind": "direkt",
-      "line": 171,
+      "line": 172,
       "path": "tests/test_room_gaps.py",
       "related": [],
       "requirements": [
@@ -31701,7 +31701,7 @@
       "group": "recorder",
       "id": "TEST-00625",
       "kind": "direkt",
-      "line": 207,
+      "line": 217,
       "path": "tests/test_room_gaps.py",
       "related": [],
       "requirements": [
@@ -31716,7 +31716,7 @@
       "group": "recorder",
       "id": "TEST-00626",
       "kind": "direkt",
-      "line": 234,
+      "line": 260,
       "path": "tests/test_room_gaps.py",
       "related": [],
       "requirements": [

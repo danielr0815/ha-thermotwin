@@ -155,10 +155,11 @@ def _restart_history(
     state, unit = ("off", None) if binding["entity_id"] == WIN else ("100", "%")
     identity = {key: binding[key] for key in ("entity_id", "signal_id", "source", "origin")}
     received = timedelta(microseconds=553)
-    store.append_event(identity | dict(
-        state=None, unit=None, measurement_at=None, boundary=True, source_kind="ha_live",
-        event_at=rf.utc_text(snapshot), received_at=rf.utc_text(snapshot + received),
-    ))
+    if snapshot is not None:
+        store.append_event(identity | dict(
+            state=None, unit=None, measurement_at=None, boundary=True, source_kind="ha_live",
+            event_at=rf.utc_text(snapshot), received_at=rf.utc_text(snapshot + received),
+        ))
     events = [(left - MIN, state, unit), (left, outage, None)]
     if right is not None:
         journal_recovery = right if conflicting_recovery else right + timedelta(milliseconds=217)
@@ -168,15 +169,24 @@ def _restart_history(
     return {binding["signal_id"]: {"events": events}}
 
 
-@pytest.mark.parametrize("entity,outage", [(PUMP, "unavailable"), (VALVE, "unknown"), (WIN, "unavailable")])
-def test_recorder_outage_covers_empty_restart_snapshot_only_in_shadow(journal, entity, outage):
+@pytest.mark.parametrize("entity,outage,removed,snapshot", [
+    (PUMP, "unavailable", False, True), (VALVE, "unknown", False, True), (WIN, "unavailable", False, True),
+    (PUMP, "unavailable", True, True), (VALVE, "unknown", True, True),
+    (PUMP, "unavailable", True, False),
+])
+def test_recorder_outage_covers_empty_restart_snapshot_only_in_shadow(journal, entity, outage, removed, snapshot):
     store, bindings = journal
     shadow = _scheduled_profile() | {"shadow_joint": {"rolling": True, "stability": STABILITY}}
     now = _show_shadow(store, bindings, shadow)
     rf.tick(store, bindings.values(), NOW - HOUR, lambda: NOW - HOUR)
     left = NOW - 40 * MIN + timedelta(milliseconds=176)
-    right = left + timedelta(seconds=52, milliseconds=361)
-    history = _restart_history(store, bindings[entity], left, right - timedelta(seconds=8), right, outage=outage)
+    duration = 432.361 if removed else 52.361
+    right = left + timedelta(seconds=duration)
+    history = _restart_history(
+        store, bindings[entity], left, right - timedelta(seconds=8) if snapshot else None, right, outage=outage,
+    )
+    if removed:
+        history[bindings[entity]["signal_id"]]["events"].insert(2, (left + timedelta(seconds=29), "", None))
     if entity == WIN:
         history[bindings[entity]["signal_id"]]["events"].insert(2, (right - timedelta(seconds=4), "unknown", None))
     rf.tick(store, bindings.values(), NOW, lambda: NOW, history=history)
@@ -190,7 +200,7 @@ def test_recorder_outage_covers_empty_restart_snapshot_only_in_shadow(journal, e
     database = _database_contents(store)
     report = rf.report(store, now, history=history)
     zone = report["current"][ZONE]
-    assert report["shadow_gaps"] == dict(count=1, uncertain=0, max_seconds=52.361)
+    assert report["shadow_gaps"] == dict(count=1, uncertain=int(removed), max_seconds=duration)
     assert "shadow_diagnostics" not in report
     assert zone["shadow_plan"] is not None
     assert report["shadow_rolling"] is not None
@@ -210,6 +220,10 @@ def test_recorder_outage_covers_empty_restart_snapshot_only_in_shadow(journal, e
     pytest.param(1793, 1801, "unavailable", True, id="too-long"),
     pytest.param(44, None, "unavailable", False, id="still-open"),
     pytest.param(44, 52, "unavailable", False, id="journal-only-recovery"),
+    pytest.param(44, 52, "removed-only", True, id="no-explicit-outage-before-removal"),
+    pytest.param(44, 52, "changed-after-removal", True, id="commands-differ-across-removal"),
+    pytest.param(44, 52, "live-before-removal", True, id="live-command-disagrees-with-left-recorder-bound"),
+    pytest.param(44, 52, "ambiguous-removal", True, id="valid-command-at-same-time-as-removal"),
 ])
 def test_restart_snapshot_cannot_extend_or_replace_recorder_outage_evidence(
     journal, snapshot_offset, duration, outage, recorder_recovered,
@@ -219,10 +233,22 @@ def test_restart_snapshot_cannot_extend_or_replace_recorder_outage_evidence(
     assert rf.report(store, now)["shadow_rolling"] is not None
     left = NOW - 40 * MIN
     right = None if duration is None else left + timedelta(seconds=duration)
+    removed = outage.endswith("-removal") or outage == "removed-only"
+    snapshot = left + timedelta(seconds=29 if outage == "ambiguous-removal" else snapshot_offset)
     history = _restart_history(
-        store, bindings[VALVE], left, left + timedelta(seconds=snapshot_offset), right,
-        outage=outage, recorder_recovered=recorder_recovered,
+        store, bindings[VALVE], left, snapshot, right,
+        outage="" if outage == "removed-only" else "unavailable" if removed else outage,
+        recorder_recovered=recorder_recovered,
     )
+    if removed:
+        events = history[bindings[VALVE]["signal_id"]]["events"]
+        events.insert(2, (left + timedelta(seconds=29), "", None))
+        if outage == "changed-after-removal":
+            events[-1] = (right, "0", "%")
+        elif outage == "live-before-removal":
+            event(store, bindings[VALVE], left - timedelta(seconds=10), 0)
+        elif outage == "ambiguous-removal":
+            events.insert(3, (left + timedelta(seconds=29), "0", "%"))
 
     report = rf.report(store, now, history=history)
     assert "shadow_gaps" not in report
