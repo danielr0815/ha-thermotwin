@@ -1,5 +1,6 @@
 const strings = {
   title: ["Raumtemperatur-Prognose", "Room temperature forecast"],
+  zonePicker: ["Zone auswählen", "Select zone"],
   hour: ["Zielstunde ab", "Target hour starts"],
   one: ["Prognose 1 h", "1 h forecast"],
   three: ["Prognose 3 h", "3 h forecast"],
@@ -508,6 +509,13 @@ const css = `
     cursor:pointer;
   }
   button:disabled { opacity:.6; }
+  .zone-picker:not([hidden]) { display:grid; gap:4px; max-width:24rem; margin-block:8px 14px; }
+  .zone-picker select {
+    font:inherit; color:inherit; min-width:0; width:100%; min-height:44px;
+    background:var(--card-background-color, var(--primary-background-color, #fff));
+    border:1px solid var(--divider-color, #b9c3cf); border-radius:8px; padding:6px 10px;
+  }
+  .zone-picker select:focus-visible { outline:2px solid var(--primary-color, #166485); outline-offset:2px; }
   .zone { min-width:0; margin-top:14px; padding:clamp(10px, 2.5vw, 16px); }
   .zone > header { display:flex; flex-wrap:wrap; align-items:center; gap:5px 12px; }
   .zone h3, .forecast h5 { margin:0; overflow-wrap:anywhere; }
@@ -642,6 +650,15 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     const style = node("style", css);
     const card = node("ha-card");
     this.heading = node("h2");
+    this.zonePicker = styled("label", "zone-picker");
+    this.zonePicker.hidden = true;
+    this.zoneLabel = node("span");
+    this.zoneSelect = node("select");
+    this.zonePicker.append(this.zoneLabel, this.zoneSelect);
+    this.zoneSelect.addEventListener("change", () => {
+      this.zoneId = this.zoneSelect.value;
+      this.render();
+    });
     this.content = node("div");
     this.settings = node("details");
     this.summary = node("summary");
@@ -654,7 +671,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     this.button.addEventListener("click", () => this.save());
     this.settings.append(this.summary, this.input, this.button, this.message);
     this.settings.hidden = true;
-    card.append(this.heading, this.content, this.settings);
+    card.append(this.heading, this.zonePicker, this.content, this.settings);
     this.shadowRoot.append(style, card);
   }
 
@@ -687,8 +704,9 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     this.resetSession();
   }
 
-  resetSession() {
+  resetSession({keepZone = false} = {}) {
     this.session++;
+    if (!keepZone) this.zoneId = null;
     this.result = null;
     this.readError = null;
     this.saving = false;
@@ -721,7 +739,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       this.readError = null;
     } catch (error) {
       if (!this.isConnected || this.session !== session || this.saving) return;
-      this.resetSession();
+      this.resetSession({keepZone: true});
       this.readError = ["unauthorized", "observe_only", "not_loaded"].includes(error?.code)
         ? "unavailable" : "loadError";
     } finally {
@@ -760,8 +778,34 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     }
   }
 
+  updateZonePicker() {
+    const zones = new Map(Object.entries(this.result?.current ?? {}).map(([id, state]) => [id, state.name ?? id]));
+    for (const point of this.result?.rows ?? []) {
+      if (!zones.has(point.zone)) zones.set(point.zone, point.name ?? point.zone);
+    }
+    for (const variant of ["stable", "rolling", "joint"]) {
+      for (const id of Object.keys(this.result?.[`shadow_${variant}`]?.zones ?? {})) {
+        if (!zones.has(id)) zones.set(id, this.result?.profile?.zones?.[id]?.name ?? id);
+      }
+    }
+    this.zonePicker.hidden = this.readError || zones.size < 2;
+    this.zoneLabel.textContent = this.t("zonePicker");
+    const choices = JSON.stringify([...zones]);
+    if (choices !== this.zoneChoices) {
+      this.zoneSelect.replaceChildren(...[...zones].map(([id, name]) => {
+        const option = node("option", name);
+        option.value = id;
+        return option;
+      }));
+      if (zones.has(this.zoneId)) this.zoneSelect.value = this.zoneId;
+      if (zones.size) this.zoneId = this.zoneSelect.value;
+      this.zoneChoices = choices;
+    }
+  }
+
   render() {
     this.heading.textContent = this.t("title");
+    this.updateZonePicker();
     this.summary.textContent = this.t("profile");
     this.input.setAttribute("aria-label", this.t("profile"));
     this.button.textContent = this.t("save");
@@ -811,13 +855,13 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     for (const variant of ["stable", "rolling", "joint"]) {
       const key = `shadow_${variant}`;
       if (Object.hasOwn(this.result, key)) {
-        this.content.append(this.renderShadowJoint(this.result[key], format, variant));
+        this.content.append(this.renderShadowJoint(this.result[key], format, variant, this.zoneSelect.value));
       }
     }
     if (this.result.current) {
       this.renderCurrent(format);
     } else if (this.result.rows.length) {
-      this.renderLegacy(format);
+      this.renderLegacy(format, this.result.rows.filter(point => point.zone === this.zoneSelect.value));
     } else {
       this.content.append(node("p", this.t(this.result.configured ? "collecting" : "inactive")));
     }
@@ -836,29 +880,31 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
 
   renderCurrent(format) {
     const {current, rows} = this.result;
-    const active = new Map(Object.entries(current).map(([id, state]) => [id, {state, points: []}]));
+    const id = this.zoneSelect.value;
+    const state = Object.hasOwn(current, id) ? current[id] : null;
+    const currentPoints = [];
     const archive = [];
     const earlier = new Map();
     for (const point of rows) {
-      const entry = active.get(point.zone);
+      if (point.zone !== id) continue;
       const modern = ["comparison", "persistence", "quiet", "ventilation"]
         .some(field => Object.hasOwn(point, field));
       if (!modern) {
         archive.push(point);
-      } else if (entry?.state.measurement_key && entry.state.measurement_key === point.measurement_key) {
-        entry.points.push(point);
+      } else if (state?.measurement_key && state.measurement_key === point.measurement_key) {
+        currentPoints.push(point);
       } else {
         const key = JSON.stringify([point.zone, point.name, point.measurement_key]);
         if (!earlier.has(key)) earlier.set(key, []);
         earlier.get(key).push(point);
       }
     }
-    for (const [id, {state, points}] of active) {
-      this.content.append(this.renderZone(id, state, points, format));
+    if (state) this.content.append(this.renderZone(id, state, currentPoints, format));
+    if (!state && !archive.length && !earlier.size) {
+      this.content.append(node("p", this.t(this.result.configured ? "forecastsMissing" : "inactive")));
     }
-    if (!active.size) this.content.append(node("p", this.t(this.result.configured ? "forecastsMissing" : "inactive")));
     if (archive.length || earlier.size) {
-      const previous = details(this.t("previousHistory"), "archive");
+      const previous = details(this.t("previousHistory"), JSON.stringify([id, "archive"]));
       this.renderLegacy(format, archive, previous);
       for (const [key, points] of earlier) {
         previous.append(node("h3", points[0].name), this.renderHistory(key, points, format));
@@ -995,7 +1041,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     return panel;
   }
 
-  renderShadowJoint(plan, format, variant) {
+  renderShadowJoint(plan, format, variant, selectedZone) {
     const {local, number, magnitude, positiveAmount, exactNumber} = format;
     const rolling = variant !== "joint";
     const stable = variant === "stable";
@@ -1070,6 +1116,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
 
     const zones = styled("div", "grid");
     for (const [id, zone] of Object.entries(plan.zones)) {
+      if (selectedZone && id !== selectedZone) continue;
       const card = styled("section", "forecast joint-zone");
       const name = Object.hasOwn(this.result.current ?? {}, id) ? this.result.current[id].name : null;
       card.append(node("h5", name ?? id));
@@ -1095,8 +1142,10 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       }
       zones.append(card);
     }
-    panel.append(node("h4", this.t("jointZones")),
-      styled("p", "note", this.t(rolling ? "rollingTailBasis" : "jointTailBasis")), zones);
+    if (zones.childElementCount) {
+      panel.append(node("h4", this.t("jointZones")),
+        styled("p", "note", this.t(rolling ? "rollingTailBasis" : "jointTailBasis")), zones);
+    }
     return panel;
   }
 

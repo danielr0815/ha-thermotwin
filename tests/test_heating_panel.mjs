@@ -827,10 +827,41 @@ test("versioned frontend loads the current card and planning module with a warm 
     }, tag);
 
     const card = page.locator(tag);
-    await card.getByRole("heading", {name: "Synthetic zone 5", exact: true}).waitFor();
+    const picker = card.getByRole("combobox", {name: "Select zone", exact: true});
+    await picker.waitFor();
     assert.equal(await card.count(), 1);
-    assert.equal(await card.locator(".zone").count(), 5);
-    assert.equal(await card.getByText("Provisional", {exact: true}).count(), 3);
+    assert.equal(await picker.locator("option").count(), 5);
+    await picker.focus();
+    await picker.press("End");
+    await card.getByRole("heading", {name: "Synthetic zone 5", exact: true}).waitFor();
+    let provisional = 0;
+    for (let index = 1; index <= 5; index++) {
+      const name = `Synthetic zone ${index}`;
+      await picker.selectOption({label: name});
+      assert.deepEqual(await card.locator(".zone h3").allTextContents(), [name]);
+      provisional += await card.getByText("Provisional", {exact: true}).count();
+    }
+    assert.equal(provisional, 3);
+    await card.evaluate(element => element.render());
+    assert.deepEqual(await card.locator(".zone h3").allTextContents(), ["Synthetic zone 5"]);
+    assert.equal(await picker.evaluate(element => element.getRootNode().activeElement === element), true);
+    await card.evaluate(async element => {
+      const read = element._hass.callWS;
+      try {
+        element._hass.callWS = async () => { throw new Error("Temporary disconnect"); };
+        await element.refresh();
+      } finally {
+        element._hass.callWS = read;
+      }
+    });
+    await card.getByText("Forecasts could not be loaded.", {exact: true}).waitFor();
+    await card.evaluate(element => element.refresh());
+    assert.deepEqual(await card.locator(".zone h3").allTextContents(), ["Synthetic zone 5"]);
+    await page.setViewportSize({width: 320, height: 900});
+    assert.ok(await card.locator(".zone").evaluate(element => element.scrollWidth <= element.clientWidth));
+    if (process.env.THERMOTWIN_UI_REPORT) {
+      await card.screenshot({path: process.env.THERMOTWIN_UI_REPORT + "/zone-picker.png"});
+    }
     await page.getByRole("button", {name: "Heat planning", exact: true}).click();
     await page.getByRole("button", {name: "Load active configuration", exact: true}).waitFor();
 
@@ -897,16 +928,19 @@ test("OBSERVE v2 separates sensor identities and shows issued forecasts, measure
     await card.getByText(/buffers new live readings in memory/).waitFor();
     const studyZone = card.locator(".zone").filter({has: page.getByRole("heading", {name: "Study", exact: true})});
     const hallZone = card.locator(".zone").filter({has: page.getByRole("heading", {name: "Hall", exact: true})});
-    await studyZone.getByText("20.54 °C", {exact: true}).waitFor();
+    await card.getByRole("combobox", {name: "Select zone"}).selectOption({label: "Hall"});
     await hallZone.getByText("CO₂ reading unavailable", {exact: true}).waitFor();
     await hallZone.getByText("Provisional", {exact: true}).waitFor();
+    assert.equal(await hallZone.getByText(/sensor\.study/).count(), 0);
+    assert.equal(await card.getByText("Earlier forecasts", {exact: true}).count(), 0);
+    await card.getByRole("combobox", {name: "Select zone"}).selectOption({label: "Study"});
+    await studyZone.getByText("20.54 °C", {exact: true}).waitFor();
     assert.equal(await studyZone.getByText("22.42 °C", {exact: true}).count(), 0);
     const one = studyZone.locator(".forecast").filter({has: page.getByRole("heading", {name: "1 h forecast", exact: true})});
     const three = studyZone.locator(".forecast").filter({has: page.getByRole("heading", {name: "3 h forecast", exact: true})});
     await studyZone.getByText("Measurement history from Recorder", {exact: true}).waitFor();
     await studyZone.getByText("Gaps in measurement history", {exact: true}).click();
     assert.match(await studyZone.getByText(/sensor\.study · /).textContent(), /Sensor unavailable/);
-    assert.equal(await hallZone.getByText(/sensor\.study/).count(), 0);
     await one.getByText("Reduced forecast · temperature held constant", {exact: true}).waitFor();
     await three.getByText("Estimate using Recorder hourly means", {exact: true}).waitFor();
     await one.locator(":scope > dl").getByText("Pending", {exact: true}).waitFor();
@@ -934,9 +968,10 @@ test("OBSERVE v2 separates sensor identities and shows issued forecasts, measure
     await airing.getByText("40%", {exact: true}).waitFor();
     await studyZone.getByText("Forecast history", {exact: true}).click();
     await studyZone.getByText("1 h forecast · 20.10 °C", {exact: true}).waitFor();
+    assert.equal(await studyZone.evaluate(zone => zone.scrollWidth <= zone.clientWidth), true);
+    await card.getByRole("combobox", {name: "Select zone"}).selectOption({label: "Legacy room"});
     await card.getByText("Earlier forecasts", {exact: true}).click();
     await card.getByRole("heading", {name: "Legacy room", exact: true}).waitFor();
-    assert.equal(await studyZone.evaluate(zone => zone.scrollWidth <= zone.clientWidth), true);
 
     await card.getByText("Local model profile (JSON)", {exact: true}).click();
     const profile = card.getByRole("textbox", {name: "Local model profile (JSON)"});
@@ -970,10 +1005,12 @@ test("OBSERVE shows configured long temperature horizons by zone and archived me
     const card = page.locator("thermotwin-room-forecast");
     const study = card.locator(".zone").filter({has: page.getByRole("heading", {name: "Study", exact: true})});
     const hall = card.locator(".zone").filter({has: page.getByRole("heading", {name: "Hall", exact: true})});
-    await hall.waitFor();
+    const picker = card.getByRole("combobox", {name: "Select zone"});
+    await picker.selectOption({label: "Hall"});
+    assert.deepEqual(await hall.locator(".forecast h5").allTextContents(), ["1 h forecast", "3 h forecast"]);
+    await picker.selectOption({label: "Study"});
     assert.deepEqual(await study.locator(".forecast h5").allTextContents(),
       ["1 h forecast", "3 h forecast", "6 h forecast", "24 h forecast"]);
-    assert.deepEqual(await hall.locator(".forecast h5").allTextContents(), ["1 h forecast", "3 h forecast"]);
     const six = study.locator(".forecast").filter({has: page.getByRole("heading", {name: "6 h forecast"})});
     await six.getByText("20.50 °C", {exact: true}).waitFor();
     await six.getByText("0.25 K", {exact: true}).waitFor();
@@ -1043,7 +1080,7 @@ test("OBSERVE compares independent passive valve-group pulses on a narrow screen
     assert.match(await comparison.locator("time").textContent(), /02:00:00 GMT\+1/);
     assert.deepEqual(await comparison.locator(".shadow-baseline dd").allTextContents(),
       ["20,00 °C", "20,10 °C", "20,20 °C", "20,30 °C", "20,40 °C"]);
-    assert.equal(await hallComparison.getAttribute("open"), null);
+    assert.equal(await hallComparison.count(), 0);
     const sections = comparison.locator(":scope > section");
     assert.equal(await sections.count(), 2);
     for (const [index, group] of groups.entries()) {
@@ -1062,6 +1099,8 @@ test("OBSERVE compares independent passive valve-group pulses on a narrow screen
     assert.equal(await comparison.locator("button, input, select, textarea, a").count(), 0);
     assert.equal(await study.evaluate(zone => zone.scrollWidth <= zone.clientWidth), true);
 
+    await card.getByRole("combobox", {name: "Zone auswählen"}).selectOption({label: "Hall"});
+    assert.equal(await hallComparison.getAttribute("open"), null);
     await hallComparison.locator("summary").click();
     await hallComparison.getByRole("heading", {name: "Ventilgruppe · loop_hall", exact: true}).waitFor();
     assert.equal(await study.getByText(/loop_hall/).count(), 0);
@@ -1078,6 +1117,7 @@ test("OBSERVE distinguishes unavailable passive pulse comparisons from old profi
   await withPanel({language: "en", admin: true, forecastResult: report}, async page => {
     const card = page.locator("thermotwin-room-forecast");
     for (const name of ["Study", "Hall"]) {
+      await card.getByRole("combobox", {name: "Select zone"}).selectOption({label: name});
       const zone = card.locator(".zone").filter({has: page.getByRole("heading", {name, exact: true})});
       const comparison = zone.locator(".shadow-comparison");
       await comparison.getByText("Passive heat-pulse comparison", {exact: true}).click();
@@ -1086,6 +1126,7 @@ test("OBSERVE distinguishes unavailable passive pulse comparisons from old profi
       assert.equal(await comparison.locator("dl").count(), 0);
     }
     const legacy = card.locator(".zone").filter({has: page.getByRole("heading", {name: "Legacy", exact: true})});
+    await card.getByRole("combobox", {name: "Select zone"}).selectOption({label: "Legacy"});
     await legacy.waitFor();
     assert.equal(await legacy.locator(".shadow-comparison").count(), 0);
   });
@@ -1161,6 +1202,7 @@ test("OBSERVE shows the 24-hour passive SHADOW heating plan on a narrow screen",
     assert.equal(await study.evaluate(zone => zone.scrollWidth <= zone.clientWidth), true);
     assert.equal(await hours.evaluate(region => region.scrollWidth <= region.clientWidth), true);
     assert.equal(await panel.locator("button, input, select, textarea, a").count(), 0);
+    await page.getByRole("combobox", {name: "Zone auswählen"}).selectOption({label: "Hall"});
     assert.equal(await hall.locator(".shadow-plan").getAttribute("open"), null);
     assert.deepEqual(await page.evaluate(() => window.calls), before);
   });
@@ -1188,6 +1230,8 @@ test("OBSERVE distinguishes blocked and absent SHADOW heating plans and unquanti
     await blocked.getByText("Heating plan currently blocked.", {exact: true}).waitFor();
     await blocked.getByText("Provisional model estimate. No active heating command.", {exact: true}).waitFor();
     assert.equal(await blocked.locator("dl").count(), 0);
+    const picker = page.getByRole("combobox", {name: "Select zone"});
+    await picker.selectOption({label: "Legacy"});
     await zone("Legacy").waitFor();
     assert.equal(await zone("Legacy").locator(".shadow-plan").count(), 0);
     for (const [name, status] of [
@@ -1196,6 +1240,7 @@ test("OBSERVE distinguishes blocked and absent SHADOW heating plans and unquanti
       ["Below", "Below CO₂ threshold"],
       ["Due", "CO₂ threshold reached"],
     ]) {
+      await picker.selectOption({label: name});
       const panel = zone(name).locator(".shadow-plan");
       await panel.getByText("Passive SHADOW heating plan", {exact: true}).click();
       await panel.getByText(status, {exact: true}).waitFor();
@@ -1211,6 +1256,7 @@ test("OBSERVE distinguishes blocked and absent SHADOW heating plans and unquanti
         assert.equal(await panel.getByText("Estimated extra energy if opened", {exact: true}).count(), 0);
       }
     }
+    await picker.selectOption({label: "Fallback"});
     const fallback = zone("Fallback").locator(".shadow-plan");
     await fallback.getByText("Passive SHADOW heating plan", {exact: true}).click();
     await fallback.getByText("Unsupported/Test", {exact: true}).waitFor();
@@ -1317,7 +1363,10 @@ test("OBSERVE shows the passive joint SHADOW plan above individual plans at 320 
     ]) {
       assert.equal(await study.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
     }
-    assert.deepEqual(await joint.locator("h5").allTextContents(), ["Arbeitszimmer", "Flur"]);
+    assert.deepEqual(await joint.locator(".joint-zone > h5").allTextContents(), ["Arbeitszimmer"]);
+    await card.getByRole("combobox", {name: "Zone auswählen"}).selectOption({label: "Flur"});
+    assert.deepEqual(await joint.locator(".joint-zone > h5").allTextContents(), ["Flur"]);
+    await card.getByRole("combobox", {name: "Zone auswählen"}).selectOption({label: "Arbeitszimmer"});
     assert.ok(await joint.evaluate(element => element.scrollWidth <= element.clientWidth));
     assert.equal(await joint.locator("button, input, select, textarea, a").count(), 0);
     const individual = card.locator(".shadow-plan").first();
@@ -1438,6 +1487,7 @@ test("OBSERVE shows passive rolling updates with requested state and modelled al
         [weatherLabel, "+0,21 K"],
       ]],
     ]) {
+      await card.getByRole("combobox", {name: "Zone auswählen"}).selectOption({label: name});
       const zone = rolling.locator(".joint-zone").filter({
         has: page.getByRole("heading", {name, exact: true}),
       });
@@ -1645,8 +1695,7 @@ test("OBSERVE compares the passive stabilised and rolling plans in German at 320
       assert.equal(await stable.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
     }
     const effective = "Modellierte effektive Öffnungszeit aller eigenen Ventile bei laufender Pumpe";
-    assert.deepEqual(await stable.getByText(effective, {exact: true}).locator("+ dd").allTextContents(),
-      ["38,3 min", "0 min"]);
+    assert.deepEqual(await stable.getByText(effective, {exact: true}).locator("+ dd").allTextContents(), ["38,3 min"]);
     const study = stable.locator(".joint-zone").filter({has: page.getByRole("heading", {name: "Arbeitszimmer"})});
     const hall = stable.locator(".joint-zone").filter({has: page.getByRole("heading", {name: "Flur"})});
     for (const [label, value] of [
@@ -1659,8 +1708,6 @@ test("OBSERVE compares the passive stabilised and rolling plans in German at 320
     const deadlineTime = study.getByText("Ende der modellierten Lüftungsfrist", {exact: true}).locator("+ dd time");
     assert.equal(await deadlineTime.getAttribute("datetime"), deadline);
     assert.match(await deadlineTime.textContent(), /02:07:00 GMT\+1/);
-    await hall.getByText("Neue Bewertung nach Fensterschließung", {exact: true}).waitFor();
-    assert.equal(await hall.getByText("Ende der modellierten Lüftungsfrist", {exact: true}).count(), 0);
     const feedback = study.locator(".return-feedback");
     assert.equal(await feedback.locator("h6").textContent(), `Rücklauf · ${active}`);
     await feedback.getByText("Spreizung auswertbar", {exact: true}).waitFor();
@@ -1672,18 +1719,15 @@ test("OBSERVE compares the passive stabilised and rolling plans in German at 320
     ]) {
       assert.equal(await feedback.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
     }
-    assert.equal(await hall.locator(".return-feedback").count(), 0);
     assert.equal(await rolling.locator(".return-feedback").count(), 0);
     const airing = study.locator(".shared-airing");
     assert.equal(await airing.locator("h6").textContent(), "Wiedererwärmung nach gemeinsamem Lüften");
     assert.equal(await airing.locator("time").getAttribute("datetime"), stablePlan.zones.study.shared_ventilation.closed_at);
     const values = await airing.locator("dd").allTextContents();
     assert.deepEqual([values[0], values[1], values[3], values[4]], ["3", "8,5 min", "0,35 K", "+0,15 K / -0,02 K"]);
-    assert.equal(await hall.locator(".shared-airing").count(), 0);
     const activity = study.locator(".presence-effect");
     assert.deepEqual(await activity.locator("dd").allTextContents(), ["Abwesend", "10 min", "26 min"]);
     assert.match(await activity.textContent(), /Meldungen widersprechen sich/);
-    assert.match(await hall.locator(".presence-effect").textContent(), /Präsenzverlauf lückenhaft/);
     const slab = study.locator(".slab-feedback");
     assert.equal(await slab.locator("h6").textContent(), `Bodenwärme · ${active}`);
     await slab.getByText("Vorläufige Schätzung aus dem Rücklaufminimum.", {exact: true}).waitFor();
@@ -1702,9 +1746,17 @@ test("OBSERVE compares the passive stabilised and rolling plans in German at 320
     ]) {
       assert.equal(await slab.getByText(label, {exact: true}).locator("+ dd").textContent(), value);
     }
+    const picker = card.getByRole("combobox", {name: "Zone auswählen"});
+    await picker.selectOption({label: "Flur"});
+    assert.deepEqual(await stable.getByText(effective, {exact: true}).locator("+ dd").allTextContents(), ["0 min"]);
+    await hall.getByText("Neue Bewertung nach Fensterschließung", {exact: true}).waitFor();
+    assert.equal(await hall.getByText("Ende der modellierten Lüftungsfrist", {exact: true}).count(), 0);
+    assert.equal(await hall.locator(".return-feedback, .shared-airing").count(), 0);
+    assert.match(await hall.locator(".presence-effect").textContent(), /Präsenzverlauf lückenhaft/);
     const missing = hall.locator(".slab-feedback");
     await missing.getByText("Schätzung nicht verfügbar", {exact: true}).waitFor();
     assert.equal(await missing.locator("dl, time").count(), 0);
+    await picker.selectOption({label: "Arbeitszimmer"});
     assert.equal(await rolling.locator(".slab-feedback").count(), 0);
     assert.equal(await stable.locator("button, input, select, textarea, a").count(), 0);
     assert.ok(await stable.evaluate(element => element.scrollWidth <= element.clientWidth));
@@ -1778,11 +1830,16 @@ test("OBSERVE distinguishes absent, blocked and available stabilised plans in En
         await bridgeNote.waitFor();
         assert.equal(await recoveryMinutes.locator("+ dd").textContent(), "60 min");
         await stable.getByText("Assumed window closure", {exact: true}).waitFor();
-        await stable.getByText("Recovery period cannot be determined", {exact: true}).waitFor();
         assert.equal(await stable.getByText("Estimated shortfall below the minimum at the deadline", {exact: true})
           .locator("+ dd").textContent(), "Unknown");
         assert.deepEqual(await stable.getByText("Estimated airing-related shortfall allowed by the model", {exact: true})
-          .locator("+ dd").allTextContents(), ["0.21 K·h", "0.00 K·h"]);
+          .locator("+ dd").allTextContents(), ["0.21 K·h"]);
+        const picker = card.getByRole("combobox", {name: "Select zone"});
+        await picker.selectOption("hall");
+        await stable.getByText("Recovery period cannot be determined", {exact: true}).waitFor();
+        assert.deepEqual(await stable.getByText("Estimated airing-related shortfall allowed by the model", {exact: true})
+          .locator("+ dd").allTextContents(), ["0.00 K·h"]);
+        await picker.selectOption("study");
       }
       assert.equal(await stable.getByText("Temperature tolerance for keeping the proposal", {exact: true})
         .locator("+ dd").textContent(), "0.15 K");
@@ -1936,16 +1993,18 @@ test("OBSERVE shows missing SHADOW hour history and floor estimates in English a
       }
       assert.equal(await floor.getByText("Calibrated probability of opening", {exact: true}).count(), 0);
       await floor.getByText(/assumes the window opens and closes.*no guarantee/).waitFor();
-      for (const text of [
-        "Insufficient data for an estimate", "Window already open",
-        showHour ? "CO₂ guide level reached" : "Airing is due",
-        showHour ? "With absence reported and little activity" : "No window opening expected",
+      const picker = page.getByRole("combobox", {name: "Select zone"});
+      for (const [id, text] of [
+        ["insufficient_data", "Insufficient data for an estimate"], ["open", "Window already open"],
+        ["due", showHour ? "CO₂ guide level reached" : "Airing is due"],
+        ["none", showHour ? "With absence reported and little activity" : "No window opening expected"],
       ]) {
+        await picker.selectOption(id);
         const status = stable.locator(".stable-floor").filter({hasText: text});
         assert.equal(await status.count(), 1);
         assert.equal(await status.locator("dl").count(), 0);
+        assert.equal(await stable.locator(".stable-floor").count(), 1);
       }
-      assert.equal(await stable.locator(".stable-floor").count(), 5);
       assert.equal(await stable.locator("button, input, select, textarea, a").count(), 0);
       assert.ok(await stable.evaluate(element => element.scrollWidth <= element.clientWidth));
     });

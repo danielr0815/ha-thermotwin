@@ -19266,25 +19266,25 @@
     "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.selection": 193,
     "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.starter": 317,
     "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.template": 369,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render": 763,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderHistory": 1523,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderLegacy": 1536,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderPresence": 1302,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderReturnFeedback": 1221,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderRollingZone": 1320,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadow": 957,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowJoint": 998,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlan": 1359,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlanHour": 1415,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderSharedAiring": 1283,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderSlabFeedback": 1250,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStability": 1103,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityFloor": 1188,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityHour": 1156,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityRecovery": 1141,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderTimeline": 1338,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderZone": 870,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::formats": 588,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render": 806,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderHistory": 1572,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderLegacy": 1585,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderPresence": 1351,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderReturnFeedback": 1270,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderRollingZone": 1369,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadow": 1003,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowJoint": 1044,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlan": 1408,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlanHour": 1464,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderSharedAiring": 1332,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderSlabFeedback": 1299,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStability": 1152,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityFloor": 1237,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityHour": 1205,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityRecovery": 1190,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderTimeline": 1387,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderZone": 916,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::formats": 596,
     "custom_components/thermotwin/installation.py::Installation._begin": 302,
     "custom_components/thermotwin/installation.py::Installation._commit": 401,
     "custom_components/thermotwin/installation.py::Installation._process": 177,
@@ -19730,14 +19730,14 @@
     "tests/test_heating_panel.mjs::OBSERVE comfort presets use their own switch, validate delta, start, stop and preserve unsaved edits": "c81d954c0cb9e80f3fcc51b464e64772c9e8777f0de606cb0eeda5d72add2478",
     "tests/test_heating_panel.mjs::OBSERVE comfort refreshes at expiry without replacing the open draft": "6104fa8310dbdd08d75a30e3eda1aa4e7e863412f1b15f759dc7d4aaf62eb86a",
     "tests/test_heating_panel.mjs::OBSERVE comfort schedule edits absolute limits, moves boundaries, repeats points and copies defaults": "e8ff112d6beb564ba3b94c62df87fd7af59cbad846a7f184d5bd6854fe429f50",
-    "tests/test_heating_panel.mjs::OBSERVE compares independent passive valve-group pulses on a narrow screen": "32badddb4d0c1b0e9180e6551f1b3eeb01d5ff27d06126586f224c371bf59211",
+    "tests/test_heating_panel.mjs::OBSERVE compares independent passive valve-group pulses on a narrow screen": "e517e3f131e5397b557e56b8825269c0a4aa42558df86c0ba77cf880e939affc",
     "tests/test_heating_panel.mjs::OBSERVE compares the passive SHADOW hour and floor heat in German at 320 pixels": "91a9e09f7f4e95b083f75ba958493b38b2d497112be6d811f350644efeaf4417",
-    "tests/test_heating_panel.mjs::OBSERVE compares the passive stabilised and rolling plans in German at 320 pixels": "4188b203b89683a4f96cc69ce4bdc53a026bc6807b9c1d58394c3e632a6e9e76",
+    "tests/test_heating_panel.mjs::OBSERVE compares the passive stabilised and rolling plans in German at 320 pixels": "21704016882b580af3a4aa796b25eca11c61b6c6ede0fb2adf7e3aa8350a2d9d",
     "tests/test_heating_panel.mjs::OBSERVE distinguishes absent and blocked rolling plans and shows full archived weather coverage in English": "51d9bc1b20e70bc138a68e616562faae907a8f96da46a6bbd4f14d6ece09d7ee",
-    "tests/test_heating_panel.mjs::OBSERVE distinguishes absent, blocked and available stabilised plans in English at 320 pixels": "1493d316201bc2c30bab4de3a8135bf0f2c4a3ab152f8e8194f38b0df2f68801",
+    "tests/test_heating_panel.mjs::OBSERVE distinguishes absent, blocked and available stabilised plans in English at 320 pixels": "5efc7254eae79ea62358df6ad87ff555fe7e518efc57440b198cc9bb861737d3",
     "tests/test_heating_panel.mjs::OBSERVE distinguishes absent, blocked and unknown-flow joint SHADOW plans": "4c9c127ca7a7d1943342a215b59a9cea189c15d1e2553d51fdb5fbf5819f460b",
-    "tests/test_heating_panel.mjs::OBSERVE distinguishes blocked and absent SHADOW heating plans and unquantified openings": "8681bb311568d681be2ba7bdc364274a42ffa0beda12625e5938d000c32981cb",
-    "tests/test_heating_panel.mjs::OBSERVE distinguishes unavailable passive pulse comparisons from old profiles": "904874f6627f1610adebe78256c47cab7cab388dfd9d3c655db3e0e3d70421f6",
+    "tests/test_heating_panel.mjs::OBSERVE distinguishes blocked and absent SHADOW heating plans and unquantified openings": "e27bd66bb0fee909aabd66433aeab1d9b9fff1c11e2152edf5fb566f3e30cc68",
+    "tests/test_heating_panel.mjs::OBSERVE distinguishes unavailable passive pulse comparisons from old profiles": "0dacaa5eaa6f352338059c59eadf898fede00cdf38d3af4fdd829517199468c6",
     "tests/test_heating_panel.mjs::OBSERVE first read retries not_loaded only on a poll without replaying commands": "49fecc1036cdc533f0f81fc4942bd40a3f033c4deda053476b53ac6854ce15b5",
     "tests/test_heating_panel.mjs::OBSERVE installation confirms identities and ages before scanning and can pause": "663635a40173c9597d3e8cf4e9e87407387713e639a944ca4881b1bda8ae3b20",
     "tests/test_heating_panel.mjs::OBSERVE installation distinguishes held-out evidence and applies only explicit zones": "e14cde192de4e738454d3e9d76d00d6bfcf4285f8d0d6d49258ac7ceaad7d01d",
@@ -19746,15 +19746,15 @@
     "tests/test_heating_panel.mjs::OBSERVE installation shows short comfort intervals and their interpolated deviations": "aa03479e7b5cf23ef5ec36448b38712aca1669b0b5c32b075370d2254ddf013d",
     "tests/test_heating_panel.mjs::OBSERVE installation upgrades quick start with fixed identities and applies all verified zones together": "f9143f6bf0c171f7d7d1e60b27883ae7cbfa70ab9acb080d64b004365b93ad84",
     "tests/test_heating_panel.mjs::OBSERVE retained view drops obsolete simulation revision and draft warnings": "e27f0c152c20e0993f9638dcdbf26ebf78a546864b7d9b6bdb2f877c98da3c23",
-    "tests/test_heating_panel.mjs::OBSERVE shows configured long temperature horizons by zone and archived measurement identity": "e85935388ad6797a93812a1a4735ffe9955534dbde79928ec4f1ba9a7131b826",
-    "tests/test_heating_panel.mjs::OBSERVE shows missing SHADOW hour history and floor estimates in English at 320 pixels": "1523a4780e8c014548d65388913bf903fd2c020208dc0b154cca6a168488bd17",
-    "tests/test_heating_panel.mjs::OBSERVE shows passive rolling updates with requested state and modelled alternatives at 320 pixels": "988ba71b1ea2bda9d49a24a1f194e6e75929b6bda94103af4e5b31830598389c",
+    "tests/test_heating_panel.mjs::OBSERVE shows configured long temperature horizons by zone and archived measurement identity": "31bffa00e31166caba8da615ade6c9f43e7a604aba7775d0147b4460b7cc11fb",
+    "tests/test_heating_panel.mjs::OBSERVE shows missing SHADOW hour history and floor estimates in English at 320 pixels": "a8b6614d878be6236ff62178a284da4b80fa40c3c36417e06ffeeaa43d1d29f3",
+    "tests/test_heating_panel.mjs::OBSERVE shows passive rolling updates with requested state and modelled alternatives at 320 pixels": "eccb274abbe7623f8dd765bf3e0d46c9309151bb1d8b93ec9262bff5198da7e0",
     "tests/test_heating_panel.mjs::OBSERVE shows report age and edits a single entity expiry": "b51a152ec3b38f22e89194b44df7bec320f64fdf43db6f6ed4ce1178eb866e8e",
-    "tests/test_heating_panel.mjs::OBSERVE shows the 24-hour passive SHADOW heating plan on a narrow screen": "99be35ef813d39da806f2ff7bdd171963e795c30da2761a1efb0d3d3cc757348",
-    "tests/test_heating_panel.mjs::OBSERVE shows the passive joint SHADOW plan above individual plans at 320 pixels": "4bb130260be01a386e906a791553c620ce04c07e977e3303156f1784c9118bce",
+    "tests/test_heating_panel.mjs::OBSERVE shows the 24-hour passive SHADOW heating plan on a narrow screen": "88e6fed277772dd43be11d408c2dd0283e888c4fc8c9bf51f8e2c7196098a596",
+    "tests/test_heating_panel.mjs::OBSERVE shows the passive joint SHADOW plan above individual plans at 320 pixels": "8c28979d4cd9f28b555e70a6c2853eb0b80aef7733781050d916b4ce94515149",
     "tests/test_heating_panel.mjs::OBSERVE signal bindings offer CO₂ and power with their units": "2432e108b079f49715e0a996f128763ae8cef506d1c51706dc1e3f6012856438",
     "tests/test_heating_panel.mjs::OBSERVE starter forecast shows only supplied endpoint estimates and the provisional label": "176d02bc918e12efc4d790927d348880893e0f15649295160963b8af2cfc6c7f",
-    "tests/test_heating_panel.mjs::OBSERVE v2 separates sensor identities and shows issued forecasts, measured errors and airing estimates": "06dabcfa56b81b095dc9dd19553ae168d3a51c132b31c8241a340ec3c6882b55",
+    "tests/test_heating_panel.mjs::OBSERVE v2 separates sensor identities and shows issued forecasts, measured errors and airing estimates": "3afbe62c11c329aab4e8d34c11258be20ab092ebd072026e3610123020929b02",
     "tests/test_heating_panel.mjs::PILOT confirms each physical pulse, waits for local enable and never replays requests": "eb38cc38db5b18e3dccdf74d59b21c299dbb0718911c03e1c004ed4197dbe3da",
     "tests/test_heating_panel.mjs::PILOT keeps stop accessible on setup and surfaces unconfirmed stops": "30785edf90c1d49674ac45216d0733adfd12a59056959361ca0d1f77c67108a0",
     "tests/test_heating_panel.mjs::PILOT non-admin sees the physical mode without commands, status requests or template access": "9078f7cd544ab0789ef443615347959ca92fdf479a3558b0adc1b6c69896670c",
@@ -19765,7 +19765,7 @@
     "tests/test_heating_panel.mjs::non-admin has no actuator testing tab": "a0eeb63879ffd175fe5901090e015eba7ade18e4643d8c7e3e7890e757efaf6d",
     "tests/test_heating_panel.mjs::reader sees setpoints and can preview without editing or advancing": "4f7d15805c253d73afc4b88ee6701cae9cfc72d0b95e09838679f5dbad7c17c3",
     "tests/test_heating_panel.mjs::resident reviews shared program changes, retains edits through ticks and sees conflicts": "a98b8668c47fcbd12e5fc992a9cc6b12ceb6ccffd4b2e877d9b9dbcbbc2ff412",
-    "tests/test_heating_panel.mjs::versioned frontend loads the current card and planning module with a warm legacy HTTP cache": "8861155b0f25f0064e4bb7d4cb224e0402356761aecc711ddf4ad6be6ca6cf7b",
+    "tests/test_heating_panel.mjs::versioned frontend loads the current card and planning module with a warm legacy HTTP cache": "bf449503e25fc38b2e692ef5a68875586e463269227e2734989fdcf015491937",
     "tests/test_heating_panel.mjs::virtual flow sample uses the configured source and the visible simulation clock": "208ca7d5775267285263aa3784766f3133c3a65284b5fd3060f9a9d465ddd528",
     "tests/test_heating_panel.mjs::virtual pump fault advice follows the flow profile and confirmed stop": "fd4a7e93081ab81ee464c6cccfa64416366e228c626a6974961e1d0d559315ce",
     "tests/test_history_csv.py::HistoryCsvTest.test_cli_writes_private_output_and_preserves_input": "9d87b4cefaebcab87849e01674f4e7d01e62c168d2a07531e87afb6031e071c4",
@@ -21024,7 +21024,7 @@
       "group": "frontend",
       "id": "TEST-00026",
       "kind": "direkt",
-      "line": 860,
+      "line": 891,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00009",
@@ -21046,7 +21046,7 @@
       "group": "frontend",
       "id": "TEST-00027",
       "kind": "direkt",
-      "line": 1993,
+      "line": 2052,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00026"
@@ -29557,7 +29557,7 @@
       "group": "frontend",
       "id": "TEST-00503",
       "kind": "direkt",
-      "line": 2015,
+      "line": 2074,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00471"
@@ -29574,7 +29574,7 @@
       "group": "frontend",
       "id": "TEST-00504",
       "kind": "direkt",
-      "line": 2056,
+      "line": 2115,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00490"
@@ -29758,7 +29758,7 @@
       "group": "frontend",
       "id": "TEST-00515",
       "kind": "thematisch",
-      "line": 952,
+      "line": 987,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00026",
@@ -29982,7 +29982,7 @@
       "group": "frontend",
       "id": "TEST-00528",
       "kind": "direkt",
-      "line": 1004,
+      "line": 1041,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00529",
@@ -30000,7 +30000,7 @@
       "group": "frontend",
       "id": "TEST-00529",
       "kind": "direkt",
-      "line": 1072,
+      "line": 1111,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00528",
@@ -30106,7 +30106,7 @@
       "group": "frontend",
       "id": "TEST-00535",
       "kind": "direkt",
-      "line": 1110,
+      "line": 1151,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00536",
@@ -30124,7 +30124,7 @@
       "group": "frontend",
       "id": "TEST-00536",
       "kind": "direkt",
-      "line": 1169,
+      "line": 1211,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00535",
@@ -30390,7 +30390,7 @@
       "group": "frontend",
       "id": "TEST-00551",
       "kind": "direkt",
-      "line": 1250,
+      "line": 1296,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00552",
@@ -30408,7 +30408,7 @@
       "group": "frontend",
       "id": "TEST-00552",
       "kind": "direkt",
-      "line": 1331,
+      "line": 1380,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00551",
@@ -30635,7 +30635,7 @@
       "group": "frontend",
       "id": "TEST-00565",
       "kind": "direkt",
-      "line": 1388,
+      "line": 1437,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00566"
@@ -30652,7 +30652,7 @@
       "group": "frontend",
       "id": "TEST-00566",
       "kind": "direkt",
-      "line": 1463,
+      "line": 1513,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00565"
@@ -30904,7 +30904,7 @@
       "group": "frontend",
       "id": "TEST-00580",
       "kind": "direkt",
-      "line": 1578,
+      "line": 1628,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00581"
@@ -30927,7 +30927,7 @@
       "group": "frontend",
       "id": "TEST-00581",
       "kind": "direkt",
-      "line": 1729,
+      "line": 1781,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00580"
@@ -31349,7 +31349,7 @@
       "group": "frontend",
       "id": "TEST-00605",
       "kind": "direkt",
-      "line": 1796,
+      "line": 1853,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00606",
@@ -31371,7 +31371,7 @@
       "group": "frontend",
       "id": "TEST-00606",
       "kind": "direkt",
-      "line": 1880,
+      "line": 1937,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00605",
@@ -31777,7 +31777,7 @@
       "group": "frontend",
       "id": "TEST-00630",
       "kind": "direkt",
-      "line": 1955,
+      "line": 2014,
       "path": "tests/test_heating_panel.mjs",
       "related": [],
       "requirements": [
@@ -34511,7 +34511,7 @@
       "group": "frontend",
       "id": "TEST-00789",
       "kind": "direkt",
-      "line": 2119,
+      "line": 2178,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00741"
@@ -34529,7 +34529,7 @@
       "group": "frontend",
       "id": "TEST-00790",
       "kind": "direkt",
-      "line": 2153,
+      "line": 2212,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00738"
@@ -34547,7 +34547,7 @@
       "group": "frontend",
       "id": "TEST-00791",
       "kind": "direkt",
-      "line": 2181,
+      "line": 2240,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00783"
@@ -34564,7 +34564,7 @@
       "group": "frontend",
       "id": "TEST-00792",
       "kind": "direkt",
-      "line": 2206,
+      "line": 2265,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00774"
@@ -34655,7 +34655,7 @@
       "group": "frontend",
       "id": "TEST-00797",
       "kind": "thematisch",
-      "line": 2224,
+      "line": 2283,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00005",
@@ -34673,7 +34673,7 @@
       "group": "frontend",
       "id": "TEST-00798",
       "kind": "thematisch",
-      "line": 2264,
+      "line": 2323,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00005",
@@ -35433,7 +35433,7 @@
       "group": "frontend",
       "id": "TEST-00838",
       "kind": "direkt",
-      "line": 2289,
+      "line": 2348,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00809",
@@ -35454,7 +35454,7 @@
       "group": "frontend",
       "id": "TEST-00839",
       "kind": "direkt",
-      "line": 2346,
+      "line": 2405,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00854"
@@ -35471,7 +35471,7 @@
       "group": "frontend",
       "id": "TEST-00840",
       "kind": "direkt",
-      "line": 2399,
+      "line": 2458,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00817",
@@ -35490,7 +35490,7 @@
       "group": "frontend",
       "id": "TEST-00841",
       "kind": "direkt",
-      "line": 2454,
+      "line": 2513,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00843"
@@ -35508,7 +35508,7 @@
       "group": "frontend",
       "id": "TEST-00842",
       "kind": "direkt",
-      "line": 2494,
+      "line": 2553,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00852",
@@ -35842,7 +35842,7 @@
       "group": "frontend",
       "id": "TEST-00859",
       "kind": "direkt",
-      "line": 2501,
+      "line": 2560,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00858"
