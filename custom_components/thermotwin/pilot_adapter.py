@@ -137,6 +137,22 @@ def _binary(state):
     return value == 100
 
 
+def _valve_request(state):
+    if state is None or any(state.attributes.get(key, False) is not False
+                            for key in ("assumed_state", "optimistic", "restored")):
+        return None
+    if state.domain == "switch":
+        return {"on": 100, "off": 0}.get(state.state)
+    if state.domain == "number":
+        try:
+            value = float(state.state)
+        except (ValueError, TypeError):
+            return None
+        if 0 <= value <= 100:
+            return value
+    return None
+
+
 class PilotAdapter:
     """All public methods run on HA's event loop. Only the stop path may retry."""
 
@@ -156,6 +172,8 @@ class PilotAdapter:
         self._time, self._utcnow = monotonic, utcnow
         self._lock = asyncio.Lock()
         self._own_calls = deque(maxlen=128)
+        self._valve_receipts = {}
+        self._valve_zones = {v.entity_id: k for k, valves in self._zones.items() for v in valves}
         self._pending = {}
         self._pause_until = self._time() + site.minimum_pause_s
         self._pause_lost = False
@@ -384,6 +402,27 @@ class PilotAdapter:
             if key in self._pump.signals:
                 self._unconfirmed_pump()
 
+    @callback
+    def manual_zone(self, event):
+        """Recognize unsolicited transitions of pinned valve command entities."""
+        key = event.data.get("entity_id")
+        if key not in self._valve_zones or not self._identity(key):
+            return None
+        old, new = (event.data.get(name) for name in ("old_state", "new_state"))
+        before, after = _valve_request(old), _valve_request(new)
+        if before is None or after is None or before == after:
+            return None
+        expected = self._valve_receipts.pop(key, None)
+        if expected is not None:
+            target, issued_at, context_id = expected
+            context = new.context
+            own = context.id == context_id or (
+                context.user_id is None and context.parent_id is None
+            )
+            if after == target and own and 0 <= (new.last_changed - issued_at).total_seconds() <= _RECEIPT_S:
+                return None
+        return self._valve_zones[key]
+
     def _unconfirmed_pump(self):
         if self._owned:
             self._phase = "stopping"
@@ -414,6 +453,9 @@ class PilotAdapter:
                   and not {"device_id", "area_id", "floor_id", "label_id"} & args.keys())
         if direct and self.entities.isdisjoint(targets):
             return
+        if direct:
+            for entity in targets:
+                self._valve_receipts.pop(entity, None)
         if (not self._owned and domain in ("homeassistant", self._pump.entity_id.partition(".")[0])
                 and (not direct or self._pump.entity_id in targets)):
             self._foreign_at = self._utcnow()
@@ -466,6 +508,8 @@ class PilotAdapter:
             data["value"] = 100 if on else 0
         context = Context()
         self._own_calls.append((context.id, domain, service, data.copy()))
+        if output != self._pump:
+            self._valve_receipts[output.entity_id] = (100 if on else 0, self._utcnow(), context.id)
         await self._hass.services.async_call(domain, service, data, blocking=True, context=context)
 
     async def _send(self, output, on):

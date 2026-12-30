@@ -244,8 +244,32 @@ def test_physical_pilot_requires_local_file_explicit_mode_and_each_new_edge(tmp_
         await guest("stop", command="pilot", error="unauthorized")
         await admin("discard", revision=1, error="invalid_input")
         await admin("arm_test", **ARM, error="invalid_input")
+        for key in (PUMP, VALVE):
+            hass.states.async_set(key, "unavailable")
+            await hass.async_block_till_done()
+            hass.states.async_set(key, "off")
+            await hass.async_block_till_done()
+        assert not pilot.status()["manual_zones"]
+        await hass.services.async_call("switch", "turn_on", {"entity_id": PUMP}, blocking=True)
+        await hass.async_block_till_done()
+        assert calls == [(PUMP, "on")] and not pilot.status()["manual_zones"]
+        await hass.services.async_call("switch", "turn_off", {"entity_id": PUMP}, blocking=True)
+        await hass.async_block_till_done()
+        assert calls == [(PUMP, "on"), (PUMP, "off")]
+        calls.clear()
+        hass.states.async_set(VALVE, "on")
+        await hass.async_block_till_done()
+        hass.states.async_set(VALVE, "off")
+        await hass.async_block_till_done()
+        assert (await admin("status", command="pilot"))["manual_zones"] == {"lab": "Lab"}
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        pilot = entry.runtime_data.pilot
+        assert (await admin("status", command="pilot"))["manual_zones"] == {"lab": "Lab"}
         t = [pilot.adapter._time() + 3]
         pilot.adapter._time = lambda: t[0]
+        await admin("arm_test", **ARM, error="invalid_input")
+        await guest("resume_automatic", command="pilot", zone="lab", error="unauthorized")
+        assert not (await admin("resume_automatic", command="pilot", zone="lab"))["manual_zones"]
         await admin("arm_test", **(ARM | {"confirmed": False}), error="invalid_input")
         await admin("arm_test", **(ARM | {"duration_s": 30}), error="invalid_input")
         await admin("arm_heat", **ARM, error="invalid_input")
@@ -273,6 +297,7 @@ def test_physical_pilot_requires_local_file_explicit_mode_and_each_new_edge(tmp_
         t[0] += 4
         await pilot.tick()
         assert calls[-1] == (VALVE, "off") and await pilot.retire()
+        assert not pilot.status()["manual_zones"]
         assert not await hass.async_add_executor_job(pilot.path.exists)
         # A crash marker must only stop pinned outputs, even if the file disappears.
         await hass.async_add_executor_job(path.unlink)

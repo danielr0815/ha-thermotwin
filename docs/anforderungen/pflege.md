@@ -37,4 +37,4 @@ python -B -m scripts.requirements_docs check --collect
 git diff --check
 ```
 
-Die lokale Prüfumgebung stellt zusätzlich die Profile `requirements-docs` und `room-forecast` bereit. Zur regulären Ausführung gehören auch die beiden Core-Versionen, Beispiele und Containerprüfungen des bestehenden Workflows. Die Versions- und Betriebsanleitungen bleiben unter [M7](../entwicklung/m7.md) erreichbar.
+Die lokale Prüfumgebung stellt zusätzlich die Profile `requirements-docs` und `room-forecast` bereit. Zur regulären Ausführung gehören auch die aktuelle stabile Core-Version, Beispiele und Containerprüfungen des bestehenden Workflows. Die Versions- und Betriebsanleitungen bleiben unter [M7](../entwicklung/m7.md) erreichbar.

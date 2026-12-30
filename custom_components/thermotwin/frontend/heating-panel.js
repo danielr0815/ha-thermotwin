@@ -609,6 +609,9 @@ const words = {
   observe: ["OBSERVE", "OBSERVE"], observeQuality: ["Datenqualität", "Data quality"],
   pilotLive: ["PILOT · Reale Ausgänge", "PILOT · Physical outputs"],
   pilotStop: ["Impuls abbrechen", "Cancel pulse"],
+  pilotManual: ["Manuellbetrieb", "Manual operation"],
+  pilotAutomatic: ["Auf Automatik stellen", "Return to automatic"],
+  pilotAutomaticError: ["Wechsel auf Automatik nicht bestätigt.", "Return to automatic unconfirmed."],
   pilotOnce: ["Einzelimpuls freigeben", "Authorize a single pulse"],
   pilotZone: ["Freigegebene Zone", "Approved zone"],
   pilotSelect: ["Zone auswählen", "Select zone"],
@@ -1550,11 +1553,12 @@ class ThermoTwinPanel extends HTMLElement {
     const view = this.pilotView = {
       select: zone.querySelector("select"), status: node("p", {class: "pilot-status", role: "status"}, this.t("pilotWait")),
       error: node("p", {role: "alert", class: "error"}),
+      manual: node("div", {role: "status"}),
       test: this.action("pilotTest", () => this.pilotRequest("arm_test")),
       heat: this.action("pilotHeat", () => this.pilotRequest("arm_heat")),
     };
     view.test.disabled = view.heat.disabled = view.select.disabled = true;
-    return this.section("pilotOnce", view.status, view.error, node("div", {class: "fields"}, zone, view.test, view.heat),
+    return this.section("pilotOnce", view.status, view.error, view.manual, node("div", {class: "fields"}, zone, view.test, view.heat),
       this.hint("pilotRelease"));
   }
 
@@ -1575,7 +1579,20 @@ class ThermoTwinPanel extends HTMLElement {
       && !view.command && !this.connectionError;
     const zone = state?.zones[select.value];
     select.disabled = !available || !zones.length;
-    test.disabled = select.disabled || !zone;
+    if (state) view.manualZones = state.manual_zones ?? {};
+    const manual = view.manualZones ?? {};
+    const manualKey = JSON.stringify([manual, state?.phase, state?.test_s, view.command]);
+    if (view.manualKey !== manualKey) {
+      view.manualKey = manualKey;
+      view.manual.replaceChildren(...Object.entries(manual).map(([key, name]) => {
+        const resume = this.action("pilotAutomatic", () => this.pilotRequest("resume_automatic", key), {
+          "aria-label": this.t("pilotAutomatic") + " · " + name,
+        });
+        resume.disabled = state?.phase !== "idle" || state.test_s === 0 || Boolean(view.command);
+        return node("div", {class: "comfort-row"}, node("span", {}, this.t("pilotManual") + " · " + name), resume);
+      }));
+    }
+    test.disabled = select.disabled || !zone || Object.hasOwn(manual, select.value);
     heat.disabled = test.disabled || ![15, 30, 60].includes(zone?.minutes);
     test.textContent = this.t("pilotTest") + (state?.test_s > 0 ? " · " + this.formatNumber(state.test_s, " s") : "");
     heat.textContent = this.t("pilotHeat") + (zone?.minutes > 0 ? " · " + this.formatNumber(zone.minutes, " min") : "");
@@ -1605,11 +1622,15 @@ class ThermoTwinPanel extends HTMLElement {
     }
   }
 
-  async pilotRequest(action) {
+  async pilotRequest(action, manualZone) {
     const view = this.pilotView;
     if (!view || this.live?.mode !== "pilot" || !this.live.can_admin) return;
     if (action === "status" && (view.command || view.reading)) return;
     const msg = {type: "thermotwin/pilot", action};
+    if (action === "resume_automatic") {
+      if (view.command || !Object.hasOwn(view.state?.manual_zones ?? {}, manualZone)) return;
+      msg.zone = manualZone;
+    }
     if (action === "arm_test" || action === "arm_heat") {
       const button = action === "arm_test" ? view.test : view.heat;
       const zone = view.select.value;
@@ -1635,7 +1656,10 @@ class ThermoTwinPanel extends HTMLElement {
     } catch {
       if (view !== this.pilotView || token !== view.token) return;
       view.state = null;
-      if (!view.reading) view.error.textContent = this.t(action === "stop" ? "pilotStopError" : "pilotBlocked");
+      if (!view.reading) {
+        const key = {stop: "pilotStopError", resume_automatic: "pilotAutomaticError"}[action];
+        view.error.textContent = this.t(key ?? "pilotBlocked");
+      }
     } finally {
       if (view === this.pilotView && token === view.token) {
         view.command = null;

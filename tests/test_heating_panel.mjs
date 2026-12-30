@@ -2372,6 +2372,7 @@ async function withPilot(admin, scenario, language = "en") {
         if (msg.type === "thermotwin/installation") return {status: "idle", configured: false, revision: 1};
         if (msg.type !== "thermotwin/pilot") return original(msg);
         window.pilotCalls.push(msg);
+        if (msg.action === "resume_automatic") delete window.pilotState.manual_zones[msg.zone];
         if (msg.action === "stop") {
           if (window.failStop) throw Error("offline");
           window.pilotState = {...window.pilotState, phase: "idle", zone: null, armed: false, safe: true, pause_remaining_s: 60};
@@ -2472,6 +2473,21 @@ test("PILOT keeps stop accessible on setup and surfaces unconfirmed stops", asyn
     await cancel.focus();
     await page.keyboard.press("Enter");
     assert.deepEqual(await page.evaluate(() => window.pilotCalls.map(msg => msg.action)), ["status", "stop"]);
+  }, "de");
+  await withPilot(true, async page => {
+    await page.evaluate(async () => {
+      window.pilotState.manual_zones = {a: "Studio"};
+      await document.querySelector("thermotwin-panel").pilotRequest("status");
+    });
+    await page.getByText("Manuellbetrieb · Studio", {exact: true}).waitFor();
+    await page.getByLabel("Freigegebene Zone").selectOption("a");
+    assert.equal(await page.getByRole("button", {name: /Testimpuls/}).isDisabled(), true);
+    await page.getByRole("button", {name: "Auf Automatik stellen · Studio", exact: true}).click();
+    await page.getByText("Manuellbetrieb · Studio", {exact: true}).waitFor({state: "detached"});
+    assert.equal(await page.getByRole("button", {name: /Testimpuls/}).isDisabled(), false);
+    assert.deepEqual(await page.evaluate(() => window.pilotCalls.at(-1)), {
+      type: "thermotwin/pilot", action: "resume_automatic", zone: "a",
+    });
   }, "de");
 });
 

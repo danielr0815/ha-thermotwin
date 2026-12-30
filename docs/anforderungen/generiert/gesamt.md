@@ -4224,9 +4224,9 @@ Abnahme · [AT-25](gesamt.md#AT-25) · [AT-34](gesamt.md#AT-34)
 
 [Quelle](../../../docs/anforderungen/fachbereiche/ops.md) · SRC-0001 · S · [Kapitel 26](#kapitel-26) · [Nachweise](nachweismatrix.md#NFR-06)
 
-Die Lieferung enthält Quellcode, reproduzierbare Abhängigkeiten, automatisierte Tests, Containerbau, Installationsanleitung, Diagnoseanleitung und Versionshistorie. Unterstützte HA-Versionen werden pro Release konkret benannt und in CI geprüft. Mindestens aktuelle stabile und vorherige unterstützte Monatsversion zum Freigabezeitpunkt.
+Die Lieferung enthält Quellcode, reproduzierbare Abhängigkeiten, automatisierte Tests, Containerbau, Installationsanleitung, Diagnoseanleitung und Versionshistorie. Die aktuelle stabile Home-Assistant-Core-Version zum Freigabezeitpunkt wird für jedes Release festgeschrieben und in CI geprüft.
 
-**Abnahme** Aus ausgewiesener Revision und Abhängigkeiten lassen sich Integration und Container reproduzieren. CI prüft die pro Release benannten HA-Versionen einschließlich der stabilen und vorigen unterstützten Monatsversion zum Freigabedatum.
+**Abnahme** Aus ausgewiesener Revision und Abhängigkeiten lassen sich Integration und Container reproduzieren. CI prüft den vollständigen Umfang mit genau der festgeschriebenen stabilen Core-Version und gleicht sie beim Tag-Lauf mit dem stabilen Upstream-Release ab.
 
 Anwendungsfälle · [UC-0001](gesamt.md#UC-0001) · [UC-0014](gesamt.md#UC-0014)
 

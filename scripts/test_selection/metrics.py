@@ -79,9 +79,12 @@ def old_reports(artifacts, statuses):
                     continue
                 core = re.search(r"202\d-\d+-\d+", path.name)
                 version = core[0].replace("-", ".") if core else "unknown"
-                if path.name == "editor-home-assistant-chromium.xml":
+                if path.name in {"editor-home-assistant-chromium.xml", "tests-ha-current.xml", "pytest.xml", "negative.xml"}:
                     for probe in data.get("context", {}).get("version_probes", []):
-                        if probe["argv"][0] == ".venv/bin/python" and "homeassistant" in " ".join(probe["argv"]):
+                        if probe["argv"][0] == ".venv/bin/python" and (
+                            "homeassistant" in " ".join(probe["argv"])
+                            or "scripts.test_selection.core_version" in probe["argv"]
+                        ):
                             version = probe["stdout"].split()[-1]
                 if path.name == "editor-chromium.xml":
                     version = "independent"

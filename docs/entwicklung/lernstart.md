@@ -57,3 +57,9 @@ Die Zahlenbereiche begrenzen die Softwareeingaben. Sie sind keine empfohlenen An
 6. Den Stillstand vor Ort prüfen und dokumentieren. Es gibt keinen automatischen Wiederanlauf. Nach unterbrochener Übergabe kann ein lokaler Wiederanlaufvermerk ausschließlich Ausschaltversuche an identischen Ausgängen veranlassen. Bei einem ungeklärten Vermerk den physischen Zustand prüfen und den Vermerk erhalten. Für Änderungen an Zuordnung oder Schutzparametern über **Neu konfigurieren** zu OBSERVE zurückwechseln. Eine Änderung der JSON-Datei im laufenden Betrieb ist kein Stoppsignal.
 
 Eine Freigabe für unbeaufsichtigten Dauerbetrieb ist mit dieser Version nicht verbunden. Den mindestens 14-tägigen [Standortnachweis](standortpilot.md) und die Übergabe an die verantwortliche Person separat dokumentieren.
+
+### Manuelle Ventilsteuerung
+
+Eine erkannte externe Änderung des Stellwerts eines zugeordneten Ventils setzt seine Zone auf **Manuellbetrieb**. Der Hinweis bleibt im PILOT-Panel sichtbar. Die Zone bleibt auch nach einem Neuladen für neue Impulse gesperrt. Mit **Auf Automatik stellen** hebt ein Administrator die Sperre im Leerlauf auf. Der Knopf startet keinen Heizimpuls. Ein nicht verfügbarer Wert und die Rückkehr aus diesem Zustand gelten für sich allein als Signalunterbrechung.
+
+ThermoTwin schaltet den direkten Pumpenausgang mit EIN/AUS beziehungsweise 100/0 Prozent. Eine externe Änderung im Leerlauf löst keinen sofortigen Schreibbefehl und keinen Wechsel in den Manuellbetrieb aus. Vor einem neuen freigegebenen Impuls müssen die Pumpe und die übrigen Ausgänge wieder die geprüften Vorbedingungen erfüllen. Bei laufenden Impulsen haben die Schutzabschaltung und der gesicherte Durchflussweg Vorrang.

@@ -5,10 +5,6 @@ permissions:
 jobs:
   simulation:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        core: ["2026.11.3", "2026.12.0"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,11 +19,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14.7"
-      - name: Testumgebung installieren
-        run: python -m pip install -r requirements/ha-${{ matrix.core }}.txt
-      - name: Installations- und Release-Metadaten prüfen
+      - name: Gepinnte stabile Core-Version installieren
+        run: |
+          HA_CORE=$(sed -n 's/^homeassistant==//p' requirements/ha-current.in)
+          test -n "$HA_CORE"
+          echo "HA_CORE=$HA_CORE" >> "$GITHUB_ENV"
+          python -m pip install -r requirements/ha-current.txt -r requirements/coverage.txt
+      - name: Stabile Core-Version vor der Freigabe bestätigen
+        if: github.ref_type == 'tag'
         env:
-          HA_CORE: ${{ matrix.core }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api repos/home-assistant/core/releases/latest --jq .tag_name)
+          if [[ "$HA_CORE" != "$latest" ]]; then
+            echo "Der Release-Prüfstand nutzt Core $HA_CORE. Aktuell stabil ist $latest."
+            exit 1
+          fi
+      - name: Installations- und Release-Metadaten prüfen
         run: |
           python - <<'PY'
           import json
@@ -37,14 +45,11 @@ jobs:
           import re
 
           from PIL import Image
-          import yaml
 
           repository = "https://github.com/danielr0815/ha-thermotwin"
           component = Path("custom_components/thermotwin")
           manifest = json.loads((component / "manifest.json").read_text())
           hacs = json.loads(Path("hacs.json").read_text())
-          workflow = yaml.safe_load(Path(".github/workflows/test.yml").read_text())
-          cores = workflow["jobs"]["simulation"]["strategy"]["matrix"]["core"]
 
           assert sorted(path for path in component.parent.iterdir() if path.is_dir()) == [component]
           assert (component / "__init__.py").is_file()
@@ -57,7 +62,7 @@ jobs:
           assert hacs["content_in_root"] is False
           assert hacs["hide_default_branch"] is True
           assert hacs["zip_release"] is False and "filename" not in hacs
-          assert hacs["homeassistant"] == min(cores, key=lambda core: tuple(map(int, core.split("."))))
+          assert tuple(map(int, hacs["homeassistant"].split("."))) <= tuple(map(int, os.environ["HA_CORE"].split(".")))
           assert version("homeassistant") == os.environ["HA_CORE"]
           assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", manifest["version"])
           if os.environ["GITHUB_REF_TYPE"] == "tag":
@@ -69,7 +74,6 @@ jobs:
               icon.verify()
           PY
       - name: Anforderungsvertrag und Testzuordnungen prüfen
-        if: matrix.core == '2026.12.0'
         env:
           CONTRACT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
@@ -80,19 +84,10 @@ jobs:
           fi
           python -B -m scripts.requirements_docs check --collect "${args[@]}"
       - name: Heizzyklus und Import prüfen
-        run: |
-          set -eu
-          args=()
-          if [[ '${{ matrix.core }}' == '2026.12.0' ]]; then
-            python -m pip install -r requirements/coverage.txt
-            args+=(--coverage)
-          fi
-          python -B -m scripts.test_selection suite --runtime python --xml .codex-artifacts/ci/python.xml "${args[@]}"
+        run: python -B -m scripts.test_selection suite --runtime python --xml .codex-artifacts/ci/python.xml --coverage
       - name: Zeilen- und Zweigabdeckung gegen v0.18.0 prüfen
-        if: matrix.core == '2026.12.0'
         run: python -B -m scripts.test_selection.coverage_gate .codex-artifacts/ci/coverage.json
       - name: Fehlervarianten isoliert prüfen
-        if: matrix.core == '2026.12.0'
         run: python -B -m scripts.test_selection.mutations
       - name: Heizzyklus in Home Assistant ausführen
         run: python scripts/ha_demo.py
@@ -115,7 +110,6 @@ jobs:
           npm ci --ignore-scripts
           npx playwright install --with-deps chromium
       - name: HA-unabhängige Oberfläche prüfen
-        if: matrix.core == '2026.12.0'
         run: python -B -m scripts.test_selection suite --runtime chromium --xml .codex-artifacts/ci/panel.xml
       - name: Editor und Bedienweg in Home Assistant prüfen
         run: python -B -m scripts.test_selection suite --runtime ha-chromium --xml .codex-artifacts/ci/ha.xml
@@ -126,7 +120,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tests-${{ matrix.core }}-${{ github.run_attempt }}
+          name: tests-${{ env.HA_CORE }}-${{ github.run_attempt }}
           include-hidden-files: true
           path: |
             .codex-artifacts/ci/
@@ -136,12 +130,12 @@ jobs:
       - name: Virtuellen Standortbericht und Installationspaket erstellen
         run: |
           python -m scripts.pilot_report --output "$RUNNER_TEMP/pilot.json"
-          python -m scripts.release_bundle "$RUNNER_TEMP/release" --requirements requirements/ha-${{ matrix.core }}.txt
+          python -m scripts.release_bundle "$RUNNER_TEMP/release" --requirements requirements/ha-current.txt
       - name: Manuelles Installationspaket für die Freigabe ablegen
         if: github.event_name == 'push' && github.ref_type == 'branch'
         uses: actions/upload-artifact@v4
         with:
-          name: thermotwin-manual-${{ matrix.core }}
+          name: thermotwin-manual-${{ env.HA_CORE }}
           path: ${{ runner.temp }}/release/
           if-no-files-found: error
   compute:

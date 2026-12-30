@@ -223,7 +223,7 @@
     "title": "Browser-Suiten",
     "kind": "CI",
     "procedure": "python -B -m scripts.test_selection suite --runtime ha-chromium",
-    "expect": "Der echte HA-Bedienweg besteht auf beiden unterstützten Versionen.",
+    "expect": "Der echte HA-Bedienweg besteht auf der zum Release festgeschriebenen stabilen Core-Version.",
     "requirements": [
       "NFR-07",
       "UI-05"

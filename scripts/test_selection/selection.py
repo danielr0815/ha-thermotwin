@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 
 from scripts.requirements_docs.inventory import js_symbols, python_symbols, node_tests, scan
+from .core_version import pinned_core
 from .metrics import REGISTER, ROOT, read
 from .policy import BOUNDARIES, CRITICAL, INTEGRATIONS, LIFECYCLE, SAFETY, WITNESSES, classify, domain
 
@@ -150,8 +151,9 @@ def costs():
     if not path.exists():
         return {}
     result = {}
+    local_core = f"local/{pinned_core()}/"
     for key, row in read(path)["tests"].items():
-        if key.startswith(("local/2026.12.0/", "local/independent/")):
+        if key.startswith((local_core, "local/independent/")):
             result[key.split("/")[-1]] = max(row["p95"], row["median"])
     return result
 

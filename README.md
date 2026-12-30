@@ -12,7 +12,7 @@
 
 ## Installieren und betreiben
 
-ThermoTwin ist eine Community-Integration. Die Mindestversion ist Home Assistant Core 2026.11.3. Die CI prüft die Integration mit 2026.11.3 und 2026.12.0.
+ThermoTwin ist eine Community-Integration. Die Mindestversion ist Home Assistant Core 2026.11.3. Die CI prüft jede Freigabe mit der zum Freigabezeitpunkt aktuellen stabilen Core-Version. Für v0.20.0 ist das 2026.12.4.
 
 1. Vor dem Hinzufügen auf GitHub prüfen, ob `v0.8.0` oder ein späteres stabiles Release veröffentlicht ist. Den gewünschten Release-Tag für den Installationsdialog bereithalten. [Veröffentlichte Releases](https://github.com/danielr0815/ha-thermotwin/releases)
 2. In Home Assistant **Einstellungen → Marketplace → Über Link hinzufügen** öffnen. Bei Bedarf GitHub verbinden. Als **GitHub-Link** `https://github.com/danielr0815/ha-thermotwin` eintragen und hinzufügen. Falls Home Assistant nach dem Typ fragt, **Integration** wählen.
@@ -85,7 +85,7 @@ Im Projektverzeichnis mit Python 3.14.7 und `uv` die Umgebung einrichten und ans
 
 ```bash
 uv venv --python 3.14.7 .venv
-uv pip sync --python .venv/bin/python requirements/ha-2026.12.0.txt
+uv pip sync --python .venv/bin/python requirements/ha-current.txt
 .venv/bin/python scripts/ha_demo.py --serve
 ```
 

@@ -104,12 +104,31 @@ class Pilot:
         self.intent = self.closed = self.fault = self.busy = False
         self.pulse = self.deadline = None
         self.windows = {}
+        self.entry = None
+        self.manual = set()
+
+    @callback
+    def _set_manual(self, key, manual):
+        if manual == (key in self.manual):
+            return
+        if manual:
+            self.manual.add(key)
+        else:
+            self.manual.remove(key)
+        self.hass.config_entries.async_update_entry(
+            self.entry, data={**self.entry.data, "pilot_manual_zones": sorted(self.manual)},
+        )
+
+    def resume_automatic(self, key):
+        if self.closed or not self.adapter.safe or key not in self.manual:
+            raise ValueError("Manual zone cannot be reset now")
+        self._set_manual(key, False)
 
     def _eligible(self, key, now):
         observer, approval = self.observer, self.approval
         owner = observer.installation
         if (self.closed or self.fault or not observer.pilot_mode or observer.closed or observer.stop_at
-                or observer._shadow_diagnostic_paused or owner.closing or key not in approval.approved
+                or observer._shadow_diagnostic_paused or owner.closing or key not in approval.approved or key in self.manual
                 or not self.hass.is_running or now >= approval.valid_until
                 or owner.assignment() != approval.assignment):
             return False
@@ -174,7 +193,10 @@ class Pilot:
         now = datetime.now(UTC)
         zones = {k: dict(name=self.observer.comfort.names.get(k, k), minutes=self._minutes(k, now))
                  for k in self.approval.approved}
-        return self.adapter.status() | dict(zones=zones, test_s=0 if self.closed or self.fault else self.approval.test_s)
+        manual = {key: self.observer.comfort.names.get(key, key) for key in sorted(self.manual)
+                  if key in self.approval.site.zones}
+        return self.adapter.status() | dict(zones=zones, manual_zones=manual,
+                                            test_s=0 if self.closed or self.fault else self.approval.test_s)
 
     @callback
     def _deadline(self):
@@ -227,6 +249,8 @@ class Pilot:
     @callback
     def _state(self, event):
         self.adapter.state_changed(event)
+        if not self.closed and (key := self.adapter.manual_zone(event)) is not None:
+            self._set_manual(key, True)
         if self.pulse and not self.adapter.safe:
             key = self.pulse[0]
             window = event.data.get("entity_id") in self.windows.get(key, ())
@@ -265,6 +289,12 @@ class Pilot:
                 _LOGGER.error("Unconfirmed pilot stop. Verify independent shutdown on site")
 
     def listen(self, entry):
+        self.entry = entry
+        stored = entry.data.get("pilot_manual_zones", [])
+        if isinstance(stored, list) and all(isinstance(key, str) for key in stored):
+            self.manual = set(stored)
+        else:
+            self.manual = set(self.approval.site.zones)
         self.windows = self.doc["windows"]
         windows = set().union(*self.windows.values())
         entry.async_on_unload(async_track_state_change_event(self.hass, self.adapter.entities | windows, self._state))
@@ -311,6 +341,8 @@ async def request(observer, msg):
         if msg.get("confirmed") is not True:
             raise ValueError("Explicit confirmation required")
         await pilot.arm(msg["zone"], planned=action == "arm_heat", expected=msg["duration_s"])
+    elif action == "resume_automatic":
+        pilot.resume_automatic(msg.get("zone"))
     elif action != "status":
         raise ValueError("Unknown pilot action")
     return pilot.status()

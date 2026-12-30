@@ -1,6 +1,6 @@
 # ThermoTwin testen
 
-Die Änderungsauswahl läuft im **Vergleichsbetrieb**. Für eine kleine Änderung ist die erste fachliche Rückmeldung innerhalb von 30 Sekunden das Ziel. Die Integration folgt separat. Eine lokale Teilprüfung erteilt keine Freigabe. Für Merge und Veröffentlichung gelten weiterhin beide Core-Versionen und der vollständige CI-Lauf.
+Die Änderungsauswahl läuft im **Vergleichsbetrieb**. Für eine kleine Änderung ist die erste fachliche Rückmeldung innerhalb von 30 Sekunden das Ziel. Die Integration folgt separat. Eine lokale Teilprüfung erteilt keine Freigabe. Für Merge und Veröffentlichung gilt der vollständige CI-Lauf mit einer Core-Version. Die derzeit aktuelle stabile Version steht in `requirements/ha-current.in`. Der Tag-Lauf gleicht sie mit dem stabilen Upstream-Release ab.
 
 ## Einstieg
 
@@ -8,9 +8,7 @@ Alle Befehle im Projektstamm mit Python 3.14.7 aus der HA-Umgebung ausführen. F
 
 ```sh
 uv venv --python 3.14.7 .venv
-uv pip sync --python .venv/bin/python requirements/ha-2026.12.0.txt requirements/coverage.txt
-uv venv --python 3.14.7 .codex-artifacts/m0/venv-2026.11.3
-uv pip sync --python .codex-artifacts/m0/venv-2026.11.3/bin/python requirements/ha-2026.11.3.txt
+uv pip sync --python .venv/bin/python requirements/ha-current.txt requirements/coverage.txt
 npm ci --ignore-scripts
 npx playwright install chromium
 . .venv/bin/activate
@@ -67,7 +65,7 @@ Jeder Versuch erhält ein eigenes Verzeichnis. Ein fehlender Abschluss bleibt un
 
 ## Home Assistant und Browser
 
-Auf einem lokalen Linux-Rechner mit häufigen Netzwerkwechseln kann Chromium auch beim Zugriff auf eine lokale HA-Instanz `ERR_NETWORK_CHANGED` melden. Für diesen Fall gibt es nach der Einrichtung der beiden Umgebungen einen [isolierten Aufruf](../../scripts/test_selection/loopback.sh). Er benötigt Bubblewrap und die Erlaubnis für einen unprivilegierten Netzwerk-Namensraum.
+Auf einem lokalen Linux-Rechner mit häufigen Netzwerkwechseln kann Chromium auch beim Zugriff auf eine lokale HA-Instanz `ERR_NETWORK_CHANGED` melden. Für diesen Fall gibt es nach der Einrichtung der Prüfumgebung einen [isolierten Aufruf](../../scripts/test_selection/loopback.sh). Er benötigt Bubblewrap und die Erlaubnis für einen unprivilegierten Netzwerk-Namensraum.
 
 ```sh
 . .venv/bin/activate
@@ -89,5 +87,5 @@ Der [Rücktest](../../scripts/test_selection/validation.py) ermittelt pro Commit
 
 Die nächsten drei **verschiedenen realen** Featureaufgaben mit `pilot` erfassen. Je Aufgabe den ersten Fehler und den vollständigen Nachweis zum selben Stand vergleichen. Bei Abweichungen die übersehene Test-ID, erwartete Stufe, Ursache und Korrektur festhalten und den ursprünglichen Fehler erneut abspielen. Für den Wechsel zum lokalen Standard müssen mindestens 95 % der kleinen Änderungen rechtzeitig Rückmeldung liefern, alle beobachteten Regressionen spätestens in ihrer vorgesehenen Stufe auffallen und alle bisherigen Nachweise erhalten bleiben. Bis zur Auswertung bleiben die schnelle Auswahl und ihre automatische Folgeprüfung ausdrücklich wählbar.
 
-Der lokale Vollumfang bündelt Vertrag samt realer Sammlung, beide Python-Suiten, alle simulierten Referenzen, Chromium einmal ohne HA und je einen echten HA-Bedienweg pro Core, Pakete, Lizenzlisten, App-Vorbereitung, Mutationen und die getrennten Abdeckungsgrenzen. Die [CI](../../.github/workflows/test.yml) prüft zusätzlich den ausgecheckten Commit, Paketmetadaten, Tag, Privatgrenze und beide Container-Builds mit isoliertem Gesundheitscheck. Nur die vollständige CI auf dem exakten Merge- oder Release-Stand kann diese Nachweise liefern. Tests und Werkzeuge gehören nicht zum Integrationspaket. Historische private Recorder-Validierung bleibt separat und lokal.
+Der lokale Vollumfang bündelt Vertrag samt realer Sammlung, die Python-Suite und alle simulierten Referenzen, Chromium ohne HA und einen echten HA-Bedienweg auf der aktuellen stabilen Core-Version, Installationspaket und Lizenzliste, App-Vorbereitung, Mutationen und die getrennten Abdeckungsgrenzen. Die [CI](../../.github/workflows/test.yml) prüft zusätzlich den ausgecheckten Commit, Paketmetadaten, Tag, Privatgrenze und beide Container-Builds mit isoliertem Gesundheitscheck. Nur die vollständige CI auf dem exakten Merge- oder Release-Stand kann diese Nachweise liefern. Tests und Werkzeuge gehören nicht zum Integrationspaket. Historische private Recorder-Validierung bleibt separat und lokal.
 

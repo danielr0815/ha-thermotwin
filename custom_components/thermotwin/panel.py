@@ -97,7 +97,7 @@ def register(hass: HomeAssistant) -> None:
     register_actions(hass)
     schemas = {
         "pilot": {
-            vol.Required("action"): vol.In(["status", "template", "arm_test", "arm_heat", "stop"]),
+            vol.Required("action"): vol.In(["status", "template", "arm_test", "arm_heat", "stop", "resume_automatic"]),
             vol.Optional("zone"): str, vol.Optional("confirmed"): bool, vol.Optional("duration_s"): int,
         },
         "installation": {

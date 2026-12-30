@@ -442,9 +442,9 @@ scope: Versionsartefakte und CI
 status: Zielvertrag
 ```
 
-Die Lieferung enthält Quellcode, reproduzierbare Abhängigkeiten, automatisierte Tests, Containerbau, Installationsanleitung, Diagnoseanleitung und Versionshistorie. Unterstützte HA-Versionen werden pro Release konkret benannt und in CI geprüft. Mindestens aktuelle stabile und vorherige unterstützte Monatsversion zum Freigabezeitpunkt.
+Die Lieferung enthält Quellcode, reproduzierbare Abhängigkeiten, automatisierte Tests, Containerbau, Installationsanleitung, Diagnoseanleitung und Versionshistorie. Die aktuelle stabile Home-Assistant-Core-Version zum Freigabezeitpunkt wird für jedes Release festgeschrieben und in CI geprüft.
 
-**Abnahme** Aus ausgewiesener Revision und Abhängigkeiten lassen sich Integration und Container reproduzieren. CI prüft die pro Release benannten HA-Versionen einschließlich der stabilen und vorigen unterstützten Monatsversion zum Freigabedatum.
+**Abnahme** Aus ausgewiesener Revision und Abhängigkeiten lassen sich Integration und Container reproduzieren. CI prüft den vollständigen Umfang mit genau der festgeschriebenen stabilen Core-Version und gleicht sie beim Tag-Lauf mit dem stabilen Upstream-Release ab.
 
 ## NFR-07 · Übersetzbarkeit und Lizenznachweise
 

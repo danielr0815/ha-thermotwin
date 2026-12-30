@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import pytest
 from homeassistant.const import EVENT_CALL_SERVICE
-from homeassistant.core import Context, HomeAssistant, State
+from homeassistant.core import Context, HomeAssistant, State, callback
 from homeassistant.helpers.config_validation import make_entity_service_schema
 from homeassistant.helpers.event import async_track_state_change_event
 
@@ -482,21 +482,30 @@ async def test_optional_feedback_and_technical_sensors_and_binding_snapshot():
     assert p.commands == [(A, 100), (PUMP, 100), (PUMP, 0), (A, 0)]
 
 
+@pytest.mark.parametrize("pump_key", [PUMP, "number.pump"])
 @asynchronous
-async def test_real_ha_event_bus_and_services_are_confined_to_synthetic_entities(tmp_path):
+async def test_real_ha_event_bus_and_services_are_confined_to_synthetic_entities(tmp_path, pump_key):
     hass = HomeAssistant(str(tmp_path))
-    config = replace(site(), pump=PilotOutput(PUMP), zones={"here": (PilotOutput(A),)},
+    config = replace(site(), pump=PilotOutput(pump_key), zones={"here": (PilotOutput(A),)},
                      rooms={"here": PilotLimit(ROOM, 5, 25)}, protection=())
     elapsed = [0]
     adapter = PilotAdapter(hass, config, qualified=lambda: True, same_identity=lambda k: True,
                            monotonic=lambda: elapsed[0])
     calls = []
+    manual = []
+    valve_contexts = []
+    numeric = pump_key.startswith("number.")
 
     async def service(call):
         key, = call.data["entity_id"]
-        calls.append((call.domain, call.service, key))
-        if key == A:
-            hass.states.async_set(key, str(call.data["value"]), PERCENT, context=call.context)
+        value = call.data.get("value", 100 if call.service == "turn_on" else 0)
+        assert value in (0, 100)
+        calls.append((key, value))
+        if call.domain == "number":
+            # The valve reports through a synthetic fieldbus without HA context.
+            if key == A:
+                valve_contexts.append(call.context)
+            hass.states.async_set(key, str(value), PERCENT, context=None if key == A else call.context)
         else:
             hass.states.async_set(key, "on" if call.service == "turn_on" else "off", context=call.context)
 
@@ -504,10 +513,17 @@ async def test_real_ha_event_bus_and_services_are_confined_to_synthetic_entities
     hass.services.async_register("switch", "turn_on", service, make_entity_service_schema({}))
     hass.services.async_register("switch", "turn_off", service, make_entity_service_schema({}))
     hass.states.async_set(A, "0", PERCENT)
-    hass.states.async_set(PUMP, "off", timestamp=(datetime.now(timezone.utc) - timedelta(seconds=3)).timestamp())
+    hass.states.async_set(pump_key, "0" if numeric else "off", PERCENT if numeric else {},
+                          timestamp=(datetime.now(timezone.utc) - timedelta(seconds=3)).timestamp())
     hass.states.async_set(CONTACT, "off")
     hass.states.async_set(ROOM, "20", {"unit_of_measurement": "°C"})
     stop_changes = async_track_state_change_event(hass, adapter.entities, adapter.state_changed)
+    @callback
+    def observe_override(event):
+        if zone := adapter.manual_zone(event):
+            manual.append(zone)
+
+    stop_overrides = async_track_state_change_event(hass, adapter.entities, observe_override)
     stop_services = hass.bus.async_listen(EVENT_CALL_SERVICE, adapter.service_called)
     try:
         elapsed[0] += 3
@@ -519,18 +535,30 @@ async def test_real_ha_event_bus_and_services_are_confined_to_synthetic_entities
         elapsed[0] += 10
         await adapter.async_tick()
         assert adapter.status()["phase"] == "running"
-        await hass.services.async_call("switch", "turn_on", {"entity_id": PUMP}, blocking=True)
+        if numeric:
+            await hass.services.async_call("number", "set_value", {"entity_id": pump_key, "value": 100}, blocking=True)
+        else:
+            await hass.services.async_call("switch", "turn_on", {"entity_id": pump_key}, blocking=True)
         await hass.async_block_till_done()
         await adapter.async_tick()
         assert adapter.status()["phase"] == "coasting"
         elapsed[0] += 4
         await adapter.async_tick()
         assert adapter.safe and adapter.status()["reason"] == "foreign_command"
-        assert calls == [("number", "set_value", A), ("switch", "turn_on", PUMP),
-                         ("switch", "turn_on", PUMP), ("switch", "turn_off", PUMP),
-                         ("number", "set_value", A)]
+        await hass.async_block_till_done()
+        assert calls == [(A, 100), (pump_key, 100), (pump_key, 100), (pump_key, 0), (A, 0)]
+        assert manual == []
+        hass.states.async_set(A, "unavailable", PERCENT)
+        hass.states.async_set(A, "0", PERCENT)
+        await hass.async_block_till_done()
+        assert manual == []
+        # A foreign change may reuse the spent HA call context.
+        hass.states.async_set(A, "40", PERCENT, context=valve_contexts[-1])
+        await hass.async_block_till_done()
+        assert manual == ["here"]
     finally:
         stop_changes()
+        stop_overrides()
         stop_services()
         await hass.async_stop()
 
