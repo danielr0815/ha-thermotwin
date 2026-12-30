@@ -39,7 +39,7 @@ requirements: [REQ-DAT-0001, REQ-DAT-0002, REQ-DAT-0003, REQ-DAT-0004, REQ-DAT-0
 ## ADR-0003 · Prognose und Bestätigung trennen
 
 ```yaml
-requirements: [REQ-PLN-0001, REQ-PLN-0003, REQ-DAT-0003, EST-04, UI-05]
+requirements: [REQ-PLN-0001, REQ-PLN-0003, REQ-PLN-0041, REQ-DAT-0003, REQ-DAT-0006, EST-04, UI-05]
 ```
 
 **Status** Gültig für Schema 2

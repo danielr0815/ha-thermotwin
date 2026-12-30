@@ -16,7 +16,7 @@ from homeassistant.helpers.recorder import DATA_INSTANCE
 from homeassistant.util.unit_conversion import TemperatureConverter
 
 from . import room_forecast
-from .observe_quality import PRESENCE_KINDS
+from .observe_quality import PRESENCE_KINDS, unmeasured_room_state
 from .observe_store import instant
 
 _LOGGER = logging.getLogger(__name__)
@@ -40,6 +40,7 @@ class _Target:
     temperature: bool
     config_version: int = 1
     presence: bool = False
+    measured_room: bool = False
 
 
 @dataclass(frozen=True)
@@ -85,6 +86,8 @@ class RecorderHistory:
         self.entry_id = entry_id
         self._snapshot = None
         self._history_job = None
+        self._settlement_job = None
+        self._settlement_revision = 0
         self._history_revision = 0
         self._proof_job = None
         self._proof_revision = 0
@@ -94,6 +97,7 @@ class RecorderHistory:
     def clear(self):
         self.invalidate_snapshot()
         self.invalidate_proof()
+        self._settlement_job = None
 
     def invalidate_snapshot(self):
         self._snapshot = None
@@ -106,7 +110,7 @@ class RecorderHistory:
 
     def supports_live(self, binding):
         recorder = self.hass.data.get(DATA_INSTANCE)
-        if self._proof or self._proof_job or self._snapshot or self._history_job:
+        if self._proof or self._proof_job or self._snapshot or self._history_job or self._settlement_job:
             self._invalidate_changed_scopes(recorder, {binding["signal_id"]: binding}, single=True)
         proof = self._proof
         return bool(
@@ -142,6 +146,7 @@ class RecorderHistory:
         return _Target(
             binding["signal_id"], entity_id, registered.id, lower, binding["kind"] in _TEMPERATURES,
             binding.get("config_version", 1), presence=binding["kind"] in PRESENCE_KINDS,
+            measured_room=binding["kind"] == "room_temperature",
         )
 
     @staticmethod
@@ -169,6 +174,7 @@ class RecorderHistory:
     def _invalidate_changed_scopes(self, recorder, bindings, *, single=False):
         # Every observation can disqualify an older query, even if its scope later returns.
         history = self._history_job[0] if self._history_job else None
+        settlement = self._settlement_job[1] if self._settlement_job else None
         proof = self._proof_job
         if (
             self._snapshot and self._scope_changed(self._snapshot.query, recorder, bindings, single=single)
@@ -176,6 +182,13 @@ class RecorderHistory:
             and self._scope_changed(history, recorder, bindings, single=single)
         ):
             self.invalidate_snapshot()
+        if (
+            settlement and settlement.revision == self._settlement_revision
+            and self._scope_changed(settlement, recorder, bindings, single=single)
+        ):
+            self._settlement_revision += 1
+        if settlement and settlement.recorder is not recorder:
+            self._settlement_job = None
         if (
             self._proof and self._scope_changed(self._proof.query, recorder, bindings, single=single)
             or proof and proof.revision == self._proof_revision
@@ -233,7 +246,7 @@ class RecorderHistory:
         self._proof = _Proof(job, {signal for signal, target in job.targets.items() if target.entity_id in entities})
         return True
 
-    async def async_read(self, profile, bindings, end, *, exact=False):
+    async def async_read(self, profile, bindings, end, *, exact=False, wait_pending=False):
         recorder = self.hass.data.get(DATA_INSTANCE)
         self._invalidate_changed_scopes(recorder, bindings)
         if profile is None or profile.get("schema_version") != 2 or not self._current(recorder):
@@ -261,6 +274,11 @@ class RecorderHistory:
             return snapshot.history
         if pending is not None:
             job, full_started = pending
+            if wait_pending and not job.future.done():
+                await asyncio.wait((job.future,), timeout=_QUERY_TIMEOUT)
+                self._invalidate_changed_scopes(self.hass.data.get(DATA_INSTANCE), bindings)
+                if self._history_job is not pending or revision != self._history_revision:
+                    return {}
             if not job.future.done():
                 self.status = "loading"
                 return {}
@@ -303,6 +321,60 @@ class RecorderHistory:
         snapshot = self._store_snapshot(job, full_started)
         self.status = "ready" if snapshot and snapshot.raw_complete else "error"
         return snapshot.history if snapshot is not None else {}
+
+    @property
+    def settlement_pending(self):
+        return self._settlement_job is not None
+
+    def settlement_cutoff(self, now):
+        recorder = self.hass.data.get(DATA_INSTANCE)
+        return now - max(_COMMIT_OVERLAP, timedelta(seconds=2 * getattr(recorder, "commit_interval", 0)))
+
+    def settlement_signals(self, bindings, end):
+        recorder = self.hass.data.get(DATA_INSTANCE)
+        kinds = dict.fromkeys(bindings, "room_temperature")
+        return set(self._targets(recorder, bindings, end, kinds)) if recorder is not None else set()
+
+    def exact_signals(self, end):
+        snapshot = self._snapshot
+        if self.status == "ready" and snapshot is not None and snapshot.query.end == end:
+            return set(snapshot.query.targets)
+        return set()
+
+    async def async_read_settlement(self, bindings, signals, start, end):
+        """Read only measured room states in a bounded, already elapsed archive window."""
+        recorder = self.hass.data.get(DATA_INSTANCE)
+        self._invalidate_changed_scopes(recorder, bindings)
+        kinds = dict.fromkeys(signals, "room_temperature")
+        targets = self._targets(recorder, bindings, end, kinds) if recorder is not None else {}
+        if self._settlement_job is not None:
+            saved_start, job = self._settlement_job
+            if not job.future.done():
+                return None
+            self._settlement_job = None
+            if saved_start == start and job.end == end and job.matches(
+                recorder, targets, self._settlement_revision, kinds,
+            ):
+                return self._result(job)
+        if not targets:
+            return {}
+        if not self._current(recorder):
+            return None
+        job = self._submit(
+            recorder, targets, end, self._settlement_revision, _read_settlement,
+            self.hass, tuple(targets.values()), start, end, forecast_kinds=kinds,
+        )
+        if job is None:
+            return None
+        pending = self._settlement_job = (start, job)
+        await asyncio.wait((job.future,), timeout=_QUERY_TIMEOUT)
+        if self._settlement_job is not pending or not job.future.done():
+            return None
+        self._invalidate_changed_scopes(self.hass.data.get(DATA_INSTANCE), bindings)
+        if self._settlement_job is not pending:
+            return None
+        self._settlement_job = None
+        return self._result(job) if job.revision == self._settlement_revision else None
 
     @staticmethod
     def _fresh(snapshot, end, *, exact):
@@ -374,6 +446,20 @@ def _consume_error(future):
         future.exception()
 
 
+def _read_settlement(hass, targets, start, end):
+    result = {}
+    return result if _read_events(hass, targets, start, end, result) else None
+
+
+def _recorded_state(target, state, attributes):
+    if (
+        target.presence and attributes.get("restored")
+        or target.measured_room and unmeasured_room_state(attributes)
+    ):
+        return "unknown"
+    return state
+
+
 def _read(hass, targets, end, seed=None, overlap=_COMMIT_OVERLAP):
     """Run on Recorder's executor. Keep only the values needed by the model."""
     start = end - _WINDOW
@@ -417,7 +503,7 @@ def _read_events(hass, targets, start, end, result, *, include_predecessor=True)
             if not max(start, target.identity_start) <= at < end:
                 continue
             unit = row.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
-            state = "unknown" if target.presence and row.attributes.get("restored") else row.state
+            state = _recorded_state(target, row.state, row.attributes)
             events.append((at, state, unit if isinstance(unit, str) else None))
         if events:
             signal = result.setdefault(target.signal_id, {"events": [], "means": {}})
@@ -506,7 +592,7 @@ def _read_predecessors(hass, targets, start):
 
     # HA's include_start_time_state creates an artificial timestamp at the
     # query boundary. Use the same indexed lookup but retain the row timestamp.
-    presence = {t.entity_id for t in targets if t.presence}
+    by_entity = {target.entity_id: target for target in targets}
     batches = tuple(_predecessor_batches(targets, start))
     if not batches:
         return {}
@@ -539,11 +625,10 @@ def _read_predecessors(hass, targets, start):
                 try:
                     attrs = json_loads_object(attributes) if attributes else {}
                     unit = attrs.get(ATTR_UNIT_OF_MEASUREMENT)
-                    if entity in presence and attrs.get("restored"):
-                        state = "unknown"
+                    state = _recorded_state(by_entity[entity], state, attrs)
                 except ValueError:
                     unit = None
-                    if entity in presence:
+                    if by_entity[entity].presence or by_entity[entity].measured_room:
                         state = "unknown"
                 result.setdefault(entity, []).append(
                     (datetime.fromtimestamp(at, timezone.utc), state, unit if isinstance(unit, str) else None)

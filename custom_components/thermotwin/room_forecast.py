@@ -8,7 +8,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from math import isfinite
 
-from . import room_airing, room_cold, room_hydronics, room_presence, room_profile, room_shadow, room_slab
+from . import room_airing, room_cold, room_hydronics, room_outlook, room_presence, room_profile, room_shadow, room_slab
 from .comfort import WeeklyPeriods
 from .observe_forecast import hourly_weather
 from .observe_quality import _collect, utc, utc_text
@@ -335,7 +335,8 @@ def cold_candidates(store, config, bindings, anchor, history=None):
     return room_cold.observations(config, selected, spans, evidence.gap_bounds, anchor, quiet_spans=quiet_spans)
 
 
-def tick(store, bindings, anchor, clock=_now, history=None, starter_models=None):
+def tick(store, bindings, anchor, clock=_now, history=None, starter_models=None, *,
+         recorder_through=None, recorder_complete=True, recorder_expected=None, recorder_queried=None):
     """Issue only for this actual hour boundary and reconcile completed predictions."""
     bindings = tuple(bindings)
     cutoff = utc_text(anchor - 7 * 24 * HOUR)
@@ -349,7 +350,23 @@ def tick(store, bindings, anchor, clock=_now, history=None, starter_models=None)
             store.save_room_forecast_tick(
                 [dict(row, issued_at=utc_text(issued_at)) for row in issued], (), cutoff,
             )
-    rows = store.room_forecast_rows(cutoff, pending_before=utc_text(anchor))
+    rows = store.room_forecast_rows(
+        max(cutoff, utc_text(anchor - 23 * HOUR)) if recorder_through is not None else cutoff,
+        pending_before=utc_text(anchor), retry_before=utc_text(clock()) if recorder_through is not None else None,
+    )
+    settle_room_forecasts(
+        store, bindings, rows, cutoff, history=history if recorder_complete else None,
+        recorder_through=recorder_through, defer_missing=not recorder_complete,
+        recorder_expected=recorder_expected, recorder_queried=recorder_queried,
+    )
+    if room_cold.enabled(profile):
+        candidates = cold_candidates(store, profile, bindings, anchor, history)
+        store.save_cold_samples(profile, candidates, utc(clock()))
+
+
+def settle_room_forecasts(store, bindings, rows, cutoff, *, history=None, recorder_through=None,
+                          defer_missing=False, retry_at=None, recorder_expected=None, recorder_queried=None):
+    """Settle archived hours using their issued signal and evidence for the target hour."""
     completed = []
     by_hour = {}
     for row in rows:
@@ -359,44 +376,45 @@ def tick(store, bindings, anchor, clock=_now, history=None, starter_models=None)
         for b in bindings if b["enabled"] and b["source"] == SOURCE and b["origin"] == "observed"
         and b["kind"] == "room_temperature"
     }
+    if recorder_expected is None:
+        recorder_expected = set(observed_rooms) if defer_missing or recorder_through is not None else set()
+    if recorder_queried is None:
+        recorder_queried = set() if defer_missing else recorder_expected
     for start, group in by_hour.items():
         left = utc(start)
-        selected = [
-            {"signal_id": row["signal_id"], "input_entity": row["signal_id"], "kind": "room_temperature"}
-            for row in group
-        ]
         airing_rows = [r for r in group if r.get("window_ids")]
         contacts = {s for r in airing_rows for s in r["window_ids"]}
-        selected.extend({"signal_id": s, "input_entity": s, "kind": "window_contact"} for s in contacts)
+        selected = [{"signal_id": s, "input_entity": s, "kind": "window_contact"} for s in contacts]
         earliest = min((utc(r["anchor"]) for r in airing_rows), default=left)
         spans = _spans(store, selected, earliest, left + HOUR)
-        # Read direct evidence under the policy in force during the target
-        # hour. Schema 2 rows carry a persistence reference across all
-        # temperature horizons. Recorder requires a currently eligible binding.
+        # A renamed sensor retains its stable signal ID. The historical policy
+        # and Recorder's identity floor still constrain which states can be read.
         targets = {
             row["signal_id"]: {"signal_id": row["signal_id"], "input_entity": row["signal_id"],
                                "entity_id": row["measured_entity"], "kind": "room_temperature"}
-            for row in group if "persistence" in row
+            for row in group
         }
-        recorder = {signal: entry for signal, entry in (history or {}).items() if signal in observed_rooms}
+        recorder_due = recorder_through is None or left + HOUR <= recorder_through
+        recorder = {signal: entry for signal, entry in (history or {}).items()
+                    if recorder_due and signal in observed_rooms and signal in targets}
         measured = _spans(
             store, [observed_rooms.get(signal, target) for signal, target in targets.items()],
             left, left + HOUR, history=recorder, evidence=RecorderEvidence(),
         )
         for row in group:
             signal = row["signal_id"]
-            if "persistence" in row:
-                temperature = [s for s in measured.get(signal, ())
-                               if s.quality in {"held", "recorded", "measured", RECORDER_RAW}]
-                actual = _temperature({signal: temperature}, signal, left)
-            else:
-                actual = _temperature(spans, signal, left)
+            if signal in recorder_expected and (not recorder_due or signal not in recorder_queried):
+                continue
+            qualities = {"held", "recorded", "measured", RECORDER_RAW}
+            if "persistence" not in row:
+                qualities |= USABLE
+            temperature = [s for s in measured.get(signal, ()) if s.quality in qualities]
+            actual = _temperature({signal: temperature}, signal, left)
+            if actual is None and "persistence" in row and (defer_missing or not recorder_due):
+                continue
             opened = _observed_opening(spans, row)
             completed.append((row["zone"], row["horizon"], row["anchor"], actual, opened))
-    store.save_room_forecast_tick((), completed, cutoff)
-    if room_cold.enabled(profile):
-        candidates = cold_candidates(store, profile, bindings, anchor, history)
-        store.save_cold_samples(profile, candidates, utc(clock()))
+    store.save_room_forecast_tick((), completed, cutoff, retry=rows if retry_at is not None else (), retry_at=retry_at)
 
 
 def _observed_opening(spans, row):
@@ -1005,7 +1023,7 @@ def _rolling_snapshot(config, zone, selected, spans, frames, hour, now, indoor, 
 
 def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_inputs=None, cold_samples=(),
               cold_retention=room_cold.RETENTION, shadow_gaps=None, shadow_diagnostics=None, scoped_diagnostics=False,
-              starter_models=None):
+              starter_models=None, include_timeline=False):
     samples = {}
     hour = anchor if history is None else anchor.replace(minute=0, second=0, microsecond=0)
     evidence = RecorderEvidence()
@@ -1038,6 +1056,8 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
             shadow_gaps.update(summary)
     shadow_frames = (_frames(config, shadow_spans, shadow_hour, evidence.means)
                      if rebuilt or shadow_hour != hour else frames_by_zone)
+    if include_timeline:
+        trailing = _frames(config, shadow_spans, anchor) if anchor != shadow_hour else shadow_frames
     rolling_frames = shadow_frames
     feedback = None
     heat_history = {}
@@ -1125,6 +1145,12 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
                             mode=mode, outside_source=source, quality=flags, ventilation=vent,
                             measurement_key=_identity(signal), revision=revision,
                             gaps=_gaps(config, zone, selected, spans, evidence, hour))
+        if include_timeline:
+            closed = _ventilation_recovery(spans, zone, anchor, indoor)[0] if indoor is not None else None
+            current[key]["timeline"] = room_outlook.timeline(
+                config, zone, spans, anchor, indoor, thermal_features(trailing[key], anchor), opened, pump,
+                {c["valve"]: call for c, call in zip(own, calls, strict=True)}, closed,
+            )
         if not issue and "shadow" in zone:
             if diagnostic is not None:
                 diagnostic.scope = ("zone", key)
@@ -1211,7 +1237,7 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
 
 
 def report(store, now, history=None, weather_archive=None, *, previous_stable=None, diagnostic_profile=None,
-           cold_samples=None, comfort_state=None, pilot_limits=None, starter_models=None):
+           cold_samples=None, comfort_state=None, pilot_limits=None, starter_models=None, include_timeline=False):
     config = diagnostic_profile if diagnostic_profile is not None else store.room_forecast_profile()
     rows = [] if diagnostic_profile is not None else store.room_forecast_rows(utc_text(now - 48 * HOUR))
     public = ("zone", "name", "horizon", "issued_at", "target_start", "target_end", "predicted", "actual",
@@ -1251,7 +1277,7 @@ def report(store, now, history=None, weather_archive=None, *, previous_stable=No
             store, config, selected, now, issue=False, history=history, rolling_inputs=snapshots,
             cold_samples=cold_samples, cold_retention=cold_retention,
             shadow_gaps=shadow_gaps, shadow_diagnostics=shadow_diagnostics,
-            scoped_diagnostics=diagnostic_profile is not None, starter_models=starter_models,
+            scoped_diagnostics=diagnostic_profile is not None, starter_models=starter_models, include_timeline=include_timeline,
         )
         if shadow_gaps:
             result["shadow_gaps"] = shadow_gaps

@@ -1,6 +1,7 @@
 """Verify the bounded, identity-checked Recorder view used by passive forecasts."""
 
 import asyncio
+import json
 import logging
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
@@ -267,6 +268,82 @@ def test_query_timeout_does_not_queue_another_query(monkeypatch):
             submit.assert_called_once()
             pending.set_exception(RuntimeError())
             await asyncio.sleep(0)
+
+    monkeypatch.setattr(source, "_QUERY_TIMEOUT", 0.01)
+    asyncio.run(exercise())
+
+
+def test_archived_query_recovers_one_timed_out_job_and_rejects_replaced_identity(monkeypatch):
+    async def exercise():
+        loop = asyncio.get_running_loop()
+        ready = loop.create_future()
+        ready.set_result(True)
+        pending = loop.create_future()
+        submit = Mock(return_value=pending)
+        recorder = SimpleNamespace(
+            async_db_ready=ready, enabled=True, entity_filter=None, async_add_executor_job=submit,
+        )
+        adapter = source.RecorderHistory(SimpleNamespace(data={DATA_INSTANCE: recorder}), "thermotwin")
+        bindings = {
+            "room-id": binding(ROOM, "room-id", "room_temperature"),
+            "pump-id": binding(PUMP, "pump-id", "pump_command"),
+        }
+        entries = {ROOM: registered(ROOM), PUMP: registered(PUMP)}
+        start, end = ANCHOR - 40 * HOUR, ANCHOR - 39 * HOUR
+        result = {"room-id": {"events": [(start, "21", "°C")], "means": {}}}
+        with patch.object(er, "async_get", return_value=SimpleNamespace(async_get=entries.get)):
+            request = lambda: adapter.async_read_settlement(bindings, bindings, start, end)
+            assert await request() is None
+            assert adapter.settlement_pending and not pending.cancelled()
+            assert await request() is None
+            submit.assert_called_once()
+            assert [target.entity_id for target in submit.call_args.args[2]] == [ROOM]
+            pending.set_result(result)
+            assert await request() == result
+            assert not adapter.settlement_pending
+
+            pending = loop.create_future()
+            submit.return_value = pending
+            assert await request() is None
+            entries[ROOM] = registered(ROOM, id="new-owner")
+            pending.set_result(result)
+            assert await request() == {}
+            assert submit.call_count == 2
+
+    monkeypatch.setattr(source, "_QUERY_TIMEOUT", 0.01)
+    asyncio.run(exercise())
+
+
+def test_archived_query_discards_partial_raw_data_when_predecessor_read_fails():
+    start = ANCHOR - HOUR
+    target = source._Target("room-id", ROOM, "room-reg", start - HOUR, True)
+    with (
+        patch.object(history, "get_significant_states", return_value={ROOM: [state(ROOM, start, "21", "°C")]}),
+        patch.object(source, "_read_predecessors", side_effect=RuntimeError),
+    ):
+        assert source._read_settlement(None, (target,), start, ANCHOR) is None
+
+
+def test_exact_issuance_can_wait_for_a_timed_out_query_without_resubmitting(monkeypatch):
+    async def exercise():
+        loop = asyncio.get_running_loop()
+        ready = loop.create_future()
+        ready.set_result(True)
+        pending = loop.create_future()
+        submit = Mock(return_value=pending)
+        recorder = SimpleNamespace(
+            async_db_ready=ready, enabled=True, entity_filter=None, async_add_executor_job=submit,
+        )
+        adapter = source.RecorderHistory(SimpleNamespace(data={DATA_INSTANCE: recorder}), "thermotwin")
+        bindings = {"room-id": binding(ROOM, "room-id", "room_temperature")}
+        result = {"room-id": {"events": [(ANCHOR - HOUR, "21", "°C")], "means": {}}}
+        with patch.object(er, "async_get", return_value=SimpleNamespace(async_get=lambda _: registered(ROOM))):
+            assert await adapter.async_read(PROFILE, bindings, ANCHOR, exact=True) == {}
+            assert adapter.status == "timeout"
+            loop.call_soon(pending.set_result, (result, True))
+            assert await adapter.async_read(PROFILE, bindings, ANCHOR, exact=True, wait_pending=True) == result
+            assert adapter.status == "ready"
+            submit.assert_called_once()
 
     monkeypatch.setattr(source, "_QUERY_TIMEOUT", 0.01)
     asyncio.run(exercise())
@@ -678,6 +755,40 @@ def test_presence_excludes_restored_states_in_predecessor_and_history():
         assert rows["occupancy"]["events"] == [
             (start - timedelta(seconds=3), "unknown", None), (start, "unknown", None),
             (start + timedelta(seconds=2), "vacation", None),
+        ]
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.parametrize("flag", ["restored", "assumed_state", "optimistic"])
+def test_archived_temperature_breaks_unmeasured_states_in_predecessor_and_history(flag):
+    engine = create_engine("sqlite://")
+    start = ANCHOR - HOUR
+    target = source._Target("room-id", ROOM, "reg", start - HOUR, True, measured_room=True)
+    try:
+        for table in (StatesMeta, StateAttributes, States):
+            table.__table__.create(engine)
+        with engine.begin() as db:
+            db.execute(StatesMeta.__table__.insert(), {"metadata_id": 1, "entity_id": ROOM})
+            db.execute(StateAttributes.__table__.insert(), {
+                "attributes_id": 1, "hash": 1, "shared_attrs": json.dumps({flag: True, "unit_of_measurement": "°C"}),
+            })
+            db.execute(States.__table__.insert(), {
+                "metadata_id": 1, "attributes_id": 1, "last_updated_ts": start.timestamp() - 3, "state": "22",
+            })
+
+        class Hass:
+            data = {DATA_INSTANCE: SimpleNamespace(get_session=lambda: Session(engine))}
+
+        hass = Hass()
+        unmeasured = state(ROOM, start, "24", "°C")
+        unmeasured.attributes[flag] = True
+        fresh = state(ROOM, start + HOUR / 2, "21", "°C")
+        with patch.object(history, "get_significant_states", return_value={ROOM: [unmeasured, fresh]}):
+            result = source._read_settlement(hass, [target], start, ANCHOR)
+        assert result["room-id"]["events"] == [
+            (start - timedelta(seconds=3), "unknown", "°C"), (start, "unknown", "°C"),
+            (start + HOUR / 2, "21", "°C"),
         ]
     finally:
         engine.dispose()

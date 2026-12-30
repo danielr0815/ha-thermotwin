@@ -233,6 +233,11 @@ def test_real_recorder_avoids_duplicate_writes_and_preserves_live_settlement(tmp
                 }
                 await hass.async_add_executor_job(observer.store.save_room_forecast_tick, [issued], [], utc_text(anchor))
                 await observer._room_forecast_hour(end)
+                pending = observer.store.room_forecast_rows(utc_text(anchor))[0]
+                assert not pending["settled"] and pending["actual"] is None
+                await commit_recorder(recorder)
+                current = end + 2 * MINUTE
+                await observer._checkpoint(current)
                 verdict = observer.store.room_forecast_rows(utc_text(anchor))[0]
                 assert verdict["settled"] and verdict["actual"] == pytest.approx(21)
                 assert verdict["actual_opened"] is True

@@ -5022,18 +5022,20 @@
     "id": "TEST-00358",
     "path": "tests/test_primary_storage.py",
     "symbol": "test_real_recorder_avoids_duplicate_writes_and_preserves_live_settlement",
-    "expect": "Echter Recorder verhindert redundante Journalzeilen, ausgeschlossene oder ausfallende Quellen fallen auf Journal zurück. Die Zielstunde rechnet trotzdem 21 °C und die bestätigte Öffnung ab, ohne HA-Dienst aufzurufen.",
+    "expect": "Echter Recorder verhindert redundante Journalzeilen, ausgeschlossene oder ausfallende Quellen fallen auf Journal zurück. Zum Ende der Zielstunde bleibt der Istwert zunächst offen. Nach Recorder-Commit und Speicherkarenz rechnet die Zielstunde 21 °C und die bestätigte Öffnung ab, ohne HA-Dienst aufzurufen.",
     "requirements": [
       "REQ-DAT-0001",
       "REQ-DAT-0002",
       "REQ-DAT-0003",
+      "REQ-DAT-0006",
       "REQ-SAFE-0001",
       "REQ-PLN-0001"
     ],
     "kind": "direkt",
     "related": [
       "TEST-00357",
-      "TEST-00359"
+      "TEST-00359",
+      "TEST-00871"
     ]
   },
   {
@@ -11657,6 +11659,168 @@
     "kind": "direkt",
     "related": [
       "TEST-00861"
+    ]
+  },
+  {
+    "id": "TEST-00863",
+    "path": "tests/test_room_forecast.py",
+    "symbol": "test_archive_reconciles_old_settled_and_open_rows_without_current_profile",
+    "expect": "Der Wiederanlauf ohne aktives Profil gleicht offene Zielstunden und abgeschlossene Zeilen ohne Istwert mit passenden Rohdaten ab. Er wartet die dauerhaft vorgemerkte Frist ab. Wechsel der Messbindung, bereits bestätigte Istwerte und unveränderte Ausgabedaten einschließlich beobachteter Fensteröffnung werden geprüft.",
+    "requirements": [
+      "REQ-DAT-0006",
+      "REQ-DAT-0003",
+      "REQ-PLN-0003"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00864",
+      "TEST-00865"
+    ]
+  },
+  {
+    "id": "TEST-00864",
+    "path": "tests/test_recorder_history.py",
+    "symbol": "test_archived_query_recovers_one_timed_out_job_and_rejects_replaced_identity",
+    "expect": "Die Archivabfrage übernimmt ein verspätetes Ergebnis für dieselbe Messbindung und beschränkt sich auf den angefragten Zeitraum. Nach Ersatz der Entität wird das frühere Ergebnis verworfen.",
+    "requirements": [
+      "REQ-DAT-0006"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00863",
+      "TEST-00865"
+    ]
+  },
+  {
+    "id": "TEST-00865",
+    "path": "tests/test_recorder_history.py",
+    "symbol": "test_archived_query_discards_partial_raw_data_when_predecessor_read_fails",
+    "expect": "Schlägt das Lesen des Vorgängerwerts fehl, liefert auch ein erfolgreicher Teilabruf der Rohdaten keinen Messnachweis.",
+    "requirements": [
+      "REQ-DAT-0006"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00863",
+      "TEST-00864"
+    ]
+  },
+  {
+    "id": "TEST-00866",
+    "path": "tests/test_room_outlook.py",
+    "symbol": "test_rolling_pulse_has_short_knots_residual_heat_and_no_archive_effect",
+    "expect": "Eine laufende Anforderung erscheint als Heizphase mit engeren Stützstellen in den ersten Stunden. Die geprüften Kurvenwerte enthalten die modellierte Heizwirkung und die Nachwärme. Der Abruf verändert keine archivierten Ausgaben.",
+    "requirements": [
+      "REQ-PLN-0041",
+      "REQ-PLN-0003"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00867",
+      "TEST-00868",
+      "TEST-00869"
+    ]
+  },
+  {
+    "id": "TEST-00867",
+    "path": "tests/test_room_outlook.py",
+    "symbol": "test_update_after_stop_opening_and_closure_tracks_observed_anchor",
+    "expect": "Heizstopp, Fensteröffnung und Fensterschließung wechseln die Phase zu Abkühlung, Lüftung und Erholung. Der neue gemessene Startwert und das Lüftungsende werden übernommen. Ohne frische Temperatur fehlt die Schätzung.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00866",
+      "TEST-00868",
+      "TEST-00869"
+    ]
+  },
+  {
+    "id": "TEST-00868",
+    "path": "tests/test_room_outlook.py",
+    "symbol": "test_steady_state_and_missing_features_do_not_fabricate_heat",
+    "expect": "Ein ruhiger Zustand mit vollständigen Modellmerkmalen enthält keine erfundene Heizwirkung. Ohne Modellmerkmale ist die konstante Schätzung auf drei Stunden begrenzt. Eine fehlende Messreihe wird als Lücke geführt.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00866",
+      "TEST-00867",
+      "TEST-00869"
+    ]
+  },
+  {
+    "id": "TEST-00869",
+    "path": "tests/test_heating_panel.mjs",
+    "symbol": "OBSERVE temperature timeline supports zoom, exact readings and archived measurement checks",
+    "expect": "Bei 320 Pixel Breite sind die 24- und 3-Stunden-Ansicht und genaue Werte per Tastatur und Maus erreichbar. Eine Messlücke unterbricht die Linie. Nur Archivpunkte derselben Messbindung sind auswählbar. Zielstundenmittel, lokale Ausgabezeit, bestätigter Istwert und Fehler sowie fehlender oder ausstehender Messabgleich bleiben ablesbar. Der Zonenwechsel zeigt das vereinfachte Ersatzverfahren und einen unbekannten Zustand.",
+    "requirements": [
+      "REQ-PLN-0041",
+      "REQ-PLN-0001"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00866",
+      "TEST-00867",
+      "TEST-00868"
+    ]
+  },
+  {
+    "id": "TEST-00870",
+    "path": "tests/test_recorder_history.py",
+    "symbol": "test_exact_issuance_can_wait_for_a_timed_out_query_without_resubmitting",
+    "expect": "Die Prognoseausgabe kann nach einer Zeitüberschreitung auf die laufende Recorder-Abfrage zum unveränderten exakten Stichtag warten. Der vollständige Verlauf wird ohne erneute Abfrage übernommen.",
+    "requirements": [
+      "REQ-DAT-0005",
+      "REQ-PLN-0003"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00871",
+    "path": "tests/test_room_forecast.py",
+    "symbol": "test_recorder_capable_hour_stays_open_until_complete_data_even_with_live_mean",
+    "expect": "Ein gültiger Live-Mittelwert schließt ein Recorder-Ziel weder bei Abfrage-Zeitüberschreitung noch vor der Speicherkarenz ab. Nach vollständigem Abruf ergibt der belegte Ausfall keinen Istwert. Für reine Journalziele bleibt vollständige direkte Beobachtung während der Recorder-Störung verwertbar.",
+    "requirements": [
+      "REQ-DAT-0006",
+      "REQ-DAT-0003"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00358",
+      "TEST-00872"
+    ]
+  },
+  {
+    "id": "TEST-00872",
+    "path": "tests/test_recorder_history.py",
+    "symbol": "test_archived_temperature_breaks_unmeasured_states_in_predecessor_and_history",
+    "expect": "Wiederhergestellte, angenommene und optimistische Recorder-Temperaturen werden im Vorgängerzustand und im abgefragten Verlauf als unbekannt behandelt. Eine nachfolgende direkte Messung bleibt erhalten.",
+    "requirements": [
+      "REQ-DAT-0006",
+      "REQ-DAT-0003"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00871",
+      "TEST-00873"
+    ]
+  },
+  {
+    "id": "TEST-00873",
+    "path": "tests/test_room_forecast.py",
+    "symbol": "test_unmeasured_journal_report_does_not_confirm_recorder_interruption",
+    "expect": "Ein scheinbar frischer, aber wiederhergestellter, angenommener oder optimistischer Journalbericht schließt eine Recorder-Messlücke derselben Zielstunde nicht und ergibt keinen Istwert.",
+    "requirements": [
+      "REQ-DAT-0006",
+      "REQ-DAT-0003"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00872"
     ]
   }
 ]

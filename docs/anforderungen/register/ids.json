@@ -771,6 +771,9 @@
   "REQ-DAT-0005": {
     "initial": "Verspätete Recorder-Abfrage"
   },
+  "REQ-DAT-0006": {
+    "initial": "Fehlenden Istabgleich nachholen"
+  },
   "REQ-DAT-0100": {
     "initial": "Normalisiertes Ereignisschema"
   },
@@ -926,6 +929,9 @@
   },
   "REQ-PLN-0040": {
     "initial": "Bestehenden Schnellstart zum Vollmodell ergänzen"
+  },
+  "REQ-PLN-0041": {
+    "initial": "Passiver Raumtemperaturverlauf"
   },
   "REQ-PLN-0100": {
     "initial": "Kriterien für automatische Modellübernahme"
@@ -3682,6 +3688,39 @@
   },
   "TEST-00862": {
     "initial": "tests/test_room_gaps.py::test_shadow_recovers_air_and_window_history_across_fragmented_restarts"
+  },
+  "TEST-00863": {
+    "initial": "tests/test_room_forecast.py::test_archive_reconciles_old_settled_and_open_rows_without_current_profile"
+  },
+  "TEST-00864": {
+    "initial": "tests/test_recorder_history.py::test_archived_query_recovers_one_timed_out_job_and_rejects_replaced_identity"
+  },
+  "TEST-00865": {
+    "initial": "tests/test_recorder_history.py::test_archived_query_discards_partial_raw_data_when_predecessor_read_fails"
+  },
+  "TEST-00866": {
+    "initial": "tests/test_room_outlook.py::test_rolling_pulse_has_short_knots_residual_heat_and_no_archive_effect"
+  },
+  "TEST-00867": {
+    "initial": "tests/test_room_outlook.py::test_update_after_stop_opening_and_closure_tracks_observed_anchor"
+  },
+  "TEST-00868": {
+    "initial": "tests/test_room_outlook.py::test_steady_state_and_missing_features_do_not_fabricate_heat"
+  },
+  "TEST-00869": {
+    "initial": "tests/test_heating_panel.mjs::OBSERVE temperature timeline supports zoom, exact readings and archived measurement checks"
+  },
+  "TEST-00870": {
+    "initial": "tests/test_recorder_history.py::test_exact_issuance_can_wait_for_a_timed_out_query_without_resubmitting"
+  },
+  "TEST-00871": {
+    "initial": "tests/test_room_forecast.py::test_recorder_capable_hour_stays_open_until_complete_data_even_with_live_mean"
+  },
+  "TEST-00872": {
+    "initial": "tests/test_recorder_history.py::test_archived_temperature_breaks_unmeasured_states_in_predecessor_and_history"
+  },
+  "TEST-00873": {
+    "initial": "tests/test_room_forecast.py::test_unmeasured_journal_report_does_not_confirm_recorder_interruption"
   },
   "TIM-01": {
     "initial": "Zeitzone und UTC-Zeitpunkte"

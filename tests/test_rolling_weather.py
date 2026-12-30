@@ -124,7 +124,8 @@ def test_live_room_forecast_passes_archived_ha_weather_to_existing_executor(tmp_
             assert requests > 0
             event_loop_thread = get_ident()
 
-            def report(store, now, *, history, weather_archive):
+            def report(store, now, *, history, weather_archive, include_timeline):
+                assert include_timeline is True
                 assert get_ident() != event_loop_thread
                 assert weather_archive is observer.forecasts
                 return {"weather": hourly_weather(weather_archive, store.mappings(), anchor, now)}

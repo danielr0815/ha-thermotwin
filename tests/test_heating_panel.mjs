@@ -984,6 +984,92 @@ test("OBSERVE v2 separates sensor identities and shows issued forecasts, measure
   });
 });
 
+test("OBSERVE temperature timeline supports zoom, exact readings and archived measurement checks", async () => {
+  const asOf = "2026-01-05T06:00:00Z";
+  const target = {zone: "study", name: "Study", measurement_key: "study-new",
+    target_start: "2026-01-05T04:00:00Z", target_end: "2026-01-05T05:00:00Z",
+    issued_at: "2026-01-05T03:02:11Z", actual: 20.25, settled: true, persistence: 20};
+  const rows = [
+    {...target, horizon: 1, predicted: 20.123, quality: ["reduced"]},
+    {...target, horizon: 3, predicted: 20.4, actual: null},
+    {...target, horizon: 6, predicted: 60, measurement_key: "study-old"},
+    {...target, horizon: 24, predicted: 40, actual: null, settled: false,
+      target_start: "2026-01-05T07:00:00Z", target_end: "2026-01-05T08:00:00Z"},
+    {...target, horizon: 3, predicted: 20.3, actual: null, settled: false,
+      target_start: "2026-01-05T05:00:00Z", target_end: asOf},
+  ];
+  const report = {configured: true, rows, current: {
+    study: {name: "Study", measurement_key: "study-new", indoor: 20.28, timeline: {
+      as_of: asOf, phase: "heating", method: "thermal",
+      measured: [["2026-01-05T01:00:00Z", 19.875], ["2026-01-05T02:00:00Z", 19.875],
+        ["2026-01-05T02:00:00Z", 19.95], ["2026-01-05T02:15:00Z", 19.95],
+        ["2026-01-05T02:15:00Z", null], ["2026-01-05T03:00:00Z", 20.12], [asOf, 20.28]],
+      forecast: [[asOf, 20.28], ["2026-01-05T07:00:00Z", 20.54], ["2026-01-05T09:00:00Z", 20.61],
+        ["2026-01-06T06:00:00Z", 19.43]],
+      events: [{start: "2026-01-05T05:30:00Z", end: "2026-01-05T07:00:00Z", kind: "heating"}],
+    }},
+    hall: {name: "Hall", timeline: {as_of: asOf, phase: "unknown", method: "reduced", measured: [],
+      forecast: [[asOf, 18.42], ["2026-01-05T09:00:00Z", 18.42]]}},
+  }};
+  await withPanel({language: "en", admin: true, forecastResult: report}, async page => {
+    await page.setViewportSize({width: 320, height: 900});
+    const card = page.locator("thermotwin-room-forecast");
+    const curve = card.getByRole("region", {name: "Temperature over time"});
+    const selection = curve.locator(".curve-selected");
+    const slider = curve.getByRole("slider", {name: "Select time"});
+    const plot = curve.locator(".curve-plot");
+    assert.equal(await curve.getByRole("button", {name: "Next 24 h"}).getAttribute("aria-pressed"), "true");
+    assert.equal(await plot.locator(".curve-measure-line").count(), 2);
+    const firstSegment = (await plot.locator(".curve-measure-line").first().getAttribute("d"))
+      .split(" ").map(knot => knot.slice(1).split(",").map(Number));
+    assert.equal(firstSegment.length, 4);
+    assert.equal(firstSegment[1][0], firstSegment[2][0]);
+    assert.notEqual(firstSegment[1][1], firstSegment[2][1]);
+    assert.equal(firstSegment[3][0], 75);
+    assert.equal(await plot.locator(".curve-archive-dot").count(), 3);
+    assert.equal(await plot.locator(".curve-event-heating").count(), 1);
+    await selection.getByText("Estimated temperature at this time", {exact: true}).waitFor();
+    await selection.getByText("No measurement check is available for this timeline estimate.").waitFor();
+    await curve.getByText(/demand continues for 60 minutes, followed by residual heat/).waitFor();
+
+    await slider.press("End");
+    await selection.getByText("19.43 °C", {exact: true}).waitFor();
+    await curve.getByRole("button", {name: "Next 3 h"}).click();
+    assert.equal(await curve.getByRole("button", {name: "Next 3 h"}).getAttribute("aria-pressed"), "true");
+    assert.equal(await plot.locator(".curve-measure-line").count(), 2);
+    await slider.press("End");
+    await selection.getByText("20.61 °C", {exact: true}).waitFor();
+    await slider.press("Home");
+    await selection.getByText("19.875 °C", {exact: true}).waitFor();
+    await slider.press("ArrowRight");
+    await selection.getByText("19.95 °C", {exact: true}).waitFor();
+    await slider.press("ArrowRight");
+    await selection.getByText("Missing measurement", {exact: true}).waitFor();
+
+    const marker = await plot.locator(".curve-archive-dot").first().boundingBox();
+    await page.mouse.click(marker.x, marker.y);
+    await selection.getByText("Forecast hourly average", {exact: true}).first().waitFor();
+    await selection.getByText("20.123 °C", {exact: true}).waitFor();
+    await selection.getByText("20.25 °C", {exact: true}).waitFor();
+    await selection.getByText("Checked", {exact: true}).waitFor();
+    await selection.getByText("0.13 K", {exact: true}).waitFor();
+    await selection.getByText("Measurement for comparison missing", {exact: true}).waitFor();
+    await selection.getByText("Reduced forecast · temperature held constant", {exact: true}).waitFor();
+    assert.match(await selection.locator('time[datetime="2026-01-05T03:02:11Z"]').first().textContent(), /04:02:11 GMT\+1/);
+    await slider.press("ArrowRight");
+    await selection.getByText("Measurement check pending", {exact: true}).waitFor();
+    assert.equal(await curve.evaluate(element => element.scrollWidth <= element.clientWidth), true);
+
+    await card.getByRole("combobox", {name: "Select zone"}).selectOption("hall");
+    assert.equal(await plot.locator(".curve-archive-dot").count(), 0);
+    await curve.getByText("No measurements in the displayed period.").waitFor();
+    await curve.getByText(/held constant for up to 3 hours/).waitFor();
+    await curve.getByText(/Issued.*Unknown/).waitFor();
+    await slider.press("End");
+    await selection.getByText("18.42 °C", {exact: true}).waitFor();
+  });
+});
+
 test("OBSERVE shows configured long temperature horizons by zone and archived measurement identity", async () => {
   const point = {zone: "study", name: "Study", measurement_key: "study-now", persistence: 20,
     target_start: "2026-10-25T05:00:00Z", target_end: "2026-10-25T06:00:00Z",

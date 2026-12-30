@@ -121,10 +121,17 @@ def _type(mapping: dict) -> str:
     return mapping.get("value_type", "binary" if mapping["kind"] in _BINARY else "continuous")
 
 
+def unmeasured_room_state(attributes) -> bool:
+    return any(attributes.get(key) for key in ("restored", "assumed_state", "optimistic"))
+
+
 def _normalize(event: dict, mapping: dict) -> _Sample:
     at = utc(event["event_at"])
+    attributes = event.get("attributes") or {}
+    if mapping["kind"] == "room_temperature" and unmeasured_room_state(attributes):
+        return _Sample(at, event, None, event.get("unit"), "unknown")
     if mapping["kind"] in PRESENCE_KINDS and (
-        event.get("restored") or (event.get("attributes") or {}).get("restored")
+        event.get("restored") or attributes.get("restored")
     ):
         return _Sample(at, event, None, None, "unverified_sample_age")
     raw = event.get("value", event.get("state"))

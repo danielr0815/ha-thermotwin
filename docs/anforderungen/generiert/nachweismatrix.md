@@ -243,7 +243,7 @@ Keine eigene Prüfkante.
 
 ## REQ-DAT-0001 · Recorder unabhängig vom Modell prüfen
 
-[REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [`RecorderHistory.async_probe`](../../../custom_components/thermotwin/recorder_history.py#L186) · [`LiveObserver._check_recorder_storage`](../../../custom_components/thermotwin/observe_live.py#L297)
+[REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [`RecorderHistory.async_probe`](../../../custom_components/thermotwin/recorder_history.py#L199) · [`LiveObserver._check_recorder_storage`](../../../custom_components/thermotwin/observe_live.py#L331)
 
 - direkt · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00359](nachweismatrix.md#TEST-00359) · [TEST-00381](nachweismatrix.md#TEST-00381) · [TEST-00633](nachweismatrix.md#TEST-00633) · [TEST-00635](nachweismatrix.md#TEST-00635) · [TEST-00636](nachweismatrix.md#TEST-00636)
 - thematisch · [TEST-00379](nachweismatrix.md#TEST-00379) · [TEST-00645](nachweismatrix.md#TEST-00645)
@@ -252,7 +252,7 @@ Keine eigene Prüfkante.
 
 ## REQ-DAT-0002 · Doppelte Messreihen verhindern
 
-[REQ-DAT-0002](gesamt.md#REQ-DAT-0002) · [`LiveObserver._sample`](../../../custom_components/thermotwin/observe_live.py#L650) · [`LiveBuffer.append`](../../../custom_components/thermotwin/observe_live_buffer.py#L30)
+[REQ-DAT-0002](gesamt.md#REQ-DAT-0002) · [`LiveObserver._sample`](../../../custom_components/thermotwin/observe_live.py#L701) · [`LiveBuffer.append`](../../../custom_components/thermotwin/observe_live_buffer.py#L30)
 
 - direkt · [TEST-00357](nachweismatrix.md#TEST-00357) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00359](nachweismatrix.md#TEST-00359) · [TEST-00633](nachweismatrix.md#TEST-00633)
 
@@ -262,7 +262,7 @@ Keine eigene Prüfkante.
 
 [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L338) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L236)
 
-- direkt · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00356](nachweismatrix.md#TEST-00356) · [TEST-00358](nachweismatrix.md#TEST-00358)
+- direkt · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00356](nachweismatrix.md#TEST-00356) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00863](nachweismatrix.md#TEST-00863) · [TEST-00871](nachweismatrix.md#TEST-00871) · [TEST-00872](nachweismatrix.md#TEST-00872) · [TEST-00873](nachweismatrix.md#TEST-00873)
 - thematisch · [TEST-00386](nachweismatrix.md#TEST-00386)
 
 <a id="REQ-SAFE-0001"></a>
@@ -278,9 +278,9 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0001 · Stundenprognosen paarweise bewerten
 
-[REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L338) · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L424)
+[REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L338) · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L443)
 
-- direkt · [TEST-00024](nachweismatrix.md#TEST-00024) · [TEST-00026](nachweismatrix.md#TEST-00026) · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00382](nachweismatrix.md#TEST-00382) · [TEST-00385](nachweismatrix.md#TEST-00385) · [TEST-00394](nachweismatrix.md#TEST-00394) · [TEST-00400](nachweismatrix.md#TEST-00400) · [TEST-00401](nachweismatrix.md#TEST-00401)
+- direkt · [TEST-00024](nachweismatrix.md#TEST-00024) · [TEST-00026](nachweismatrix.md#TEST-00026) · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00382](nachweismatrix.md#TEST-00382) · [TEST-00385](nachweismatrix.md#TEST-00385) · [TEST-00394](nachweismatrix.md#TEST-00394) · [TEST-00400](nachweismatrix.md#TEST-00400) · [TEST-00401](nachweismatrix.md#TEST-00401) · [TEST-00869](nachweismatrix.md#TEST-00869)
 - thematisch · [TEST-00391](nachweismatrix.md#TEST-00391) · [TEST-00396](nachweismatrix.md#TEST-00396) · [TEST-00405](nachweismatrix.md#TEST-00405) · [TEST-00406](nachweismatrix.md#TEST-00406) · [TEST-00513](nachweismatrix.md#TEST-00513)
 
 <a id="REQ-PLN-0002"></a>
@@ -296,9 +296,9 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0003 · Ausgaben zeitlich einfrieren
 
-[REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L338) · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L424)
+[REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L338) · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L443)
 
-- direkt · [TEST-00382](nachweismatrix.md#TEST-00382) · [TEST-00394](nachweismatrix.md#TEST-00394) · [TEST-00395](nachweismatrix.md#TEST-00395) · [TEST-00398](nachweismatrix.md#TEST-00398) · [TEST-00399](nachweismatrix.md#TEST-00399) · [TEST-00400](nachweismatrix.md#TEST-00400) · [TEST-00401](nachweismatrix.md#TEST-00401)
+- direkt · [TEST-00382](nachweismatrix.md#TEST-00382) · [TEST-00394](nachweismatrix.md#TEST-00394) · [TEST-00395](nachweismatrix.md#TEST-00395) · [TEST-00398](nachweismatrix.md#TEST-00398) · [TEST-00399](nachweismatrix.md#TEST-00399) · [TEST-00400](nachweismatrix.md#TEST-00400) · [TEST-00401](nachweismatrix.md#TEST-00401) · [TEST-00863](nachweismatrix.md#TEST-00863) · [TEST-00866](nachweismatrix.md#TEST-00866) · [TEST-00870](nachweismatrix.md#TEST-00870)
 - thematisch · [TEST-00388](nachweismatrix.md#TEST-00388) · [TEST-00513](nachweismatrix.md#TEST-00513) · [TEST-00514](nachweismatrix.md#TEST-00514)
 
 <a id="REQ-PLN-0004"></a>
@@ -323,7 +323,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0005 · Passiver Heizimpulsvergleich
 
-[REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [`response_hours`](../../../custom_components/thermotwin/room_shadow.py#L41) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L48) · [`validate_v2`](../../../custom_components/thermotwin/room_profile.py#L211) · [`_shadow`](../../../custom_components/thermotwin/room_profile.py#L82) · [`scenarios`](../../../custom_components/thermotwin/room_shadow.py#L55) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1006) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1213) · [`_shadow_at`](../../../custom_components/thermotwin/room_forecast.py#L780) · [`_continuous_since`](../../../custom_components/thermotwin/room_forecast.py#L476) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L916) · [`ThermoTwinRoomForecastCard.renderShadow`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1003) · [`formats`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L596)
+[REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [`response_hours`](../../../custom_components/thermotwin/room_shadow.py#L41) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L48) · [`validate_v2`](../../../custom_components/thermotwin/room_profile.py#L211) · [`_shadow`](../../../custom_components/thermotwin/room_profile.py#L82) · [`scenarios`](../../../custom_components/thermotwin/room_shadow.py#L55) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1024) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1239) · [`_shadow_at`](../../../custom_components/thermotwin/room_forecast.py#L798) · [`_continuous_since`](../../../custom_components/thermotwin/room_forecast.py#L494) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1048) · [`ThermoTwinRoomForecastCard.renderShadow`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1364) · [`formats`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L682)
 
 - direkt · [TEST-00520](nachweismatrix.md#TEST-00520) · [TEST-00521](nachweismatrix.md#TEST-00521) · [TEST-00522](nachweismatrix.md#TEST-00522) · [TEST-00523](nachweismatrix.md#TEST-00523) · [TEST-00524](nachweismatrix.md#TEST-00524) · [TEST-00525](nachweismatrix.md#TEST-00525) · [TEST-00526](nachweismatrix.md#TEST-00526) · [TEST-00527](nachweismatrix.md#TEST-00527) · [TEST-00528](nachweismatrix.md#TEST-00528) · [TEST-00529](nachweismatrix.md#TEST-00529)
 
@@ -331,7 +331,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0006 · Passiver Tagesplan je Luftzone
 
-[REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [`_schedule`](../../../custom_components/thermotwin/room_profile.py#L43) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L48) · [`_shadow`](../../../custom_components/thermotwin/room_profile.py#L82) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1006) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1213) · [`_issue`](../../../custom_components/thermotwin/room_forecast.py#L289) · [`_shadow_at`](../../../custom_components/thermotwin/room_forecast.py#L780) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L916) · [`ThermoTwinRoomForecastCard.renderShadowPlan`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1408) · [`ThermoTwinRoomForecastCard.renderShadowPlanHour`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1464) · [`formats`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L596) · [`hourly_baseline`](../../../custom_components/thermotwin/room_heat_plan.py#L18) · [`heat_plan`](../../../custom_components/thermotwin/room_heat_plan.py#L132) · [`_band`](../../../custom_components/thermotwin/room_heat_plan.py#L28) · [`_select`](../../../custom_components/thermotwin/room_heat_plan.py#L68) · [`_intervals`](../../../custom_components/thermotwin/room_heat_plan.py#L122) · [`_opening`](../../../custom_components/thermotwin/room_heat_plan.py#L39)
+[REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [`_schedule`](../../../custom_components/thermotwin/room_profile.py#L43) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L48) · [`_shadow`](../../../custom_components/thermotwin/room_profile.py#L82) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1024) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1239) · [`_issue`](../../../custom_components/thermotwin/room_forecast.py#L289) · [`_shadow_at`](../../../custom_components/thermotwin/room_forecast.py#L798) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1048) · [`ThermoTwinRoomForecastCard.renderShadowPlan`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1769) · [`ThermoTwinRoomForecastCard.renderShadowPlanHour`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1825) · [`formats`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L682) · [`hourly_baseline`](../../../custom_components/thermotwin/room_heat_plan.py#L18) · [`heat_plan`](../../../custom_components/thermotwin/room_heat_plan.py#L132) · [`_band`](../../../custom_components/thermotwin/room_heat_plan.py#L28) · [`_select`](../../../custom_components/thermotwin/room_heat_plan.py#L68) · [`_intervals`](../../../custom_components/thermotwin/room_heat_plan.py#L122) · [`_opening`](../../../custom_components/thermotwin/room_heat_plan.py#L39)
 
 - direkt · [TEST-00530](nachweismatrix.md#TEST-00530) · [TEST-00531](nachweismatrix.md#TEST-00531) · [TEST-00532](nachweismatrix.md#TEST-00532) · [TEST-00533](nachweismatrix.md#TEST-00533) · [TEST-00534](nachweismatrix.md#TEST-00534) · [TEST-00535](nachweismatrix.md#TEST-00535) · [TEST-00536](nachweismatrix.md#TEST-00536) · [TEST-00537](nachweismatrix.md#TEST-00537) · [TEST-00538](nachweismatrix.md#TEST-00538) · [TEST-00539](nachweismatrix.md#TEST-00539) · [TEST-00540](nachweismatrix.md#TEST-00540) · [TEST-00541](nachweismatrix.md#TEST-00541) · [TEST-00542](nachweismatrix.md#TEST-00542) · [TEST-00543](nachweismatrix.md#TEST-00543)
 
@@ -339,7 +339,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0007 · Gemeinsame passive Pumpenplanung
 
-[REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L140) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L48) · [`validate_v2`](../../../custom_components/thermotwin/room_profile.py#L211) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1006) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1213) · [`_issue`](../../../custom_components/thermotwin/room_forecast.py#L289) · [`_joint_ready`](../../../custom_components/thermotwin/room_forecast.py#L871) · [`_continuous_since`](../../../custom_components/thermotwin/room_forecast.py#L476) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L806) · [`ThermoTwinRoomForecastCard.renderShadowJoint`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1044) · [`ThermoTwinRoomForecastCard.renderShadowPlan`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1408) · [`formats`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L596) · [`group_flows`](../../../custom_components/thermotwin/room_joint_plan.py#L20) · [`_pump`](../../../custom_components/thermotwin/room_joint_plan.py#L190) · [`joint_plan`](../../../custom_components/thermotwin/room_joint_plan.py#L227) · [`_fits`](../../../custom_components/thermotwin/room_joint_plan.py#L37) · [`_allocate`](../../../custom_components/thermotwin/room_joint_plan.py#L135) · [`_flow`](../../../custom_components/thermotwin/room_joint_plan.py#L31) · [`_zone`](../../../custom_components/thermotwin/room_joint_plan.py#L77) · [`_offer`](../../../custom_components/thermotwin/room_joint_plan.py#L110) · [`_summary`](../../../custom_components/thermotwin/room_joint_plan.py#L208) · [`_bundle`](../../../custom_components/thermotwin/room_joint_plan.py#L163)
+[REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L140) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L48) · [`validate_v2`](../../../custom_components/thermotwin/room_profile.py#L211) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1024) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1239) · [`_issue`](../../../custom_components/thermotwin/room_forecast.py#L289) · [`_joint_ready`](../../../custom_components/thermotwin/room_forecast.py#L889) · [`_continuous_since`](../../../custom_components/thermotwin/room_forecast.py#L494) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L934) · [`ThermoTwinRoomForecastCard.renderShadowJoint`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1405) · [`ThermoTwinRoomForecastCard.renderShadowPlan`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1769) · [`formats`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L682) · [`group_flows`](../../../custom_components/thermotwin/room_joint_plan.py#L20) · [`_pump`](../../../custom_components/thermotwin/room_joint_plan.py#L190) · [`joint_plan`](../../../custom_components/thermotwin/room_joint_plan.py#L227) · [`_fits`](../../../custom_components/thermotwin/room_joint_plan.py#L37) · [`_allocate`](../../../custom_components/thermotwin/room_joint_plan.py#L135) · [`_flow`](../../../custom_components/thermotwin/room_joint_plan.py#L31) · [`_zone`](../../../custom_components/thermotwin/room_joint_plan.py#L77) · [`_offer`](../../../custom_components/thermotwin/room_joint_plan.py#L110) · [`_summary`](../../../custom_components/thermotwin/room_joint_plan.py#L208) · [`_bundle`](../../../custom_components/thermotwin/room_joint_plan.py#L163)
 
 - direkt · [TEST-00544](nachweismatrix.md#TEST-00544) · [TEST-00545](nachweismatrix.md#TEST-00545) · [TEST-00546](nachweismatrix.md#TEST-00546) · [TEST-00547](nachweismatrix.md#TEST-00547) · [TEST-00548](nachweismatrix.md#TEST-00548) · [TEST-00549](nachweismatrix.md#TEST-00549) · [TEST-00550](nachweismatrix.md#TEST-00550) · [TEST-00551](nachweismatrix.md#TEST-00551) · [TEST-00552](nachweismatrix.md#TEST-00552) · [TEST-00553](nachweismatrix.md#TEST-00553) · [TEST-00554](nachweismatrix.md#TEST-00554) · [TEST-00555](nachweismatrix.md#TEST-00555) · [TEST-00556](nachweismatrix.md#TEST-00556) · [TEST-00557](nachweismatrix.md#TEST-00557) · [TEST-00558](nachweismatrix.md#TEST-00558) · [TEST-00559](nachweismatrix.md#TEST-00559)
 
@@ -347,7 +347,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0008 · Fortlaufende passive Neuplanung
 
-[REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [`hourly_weather`](../../../custom_components/thermotwin/observe_forecast.py#L16) · [`ForecastArchive._as_of`](../../../custom_components/thermotwin/observe_forecast.py#L160) · [`ForecastArchive._as_of_many`](../../../custom_components/thermotwin/observe_forecast.py#L149) · [`LiveObserver.async_room_forecast`](../../../custom_components/thermotwin/observe_live.py#L451) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L806) · [`ThermoTwinRoomForecastCard.renderShadowJoint`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1044) · [`ThermoTwinRoomForecastCard.renderRollingZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1369) · [`formats`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L596) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L140) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1213) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1006) · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L919) · [`projection`](../../../custom_components/thermotwin/room_rolling.py#L17) · [`response_hours`](../../../custom_components/thermotwin/room_shadow.py#L41) · [`rolling_plan`](../../../custom_components/thermotwin/room_rolling.py#L65) · [`_zone`](../../../custom_components/thermotwin/room_joint_plan.py#L77) · [`slab_balance`](../../../custom_components/thermotwin/room_thermal.py#L85) · [`heat_plan`](../../../custom_components/thermotwin/room_heat_plan.py#L132) · [`joint_plan`](../../../custom_components/thermotwin/room_joint_plan.py#L227)
+[REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [`hourly_weather`](../../../custom_components/thermotwin/observe_forecast.py#L16) · [`ForecastArchive._as_of`](../../../custom_components/thermotwin/observe_forecast.py#L160) · [`ForecastArchive._as_of_many`](../../../custom_components/thermotwin/observe_forecast.py#L149) · [`LiveObserver.async_room_forecast`](../../../custom_components/thermotwin/observe_live.py#L501) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L934) · [`ThermoTwinRoomForecastCard.renderShadowJoint`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1405) · [`ThermoTwinRoomForecastCard.renderRollingZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1730) · [`formats`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L682) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L140) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1239) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1024) · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L937) · [`projection`](../../../custom_components/thermotwin/room_rolling.py#L17) · [`response_hours`](../../../custom_components/thermotwin/room_shadow.py#L41) · [`rolling_plan`](../../../custom_components/thermotwin/room_rolling.py#L65) · [`_zone`](../../../custom_components/thermotwin/room_joint_plan.py#L77) · [`slab_balance`](../../../custom_components/thermotwin/room_thermal.py#L85) · [`heat_plan`](../../../custom_components/thermotwin/room_heat_plan.py#L132) · [`joint_plan`](../../../custom_components/thermotwin/room_joint_plan.py#L227)
 
 - direkt · [TEST-00560](nachweismatrix.md#TEST-00560) · [TEST-00561](nachweismatrix.md#TEST-00561) · [TEST-00562](nachweismatrix.md#TEST-00562) · [TEST-00563](nachweismatrix.md#TEST-00563) · [TEST-00564](nachweismatrix.md#TEST-00564) · [TEST-00565](nachweismatrix.md#TEST-00565) · [TEST-00566](nachweismatrix.md#TEST-00566) · [TEST-00567](nachweismatrix.md#TEST-00567) · [TEST-00568](nachweismatrix.md#TEST-00568) · [TEST-00569](nachweismatrix.md#TEST-00569) · [TEST-00570](nachweismatrix.md#TEST-00570) · [TEST-00571](nachweismatrix.md#TEST-00571) · [TEST-00572](nachweismatrix.md#TEST-00572) · [TEST-00573](nachweismatrix.md#TEST-00573) · [TEST-00574](nachweismatrix.md#TEST-00574)
 
@@ -355,7 +355,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0009 · Stabile passive Neuplanung
 
-[REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L140) · [`_shadow_stability`](../../../custom_components/thermotwin/room_profile.py#L111) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1213) · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L919) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L345) · [`LiveObserver.async_room_forecast`](../../../custom_components/thermotwin/observe_live.py#L451) · [`LiveObserver.async_stop`](../../../custom_components/thermotwin/observe_live.py#L785) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L806) · [`ThermoTwinRoomForecastCard.renderShadowJoint`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1044) · [`ThermoTwinRoomForecastCard.renderStability`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1152) · [`_stroke`](../../../custom_components/thermotwin/room_stability.py#L20) · [`_observed`](../../../custom_components/thermotwin/room_stability.py#L41) · [`_inputs`](../../../custom_components/thermotwin/room_stability.py#L69) · [`_Schedule._required`](../../../custom_components/thermotwin/room_stability.py#L159) · [`_Schedule.reserve`](../../../custom_components/thermotwin/room_stability.py#L199) · [`_Schedule.build`](../../../custom_components/thermotwin/room_stability.py#L275) · [`_Schedule.interruptions`](../../../custom_components/thermotwin/room_stability.py#L310) · [`_Schedule._travel`](../../../custom_components/thermotwin/room_stability.py#L181) · [`_Schedule.summary`](../../../custom_components/thermotwin/room_stability.py#L316) · [`_slots`](../../../custom_components/thermotwin/room_stability.py#L129) · [`_acceptable`](../../../custom_components/thermotwin/room_stability.py#L325) · [`_valve_runs`](../../../custom_components/thermotwin/room_stability.py#L138) · [`_age`](../../../custom_components/thermotwin/room_stability.py#L30)
+[REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L140) · [`_shadow_stability`](../../../custom_components/thermotwin/room_profile.py#L111) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1239) · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L937) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L345) · [`LiveObserver.async_room_forecast`](../../../custom_components/thermotwin/observe_live.py#L501) · [`LiveObserver.async_stop`](../../../custom_components/thermotwin/observe_live.py#L838) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L934) · [`ThermoTwinRoomForecastCard.renderShadowJoint`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1405) · [`ThermoTwinRoomForecastCard.renderStability`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1513) · [`_stroke`](../../../custom_components/thermotwin/room_stability.py#L20) · [`_observed`](../../../custom_components/thermotwin/room_stability.py#L41) · [`_inputs`](../../../custom_components/thermotwin/room_stability.py#L69) · [`_Schedule._required`](../../../custom_components/thermotwin/room_stability.py#L159) · [`_Schedule.reserve`](../../../custom_components/thermotwin/room_stability.py#L199) · [`_Schedule.build`](../../../custom_components/thermotwin/room_stability.py#L275) · [`_Schedule.interruptions`](../../../custom_components/thermotwin/room_stability.py#L310) · [`_Schedule._travel`](../../../custom_components/thermotwin/room_stability.py#L181) · [`_Schedule.summary`](../../../custom_components/thermotwin/room_stability.py#L316) · [`_slots`](../../../custom_components/thermotwin/room_stability.py#L129) · [`_acceptable`](../../../custom_components/thermotwin/room_stability.py#L325) · [`_valve_runs`](../../../custom_components/thermotwin/room_stability.py#L138) · [`_age`](../../../custom_components/thermotwin/room_stability.py#L30)
 
 - direkt · [TEST-00575](nachweismatrix.md#TEST-00575) · [TEST-00576](nachweismatrix.md#TEST-00576) · [TEST-00577](nachweismatrix.md#TEST-00577) · [TEST-00578](nachweismatrix.md#TEST-00578) · [TEST-00579](nachweismatrix.md#TEST-00579) · [TEST-00580](nachweismatrix.md#TEST-00580) · [TEST-00581](nachweismatrix.md#TEST-00581) · [TEST-00582](nachweismatrix.md#TEST-00582) · [TEST-00583](nachweismatrix.md#TEST-00583) · [TEST-00584](nachweismatrix.md#TEST-00584) · [TEST-00585](nachweismatrix.md#TEST-00585) · [TEST-00586](nachweismatrix.md#TEST-00586) · [TEST-00587](nachweismatrix.md#TEST-00587) · [TEST-00588](nachweismatrix.md#TEST-00588) · [TEST-00589](nachweismatrix.md#TEST-00589) · [TEST-00590](nachweismatrix.md#TEST-00590) · [TEST-00591](nachweismatrix.md#TEST-00591) · [TEST-00592](nachweismatrix.md#TEST-00592)
 
@@ -363,7 +363,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0010 · Erholung nach einer Lüftung
 
-[REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [`_shadow_stability`](../../../custom_components/thermotwin/room_profile.py#L111) · [`_ventilation_recovery`](../../../custom_components/thermotwin/room_forecast.py#L895) · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L919) · [`instantaneous_response`](../../../custom_components/thermotwin/room_shadow.py#L75) · [`point_baseline`](../../../custom_components/thermotwin/room_timeline.py#L22) · [`recovery_target`](../../../custom_components/thermotwin/room_recovery.py#L44) · [`Recovery.gap`](../../../custom_components/thermotwin/room_recovery.py#L25) · [`Recovery.report`](../../../custom_components/thermotwin/room_recovery.py#L35) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L345) · [`_Schedule._recover`](../../../custom_components/thermotwin/room_stability.py#L262) · [`_Schedule.mean_until`](../../../custom_components/thermotwin/room_stability.py#L254) · [`_acceptable`](../../../custom_components/thermotwin/room_stability.py#L325) · [`ThermoTwinRoomForecastCard.renderStabilityRecovery`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1190)
+[REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [`_shadow_stability`](../../../custom_components/thermotwin/room_profile.py#L111) · [`_ventilation_recovery`](../../../custom_components/thermotwin/room_forecast.py#L913) · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L937) · [`instantaneous_response`](../../../custom_components/thermotwin/room_shadow.py#L75) · [`point_baseline`](../../../custom_components/thermotwin/room_timeline.py#L22) · [`recovery_target`](../../../custom_components/thermotwin/room_recovery.py#L44) · [`Recovery.gap`](../../../custom_components/thermotwin/room_recovery.py#L25) · [`Recovery.report`](../../../custom_components/thermotwin/room_recovery.py#L35) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L345) · [`_Schedule._recover`](../../../custom_components/thermotwin/room_stability.py#L262) · [`_Schedule.mean_until`](../../../custom_components/thermotwin/room_stability.py#L254) · [`_acceptable`](../../../custom_components/thermotwin/room_stability.py#L325) · [`ThermoTwinRoomForecastCard.renderStabilityRecovery`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1551)
 
 - direkt · [TEST-00575](nachweismatrix.md#TEST-00575) · [TEST-00576](nachweismatrix.md#TEST-00576) · [TEST-00580](nachweismatrix.md#TEST-00580) · [TEST-00581](nachweismatrix.md#TEST-00581) · [TEST-00593](nachweismatrix.md#TEST-00593) · [TEST-00594](nachweismatrix.md#TEST-00594) · [TEST-00595](nachweismatrix.md#TEST-00595) · [TEST-00596](nachweismatrix.md#TEST-00596) · [TEST-00597](nachweismatrix.md#TEST-00597) · [TEST-00598](nachweismatrix.md#TEST-00598)
 
@@ -371,7 +371,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0011 · Bodenwärme vor erwarteter Lüftung
 
-[REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [`reserves`](../../../custom_components/thermotwin/room_reserve.py#L43) · [`_storage_effect`](../../../custom_components/thermotwin/room_reserve.py#L23) · [`_advance`](../../../custom_components/thermotwin/room_reserve.py#L98) · [`advance`](../../../custom_components/thermotwin/room_reserve.py#L133) · [`no_lost_reserve`](../../../custom_components/thermotwin/room_reserve.py#L124) · [`_before`](../../../custom_components/thermotwin/room_reserve.py#L117) · [`summarize`](../../../custom_components/thermotwin/room_reserve.py#L174) · [`point_baseline`](../../../custom_components/thermotwin/room_timeline.py#L22) · [`recovery_target`](../../../custom_components/thermotwin/room_recovery.py#L44) · [`_shadow_stability`](../../../custom_components/thermotwin/room_profile.py#L111) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L345) · [`_acceptable`](../../../custom_components/thermotwin/room_stability.py#L325) · [`_Schedule.build`](../../../custom_components/thermotwin/room_stability.py#L275) · [`ThermoTwinRoomForecastCard.renderStabilityFloor`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1237)
+[REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [`reserves`](../../../custom_components/thermotwin/room_reserve.py#L43) · [`_storage_effect`](../../../custom_components/thermotwin/room_reserve.py#L23) · [`_advance`](../../../custom_components/thermotwin/room_reserve.py#L98) · [`advance`](../../../custom_components/thermotwin/room_reserve.py#L133) · [`no_lost_reserve`](../../../custom_components/thermotwin/room_reserve.py#L124) · [`_before`](../../../custom_components/thermotwin/room_reserve.py#L117) · [`summarize`](../../../custom_components/thermotwin/room_reserve.py#L174) · [`point_baseline`](../../../custom_components/thermotwin/room_timeline.py#L22) · [`recovery_target`](../../../custom_components/thermotwin/room_recovery.py#L44) · [`_shadow_stability`](../../../custom_components/thermotwin/room_profile.py#L111) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L345) · [`_acceptable`](../../../custom_components/thermotwin/room_stability.py#L325) · [`_Schedule.build`](../../../custom_components/thermotwin/room_stability.py#L275) · [`ThermoTwinRoomForecastCard.renderStabilityFloor`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1598)
 
 - direkt · [TEST-00599](nachweismatrix.md#TEST-00599) · [TEST-00602](nachweismatrix.md#TEST-00602) · [TEST-00603](nachweismatrix.md#TEST-00603) · [TEST-00604](nachweismatrix.md#TEST-00604) · [TEST-00605](nachweismatrix.md#TEST-00605) · [TEST-00606](nachweismatrix.md#TEST-00606)
 
@@ -379,7 +379,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0012 · Pumpenvergleich über eine Stunde
 
-[REQ-PLN-0012](gesamt.md#REQ-PLN-0012) · [`stabilize`](../../../custom_components/thermotwin/room_hour.py#L62) · [`_score`](../../../custom_components/thermotwin/room_hour.py#L11) · [`_options`](../../../custom_components/thermotwin/room_hour.py#L18) · [`_shadow_stability`](../../../custom_components/thermotwin/room_profile.py#L111) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L345) · [`_acceptable`](../../../custom_components/thermotwin/room_stability.py#L325) · [`_Schedule.build`](../../../custom_components/thermotwin/room_stability.py#L275) · [`ThermoTwinRoomForecastCard.renderStabilityHour`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1205)
+[REQ-PLN-0012](gesamt.md#REQ-PLN-0012) · [`stabilize`](../../../custom_components/thermotwin/room_hour.py#L62) · [`_score`](../../../custom_components/thermotwin/room_hour.py#L11) · [`_options`](../../../custom_components/thermotwin/room_hour.py#L18) · [`_shadow_stability`](../../../custom_components/thermotwin/room_profile.py#L111) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L345) · [`_acceptable`](../../../custom_components/thermotwin/room_stability.py#L325) · [`_Schedule.build`](../../../custom_components/thermotwin/room_stability.py#L275) · [`ThermoTwinRoomForecastCard.renderStabilityHour`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1566)
 
 - direkt · [TEST-00599](nachweismatrix.md#TEST-00599) · [TEST-00600](nachweismatrix.md#TEST-00600) · [TEST-00601](nachweismatrix.md#TEST-00601) · [TEST-00605](nachweismatrix.md#TEST-00605) · [TEST-00606](nachweismatrix.md#TEST-00606)
 
@@ -387,7 +387,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0013 · Manuelles Lüften nach Fensterkontakt
 
-[REQ-PLN-0013](gesamt.md#REQ-PLN-0013) · [`manual_shift`](../../../custom_components/thermotwin/room_reserve.py#L157) · [`reserves`](../../../custom_components/thermotwin/room_reserve.py#L43) · [`advance`](../../../custom_components/thermotwin/room_reserve.py#L133) · [`_advance`](../../../custom_components/thermotwin/room_reserve.py#L98) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L345) · [`_inputs`](../../../custom_components/thermotwin/room_stability.py#L69) · [`_shadow_stability`](../../../custom_components/thermotwin/room_profile.py#L111) · [`recovery_target`](../../../custom_components/thermotwin/room_recovery.py#L44) · [`ThermoTwinRoomForecastCard.renderStability`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1152) · [`ThermoTwinRoomForecastCard.renderStabilityFloor`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1237)
+[REQ-PLN-0013](gesamt.md#REQ-PLN-0013) · [`manual_shift`](../../../custom_components/thermotwin/room_reserve.py#L157) · [`reserves`](../../../custom_components/thermotwin/room_reserve.py#L43) · [`advance`](../../../custom_components/thermotwin/room_reserve.py#L133) · [`_advance`](../../../custom_components/thermotwin/room_reserve.py#L98) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L345) · [`_inputs`](../../../custom_components/thermotwin/room_stability.py#L69) · [`_shadow_stability`](../../../custom_components/thermotwin/room_profile.py#L111) · [`recovery_target`](../../../custom_components/thermotwin/room_recovery.py#L44) · [`ThermoTwinRoomForecastCard.renderStability`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1513) · [`ThermoTwinRoomForecastCard.renderStabilityFloor`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1598)
 
 - direkt · [TEST-00605](nachweismatrix.md#TEST-00605) · [TEST-00606](nachweismatrix.md#TEST-00606) · [TEST-00607](nachweismatrix.md#TEST-00607) · [TEST-00608](nachweismatrix.md#TEST-00608) · [TEST-00609](nachweismatrix.md#TEST-00609) · [TEST-00610](nachweismatrix.md#TEST-00610)
 
@@ -395,7 +395,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0014 · Geschätzte Messabschnitte im Heizplan
 
-[REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [`reconstruct`](../../../custom_components/thermotwin/room_gaps.py#L152) · [`_replacements`](../../../custom_components/thermotwin/room_gaps.py#L109) · [`_fully_on`](../../../custom_components/thermotwin/room_gaps.py#L96) · [`_outages`](../../../custom_components/thermotwin/room_gaps.py#L47) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1006) · [`_temperature`](../../../custom_components/thermotwin/room_forecast.py#L226) · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L919) · [`_shadow_at`](../../../custom_components/thermotwin/room_forecast.py#L780) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1213) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L236) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L806) · [`coverage_gaps`](../../../custom_components/thermotwin/room_gaps.py#L132) · [`_ShadowDiagnostics.coverage`](../../../custom_components/thermotwin/room_forecast.py#L690) · [`_covered_by_recorder`](../../../custom_components/thermotwin/room_gaps.py#L43) · [`_closed_raw_outages`](../../../custom_components/thermotwin/recorder_merge.py#L106) · [`_shadow_return_value`](../../../custom_components/thermotwin/recorder_merge.py#L92)
+[REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [`reconstruct`](../../../custom_components/thermotwin/room_gaps.py#L152) · [`_replacements`](../../../custom_components/thermotwin/room_gaps.py#L109) · [`_fully_on`](../../../custom_components/thermotwin/room_gaps.py#L96) · [`_outages`](../../../custom_components/thermotwin/room_gaps.py#L47) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1024) · [`_temperature`](../../../custom_components/thermotwin/room_forecast.py#L226) · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L937) · [`_shadow_at`](../../../custom_components/thermotwin/room_forecast.py#L798) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1239) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L236) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L934) · [`coverage_gaps`](../../../custom_components/thermotwin/room_gaps.py#L132) · [`_ShadowDiagnostics.coverage`](../../../custom_components/thermotwin/room_forecast.py#L708) · [`_covered_by_recorder`](../../../custom_components/thermotwin/room_gaps.py#L43) · [`_closed_raw_outages`](../../../custom_components/thermotwin/recorder_merge.py#L106) · [`_shadow_return_value`](../../../custom_components/thermotwin/recorder_merge.py#L92)
 
 - direkt · [TEST-00570](nachweismatrix.md#TEST-00570) · [TEST-00605](nachweismatrix.md#TEST-00605) · [TEST-00606](nachweismatrix.md#TEST-00606) · [TEST-00611](nachweismatrix.md#TEST-00611) · [TEST-00612](nachweismatrix.md#TEST-00612) · [TEST-00613](nachweismatrix.md#TEST-00613) · [TEST-00614](nachweismatrix.md#TEST-00614) · [TEST-00615](nachweismatrix.md#TEST-00615) · [TEST-00616](nachweismatrix.md#TEST-00616) · [TEST-00617](nachweismatrix.md#TEST-00617) · [TEST-00618](nachweismatrix.md#TEST-00618) · [TEST-00619](nachweismatrix.md#TEST-00619) · [TEST-00620](nachweismatrix.md#TEST-00620) · [TEST-00621](nachweismatrix.md#TEST-00621) · [TEST-00622](nachweismatrix.md#TEST-00622) · [TEST-00623](nachweismatrix.md#TEST-00623) · [TEST-00624](nachweismatrix.md#TEST-00624) · [TEST-00625](nachweismatrix.md#TEST-00625) · [TEST-00626](nachweismatrix.md#TEST-00626) · [TEST-00860](nachweismatrix.md#TEST-00860) · [TEST-00861](nachweismatrix.md#TEST-00861) · [TEST-00862](nachweismatrix.md#TEST-00862)
 
@@ -403,7 +403,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0015 · Passive SHADOW-Diagnose im Hintergrund
 
-[REQ-PLN-0015](gesamt.md#REQ-PLN-0015) · [`LiveObserver._start_shadow_diagnostics`](../../../custom_components/thermotwin/observe_live.py#L317) · [`LiveObserver._refresh_shadow_diagnostics`](../../../custom_components/thermotwin/observe_live.py#L346) · [`ShadowDiagnostics.signal_rows`](../../../custom_components/thermotwin/observe_shadow_diagnostics.py#L85) · [`plan_rows`](../../../custom_components/thermotwin/observe_shadow_diagnostics.py#L221) · [`async_setup_entry`](../../../custom_components/thermotwin/__init__.py#L31)
+[REQ-PLN-0015](gesamt.md#REQ-PLN-0015) · [`LiveObserver._start_shadow_diagnostics`](../../../custom_components/thermotwin/observe_live.py#L353) · [`LiveObserver._refresh_shadow_diagnostics`](../../../custom_components/thermotwin/observe_live.py#L382) · [`ShadowDiagnostics.signal_rows`](../../../custom_components/thermotwin/observe_shadow_diagnostics.py#L85) · [`plan_rows`](../../../custom_components/thermotwin/observe_shadow_diagnostics.py#L221) · [`async_setup_entry`](../../../custom_components/thermotwin/__init__.py#L31)
 
 - direkt · [TEST-00637](nachweismatrix.md#TEST-00637) · [TEST-00638](nachweismatrix.md#TEST-00638) · [TEST-00639](nachweismatrix.md#TEST-00639) · [TEST-00640](nachweismatrix.md#TEST-00640)
 
@@ -411,7 +411,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0016 · Gemessene Spreizung in der passiven Neuplanung
 
-[REQ-PLN-0016](gesamt.md#REQ-PLN-0016) · [`feedback`](../../../custom_components/thermotwin/room_hydronics.py#L202) · [`_commands`](../../../custom_components/thermotwin/room_hydronics.py#L100) · [`_runs`](../../../custom_components/thermotwin/room_hydronics.py#L116) · [`_chronological`](../../../custom_components/thermotwin/room_hydronics.py#L63) · [`_recoveries`](../../../custom_components/thermotwin/room_hydronics.py#L133) · [`_measure`](../../../custom_components/thermotwin/room_hydronics.py#L170) · [`Feedback.integrate`](../../../custom_components/thermotwin/room_hydronics.py#L35) · [`replace_reference`](../../../custom_components/thermotwin/room_hydronics.py#L239) · [`elapsed_pulses`](../../../custom_components/thermotwin/room_hydronics.py#L248) · [`span_overlaps`](../../../custom_components/thermotwin/room_gaps.py#L17) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L140) · [`_analog_spans`](../../../custom_components/thermotwin/observe_quality.py#L414) · [`_raw_spans`](../../../custom_components/thermotwin/recorder_merge.py#L50) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1006) · [`_frames`](../../../custom_components/thermotwin/room_forecast.py#L538) · [`rolling_plan`](../../../custom_components/thermotwin/room_rolling.py#L65) · [`projection`](../../../custom_components/thermotwin/room_rolling.py#L17) · [`_inputs`](../../../custom_components/thermotwin/room_stability.py#L69) · [`ThermoTwinRoomForecastCard.renderReturnFeedback`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1270)
+[REQ-PLN-0016](gesamt.md#REQ-PLN-0016) · [`feedback`](../../../custom_components/thermotwin/room_hydronics.py#L202) · [`_commands`](../../../custom_components/thermotwin/room_hydronics.py#L100) · [`_runs`](../../../custom_components/thermotwin/room_hydronics.py#L116) · [`_chronological`](../../../custom_components/thermotwin/room_hydronics.py#L63) · [`_recoveries`](../../../custom_components/thermotwin/room_hydronics.py#L133) · [`_measure`](../../../custom_components/thermotwin/room_hydronics.py#L170) · [`Feedback.integrate`](../../../custom_components/thermotwin/room_hydronics.py#L35) · [`replace_reference`](../../../custom_components/thermotwin/room_hydronics.py#L239) · [`elapsed_pulses`](../../../custom_components/thermotwin/room_hydronics.py#L248) · [`span_overlaps`](../../../custom_components/thermotwin/room_gaps.py#L17) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L140) · [`_analog_spans`](../../../custom_components/thermotwin/observe_quality.py#L421) · [`_raw_spans`](../../../custom_components/thermotwin/recorder_merge.py#L50) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1024) · [`_frames`](../../../custom_components/thermotwin/room_forecast.py#L556) · [`rolling_plan`](../../../custom_components/thermotwin/room_rolling.py#L65) · [`projection`](../../../custom_components/thermotwin/room_rolling.py#L17) · [`_inputs`](../../../custom_components/thermotwin/room_stability.py#L69) · [`ThermoTwinRoomForecastCard.renderReturnFeedback`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1631)
 
 - direkt · [TEST-00566](nachweismatrix.md#TEST-00566) · [TEST-00580](nachweismatrix.md#TEST-00580) · [TEST-00663](nachweismatrix.md#TEST-00663) · [TEST-00664](nachweismatrix.md#TEST-00664) · [TEST-00665](nachweismatrix.md#TEST-00665) · [TEST-00666](nachweismatrix.md#TEST-00666) · [TEST-00667](nachweismatrix.md#TEST-00667) · [TEST-00668](nachweismatrix.md#TEST-00668) · [TEST-00669](nachweismatrix.md#TEST-00669) · [TEST-00670](nachweismatrix.md#TEST-00670) · [TEST-00671](nachweismatrix.md#TEST-00671) · [TEST-00672](nachweismatrix.md#TEST-00672) · [TEST-00673](nachweismatrix.md#TEST-00673)
 
@@ -419,7 +419,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0017 · Restwärme beim beobachteten Einzelstart
 
-[REQ-PLN-0017](gesamt.md#REQ-PLN-0017) · [`_closed`](../../../custom_components/thermotwin/room_slab.py#L15) · [`_partial_segments`](../../../custom_components/thermotwin/room_slab.py#L30) · [`_prior`](../../../custom_components/thermotwin/room_slab.py#L55) · [`estimate`](../../../custom_components/thermotwin/room_slab.py#L82) · [`attach`](../../../custom_components/thermotwin/room_slab.py#L125) · [`_measure`](../../../custom_components/thermotwin/room_hydronics.py#L170) · [`_recoveries`](../../../custom_components/thermotwin/room_hydronics.py#L133) · [`_command_spans`](../../../custom_components/thermotwin/room_hydronics.py#L87) · [`start_air`](../../../custom_components/thermotwin/room_hydronics.py#L78) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L140) · [`_binary_spans`](../../../custom_components/thermotwin/observe_quality.py#L305) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1006) · [`_frames`](../../../custom_components/thermotwin/room_forecast.py#L538) · [`advance_storage`](../../../custom_components/thermotwin/room_thermal.py#L73) · [`slab_balance`](../../../custom_components/thermotwin/room_thermal.py#L85) · [`stored_response`](../../../custom_components/thermotwin/room_shadow.py#L14) · [`rolling_plan`](../../../custom_components/thermotwin/room_rolling.py#L65) · [`projection`](../../../custom_components/thermotwin/room_rolling.py#L17) · [`_inputs`](../../../custom_components/thermotwin/room_stability.py#L69) · [`ThermoTwinRoomForecastCard.renderSlabFeedback`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1299)
+[REQ-PLN-0017](gesamt.md#REQ-PLN-0017) · [`_closed`](../../../custom_components/thermotwin/room_slab.py#L15) · [`_partial_segments`](../../../custom_components/thermotwin/room_slab.py#L30) · [`_prior`](../../../custom_components/thermotwin/room_slab.py#L55) · [`estimate`](../../../custom_components/thermotwin/room_slab.py#L82) · [`attach`](../../../custom_components/thermotwin/room_slab.py#L125) · [`_measure`](../../../custom_components/thermotwin/room_hydronics.py#L170) · [`_recoveries`](../../../custom_components/thermotwin/room_hydronics.py#L133) · [`_command_spans`](../../../custom_components/thermotwin/room_hydronics.py#L87) · [`start_air`](../../../custom_components/thermotwin/room_hydronics.py#L78) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L140) · [`_binary_spans`](../../../custom_components/thermotwin/observe_quality.py#L312) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1024) · [`_frames`](../../../custom_components/thermotwin/room_forecast.py#L556) · [`advance_storage`](../../../custom_components/thermotwin/room_thermal.py#L73) · [`slab_balance`](../../../custom_components/thermotwin/room_thermal.py#L85) · [`stored_response`](../../../custom_components/thermotwin/room_shadow.py#L14) · [`rolling_plan`](../../../custom_components/thermotwin/room_rolling.py#L65) · [`projection`](../../../custom_components/thermotwin/room_rolling.py#L17) · [`_inputs`](../../../custom_components/thermotwin/room_stability.py#L69) · [`ThermoTwinRoomForecastCard.renderSlabFeedback`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1660)
 
 - direkt · [TEST-00566](nachweismatrix.md#TEST-00566) · [TEST-00580](nachweismatrix.md#TEST-00580) · [TEST-00674](nachweismatrix.md#TEST-00674) · [TEST-00675](nachweismatrix.md#TEST-00675) · [TEST-00676](nachweismatrix.md#TEST-00676) · [TEST-00677](nachweismatrix.md#TEST-00677) · [TEST-00678](nachweismatrix.md#TEST-00678) · [TEST-00679](nachweismatrix.md#TEST-00679) · [TEST-00680](nachweismatrix.md#TEST-00680) · [TEST-00681](nachweismatrix.md#TEST-00681)
 
@@ -427,7 +427,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0018 · Kaltstartreferenz aus früheren Einzelstarts
 
-[REQ-PLN-0018](gesamt.md#REQ-PLN-0018) · [`enabled`](../../../custom_components/thermotwin/room_cold.py#L24) · [`measurements`](../../../custom_components/thermotwin/room_cold.py#L28) · [`_signal`](../../../custom_components/thermotwin/room_cold.py#L34) · [`_active`](../../../custom_components/thermotwin/room_cold.py#L40) · [`identity`](../../../custom_components/thermotwin/room_cold.py#L44) · [`_outside`](../../../custom_components/thermotwin/room_cold.py#L56) · [`_quiet_commands`](../../../custom_components/thermotwin/room_cold.py#L70) · [`_quiet`](../../../custom_components/thermotwin/room_cold.py#L81) · [`observations`](../../../custom_components/thermotwin/room_cold.py#L101) · [`valid`](../../../custom_components/thermotwin/room_cold.py#L139) · [`_location`](../../../custom_components/thermotwin/room_cold.py#L162) · [`references`](../../../custom_components/thermotwin/room_cold.py#L183) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L140) · [`estimate`](../../../custom_components/thermotwin/room_slab.py#L82) · [`attach`](../../../custom_components/thermotwin/room_slab.py#L125) · [`_closed`](../../../custom_components/thermotwin/room_slab.py#L15) · [`_measure`](../../../custom_components/thermotwin/room_hydronics.py#L170) · [`feedback`](../../../custom_components/thermotwin/room_hydronics.py#L202) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L338) · [`cold_candidates`](../../../custom_components/thermotwin/room_forecast.py#L322) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1006) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1213) · [`LiveObserver._room_forecast_hour`](../../../custom_components/thermotwin/observe_live.py#L426) · [`LiveObserver._open`](../../../custom_components/thermotwin/observe_live.py#L115) · [`ObserveStore.initialize_room_forecasts`](../../../custom_components/thermotwin/observe_store.py#L308) · [`ObserveStore.put_room_forecast_profile`](../../../custom_components/thermotwin/observe_store.py#L331) · [`ObserveStore.cold_samples`](../../../custom_components/thermotwin/observe_store.py#L355) · [`ObserveStore.cold_retention`](../../../custom_components/thermotwin/observe_store.py#L374) · [`ObserveStore.save_cold_samples`](../../../custom_components/thermotwin/observe_store.py#L382) · [`ObserveStore.prune`](../../../custom_components/thermotwin/observe_store.py#L451) · [`rolling_plan`](../../../custom_components/thermotwin/room_rolling.py#L65) · [`_validate_migration`](../../../custom_components/thermotwin/project_backup.py#L106) · [`_validate_observe_data`](../../../custom_components/thermotwin/project_backup.py#L217) · [`ThermoTwinRoomForecastCard.renderSlabFeedback`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1299)
+[REQ-PLN-0018](gesamt.md#REQ-PLN-0018) · [`enabled`](../../../custom_components/thermotwin/room_cold.py#L24) · [`measurements`](../../../custom_components/thermotwin/room_cold.py#L28) · [`_signal`](../../../custom_components/thermotwin/room_cold.py#L34) · [`_active`](../../../custom_components/thermotwin/room_cold.py#L40) · [`identity`](../../../custom_components/thermotwin/room_cold.py#L44) · [`_outside`](../../../custom_components/thermotwin/room_cold.py#L56) · [`_quiet_commands`](../../../custom_components/thermotwin/room_cold.py#L70) · [`_quiet`](../../../custom_components/thermotwin/room_cold.py#L81) · [`observations`](../../../custom_components/thermotwin/room_cold.py#L101) · [`valid`](../../../custom_components/thermotwin/room_cold.py#L139) · [`_location`](../../../custom_components/thermotwin/room_cold.py#L162) · [`references`](../../../custom_components/thermotwin/room_cold.py#L183) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L140) · [`estimate`](../../../custom_components/thermotwin/room_slab.py#L82) · [`attach`](../../../custom_components/thermotwin/room_slab.py#L125) · [`_closed`](../../../custom_components/thermotwin/room_slab.py#L15) · [`_measure`](../../../custom_components/thermotwin/room_hydronics.py#L170) · [`feedback`](../../../custom_components/thermotwin/room_hydronics.py#L202) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L338) · [`cold_candidates`](../../../custom_components/thermotwin/room_forecast.py#L322) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1024) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1239) · [`LiveObserver._room_forecast_hour`](../../../custom_components/thermotwin/observe_live.py#L462) · [`LiveObserver._open`](../../../custom_components/thermotwin/observe_live.py#L116) · [`ObserveStore.initialize_room_forecasts`](../../../custom_components/thermotwin/observe_store.py#L308) · [`ObserveStore.put_room_forecast_profile`](../../../custom_components/thermotwin/observe_store.py#L333) · [`ObserveStore.cold_samples`](../../../custom_components/thermotwin/observe_store.py#L357) · [`ObserveStore.cold_retention`](../../../custom_components/thermotwin/observe_store.py#L376) · [`ObserveStore.save_cold_samples`](../../../custom_components/thermotwin/observe_store.py#L384) · [`ObserveStore.prune`](../../../custom_components/thermotwin/observe_store.py#L475) · [`rolling_plan`](../../../custom_components/thermotwin/room_rolling.py#L65) · [`_validate_migration`](../../../custom_components/thermotwin/project_backup.py#L106) · [`_validate_observe_data`](../../../custom_components/thermotwin/project_backup.py#L217) · [`ThermoTwinRoomForecastCard.renderSlabFeedback`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1660)
 
 - direkt · [TEST-00566](nachweismatrix.md#TEST-00566) · [TEST-00580](nachweismatrix.md#TEST-00580) · [TEST-00682](nachweismatrix.md#TEST-00682) · [TEST-00683](nachweismatrix.md#TEST-00683) · [TEST-00684](nachweismatrix.md#TEST-00684) · [TEST-00685](nachweismatrix.md#TEST-00685) · [TEST-00686](nachweismatrix.md#TEST-00686) · [TEST-00687](nachweismatrix.md#TEST-00687) · [TEST-00688](nachweismatrix.md#TEST-00688) · [TEST-00689](nachweismatrix.md#TEST-00689) · [TEST-00690](nachweismatrix.md#TEST-00690) · [TEST-00691](nachweismatrix.md#TEST-00691)
 
@@ -435,7 +435,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0019 · Präsenz in der passiven Neuplanung
 
-[REQ-PLN-0019](gesamt.md#REQ-PLN-0019) · [`validate`](../../../custom_components/thermotwin/room_presence.py#L10) · [`_minutes`](../../../custom_components/thermotwin/room_presence.py#L42) · [`_active`](../../../custom_components/thermotwin/room_presence.py#L55) · [`activity_weight`](../../../custom_components/thermotwin/room_presence.py#L70) · [`observe`](../../../custom_components/thermotwin/room_presence.py#L81) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L140) · [`roles`](../../../custom_components/thermotwin/room_profile.py#L307) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1006) · [`bind_profile`](../../../custom_components/thermotwin/room_forecast.py#L122) · [`_selected`](../../../custom_components/thermotwin/room_forecast.py#L278) · [`projection`](../../../custom_components/thermotwin/room_rolling.py#L17) · [`rolling_plan`](../../../custom_components/thermotwin/room_rolling.py#L65) · [`LiveObserver._mapping`](../../../custom_components/thermotwin/observe_live.py#L192) · [`LiveObserver._sample`](../../../custom_components/thermotwin/observe_live.py#L650) · [`_normalize`](../../../custom_components/thermotwin/observe_quality.py#L124) · [`_collect_version`](../../../custom_components/thermotwin/observe_quality.py#L513) · [`ShadowDiagnostics.signal_rows`](../../../custom_components/thermotwin/observe_shadow_diagnostics.py#L85) · [`_raw_spans`](../../../custom_components/thermotwin/recorder_merge.py#L50) · [`_journal_spans`](../../../custom_components/thermotwin/recorder_merge.py#L195) · [`RecorderHistory._target`](../../../custom_components/thermotwin/recorder_history.py#L122) · [`_read_events`](../../../custom_components/thermotwin/recorder_history.py#L400) · [`_read_predecessors`](../../../custom_components/thermotwin/recorder_history.py#L495) · [`_validate_presence_binding`](../../../custom_components/thermotwin/project_backup.py#L131) · [`_validated_observe_bindings`](../../../custom_components/thermotwin/project_backup.py#L142) · [`_validate_observe_profile`](../../../custom_components/thermotwin/project_backup.py#L185) · [`ThermoTwinRoomForecastCard.renderPresence`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1351) · [`ThermoTwinPanel.updateObservation`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1702)
+[REQ-PLN-0019](gesamt.md#REQ-PLN-0019) · [`validate`](../../../custom_components/thermotwin/room_presence.py#L10) · [`_minutes`](../../../custom_components/thermotwin/room_presence.py#L42) · [`_active`](../../../custom_components/thermotwin/room_presence.py#L55) · [`activity_weight`](../../../custom_components/thermotwin/room_presence.py#L70) · [`observe`](../../../custom_components/thermotwin/room_presence.py#L81) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L140) · [`roles`](../../../custom_components/thermotwin/room_profile.py#L307) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1024) · [`bind_profile`](../../../custom_components/thermotwin/room_forecast.py#L122) · [`_selected`](../../../custom_components/thermotwin/room_forecast.py#L278) · [`projection`](../../../custom_components/thermotwin/room_rolling.py#L17) · [`rolling_plan`](../../../custom_components/thermotwin/room_rolling.py#L65) · [`LiveObserver._mapping`](../../../custom_components/thermotwin/observe_live.py#L193) · [`LiveObserver._sample`](../../../custom_components/thermotwin/observe_live.py#L701) · [`_normalize`](../../../custom_components/thermotwin/observe_quality.py#L128) · [`_collect_version`](../../../custom_components/thermotwin/observe_quality.py#L520) · [`ShadowDiagnostics.signal_rows`](../../../custom_components/thermotwin/observe_shadow_diagnostics.py#L85) · [`_raw_spans`](../../../custom_components/thermotwin/recorder_merge.py#L50) · [`_journal_spans`](../../../custom_components/thermotwin/recorder_merge.py#L195) · [`RecorderHistory._target`](../../../custom_components/thermotwin/recorder_history.py#L126) · [`_read_events`](../../../custom_components/thermotwin/recorder_history.py#L486) · [`_read_predecessors`](../../../custom_components/thermotwin/recorder_history.py#L581) · [`_validate_presence_binding`](../../../custom_components/thermotwin/project_backup.py#L131) · [`_validated_observe_bindings`](../../../custom_components/thermotwin/project_backup.py#L142) · [`_validate_observe_profile`](../../../custom_components/thermotwin/project_backup.py#L185) · [`ThermoTwinRoomForecastCard.renderPresence`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1712) · [`ThermoTwinPanel.updateObservation`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1702)
 
 - direkt · [TEST-00027](nachweismatrix.md#TEST-00027) · [TEST-00566](nachweismatrix.md#TEST-00566) · [TEST-00580](nachweismatrix.md#TEST-00580) · [TEST-00630](nachweismatrix.md#TEST-00630) · [TEST-00638](nachweismatrix.md#TEST-00638) · [TEST-00692](nachweismatrix.md#TEST-00692) · [TEST-00693](nachweismatrix.md#TEST-00693) · [TEST-00694](nachweismatrix.md#TEST-00694) · [TEST-00695](nachweismatrix.md#TEST-00695) · [TEST-00696](nachweismatrix.md#TEST-00696) · [TEST-00697](nachweismatrix.md#TEST-00697) · [TEST-00698](nachweismatrix.md#TEST-00698) · [TEST-00699](nachweismatrix.md#TEST-00699) · [TEST-00700](nachweismatrix.md#TEST-00700)
 
@@ -443,7 +443,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0020 · Gemeinsame Lüftung und örtliche Wiedererwärmung
 
-[REQ-PLN-0020](gesamt.md#REQ-PLN-0020) · [`_observed`](../../../custom_components/thermotwin/room_airing.py#L17) · [`_episode`](../../../custom_components/thermotwin/room_airing.py#L21) · [`_overlap`](../../../custom_components/thermotwin/room_airing.py#L39) · [`_temperature`](../../../custom_components/thermotwin/room_airing.py#L56) · [`_elapsed`](../../../custom_components/thermotwin/room_airing.py#L60) · [`observe`](../../../custom_components/thermotwin/room_airing.py#L74) · [`adjustment`](../../../custom_components/thermotwin/room_airing.py#L113) · [`replaced_heat`](../../../custom_components/thermotwin/room_airing.py#L148) · [`scenarios`](../../../custom_components/thermotwin/room_airing.py#L156) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L140) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1006) · [`_ventilation_recovery`](../../../custom_components/thermotwin/room_forecast.py#L895) · [`projection`](../../../custom_components/thermotwin/room_rolling.py#L17) · [`rolling_plan`](../../../custom_components/thermotwin/room_rolling.py#L65) · [`_inputs`](../../../custom_components/thermotwin/room_stability.py#L69) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L345) · [`_storage_effect`](../../../custom_components/thermotwin/room_reserve.py#L23) · [`reserves`](../../../custom_components/thermotwin/room_reserve.py#L43) · [`manual_shift`](../../../custom_components/thermotwin/room_reserve.py#L157) · [`recovery_target`](../../../custom_components/thermotwin/room_recovery.py#L44) · [`ThermoTwinRoomForecastCard.renderSharedAiring`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1332) · [`ThermoTwinRoomForecastCard.renderStabilityFloor`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1237)
+[REQ-PLN-0020](gesamt.md#REQ-PLN-0020) · [`_observed`](../../../custom_components/thermotwin/room_airing.py#L17) · [`_episode`](../../../custom_components/thermotwin/room_airing.py#L21) · [`_overlap`](../../../custom_components/thermotwin/room_airing.py#L39) · [`_temperature`](../../../custom_components/thermotwin/room_airing.py#L56) · [`_elapsed`](../../../custom_components/thermotwin/room_airing.py#L60) · [`observe`](../../../custom_components/thermotwin/room_airing.py#L74) · [`adjustment`](../../../custom_components/thermotwin/room_airing.py#L113) · [`replaced_heat`](../../../custom_components/thermotwin/room_airing.py#L148) · [`scenarios`](../../../custom_components/thermotwin/room_airing.py#L156) · [`_shadow_joint`](../../../custom_components/thermotwin/room_profile.py#L140) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1024) · [`_ventilation_recovery`](../../../custom_components/thermotwin/room_forecast.py#L913) · [`projection`](../../../custom_components/thermotwin/room_rolling.py#L17) · [`rolling_plan`](../../../custom_components/thermotwin/room_rolling.py#L65) · [`_inputs`](../../../custom_components/thermotwin/room_stability.py#L69) · [`stable_plan`](../../../custom_components/thermotwin/room_stability.py#L345) · [`_storage_effect`](../../../custom_components/thermotwin/room_reserve.py#L23) · [`reserves`](../../../custom_components/thermotwin/room_reserve.py#L43) · [`manual_shift`](../../../custom_components/thermotwin/room_reserve.py#L157) · [`recovery_target`](../../../custom_components/thermotwin/room_recovery.py#L44) · [`ThermoTwinRoomForecastCard.renderSharedAiring`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1693) · [`ThermoTwinRoomForecastCard.renderStabilityFloor`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1598)
 
 - direkt · [TEST-00566](nachweismatrix.md#TEST-00566) · [TEST-00580](nachweismatrix.md#TEST-00580) · [TEST-00605](nachweismatrix.md#TEST-00605) · [TEST-00606](nachweismatrix.md#TEST-00606) · [TEST-00701](nachweismatrix.md#TEST-00701) · [TEST-00702](nachweismatrix.md#TEST-00702) · [TEST-00703](nachweismatrix.md#TEST-00703) · [TEST-00704](nachweismatrix.md#TEST-00704) · [TEST-00705](nachweismatrix.md#TEST-00705) · [TEST-00706](nachweismatrix.md#TEST-00706) · [TEST-00707](nachweismatrix.md#TEST-00707) · [TEST-00708](nachweismatrix.md#TEST-00708) · [TEST-00709](nachweismatrix.md#TEST-00709) · [TEST-00710](nachweismatrix.md#TEST-00710) · [TEST-00720](nachweismatrix.md#TEST-00720)
 
@@ -459,7 +459,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0022 · Persönliche Wochenpunkte der Luftzone
 
-[REQ-PLN-0022](gesamt.md#REQ-PLN-0022) · [`initial`](../../../custom_components/thermotwin/comfort.py#L119) · [`validate`](../../../custom_components/thermotwin/comfort.py#L76) · [`WeeklyPeriods.at`](../../../custom_components/thermotwin/comfort.py#L177) · [`apply`](../../../custom_components/thermotwin/comfort.py#L217) · [`_band`](../../../custom_components/thermotwin/room_heat_plan.py#L28) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1213) · [`ObserveStore.put_room_forecast_profile`](../../../custom_components/thermotwin/observe_store.py#L331) · [`ComfortDialog.week`](../../../custom_components/thermotwin/frontend/heating-panel.js#L3925) · [`ComfortDialog.timeline`](../../../custom_components/thermotwin/frontend/heating-panel.js#L4009) · [`ComfortDialog.band`](../../../custom_components/thermotwin/frontend/heating-panel.js#L3887) · [`ComfortDialog.save`](../../../custom_components/thermotwin/frontend/heating-panel.js#L4186)
+[REQ-PLN-0022](gesamt.md#REQ-PLN-0022) · [`initial`](../../../custom_components/thermotwin/comfort.py#L119) · [`validate`](../../../custom_components/thermotwin/comfort.py#L76) · [`WeeklyPeriods.at`](../../../custom_components/thermotwin/comfort.py#L177) · [`apply`](../../../custom_components/thermotwin/comfort.py#L217) · [`_band`](../../../custom_components/thermotwin/room_heat_plan.py#L28) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1239) · [`ObserveStore.put_room_forecast_profile`](../../../custom_components/thermotwin/observe_store.py#L333) · [`ComfortDialog.week`](../../../custom_components/thermotwin/frontend/heating-panel.js#L3925) · [`ComfortDialog.timeline`](../../../custom_components/thermotwin/frontend/heating-panel.js#L4009) · [`ComfortDialog.band`](../../../custom_components/thermotwin/frontend/heating-panel.js#L3887) · [`ComfortDialog.save`](../../../custom_components/thermotwin/frontend/heating-panel.js#L4186)
 
 - direkt · [TEST-00721](nachweismatrix.md#TEST-00721) · [TEST-00724](nachweismatrix.md#TEST-00724) · [TEST-00725](nachweismatrix.md#TEST-00725) · [TEST-00728](nachweismatrix.md#TEST-00728) · [TEST-00729](nachweismatrix.md#TEST-00729) · [TEST-00732](nachweismatrix.md#TEST-00732) · [TEST-00736](nachweismatrix.md#TEST-00736)
 
@@ -467,7 +467,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0023 · Befristete Übersteuerung je Zone
 
-[REQ-PLN-0023](gesamt.md#REQ-PLN-0023) · [`change`](../../../custom_components/thermotwin/comfort.py#L235) · [`running`](../../../custom_components/thermotwin/comfort.py#L161) · [`_end`](../../../custom_components/thermotwin/comfort.py#L154) · [`ComfortPrograms.async_load`](../../../custom_components/thermotwin/comfort_live.py#L51) · [`ComfortPrograms.async_request`](../../../custom_components/thermotwin/comfort_live.py#L126) · [`ObserveStore.save_comfort`](../../../custom_components/thermotwin/observe_store.py#L320) · [`ObserveStore.comfort_state`](../../../custom_components/thermotwin/observe_store.py#L315) · [`_validate_observe_data`](../../../custom_components/thermotwin/project_backup.py#L217) · [`ComfortDialog.presets`](../../../custom_components/thermotwin/frontend/heating-panel.js#L4099) · [`ComfortDialog.override`](../../../custom_components/thermotwin/frontend/heating-panel.js#L4167)
+[REQ-PLN-0023](gesamt.md#REQ-PLN-0023) · [`change`](../../../custom_components/thermotwin/comfort.py#L235) · [`running`](../../../custom_components/thermotwin/comfort.py#L161) · [`_end`](../../../custom_components/thermotwin/comfort.py#L154) · [`ComfortPrograms.async_load`](../../../custom_components/thermotwin/comfort_live.py#L51) · [`ComfortPrograms.async_request`](../../../custom_components/thermotwin/comfort_live.py#L126) · [`ObserveStore.save_comfort`](../../../custom_components/thermotwin/observe_store.py#L322) · [`ObserveStore.comfort_state`](../../../custom_components/thermotwin/observe_store.py#L317) · [`_validate_observe_data`](../../../custom_components/thermotwin/project_backup.py#L217) · [`ComfortDialog.presets`](../../../custom_components/thermotwin/frontend/heating-panel.js#L4099) · [`ComfortDialog.override`](../../../custom_components/thermotwin/frontend/heating-panel.js#L4167)
 
 - direkt · [TEST-00721](nachweismatrix.md#TEST-00721) · [TEST-00722](nachweismatrix.md#TEST-00722) · [TEST-00723](nachweismatrix.md#TEST-00723) · [TEST-00724](nachweismatrix.md#TEST-00724) · [TEST-00725](nachweismatrix.md#TEST-00725) · [TEST-00726](nachweismatrix.md#TEST-00726) · [TEST-00727](nachweismatrix.md#TEST-00727) · [TEST-00731](nachweismatrix.md#TEST-00731) · [TEST-00733](nachweismatrix.md#TEST-00733) · [TEST-00734](nachweismatrix.md#TEST-00734) · [TEST-00776](nachweismatrix.md#TEST-00776) · [TEST-00777](nachweismatrix.md#TEST-00777)
 
@@ -507,7 +507,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0028 · Fortlaufende Prüfung und Rücknahme
 
-[REQ-PLN-0028](gesamt.md#REQ-PLN-0028) · [`Installation.async_check_due`](../../../custom_components/thermotwin/installation.py#L72) · [`Installation._commit`](../../../custom_components/thermotwin/installation.py#L401) · [`consider`](../../../custom_components/thermotwin/installation_policy.py#L159) · [`rollback`](../../../custom_components/thermotwin/installation_policy.py#L241) · [`replace_models`](../../../custom_components/thermotwin/installation_policy.py#L60) · [`decide`](../../../custom_components/thermotwin/installation_learning.py#L51) · [`initial`](../../../custom_components/thermotwin/installation_learning.py#L14) · [`previous_check`](../../../custom_components/thermotwin/installation_learning.py#L43) · [`LiveObserver._room_forecast_hour`](../../../custom_components/thermotwin/observe_live.py#L426)
+[REQ-PLN-0028](gesamt.md#REQ-PLN-0028) · [`Installation.async_check_due`](../../../custom_components/thermotwin/installation.py#L72) · [`Installation._commit`](../../../custom_components/thermotwin/installation.py#L401) · [`consider`](../../../custom_components/thermotwin/installation_policy.py#L159) · [`rollback`](../../../custom_components/thermotwin/installation_policy.py#L241) · [`replace_models`](../../../custom_components/thermotwin/installation_policy.py#L60) · [`decide`](../../../custom_components/thermotwin/installation_learning.py#L51) · [`initial`](../../../custom_components/thermotwin/installation_learning.py#L14) · [`previous_check`](../../../custom_components/thermotwin/installation_learning.py#L43) · [`LiveObserver._room_forecast_hour`](../../../custom_components/thermotwin/observe_live.py#L462)
 
 - direkt · [TEST-00743](nachweismatrix.md#TEST-00743) · [TEST-00744](nachweismatrix.md#TEST-00744) · [TEST-00745](nachweismatrix.md#TEST-00745) · [TEST-00766](nachweismatrix.md#TEST-00766) · [TEST-00767](nachweismatrix.md#TEST-00767) · [TEST-00768](nachweismatrix.md#TEST-00768) · [TEST-00769](nachweismatrix.md#TEST-00769) · [TEST-00770](nachweismatrix.md#TEST-00770) · [TEST-00771](nachweismatrix.md#TEST-00771) · [TEST-00772](nachweismatrix.md#TEST-00772) · [TEST-00773](nachweismatrix.md#TEST-00773) · [TEST-00790](nachweismatrix.md#TEST-00790) · [TEST-00793](nachweismatrix.md#TEST-00793) · [TEST-00794](nachweismatrix.md#TEST-00794)
 
@@ -515,7 +515,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0029 · Zeitgenaue Komfortprüfung
 
-[REQ-PLN-0029](gesamt.md#REQ-PLN-0029) · [`WeeklyPeriods.intervals`](../../../custom_components/thermotwin/comfort.py#L188) · [`apply`](../../../custom_components/thermotwin/comfort.py#L217) · [`initial`](../../../custom_components/thermotwin/comfort.py#L119) · [`Timeline.report`](../../../custom_components/thermotwin/room_timeline.py#L121) · [`Timeline.checks`](../../../custom_components/thermotwin/room_timeline.py#L116) · [`point_baseline`](../../../custom_components/thermotwin/room_timeline.py#L22) · [`_select`](../../../custom_components/thermotwin/room_heat_plan.py#L68) · [`heat_plan`](../../../custom_components/thermotwin/room_heat_plan.py#L132) · [`_allocate`](../../../custom_components/thermotwin/room_joint_plan.py#L135) · [`_summary`](../../../custom_components/thermotwin/room_joint_plan.py#L208) · [`recovery_target`](../../../custom_components/thermotwin/room_recovery.py#L44) · [`_acceptable`](../../../custom_components/thermotwin/room_stability.py#L325) · [`ThermoTwinRoomForecastCard.renderTimeline`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1387)
+[REQ-PLN-0029](gesamt.md#REQ-PLN-0029) · [`WeeklyPeriods.intervals`](../../../custom_components/thermotwin/comfort.py#L188) · [`apply`](../../../custom_components/thermotwin/comfort.py#L217) · [`initial`](../../../custom_components/thermotwin/comfort.py#L119) · [`Timeline.report`](../../../custom_components/thermotwin/room_timeline.py#L121) · [`Timeline.checks`](../../../custom_components/thermotwin/room_timeline.py#L116) · [`point_baseline`](../../../custom_components/thermotwin/room_timeline.py#L22) · [`_select`](../../../custom_components/thermotwin/room_heat_plan.py#L68) · [`heat_plan`](../../../custom_components/thermotwin/room_heat_plan.py#L132) · [`_allocate`](../../../custom_components/thermotwin/room_joint_plan.py#L135) · [`_summary`](../../../custom_components/thermotwin/room_joint_plan.py#L208) · [`recovery_target`](../../../custom_components/thermotwin/room_recovery.py#L44) · [`_acceptable`](../../../custom_components/thermotwin/room_stability.py#L325) · [`ThermoTwinRoomForecastCard.renderTimeline`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1748)
 
 - direkt · [TEST-00728](nachweismatrix.md#TEST-00728) · [TEST-00774](nachweismatrix.md#TEST-00774) · [TEST-00775](nachweismatrix.md#TEST-00775) · [TEST-00776](nachweismatrix.md#TEST-00776) · [TEST-00777](nachweismatrix.md#TEST-00777) · [TEST-00778](nachweismatrix.md#TEST-00778) · [TEST-00779](nachweismatrix.md#TEST-00779) · [TEST-00780](nachweismatrix.md#TEST-00780) · [TEST-00781](nachweismatrix.md#TEST-00781) · [TEST-00782](nachweismatrix.md#TEST-00782) · [TEST-00792](nachweismatrix.md#TEST-00792)
 
@@ -523,7 +523,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0030 · Virtuelle Pilotprobe
 
-[REQ-PLN-0030](gesamt.md#REQ-PLN-0030) · [`preview`](../../../custom_components/thermotwin/room_pilot.py#L283) · [`_topology`](../../../custom_components/thermotwin/room_pilot.py#L72) · [`_window`](../../../custom_components/thermotwin/room_pilot.py#L158) · [`_simulate`](../../../custom_components/thermotwin/room_pilot.py#L273) · [`_sequence`](../../../custom_components/thermotwin/room_pilot.py#L218) · [`Installation.pilot_evidence`](../../../custom_components/thermotwin/installation.py#L425) · [`Installation.async_request`](../../../custom_components/thermotwin/installation.py#L441) · [`LiveObserver.async_room_forecast`](../../../custom_components/thermotwin/observe_live.py#L451) · [`InstallationDialog.rehearsal`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L641)
+[REQ-PLN-0030](gesamt.md#REQ-PLN-0030) · [`preview`](../../../custom_components/thermotwin/room_pilot.py#L283) · [`_topology`](../../../custom_components/thermotwin/room_pilot.py#L72) · [`_window`](../../../custom_components/thermotwin/room_pilot.py#L158) · [`_simulate`](../../../custom_components/thermotwin/room_pilot.py#L273) · [`_sequence`](../../../custom_components/thermotwin/room_pilot.py#L218) · [`Installation.pilot_evidence`](../../../custom_components/thermotwin/installation.py#L425) · [`Installation.async_request`](../../../custom_components/thermotwin/installation.py#L441) · [`LiveObserver.async_room_forecast`](../../../custom_components/thermotwin/observe_live.py#L501) · [`InstallationDialog.rehearsal`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L641)
 
 - direkt · [TEST-00773](nachweismatrix.md#TEST-00773) · [TEST-00782](nachweismatrix.md#TEST-00782) · [TEST-00783](nachweismatrix.md#TEST-00783) · [TEST-00784](nachweismatrix.md#TEST-00784) · [TEST-00785](nachweismatrix.md#TEST-00785) · [TEST-00786](nachweismatrix.md#TEST-00786) · [TEST-00787](nachweismatrix.md#TEST-00787) · [TEST-00788](nachweismatrix.md#TEST-00788) · [TEST-00791](nachweismatrix.md#TEST-00791) · [TEST-00793](nachweismatrix.md#TEST-00793) · [TEST-00794](nachweismatrix.md#TEST-00794)
 
@@ -531,7 +531,7 @@ Keine eigene Prüfkante.
 
 ## REQ-DAT-0004 · Frist je Messbindung
 
-[REQ-DAT-0004](gesamt.md#REQ-DAT-0004) · [`LiveObserver.async_bind`](../../../custom_components/thermotwin/observe_live.py#L245) · [`_freshness`](../../../custom_components/thermotwin/observe_quality.py#L734) · [`_pipe_relevance`](../../../custom_components/thermotwin/observe_quality.py#L904) · [`ThermoTwinPanel.updateObservation`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1702) · [`ThermoTwinPanel.saveObservationBinding`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1809)
+[REQ-DAT-0004](gesamt.md#REQ-DAT-0004) · [`LiveObserver.async_bind`](../../../custom_components/thermotwin/observe_live.py#L246) · [`_freshness`](../../../custom_components/thermotwin/observe_quality.py#L741) · [`_pipe_relevance`](../../../custom_components/thermotwin/observe_quality.py#L911) · [`ThermoTwinPanel.updateObservation`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1702) · [`ThermoTwinPanel.saveObservationBinding`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1809)
 
 - direkt · [TEST-00627](nachweismatrix.md#TEST-00627) · [TEST-00628](nachweismatrix.md#TEST-00628) · [TEST-00629](nachweismatrix.md#TEST-00629) · [TEST-00630](nachweismatrix.md#TEST-00630) · [TEST-00638](nachweismatrix.md#TEST-00638)
 
@@ -539,9 +539,9 @@ Keine eigene Prüfkante.
 
 ## REQ-DAT-0005 · Verspätete Recorder-Abfrage
 
-[REQ-DAT-0005](gesamt.md#REQ-DAT-0005) · [`RecorderHistory.async_read`](../../../custom_components/thermotwin/recorder_history.py#L236) · [`_prepend_cached_events`](../../../custom_components/thermotwin/recorder_history.py#L444) · [`LiveObserver.async_room_forecast`](../../../custom_components/thermotwin/observe_live.py#L451) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L806)
+[REQ-DAT-0005](gesamt.md#REQ-DAT-0005) · [`RecorderHistory.async_read`](../../../custom_components/thermotwin/recorder_history.py#L249) · [`_prepend_cached_events`](../../../custom_components/thermotwin/recorder_history.py#L530) · [`LiveObserver.async_room_forecast`](../../../custom_components/thermotwin/observe_live.py#L501) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L934)
 
-- direkt · [TEST-00630](nachweismatrix.md#TEST-00630) · [TEST-00631](nachweismatrix.md#TEST-00631) · [TEST-00632](nachweismatrix.md#TEST-00632) · [TEST-00634](nachweismatrix.md#TEST-00634) · [TEST-00635](nachweismatrix.md#TEST-00635) · [TEST-00636](nachweismatrix.md#TEST-00636)
+- direkt · [TEST-00630](nachweismatrix.md#TEST-00630) · [TEST-00631](nachweismatrix.md#TEST-00631) · [TEST-00632](nachweismatrix.md#TEST-00632) · [TEST-00634](nachweismatrix.md#TEST-00634) · [TEST-00635](nachweismatrix.md#TEST-00635) · [TEST-00636](nachweismatrix.md#TEST-00636) · [TEST-00870](nachweismatrix.md#TEST-00870)
 
 <a id="REQ-PLN-0031"></a>
 
@@ -555,7 +555,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0032 · Begrenzte fortlaufende Auswertung
 
-[REQ-PLN-0032](gesamt.md#REQ-PLN-0032) · [`StarterLearning.schedule`](../../../custom_components/thermotwin/starter_learning.py#L99) · [`StarterLearning._run`](../../../custom_components/thermotwin/starter_learning.py#L114) · [`StarterLearning.snapshot`](../../../custom_components/thermotwin/starter_learning.py#L156) · [`InstallationHistory.async_block`](../../../custom_components/thermotwin/installation_history.py#L149) · [`_project`](../../../custom_components/thermotwin/installation_history.py#L258) · [`LiveObserver._room_forecast_hour`](../../../custom_components/thermotwin/observe_live.py#L426)
+[REQ-PLN-0032](gesamt.md#REQ-PLN-0032) · [`StarterLearning.schedule`](../../../custom_components/thermotwin/starter_learning.py#L99) · [`StarterLearning._run`](../../../custom_components/thermotwin/starter_learning.py#L114) · [`StarterLearning.snapshot`](../../../custom_components/thermotwin/starter_learning.py#L156) · [`InstallationHistory.async_block`](../../../custom_components/thermotwin/installation_history.py#L149) · [`_project`](../../../custom_components/thermotwin/installation_history.py#L258) · [`LiveObserver._room_forecast_hour`](../../../custom_components/thermotwin/observe_live.py#L462)
 
 - direkt · [TEST-00804](nachweismatrix.md#TEST-00804) · [TEST-00809](nachweismatrix.md#TEST-00809)
 
@@ -571,7 +571,7 @@ Keine eigene Prüfkante.
 
 ## REQ-PLN-0034 · Vorläufige Prognose und Wärmebedarf
 
-[REQ-PLN-0034](gesamt.md#REQ-PLN-0034) · [`predict`](../../../custom_components/thermotwin/starter_model.py#L201) · [`current`](../../../custom_components/thermotwin/starter_learning.py#L21) · [`demand`](../../../custom_components/thermotwin/starter_learning.py#L42) · [`forecasts`](../../../custom_components/thermotwin/starter_learning.py#L178) · [`StarterLearning.view`](../../../custom_components/thermotwin/starter_learning.py#L161) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L916)
+[REQ-PLN-0034](gesamt.md#REQ-PLN-0034) · [`predict`](../../../custom_components/thermotwin/starter_model.py#L201) · [`current`](../../../custom_components/thermotwin/starter_learning.py#L21) · [`demand`](../../../custom_components/thermotwin/starter_learning.py#L42) · [`forecasts`](../../../custom_components/thermotwin/starter_learning.py#L178) · [`StarterLearning.view`](../../../custom_components/thermotwin/starter_learning.py#L161) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1048)
 
 - direkt · [TEST-00802](nachweismatrix.md#TEST-00802) · [TEST-00806](nachweismatrix.md#TEST-00806) · [TEST-00808](nachweismatrix.md#TEST-00808) · [TEST-00809](nachweismatrix.md#TEST-00809) · [TEST-00838](nachweismatrix.md#TEST-00838) · [TEST-00839](nachweismatrix.md#TEST-00839) · [TEST-00854](nachweismatrix.md#TEST-00854) · [TEST-00855](nachweismatrix.md#TEST-00855)
 
@@ -627,6 +627,22 @@ Keine eigene Prüfkante.
 [REQ-PLN-0040](gesamt.md#REQ-PLN-0040) · [`Installation._begin`](../../../custom_components/thermotwin/installation.py#L302) · [`Installation._verify_upgrade`](../../../custom_components/thermotwin/installation.py#L341) · [`Installation._publish`](../../../custom_components/thermotwin/installation.py#L354) · [`InstallationDialog.createDraft`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L88) · [`InstallationDialog.selection`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L193) · [`InstallationDialog.review`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L418)
 
 - direkt · [TEST-00858](nachweismatrix.md#TEST-00858) · [TEST-00859](nachweismatrix.md#TEST-00859)
+
+<a id="REQ-DAT-0006"></a>
+
+## REQ-DAT-0006 · Fehlenden Istabgleich nachholen
+
+[REQ-DAT-0006](gesamt.md#REQ-DAT-0006) · [`LiveObserver._reconcile_room_forecasts`](../../../custom_components/thermotwin/observe_live.py#L301) · [`RecorderHistory.async_read_settlement`](../../../custom_components/thermotwin/recorder_history.py#L344) · [`settle_room_forecasts`](../../../custom_components/thermotwin/room_forecast.py#L367) · [`ObserveStore.room_forecast_rows`](../../../custom_components/thermotwin/observe_store.py#L414) · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L443)
+
+- direkt · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00863](nachweismatrix.md#TEST-00863) · [TEST-00864](nachweismatrix.md#TEST-00864) · [TEST-00865](nachweismatrix.md#TEST-00865) · [TEST-00871](nachweismatrix.md#TEST-00871) · [TEST-00872](nachweismatrix.md#TEST-00872) · [TEST-00873](nachweismatrix.md#TEST-00873)
+
+<a id="REQ-PLN-0041"></a>
+
+## REQ-PLN-0041 · Passiver Raumtemperaturverlauf
+
+[REQ-PLN-0041](gesamt.md#REQ-PLN-0041) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1239) · [`timeline`](../../../custom_components/thermotwin/room_outlook.py#L56) · [`ThermoTwinRoomForecastCard.renderTemperatureCurve`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1138) · [`ThermoTwinRoomForecastCard.renderCurveSelection`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1329)
+
+- direkt · [TEST-00866](nachweismatrix.md#TEST-00866) · [TEST-00867](nachweismatrix.md#TEST-00867) · [TEST-00868](nachweismatrix.md#TEST-00868) · [TEST-00869](nachweismatrix.md#TEST-00869)
 
 <a id="SCH-01"></a>
 
@@ -995,7 +1011,7 @@ Keine eigene Prüfkante.
 
 ## DAT-01 · Normierte Messereignisse
 
-[DAT-01](gesamt.md#DAT-01) · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L574) · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L751)
+[DAT-01](gesamt.md#DAT-01) · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L598) · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L775)
 
 - CI · [CHECK-0004](nachweismatrix.md#CHECK-0004)
 
@@ -1003,7 +1019,7 @@ Keine eigene Prüfkante.
 
 ## REQ-DAT-0100 · Normalisiertes Ereignisschema
 
-[REQ-DAT-0100](gesamt.md#REQ-DAT-0100) · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L574) · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L751)
+[REQ-DAT-0100](gesamt.md#REQ-DAT-0100) · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L598) · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L775)
 
 - direkt · [TEST-00092](nachweismatrix.md#TEST-00092) · [TEST-00334](nachweismatrix.md#TEST-00334) · [TEST-00336](nachweismatrix.md#TEST-00336) · [TEST-00339](nachweismatrix.md#TEST-00339) · [TEST-00341](nachweismatrix.md#TEST-00341) · [TEST-00344](nachweismatrix.md#TEST-00344)
 
@@ -1011,7 +1027,7 @@ Keine eigene Prüfkante.
 
 ## REQ-DAT-0101 · Unveränderte Rohmessung
 
-[REQ-DAT-0101](gesamt.md#REQ-DAT-0101) · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L574) · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L751)
+[REQ-DAT-0101](gesamt.md#REQ-DAT-0101) · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L598) · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L775)
 
 - direkt · [TEST-00339](nachweismatrix.md#TEST-00339) · [TEST-00341](nachweismatrix.md#TEST-00341) · [TEST-00346](nachweismatrix.md#TEST-00346)
 
@@ -1019,7 +1035,7 @@ Keine eigene Prüfkante.
 
 ## REQ-DAT-0102 · Einheiten und Messart je Messgröße
 
-[REQ-DAT-0102](gesamt.md#REQ-DAT-0102) · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L574) · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L751)
+[REQ-DAT-0102](gesamt.md#REQ-DAT-0102) · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L598) · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L775)
 
 - direkt · [TEST-00027](nachweismatrix.md#TEST-00027) · [TEST-00333](nachweismatrix.md#TEST-00333) · [TEST-00377](nachweismatrix.md#TEST-00377) · [TEST-00409](nachweismatrix.md#TEST-00409)
 
@@ -1027,7 +1043,7 @@ Keine eigene Prüfkante.
 
 ## DAT-02 · Unbekannte Werte und ruhende Kontakte
 
-[DAT-02](gesamt.md#DAT-02) · [`build_quality_report`](../../../custom_components/thermotwin/observe_quality.py#L1188)
+[DAT-02](gesamt.md#DAT-02) · [`build_quality_report`](../../../custom_components/thermotwin/observe_quality.py#L1195)
 
 - direkt · [TEST-00028](nachweismatrix.md#TEST-00028) · [TEST-00031](nachweismatrix.md#TEST-00031) · [TEST-00032](nachweismatrix.md#TEST-00032) · [TEST-00036](nachweismatrix.md#TEST-00036) · [TEST-00044](nachweismatrix.md#TEST-00044) · [TEST-00070](nachweismatrix.md#TEST-00070) · [TEST-00136](nachweismatrix.md#TEST-00136) · [TEST-00209](nachweismatrix.md#TEST-00209) · [TEST-00318](nachweismatrix.md#TEST-00318) · [TEST-00319](nachweismatrix.md#TEST-00319) · [TEST-00335](nachweismatrix.md#TEST-00335) · [TEST-00346](nachweismatrix.md#TEST-00346) · [TEST-00383](nachweismatrix.md#TEST-00383) · [TEST-00384](nachweismatrix.md#TEST-00384) · [TEST-00385](nachweismatrix.md#TEST-00385) · [TEST-00387](nachweismatrix.md#TEST-00387) · [TEST-00390](nachweismatrix.md#TEST-00390) · [TEST-00393](nachweismatrix.md#TEST-00393) · [TEST-00408](nachweismatrix.md#TEST-00408)
 
@@ -1035,7 +1051,7 @@ Keine eigene Prüfkante.
 
 ## DAT-03 · Frischebewertung und Ausfallzeit
 
-[DAT-03](gesamt.md#DAT-03) · [`build_quality_report`](../../../custom_components/thermotwin/observe_quality.py#L1188)
+[DAT-03](gesamt.md#DAT-03) · [`build_quality_report`](../../../custom_components/thermotwin/observe_quality.py#L1195)
 
 - direkt · [TEST-00001](nachweismatrix.md#TEST-00001) · [TEST-00322](nachweismatrix.md#TEST-00322) · [TEST-00330](nachweismatrix.md#TEST-00330) · [TEST-00336](nachweismatrix.md#TEST-00336) · [TEST-00338](nachweismatrix.md#TEST-00338) · [TEST-00352](nachweismatrix.md#TEST-00352) · [TEST-00355](nachweismatrix.md#TEST-00355) · [TEST-00392](nachweismatrix.md#TEST-00392) · [TEST-00627](nachweismatrix.md#TEST-00627)
 
@@ -1043,7 +1059,7 @@ Keine eigene Prüfkante.
 
 ## DAT-04 · Robuste Temperaturfusion
 
-[DAT-04](gesamt.md#DAT-04) · [`fuse_temperatures`](../../../custom_components/thermotwin/observe_quality.py#L992)
+[DAT-04](gesamt.md#DAT-04) · [`fuse_temperatures`](../../../custom_components/thermotwin/observe_quality.py#L999)
 
 - direkt · [TEST-00323](nachweismatrix.md#TEST-00323)
 
@@ -1051,7 +1067,7 @@ Keine eigene Prüfkante.
 
 ## HIS-01 · Automatische Historieninventur
 
-[HIS-01](gesamt.md#HIS-01) · [`ObserveStore.record_inventory`](../../../custom_components/thermotwin/observe_store.py#L740) · [`import_history`](../../../scripts/history_import.py#L157)
+[HIS-01](gesamt.md#HIS-01) · [`ObserveStore.record_inventory`](../../../custom_components/thermotwin/observe_store.py#L764) · [`import_history`](../../../scripts/history_import.py#L157)
 
 - direkt · [TEST-00351](nachweismatrix.md#TEST-00351)
 
@@ -1059,7 +1075,7 @@ Keine eigene Prüfkante.
 
 ## HIS-02 · Fortsetzbarer Historienadapter
 
-[HIS-02](gesamt.md#HIS-02) · [`ObserveStore.record_inventory`](../../../custom_components/thermotwin/observe_store.py#L740) · [`import_history`](../../../scripts/history_import.py#L157)
+[HIS-02](gesamt.md#HIS-02) · [`ObserveStore.record_inventory`](../../../custom_components/thermotwin/observe_store.py#L764) · [`import_history`](../../../scripts/history_import.py#L157)
 
 - direkt · [TEST-00028](nachweismatrix.md#TEST-00028) · [TEST-00345](nachweismatrix.md#TEST-00345) · [TEST-00346](nachweismatrix.md#TEST-00346) · [TEST-00349](nachweismatrix.md#TEST-00349) · [TEST-00351](nachweismatrix.md#TEST-00351)
 - thematisch · [TEST-00034](nachweismatrix.md#TEST-00034)
@@ -1068,7 +1084,7 @@ Keine eigene Prüfkante.
 
 ## HIS-03 · Datenabdeckung und Historienbefund
 
-[HIS-03](gesamt.md#HIS-03) · [`build_quality_report`](../../../custom_components/thermotwin/observe_quality.py#L1188)
+[HIS-03](gesamt.md#HIS-03) · [`build_quality_report`](../../../custom_components/thermotwin/observe_quality.py#L1195)
 
 - direkt · [TEST-00321](nachweismatrix.md#TEST-00321) · [TEST-00325](nachweismatrix.md#TEST-00325) · [TEST-00338](nachweismatrix.md#TEST-00338)
 
@@ -1076,7 +1092,7 @@ Keine eigene Prüfkante.
 
 ## HIS-04 · Wiederholbarer ereignistreuer Import
 
-[HIS-04](gesamt.md#HIS-04) · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L574) · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L751)
+[HIS-04](gesamt.md#HIS-04) · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L598) · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L775)
 
 - direkt · [TEST-00028](nachweismatrix.md#TEST-00028) · [TEST-00035](nachweismatrix.md#TEST-00035) · [TEST-00037](nachweismatrix.md#TEST-00037) · [TEST-00040](nachweismatrix.md#TEST-00040) · [TEST-00041](nachweismatrix.md#TEST-00041) · [TEST-00043](nachweismatrix.md#TEST-00043) · [TEST-00324](nachweismatrix.md#TEST-00324) · [TEST-00339](nachweismatrix.md#TEST-00339) · [TEST-00340](nachweismatrix.md#TEST-00340) · [TEST-00341](nachweismatrix.md#TEST-00341) · [TEST-00345](nachweismatrix.md#TEST-00345)
 
@@ -1084,7 +1100,7 @@ Keine eigene Prüfkante.
 
 ## HIS-05 · Minutenintervalle und Schaltlaufzeiten
 
-[HIS-05](gesamt.md#HIS-05) · [`ObserveStore.raw_event`](../../../custom_components/thermotwin/observe_store.py#L712)
+[HIS-05](gesamt.md#HIS-05) · [`ObserveStore.raw_event`](../../../custom_components/thermotwin/observe_store.py#L736)
 
 - direkt · [TEST-00069](nachweismatrix.md#TEST-00069) · [TEST-00256](nachweismatrix.md#TEST-00256) · [TEST-00318](nachweismatrix.md#TEST-00318) · [TEST-00319](nachweismatrix.md#TEST-00319) · [TEST-00320](nachweismatrix.md#TEST-00320) · [TEST-00321](nachweismatrix.md#TEST-00321) · [TEST-00324](nachweismatrix.md#TEST-00324) · [TEST-00332](nachweismatrix.md#TEST-00332) · [TEST-00383](nachweismatrix.md#TEST-00383)
 
@@ -1092,7 +1108,7 @@ Keine eigene Prüfkante.
 
 ## HIS-06 · Vorzustand und Interpolationsgrenzen
 
-[HIS-06](gesamt.md#HIS-06) · [`ObserveStore.report_inputs`](../../../custom_components/thermotwin/observe_store.py#L854)
+[HIS-06](gesamt.md#HIS-06) · [`ObserveStore.report_inputs`](../../../custom_components/thermotwin/observe_store.py#L878)
 
 - CI · [CHECK-0004](nachweismatrix.md#CHECK-0004)
 - direkt · [TEST-00029](nachweismatrix.md#TEST-00029) · [TEST-00030](nachweismatrix.md#TEST-00030) · [TEST-00031](nachweismatrix.md#TEST-00031) · [TEST-00035](nachweismatrix.md#TEST-00035) · [TEST-00036](nachweismatrix.md#TEST-00036) · [TEST-00038](nachweismatrix.md#TEST-00038) · [TEST-00039](nachweismatrix.md#TEST-00039) · [TEST-00044](nachweismatrix.md#TEST-00044) · [TEST-00166](nachweismatrix.md#TEST-00166) · [TEST-00167](nachweismatrix.md#TEST-00167) · [TEST-00315](nachweismatrix.md#TEST-00315) · [TEST-00316](nachweismatrix.md#TEST-00316) · [TEST-00322](nachweismatrix.md#TEST-00322) · [TEST-00328](nachweismatrix.md#TEST-00328) · [TEST-00331](nachweismatrix.md#TEST-00331) · [TEST-00335](nachweismatrix.md#TEST-00335) · [TEST-00342](nachweismatrix.md#TEST-00342) · [TEST-00345](nachweismatrix.md#TEST-00345) · [TEST-00351](nachweismatrix.md#TEST-00351) · [TEST-00387](nachweismatrix.md#TEST-00387)
@@ -1345,7 +1361,7 @@ Keine eigene Prüfkante.
 
 ## SET-03 · Aktorfreier Erstfit
 
-[SET-03](gesamt.md#SET-03) · [`LiveObserver.async_start`](../../../custom_components/thermotwin/observe_live.py#L129) · [`replay_observer`](../../../custom_components/thermotwin/model_observer_replay.py#L270)
+[SET-03](gesamt.md#SET-03) · [`LiveObserver.async_start`](../../../custom_components/thermotwin/observe_live.py#L130) · [`replay_observer`](../../../custom_components/thermotwin/model_observer_replay.py#L270)
 
 - direkt · [TEST-00196](nachweismatrix.md#TEST-00196) · [TEST-00201](nachweismatrix.md#TEST-00201) · [TEST-00326](nachweismatrix.md#TEST-00326)
 
@@ -1528,7 +1544,7 @@ Keine eigene Prüfkante.
 
 ## UI-05 · Unterscheidbare Datenarten
 
-[UI-05](gesamt.md#UI-05) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L916)
+[UI-05](gesamt.md#UI-05) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1048)
 
 - CI · [CHECK-0021](nachweismatrix.md#CHECK-0021) · [CHECK-0023](nachweismatrix.md#CHECK-0023)
 - direkt · [TEST-00024](nachweismatrix.md#TEST-00024) · [TEST-00026](nachweismatrix.md#TEST-00026)
@@ -1627,7 +1643,7 @@ Keine eigene Prüfkante.
 
 ## EST-04 · Versionierte Mehrhorizontprognose
 
-[EST-04](gesamt.md#EST-04) · [`ModelForecast`](../../../custom_components/thermotwin/model_archive.py#L20) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L338) · [`validate_v2`](../../../custom_components/thermotwin/room_profile.py#L211) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L48) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1006) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1213) · [`ObserveStore.initialize_room_forecasts`](../../../custom_components/thermotwin/observe_store.py#L308) · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L424) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L916) · [`ThermoTwinRoomForecastCard.renderHistory`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1572) · [`ThermoTwinRoomForecastCard.renderLegacy`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1585)
+[EST-04](gesamt.md#EST-04) · [`ModelForecast`](../../../custom_components/thermotwin/model_archive.py#L20) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L338) · [`validate_v2`](../../../custom_components/thermotwin/room_profile.py#L211) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L48) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1024) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1239) · [`ObserveStore.initialize_room_forecasts`](../../../custom_components/thermotwin/observe_store.py#L308) · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L443) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1048) · [`ThermoTwinRoomForecastCard.renderHistory`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1933) · [`ThermoTwinRoomForecastCard.renderLegacy`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1946)
 
 - CI · [CHECK-0006](nachweismatrix.md#CHECK-0006)
 - direkt · [TEST-00003](nachweismatrix.md#TEST-00003) · [TEST-00076](nachweismatrix.md#TEST-00076) · [TEST-00088](nachweismatrix.md#TEST-00088) · [TEST-00089](nachweismatrix.md#TEST-00089) · [TEST-00090](nachweismatrix.md#TEST-00090) · [TEST-00091](nachweismatrix.md#TEST-00091) · [TEST-00163](nachweismatrix.md#TEST-00163) · [TEST-00164](nachweismatrix.md#TEST-00164) · [TEST-00166](nachweismatrix.md#TEST-00166) · [TEST-00168](nachweismatrix.md#TEST-00168) · [TEST-00184](nachweismatrix.md#TEST-00184) · [TEST-00201](nachweismatrix.md#TEST-00201)
@@ -2291,7 +2307,7 @@ Keine eigene Prüfkante.
 
 ## CFG-01 · Stabile IDs und Referenzen
 
-[CFG-01](gesamt.md#CFG-01) · [`Configuration.from_dict`](../../../custom_components/thermotwin/configuration.py#L121) · [`LiveObserver._renamed`](../../../custom_components/thermotwin/observe_live.py#L511)
+[CFG-01](gesamt.md#CFG-01) · [`Configuration.from_dict`](../../../custom_components/thermotwin/configuration.py#L121) · [`LiveObserver._renamed`](../../../custom_components/thermotwin/observe_live.py#L562)
 
 Keine eigene Prüfkante.
 
@@ -2299,7 +2315,7 @@ Keine eigene Prüfkante.
 
 ## REQ-SYS-0104 · Identität bei Umbenennung
 
-[REQ-SYS-0104](gesamt.md#REQ-SYS-0104) · [`Configuration.from_dict`](../../../custom_components/thermotwin/configuration.py#L121) · [`LiveObserver._renamed`](../../../custom_components/thermotwin/observe_live.py#L511)
+[REQ-SYS-0104](gesamt.md#REQ-SYS-0104) · [`Configuration.from_dict`](../../../custom_components/thermotwin/configuration.py#L121) · [`LiveObserver._renamed`](../../../custom_components/thermotwin/observe_live.py#L562)
 
 - direkt · [TEST-00046](nachweismatrix.md#TEST-00046) · [TEST-00072](nachweismatrix.md#TEST-00072) · [TEST-00075](nachweismatrix.md#TEST-00075) · [TEST-00189](nachweismatrix.md#TEST-00189) · [TEST-00347](nachweismatrix.md#TEST-00347) · [TEST-00399](nachweismatrix.md#TEST-00399)
 
@@ -2420,7 +2436,7 @@ Keine eigene Prüfkante.
 
 ## ADR-0001 · Betriebsarten getrennt starten
 
-[ADR-0001](gesamt.md#ADR-0001) · [`async_setup_entry`](../../../custom_components/thermotwin/__init__.py#L31) · [`Sequencer.submit_plan`](../../../custom_components/thermotwin/actuation.py#L950) · [`_Plan.parse`](../../../custom_components/thermotwin/actuation.py#L128) · [`VirtualActuatorAdapter.claim`](../../../custom_components/thermotwin/actuation_adapter.py#L60) · [`SimulationConfigFlow.async_step_reconfigure`](../../../custom_components/thermotwin/config_flow.py#L31) · [`ThermoTwinPanel.refresh`](../../../custom_components/thermotwin/frontend/heating-panel.js#L905) · [`replay_observer`](../../../custom_components/thermotwin/model_observer_replay.py#L270) · [`LiveObserver.async_start`](../../../custom_components/thermotwin/observe_live.py#L129) · [`HeatingPanel.detach`](../../../custom_components/thermotwin/panel.py#L84) · [`HeatingPanel.retain_route`](../../../custom_components/thermotwin/panel.py#L73) · [`handle_message`](../../../custom_components/thermotwin/panel.py#L148)
+[ADR-0001](gesamt.md#ADR-0001) · [`async_setup_entry`](../../../custom_components/thermotwin/__init__.py#L31) · [`Sequencer.submit_plan`](../../../custom_components/thermotwin/actuation.py#L950) · [`_Plan.parse`](../../../custom_components/thermotwin/actuation.py#L128) · [`VirtualActuatorAdapter.claim`](../../../custom_components/thermotwin/actuation_adapter.py#L60) · [`SimulationConfigFlow.async_step_reconfigure`](../../../custom_components/thermotwin/config_flow.py#L31) · [`ThermoTwinPanel.refresh`](../../../custom_components/thermotwin/frontend/heating-panel.js#L905) · [`replay_observer`](../../../custom_components/thermotwin/model_observer_replay.py#L270) · [`LiveObserver.async_start`](../../../custom_components/thermotwin/observe_live.py#L130) · [`HeatingPanel.detach`](../../../custom_components/thermotwin/panel.py#L84) · [`HeatingPanel.retain_route`](../../../custom_components/thermotwin/panel.py#L73) · [`handle_message`](../../../custom_components/thermotwin/panel.py#L148)
 
 - direkt · [TEST-00005](nachweismatrix.md#TEST-00005) · [TEST-00008](nachweismatrix.md#TEST-00008) · [TEST-00009](nachweismatrix.md#TEST-00009) · [TEST-00012](nachweismatrix.md#TEST-00012) · [TEST-00069](nachweismatrix.md#TEST-00069) · [TEST-00087](nachweismatrix.md#TEST-00087) · [TEST-00100](nachweismatrix.md#TEST-00100) · [TEST-00113](nachweismatrix.md#TEST-00113) · [TEST-00196](nachweismatrix.md#TEST-00196) · [TEST-00201](nachweismatrix.md#TEST-00201) · [TEST-00266](nachweismatrix.md#TEST-00266) · [TEST-00269](nachweismatrix.md#TEST-00269) · [TEST-00284](nachweismatrix.md#TEST-00284) · [TEST-00285](nachweismatrix.md#TEST-00285) · [TEST-00326](nachweismatrix.md#TEST-00326) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00637](nachweismatrix.md#TEST-00637) · [TEST-00638](nachweismatrix.md#TEST-00638) · [TEST-00643](nachweismatrix.md#TEST-00643) · [TEST-00644](nachweismatrix.md#TEST-00644) · [TEST-00795](nachweismatrix.md#TEST-00795) · [TEST-00796](nachweismatrix.md#TEST-00796)
 - thematisch · [TEST-00010](nachweismatrix.md#TEST-00010) · [TEST-00011](nachweismatrix.md#TEST-00011) · [TEST-00797](nachweismatrix.md#TEST-00797) · [TEST-00798](nachweismatrix.md#TEST-00798)
@@ -2429,19 +2445,19 @@ Keine eigene Prüfkante.
 
 ## ADR-0002 · Recorder-Nachweis je Messbindung
 
-[ADR-0002](gesamt.md#ADR-0002) · [`ThermoTwinPanel.saveObservationBinding`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1809) · [`ThermoTwinPanel.updateObservation`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1702) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L806) · [`LiveObserver._check_recorder_storage`](../../../custom_components/thermotwin/observe_live.py#L297) · [`LiveObserver._sample`](../../../custom_components/thermotwin/observe_live.py#L650) · [`LiveObserver.async_bind`](../../../custom_components/thermotwin/observe_live.py#L245) · [`LiveObserver.async_room_forecast`](../../../custom_components/thermotwin/observe_live.py#L451) · [`LiveBuffer.append`](../../../custom_components/thermotwin/observe_live_buffer.py#L30) · [`_freshness`](../../../custom_components/thermotwin/observe_quality.py#L734) · [`_pipe_relevance`](../../../custom_components/thermotwin/observe_quality.py#L904) · [`RecorderHistory.async_probe`](../../../custom_components/thermotwin/recorder_history.py#L186) · [`RecorderHistory.async_read`](../../../custom_components/thermotwin/recorder_history.py#L236) · [`_prepend_cached_events`](../../../custom_components/thermotwin/recorder_history.py#L444) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L236) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L338)
+[ADR-0002](gesamt.md#ADR-0002) · [`ThermoTwinPanel.saveObservationBinding`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1809) · [`ThermoTwinPanel.updateObservation`](../../../custom_components/thermotwin/frontend/heating-panel.js#L1702) · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L934) · [`LiveObserver._check_recorder_storage`](../../../custom_components/thermotwin/observe_live.py#L331) · [`LiveObserver._sample`](../../../custom_components/thermotwin/observe_live.py#L701) · [`LiveObserver.async_bind`](../../../custom_components/thermotwin/observe_live.py#L246) · [`LiveObserver.async_room_forecast`](../../../custom_components/thermotwin/observe_live.py#L501) · [`LiveBuffer.append`](../../../custom_components/thermotwin/observe_live_buffer.py#L30) · [`_freshness`](../../../custom_components/thermotwin/observe_quality.py#L741) · [`_pipe_relevance`](../../../custom_components/thermotwin/observe_quality.py#L911) · [`RecorderHistory.async_probe`](../../../custom_components/thermotwin/recorder_history.py#L199) · [`RecorderHistory.async_read`](../../../custom_components/thermotwin/recorder_history.py#L249) · [`_prepend_cached_events`](../../../custom_components/thermotwin/recorder_history.py#L530) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L236) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L338)
 
-- direkt · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00356](nachweismatrix.md#TEST-00356) · [TEST-00357](nachweismatrix.md#TEST-00357) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00359](nachweismatrix.md#TEST-00359) · [TEST-00381](nachweismatrix.md#TEST-00381) · [TEST-00627](nachweismatrix.md#TEST-00627) · [TEST-00628](nachweismatrix.md#TEST-00628) · [TEST-00629](nachweismatrix.md#TEST-00629) · [TEST-00630](nachweismatrix.md#TEST-00630) · [TEST-00631](nachweismatrix.md#TEST-00631) · [TEST-00632](nachweismatrix.md#TEST-00632) · [TEST-00633](nachweismatrix.md#TEST-00633) · [TEST-00634](nachweismatrix.md#TEST-00634) · [TEST-00635](nachweismatrix.md#TEST-00635) · [TEST-00636](nachweismatrix.md#TEST-00636) · [TEST-00638](nachweismatrix.md#TEST-00638)
+- direkt · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00356](nachweismatrix.md#TEST-00356) · [TEST-00357](nachweismatrix.md#TEST-00357) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00359](nachweismatrix.md#TEST-00359) · [TEST-00381](nachweismatrix.md#TEST-00381) · [TEST-00627](nachweismatrix.md#TEST-00627) · [TEST-00628](nachweismatrix.md#TEST-00628) · [TEST-00629](nachweismatrix.md#TEST-00629) · [TEST-00630](nachweismatrix.md#TEST-00630) · [TEST-00631](nachweismatrix.md#TEST-00631) · [TEST-00632](nachweismatrix.md#TEST-00632) · [TEST-00633](nachweismatrix.md#TEST-00633) · [TEST-00634](nachweismatrix.md#TEST-00634) · [TEST-00635](nachweismatrix.md#TEST-00635) · [TEST-00636](nachweismatrix.md#TEST-00636) · [TEST-00638](nachweismatrix.md#TEST-00638) · [TEST-00863](nachweismatrix.md#TEST-00863) · [TEST-00870](nachweismatrix.md#TEST-00870) · [TEST-00871](nachweismatrix.md#TEST-00871) · [TEST-00872](nachweismatrix.md#TEST-00872) · [TEST-00873](nachweismatrix.md#TEST-00873)
 - thematisch · [TEST-00379](nachweismatrix.md#TEST-00379) · [TEST-00386](nachweismatrix.md#TEST-00386) · [TEST-00645](nachweismatrix.md#TEST-00645)
 
 <a id="ADR-0003"></a>
 
 ## ADR-0003 · Prognose und Bestätigung trennen
 
-[ADR-0003](gesamt.md#ADR-0003) · [`ThermoTwinRoomForecastCard.renderHistory`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1572) · [`ThermoTwinRoomForecastCard.renderLegacy`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1585) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L916) · [`ModelForecast`](../../../custom_components/thermotwin/model_archive.py#L20) · [`ObserveStore.initialize_room_forecasts`](../../../custom_components/thermotwin/observe_store.py#L308) · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L424) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L236) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1006) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1213) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L338) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L48) · [`validate_v2`](../../../custom_components/thermotwin/room_profile.py#L211)
+[ADR-0003](gesamt.md#ADR-0003) · [`ThermoTwinRoomForecastCard.renderCurveSelection`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1329) · [`ThermoTwinRoomForecastCard.renderHistory`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1933) · [`ThermoTwinRoomForecastCard.renderLegacy`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1946) · [`ThermoTwinRoomForecastCard.renderTemperatureCurve`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1138) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1048) · [`ModelForecast`](../../../custom_components/thermotwin/model_archive.py#L20) · [`LiveObserver._reconcile_room_forecasts`](../../../custom_components/thermotwin/observe_live.py#L301) · [`ObserveStore.initialize_room_forecasts`](../../../custom_components/thermotwin/observe_store.py#L308) · [`ObserveStore.room_forecast_rows`](../../../custom_components/thermotwin/observe_store.py#L414) · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L443) · [`RecorderHistory.async_read_settlement`](../../../custom_components/thermotwin/recorder_history.py#L344) · [`merge`](../../../custom_components/thermotwin/recorder_merge.py#L236) · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1024) · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1239) · [`settle_room_forecasts`](../../../custom_components/thermotwin/room_forecast.py#L367) · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L338) · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L48) · [`timeline`](../../../custom_components/thermotwin/room_outlook.py#L56) · [`validate_v2`](../../../custom_components/thermotwin/room_profile.py#L211)
 
 - CI · [CHECK-0006](nachweismatrix.md#CHECK-0006) · [CHECK-0021](nachweismatrix.md#CHECK-0021) · [CHECK-0023](nachweismatrix.md#CHECK-0023)
-- direkt · [TEST-00003](nachweismatrix.md#TEST-00003) · [TEST-00024](nachweismatrix.md#TEST-00024) · [TEST-00026](nachweismatrix.md#TEST-00026) · [TEST-00076](nachweismatrix.md#TEST-00076) · [TEST-00088](nachweismatrix.md#TEST-00088) · [TEST-00089](nachweismatrix.md#TEST-00089) · [TEST-00090](nachweismatrix.md#TEST-00090) · [TEST-00091](nachweismatrix.md#TEST-00091) · [TEST-00163](nachweismatrix.md#TEST-00163) · [TEST-00164](nachweismatrix.md#TEST-00164) · [TEST-00166](nachweismatrix.md#TEST-00166) · [TEST-00168](nachweismatrix.md#TEST-00168) · [TEST-00184](nachweismatrix.md#TEST-00184) · [TEST-00201](nachweismatrix.md#TEST-00201) · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00356](nachweismatrix.md#TEST-00356) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00382](nachweismatrix.md#TEST-00382) · [TEST-00385](nachweismatrix.md#TEST-00385) · [TEST-00394](nachweismatrix.md#TEST-00394) · [TEST-00395](nachweismatrix.md#TEST-00395) · [TEST-00398](nachweismatrix.md#TEST-00398) · [TEST-00399](nachweismatrix.md#TEST-00399) · [TEST-00400](nachweismatrix.md#TEST-00400) · [TEST-00401](nachweismatrix.md#TEST-00401)
+- direkt · [TEST-00003](nachweismatrix.md#TEST-00003) · [TEST-00024](nachweismatrix.md#TEST-00024) · [TEST-00026](nachweismatrix.md#TEST-00026) · [TEST-00076](nachweismatrix.md#TEST-00076) · [TEST-00088](nachweismatrix.md#TEST-00088) · [TEST-00089](nachweismatrix.md#TEST-00089) · [TEST-00090](nachweismatrix.md#TEST-00090) · [TEST-00091](nachweismatrix.md#TEST-00091) · [TEST-00163](nachweismatrix.md#TEST-00163) · [TEST-00164](nachweismatrix.md#TEST-00164) · [TEST-00166](nachweismatrix.md#TEST-00166) · [TEST-00168](nachweismatrix.md#TEST-00168) · [TEST-00184](nachweismatrix.md#TEST-00184) · [TEST-00201](nachweismatrix.md#TEST-00201) · [TEST-00354](nachweismatrix.md#TEST-00354) · [TEST-00356](nachweismatrix.md#TEST-00356) · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00382](nachweismatrix.md#TEST-00382) · [TEST-00385](nachweismatrix.md#TEST-00385) · [TEST-00394](nachweismatrix.md#TEST-00394) · [TEST-00395](nachweismatrix.md#TEST-00395) · [TEST-00398](nachweismatrix.md#TEST-00398) · [TEST-00399](nachweismatrix.md#TEST-00399) · [TEST-00400](nachweismatrix.md#TEST-00400) · [TEST-00401](nachweismatrix.md#TEST-00401) · [TEST-00863](nachweismatrix.md#TEST-00863) · [TEST-00864](nachweismatrix.md#TEST-00864) · [TEST-00865](nachweismatrix.md#TEST-00865) · [TEST-00866](nachweismatrix.md#TEST-00866) · [TEST-00867](nachweismatrix.md#TEST-00867) · [TEST-00868](nachweismatrix.md#TEST-00868) · [TEST-00869](nachweismatrix.md#TEST-00869) · [TEST-00870](nachweismatrix.md#TEST-00870) · [TEST-00871](nachweismatrix.md#TEST-00871) · [TEST-00872](nachweismatrix.md#TEST-00872) · [TEST-00873](nachweismatrix.md#TEST-00873)
 - thematisch · [TEST-00386](nachweismatrix.md#TEST-00386) · [TEST-00388](nachweismatrix.md#TEST-00388) · [TEST-00391](nachweismatrix.md#TEST-00391) · [TEST-00396](nachweismatrix.md#TEST-00396) · [TEST-00405](nachweismatrix.md#TEST-00405) · [TEST-00406](nachweismatrix.md#TEST-00406) · [TEST-00512](nachweismatrix.md#TEST-00512) · [TEST-00513](nachweismatrix.md#TEST-00513) · [TEST-00514](nachweismatrix.md#TEST-00514) · [TEST-00515](nachweismatrix.md#TEST-00515)
 
 <a id="ADR-0004"></a>
@@ -2496,7 +2512,7 @@ Keine eigene Prüfkante.
 
 ## ADR-0009 · Vorläufiges Modell im Schnellstart
 
-[ADR-0009](gesamt.md#ADR-0009) · [`InstallationDialog.createDraft`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L88) · [`InstallationDialog.draftFields`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L233) · [`InstallationDialog.review`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L418) · [`InstallationDialog.selection`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L193) · [`InstallationDialog.starter`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L317) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L916) · [`Installation._begin`](../../../custom_components/thermotwin/installation.py#L302) · [`Installation._publish`](../../../custom_components/thermotwin/installation.py#L354) · [`Installation._verify_upgrade`](../../../custom_components/thermotwin/installation.py#L341) · [`Installation.async_request`](../../../custom_components/thermotwin/installation.py#L441) · [`InstallationHistory.async_block`](../../../custom_components/thermotwin/installation_history.py#L149) · [`_project`](../../../custom_components/thermotwin/installation_history.py#L258) · [`prepare_sources`](../../../custom_components/thermotwin/installation_profile.py#L156) · [`proposal`](../../../custom_components/thermotwin/installation_profile.py#L37) · [`LiveObserver._room_forecast_hour`](../../../custom_components/thermotwin/observe_live.py#L426) · [`StarterLearning._run`](../../../custom_components/thermotwin/starter_learning.py#L114) · [`StarterLearning.schedule`](../../../custom_components/thermotwin/starter_learning.py#L99) · [`StarterLearning.snapshot`](../../../custom_components/thermotwin/starter_learning.py#L156) · [`StarterLearning.view`](../../../custom_components/thermotwin/starter_learning.py#L161) · [`current`](../../../custom_components/thermotwin/starter_learning.py#L21) · [`demand`](../../../custom_components/thermotwin/starter_learning.py#L42) · [`forecasts`](../../../custom_components/thermotwin/starter_learning.py#L178) · [`_episode`](../../../custom_components/thermotwin/starter_model.py#L82) · [`_model`](../../../custom_components/thermotwin/starter_model.py#L114) · [`_observation`](../../../custom_components/thermotwin/starter_model.py#L35) · [`fit`](../../../custom_components/thermotwin/starter_model.py#L157) · [`initial`](../../../custom_components/thermotwin/starter_model.py#L152) · [`predict`](../../../custom_components/thermotwin/starter_model.py#L201)
+[ADR-0009](gesamt.md#ADR-0009) · [`InstallationDialog.createDraft`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L88) · [`InstallationDialog.draftFields`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L233) · [`InstallationDialog.review`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L418) · [`InstallationDialog.selection`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L193) · [`InstallationDialog.starter`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L317) · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1048) · [`Installation._begin`](../../../custom_components/thermotwin/installation.py#L302) · [`Installation._publish`](../../../custom_components/thermotwin/installation.py#L354) · [`Installation._verify_upgrade`](../../../custom_components/thermotwin/installation.py#L341) · [`Installation.async_request`](../../../custom_components/thermotwin/installation.py#L441) · [`InstallationHistory.async_block`](../../../custom_components/thermotwin/installation_history.py#L149) · [`_project`](../../../custom_components/thermotwin/installation_history.py#L258) · [`prepare_sources`](../../../custom_components/thermotwin/installation_profile.py#L156) · [`proposal`](../../../custom_components/thermotwin/installation_profile.py#L37) · [`LiveObserver._room_forecast_hour`](../../../custom_components/thermotwin/observe_live.py#L462) · [`StarterLearning._run`](../../../custom_components/thermotwin/starter_learning.py#L114) · [`StarterLearning.schedule`](../../../custom_components/thermotwin/starter_learning.py#L99) · [`StarterLearning.snapshot`](../../../custom_components/thermotwin/starter_learning.py#L156) · [`StarterLearning.view`](../../../custom_components/thermotwin/starter_learning.py#L161) · [`current`](../../../custom_components/thermotwin/starter_learning.py#L21) · [`demand`](../../../custom_components/thermotwin/starter_learning.py#L42) · [`forecasts`](../../../custom_components/thermotwin/starter_learning.py#L178) · [`_episode`](../../../custom_components/thermotwin/starter_model.py#L82) · [`_model`](../../../custom_components/thermotwin/starter_model.py#L114) · [`_observation`](../../../custom_components/thermotwin/starter_model.py#L35) · [`fit`](../../../custom_components/thermotwin/starter_model.py#L157) · [`initial`](../../../custom_components/thermotwin/starter_model.py#L152) · [`predict`](../../../custom_components/thermotwin/starter_model.py#L201)
 
 - direkt · [TEST-00799](nachweismatrix.md#TEST-00799) · [TEST-00800](nachweismatrix.md#TEST-00800) · [TEST-00801](nachweismatrix.md#TEST-00801) · [TEST-00802](nachweismatrix.md#TEST-00802) · [TEST-00803](nachweismatrix.md#TEST-00803) · [TEST-00804](nachweismatrix.md#TEST-00804) · [TEST-00805](nachweismatrix.md#TEST-00805) · [TEST-00806](nachweismatrix.md#TEST-00806) · [TEST-00807](nachweismatrix.md#TEST-00807) · [TEST-00808](nachweismatrix.md#TEST-00808) · [TEST-00809](nachweismatrix.md#TEST-00809) · [TEST-00838](nachweismatrix.md#TEST-00838) · [TEST-00839](nachweismatrix.md#TEST-00839) · [TEST-00854](nachweismatrix.md#TEST-00854) · [TEST-00855](nachweismatrix.md#TEST-00855) · [TEST-00858](nachweismatrix.md#TEST-00858) · [TEST-00859](nachweismatrix.md#TEST-00859)
 
@@ -2820,7 +2836,7 @@ Verwandt · [TEST-00009](nachweismatrix.md#TEST-00009) · [TEST-00024](nachweism
 
 ### TEST-00027 · test_heating_panel.mjs
 
-direkt · [`OBSERVE signal bindings offer CO₂ and power with their units`](../../../tests/test_heating_panel.mjs#L2052)
+direkt · [`OBSERVE signal bindings offer CO₂ and power with their units`](../../../tests/test_heating_panel.mjs#L2138)
 
 Die Bindungsoberfläche bietet CO₂ in ppm und Leistung in W an, sendet beide mit dem gewählten Signaltyp und zeigt den Recorder-Speicherort auch ohne Prognoseprofil. Beide optionalen Präsenzrollen senden die ausgewählte Entität und die korrekte Signalart.
 
@@ -6686,17 +6702,17 @@ Verwandt · [TEST-00358](nachweismatrix.md#TEST-00358)
 
 direkt · [`test_real_recorder_avoids_duplicate_writes_and_preserves_live_settlement`](../../../tests/test_primary_storage.py#L147)
 
-Echter Recorder verhindert redundante Journalzeilen, ausgeschlossene oder ausfallende Quellen fallen auf Journal zurück. Die Zielstunde rechnet trotzdem 21 °C und die bestätigte Öffnung ab, ohne HA-Dienst aufzurufen.
+Echter Recorder verhindert redundante Journalzeilen, ausgeschlossene oder ausfallende Quellen fallen auf Journal zurück. Zum Ende der Zielstunde bleibt der Istwert zunächst offen. Nach Recorder-Commit und Speicherkarenz rechnet die Zielstunde 21 °C und die bestätigte Öffnung ab, ohne HA-Dienst aufzurufen.
 
-Prüfbezug · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [REQ-DAT-0002](gesamt.md#REQ-DAT-0002) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001)
+Prüfbezug · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [REQ-DAT-0002](gesamt.md#REQ-DAT-0002) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-DAT-0006](gesamt.md#REQ-DAT-0006) · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001)
 
-Verwandt · [TEST-00357](nachweismatrix.md#TEST-00357) · [TEST-00359](nachweismatrix.md#TEST-00359)
+Verwandt · [TEST-00357](nachweismatrix.md#TEST-00357) · [TEST-00359](nachweismatrix.md#TEST-00359) · [TEST-00871](nachweismatrix.md#TEST-00871)
 
 <a id="TEST-00359"></a>
 
 ### TEST-00359 · test_primary_storage.py
 
-direkt · [`test_real_recorder_routes_59_measurements_across_profile_changes`](../../../tests/test_primary_storage.py#L280)
+direkt · [`test_real_recorder_routes_59_measurements_across_profile_changes`](../../../tests/test_primary_storage.py#L285)
 
 Alle 59 Messbindungen schreiben anfangs Journal und wechseln nach Recorder-Nachweis unabhängig von fehlendem, altem oder v2-Profil. Der Modellabruf adressiert nur 52 benötigte Bindungen, übrige Messungen bleiben im Recorder belegbar.
 
@@ -6906,7 +6922,7 @@ Verwandt · [TEST-00374](nachweismatrix.md#TEST-00374)
 
 ### TEST-00377 · test_recorder_history.py
 
-direkt · [`test_reads_scoped_events_and_only_completed_temperature_means`](../../../tests/test_recorder_history.py#L75)
+direkt · [`test_reads_scoped_events_and_only_completed_temperature_means`](../../../tests/test_recorder_history.py#L76)
 
 Der Recorder liest nur angeforderte Entitäten, behält Rohwerte samt Einheit und Ausfallzustand und holt zugelassene abgeschlossene Stundenmittel nur für Temperaturbindungen.
 
@@ -6918,7 +6934,7 @@ Verwandt · [TEST-00379](nachweismatrix.md#TEST-00379) · [TEST-00381](nachweism
 
 ### TEST-00378 · test_recorder_history.py
 
-direkt · [`test_unsuitable_statistics_and_private_errors_are_ignored`](../../../tests/test_recorder_history.py#L181)
+direkt · [`test_unsuitable_statistics_and_private_errors_are_ignored`](../../../tests/test_recorder_history.py#L182)
 
 Ungeeignete Statistikdaten werden nicht als Temperaturquelle abgefragt. Private Inhalte aus Fehlerinformationen erscheinen nicht im Log.
 
@@ -6928,7 +6944,7 @@ Prüfbezug · [NFR-04](gesamt.md#NFR-04)
 
 ### TEST-00379 · test_recorder_history.py
 
-thematisch · [`test_cache_exact_cutoff_and_registry_change_during_query`](../../../tests/test_recorder_history.py#L201)
+thematisch · [`test_cache_exact_cutoff_and_registry_change_during_query`](../../../tests/test_recorder_history.py#L202)
 
 Ungeeignete Profile und Bindungen lösen keine Abfrage aus. Passende Daten werden kurz zwischengespeichert, Stichtagsabfragen lesen exakt und eine zwischenzeitliche Registrierungsänderung entwertet das Resultat.
 
@@ -6940,7 +6956,7 @@ Verwandt · [TEST-00377](nachweismatrix.md#TEST-00377) · [TEST-00380](nachweism
 
 ### TEST-00380 · test_recorder_history.py
 
-direkt · [`test_query_timeout_does_not_queue_another_query`](../../../tests/test_recorder_history.py#L250)
+direkt · [`test_query_timeout_does_not_queue_another_query`](../../../tests/test_recorder_history.py#L251)
 
 Nach Timeout bleibt die laufende Recorder-Abfrage kontrolliert bestehen. Erneute Anfragen warten ohne zweite Warteschlangenaufgabe mit leerem Resultat.
 
@@ -6952,7 +6968,7 @@ Verwandt · [TEST-00379](nachweismatrix.md#TEST-00379)
 
 ### TEST-00381 · test_recorder_history.py
 
-direkt · [`test_queries_real_recorder_in_isolated_home_assistant`](../../../tests/test_recorder_history.py#L562)
+direkt · [`test_queries_real_recorder_in_isolated_home_assistant`](../../../tests/test_recorder_history.py#L639)
 
 Der echte Recorder liefert Rohverlauf und geprüfte Statistik für die registrierte Raumidentität. Unaufgezeichnete Sensoren, ausgetauschte Registrierungs-ID und Prognosebindung gelten nicht als Recorder-Livequelle.
 
@@ -8238,7 +8254,7 @@ Verwandt · [TEST-00478](nachweismatrix.md#TEST-00478)
 
 ### TEST-00503 · test_heating_panel.mjs
 
-direkt · [`virtual pump fault advice follows the flow profile and confirmed stop`](../../../tests/test_heating_panel.mjs#L2074)
+direkt · [`virtual pump fault advice follows the flow profile and confirmed stop`](../../../tests/test_heating_panel.mjs#L2160)
 
 Das Panel unterscheidet den erforderlichen Fließweg nach Profil und wechselt erst bei bestätigtem Stillstand zur Rücksetzprüfung. Bei gleichzeitigem Interlock bleiben der ursprüngliche Grund und die profilspezifische Maßnahme sichtbar.
 
@@ -8250,7 +8266,7 @@ Verwandt · [TEST-00471](nachweismatrix.md#TEST-00471)
 
 ### TEST-00504 · test_heating_panel.mjs
 
-direkt · [`virtual flow sample uses the configured source and the visible simulation clock`](../../../tests/test_heating_panel.mjs#L2115)
+direkt · [`virtual flow sample uses the configured source and the visible simulation clock`](../../../tests/test_heating_panel.mjs#L2201)
 
 Der virtuelle Messwert trägt die konfigurierte Quelle und die aktuelle Simulationszeit. Der Ausfall übermittelt einen leeren Nachweis.
 
@@ -8368,7 +8384,7 @@ Verwandt · [TEST-00512](nachweismatrix.md#TEST-00512) · [TEST-00513](nachweism
 
 ### TEST-00515 · test_heating_panel.mjs
 
-thematisch · [`OBSERVE shows configured long temperature horizons by zone and archived measurement identity`](../../../tests/test_heating_panel.mjs#L987)
+thematisch · [`OBSERVE shows configured long temperature horizons by zone and archived measurement identity`](../../../tests/test_heating_panel.mjs#L1073)
 
 Die Karte zeigt Langhorizonte zonenbezogen mit richtigem Istwert und Fehler oder ausstehender Ausgabe. Der Lüftungsausblick bleibt bei 1 und 3 h. Archivierte 6- und 12-h-Werte behalten Horizont und Messidentität nach Profilentfernung.
 
@@ -8518,7 +8534,7 @@ Verwandt · [TEST-00526](nachweismatrix.md#TEST-00526)
 
 ### TEST-00528 · test_heating_panel.mjs
 
-direkt · [`OBSERVE compares independent passive valve-group pulses on a narrow screen`](../../../tests/test_heating_panel.mjs#L1041)
+direkt · [`OBSERVE compares independent passive valve-group pulses on a narrow screen`](../../../tests/test_heating_panel.mjs#L1127)
 
 Bei 320 px öffnet der deutsche Vergleich per Tastatur. Die Zone zeigt den Modellstart in Ortszeit, fünf Basistemperaturen und pro Ventilgruppe die Kreisschlüssel, Trainingsheiztage und vier separate 100-%-Impulse mit fünf Stundenmitteln. Mehrtemperatur und verfügbare Raumtemperatur werden mit Einheiten gezeigt. Andere Zonen behalten ihren Aufklappzustand. Beim Aufklappen werden keine WebSocket-Nachrichten gesendet.
 
@@ -8530,7 +8546,7 @@ Verwandt · [TEST-00529](nachweismatrix.md#TEST-00529) · [TEST-00523](nachweism
 
 ### TEST-00529 · test_heating_panel.mjs
 
-direkt · [`OBSERVE distinguishes unavailable passive pulse comparisons from old profiles`](../../../tests/test_heating_panel.mjs#L1111)
+direkt · [`OBSERVE distinguishes unavailable passive pulse comparisons from old profiles`](../../../tests/test_heating_panel.mjs#L1197)
 
 Der englische Vergleich zeigt bei offenem Fenster und bei fehlenden Messwerten, dass das Modell derzeit keine Vergleichswerte liefert. Bei einem älteren Profil ohne das Vergleichsfeld erscheint kein zusätzlicher Abschnitt.
 
@@ -8602,7 +8618,7 @@ Verwandt · [TEST-00533](nachweismatrix.md#TEST-00533) · [TEST-00536](nachweism
 
 ### TEST-00535 · test_heating_panel.mjs
 
-direkt · [`OBSERVE shows the 24-hour passive SHADOW heating plan on a narrow screen`](../../../tests/test_heating_panel.mjs#L1151)
+direkt · [`OBSERVE shows the 24-hour passive SHADOW heating plan on a narrow screen`](../../../tests/test_heating_panel.mjs#L1237)
 
 Bei 320 px öffnet der deutsche Heizplan per Tastatur. Modellstart und Heizintervalle stehen in der Profilzeitzone, einschließlich des UTC-Versatzes am Wechsel der Sommerzeit. Alle 24 Stundenenden, drei Prognoseszenarien, Zielband, Nominalfälligkeit und Konfliktbeträge erscheinen mit Einheiten. Die Ansicht zeigt die bedingte CO₂-Öffnung samt Energie und weist auf die Grenzen für Lüftung und Nachlauf hin. Beim Aufklappen werden keine WebSocket-Nachrichten gesendet.
 
@@ -8614,7 +8630,7 @@ Verwandt · [TEST-00536](nachweismatrix.md#TEST-00536) · [TEST-00533](nachweism
 
 ### TEST-00536 · test_heating_panel.mjs
 
-direkt · [`OBSERVE distinguishes blocked and absent SHADOW heating plans and unquantified openings`](../../../tests/test_heating_panel.mjs#L1211)
+direkt · [`OBSERVE distinguishes blocked and absent SHADOW heating plans and unquantified openings`](../../../tests/test_heating_panel.mjs#L1297)
 
 Der englische Plan unterscheidet ein fehlendes Feld von der expliziten Sperre. Unbekannte, nicht quantifizierbare und unterschwellige Lüftung zeigt er ohne Energie oder Lüftungstemperatur. Bei erreichter CO₂-Schwelle zeigt er das bedingte Lüftungsszenario mit Temperatur und Energie. Ein leerer Plan zeigt ausdrücklich an, dass keine Heizintervalle modelliert wurden. Bei einer vom Browser nicht unterstützten Profilzeitzone zeigt die Karte alle Stunden sowie die gekennzeichnete UTC-Zeitbasis. Positive Konflikte unter 0,005 K bleiben durch eine lokalisierte Kleiner-als-Angabe von Null unterscheidbar.
 
@@ -8794,7 +8810,7 @@ Verwandt · [TEST-00549](nachweismatrix.md#TEST-00549)
 
 ### TEST-00551 · test_heating_panel.mjs
 
-direkt · [`OBSERVE shows the passive joint SHADOW plan above individual plans at 320 pixels`](../../../tests/test_heating_panel.mjs#L1296)
+direkt · [`OBSERVE shows the passive joint SHADOW plan above individual plans at 320 pixels`](../../../tests/test_heating_panel.mjs#L1382)
 
 Die deutsche Karte zeigt bei 320 px den per Tastatur aufklappbaren Gesamtplan vor den Zonen und kennzeichnet Einzelpläne als unabhängige Alternative. Die Übersicht zeigt Pumpenlaufzeit, Vergleich mit der Vereinigung unkoordinierter Einzelpläne, Starts, parallele Laufzeit, geschätzte Durchflüsse und Volumen sowie gesetzte Grenzen und ausgeschlossene Gruppen. Die Übersicht zeigt bekannte und unbekannte Referenzdurchflüsse je Ventilgruppe. Der Gruppenname steht für alle gemeinsam geschalteten Abgänge. Die eingestellte Durchflussgrenze und alle Durchflüsse erscheinen mit derselben Genauigkeit. Kleine positive Volumina erscheinen mit einer Kleiner-als-Angabe. Modellstart, Intervallgrenzen beim Sommerzeitwechsel und Zeitpunkt des stärksten Nachlaufs erscheinen in der Kartenzeitzone. Die Zonenwerte enthalten Heizdauer, kumulierte Defizite, Nachlauf und maximale Überschreitung einschließlich Basis. Das Öffnen löst keine WebSocket-Nachricht aus.
 
@@ -8806,7 +8822,7 @@ Verwandt · [TEST-00552](nachweismatrix.md#TEST-00552) · [TEST-00547](nachweism
 
 ### TEST-00552 · test_heating_panel.mjs
 
-direkt · [`OBSERVE distinguishes absent, blocked and unknown-flow joint SHADOW plans`](../../../tests/test_heating_panel.mjs#L1380)
+direkt · [`OBSERVE distinguishes absent, blocked and unknown-flow joint SHADOW plans`](../../../tests/test_heating_panel.mjs#L1466)
 
 Die englische Karte unterscheidet ein fehlendes Feld von der expliziten Sperre und nennt alle Einzelpläne sowie die seit Stundenbeginn ruhende Pumpe als Voraussetzungen. Bei 320 px kennzeichnet die Karte unbekannte Spitzen- und Intervalldurchflüsse sowie unbekanntes Volumen. Ungesetzte Grenzen sind davon unterscheidbar. Kleine positive Durchflüsse erscheinen ohne Durchflussgrenze mit einer Kleiner-als-Angabe. Bei fehlendem Feld entfällt die Übersicht der Referenzdurchflüsse je Gruppe. Ein Einzelplan wird als unabhängige Alternative ausgewiesen.
 
@@ -8962,7 +8978,7 @@ Verwandt · [TEST-00560](nachweismatrix.md#TEST-00560) · [TEST-00571](nachweism
 
 ### TEST-00565 · test_heating_panel.mjs
 
-direkt · [`OBSERVE shows passive rolling updates with requested state and modelled alternatives at 320 pixels`](../../../tests/test_heating_panel.mjs#L1437)
+direkt · [`OBSERVE shows passive rolling updates with requested state and modelled alternatives at 320 pixels`](../../../tests/test_heating_panel.mjs#L1523)
 
 Die deutsche Karte zeigt bei 320 px die mit der Tastatur getrennt aufklappbare fortlaufende Neuplanung vor dem bisherigen Gesamtplan für eine ruhende Pumpe. Sie zeigt Berechnungszeit und Beginn des nächsten vollständigen Viertelstundenblocks in Kartenzeitzone, Pumpenanforderung, modellierte Laufblöcke einschließlich möglicher Fortsetzung, fehlende Wetter-Zielstunden mit Ersatzannahme, den Vergleich zu unkoordinierten aktualisierten Alternativen und die gemeinsame Durchflussschätzung. Je Zone zeigt sie angeforderte sowie im nächsten vollständigen Viertelstundenblock modellierte Gruppen, Fensterzustand, erwartete Lüftung, gespeicherte Bodenwärme und den vorzeichenbehafteten Wettereinfluss auf Stunde 24. Die Karte nennt die nach Stunde 24 konstanten Größen und die bis Stunde 48 fortwirkende Wärme. Bei offenem Fenster kennzeichnet sie die Zone als pausiert. Das Aufklappen benötigt keine WebSocket-Nachricht und der offene Zustand bleibt bei erneuter Darstellung erhalten.
 
@@ -8974,7 +8990,7 @@ Verwandt · [TEST-00566](nachweismatrix.md#TEST-00566)
 
 ### TEST-00566 · test_heating_panel.mjs
 
-direkt · [`OBSERVE distinguishes absent and blocked rolling plans and shows full archived weather coverage in English`](../../../tests/test_heating_panel.mjs#L1513)
+direkt · [`OBSERVE distinguishes absent and blocked rolling plans and shows full archived weather coverage in English`](../../../tests/test_heating_panel.mjs#L1599)
 
 Die englische Karte unterscheidet bei 320 px ein fehlendes Feld von der expliziten Sperre wegen Datenlücken. Sie zeigt bei voller Wetterabdeckung die Stundenanzahl, im Beispiel keine Pumpenanforderung, einen modellierten Laufblock, ein geschlossenes Fenster, keine angeforderte Ventilgruppe, eine nicht quantifizierte CO₂-bedingte Öffnung und den Wettereinfluss auf Stunde 24. Die Karte nennt die nach Stunde 24 konstanten Größen und die bis Stunde 48 fortwirkende Wärme. Bei voller Abdeckung entfallen Wetterlückenliste und Hinweis auf die Wetter-Ersatzannahme. Die englische Karte zeigt nach Abschalten die frühere Wärme und negative Referenzdifferenz, blendet leere Gruppen aus und gibt Namen als Text aus. Bei aktivierter Speicherschätzung erscheinen Startzeit, Rohabstand, geschätzte Wärme, Vorwärme und vorzeichenrichtige Restdifferenz. Fehlende Schätzungen erscheinen ohne Ersatzwerte. Die Karte unterscheidet festen und vorläufig gelernten Kaltwert, Anzahl, Zeitpunkt und gegebenenfalls die Teilmenge mit kurzen belegten Signalausfällen. Die englische Karte zeigt Besuch, Dauer beider Aktivitätsfenster und die fünf vorzeichenrichtigen Korrekturen. Die englische Anzeige trennt ein offenes gemeinsames Ereignis ohne Temperaturbeleg von einer Korrektur.
 
@@ -9142,7 +9158,7 @@ Verwandt · [TEST-00578](nachweismatrix.md#TEST-00578) · [TEST-00587](nachweism
 
 ### TEST-00580 · test_heating_panel.mjs
 
-direkt · [`OBSERVE compares the passive stabilised and rolling plans in German at 320 pixels`](../../../tests/test_heating_panel.mjs#L1628)
+direkt · [`OBSERVE compares the passive stabilised and rolling plans in German at 320 pixels`](../../../tests/test_heating_panel.mjs#L1714)
 
 Die deutsche Karte zeigt bei 320 px die mit der Tastatur getrennt aufklappbare stabilisierte Neuplanung vor der freien fortlaufenden Neuplanung. Sie kennzeichnet das gemeinsame Öffnungs- und Schließverhalten als Annahme, zeigt Modellzeiten für Pumpe und Ventile, die Temperaturtoleranz, den früheren Vorschlag für denselben Viertelstundenblock und seine Änderung. Sie kennzeichnet aufgrund vorrangiger Grenzen vorzeitig unterbrochene Pumpen- und Ventilanforderungen, stellt Pumpenlaufzeit und modellierte Pumpen- und Ventilgruppenlaufblöcke beider Varianten dar und zeigt die modellierte effektive Öffnungszeit aller eigenen Ventile je Zone bei laufender Pumpe. Sie zeigt die Zwischenzeit bis zum nächsten vollen Viertelstundenblock und erklärt, dass deren Wärme, Ventilhübe und Laufzeiten bei unveränderten beobachteten Befehlen modelliert werden. Planintervalle und ausgewiesene Pumpenminuten beginnen mit dem ersten Block. Durchfluss und Volumen sind Befehlsrichtwerte ohne Ventilhub. Die Wärme- und Grenzprüfung berücksichtigt schließende Ventile. Die Ansicht zeigt keine Bedienelemente für Heizbefehle und löst beim Aufklappen keine WebSocket-Nachricht aus. Geöffnete Abschnitte bleiben bei erneuter Darstellung unabhängig geöffnet. Die Erholungsfrist zeigt offene und bestätigt geschlossene Fenster getrennt. Bei eingeschalteter Rücklaufauswertung zeigt sie Minimum, Wiederanstieg, Luftabstand, Spreizung, Dauer, geschätzte Wärme und signierte Referenzdifferenz. Bei aktivierter Speicherschätzung erscheinen Startzeit, Rohabstand, geschätzte Wärme, Vorwärme und vorzeichenrichtige Restdifferenz. Fehlende Schätzungen erscheinen ohne Ersatzwerte. Die Karte unterscheidet festen und vorläufig gelernten Kaltwert, Anzahl, Zeitpunkt und gegebenenfalls die Teilmenge mit kurzen belegten Signalausfällen. Die deutsche Karte unterscheidet Widerspruch und Lücke, zeigt Minuten und Abwesenheit an. Die deutsche Karte zeigt beteiligte Zonen, Überschneidung, Schließzeit, Restabsenkung und beide Korrekturen nur mit Ereignis.
 
@@ -9154,7 +9170,7 @@ Verwandt · [TEST-00581](nachweismatrix.md#TEST-00581)
 
 ### TEST-00581 · test_heating_panel.mjs
 
-direkt · [`OBSERVE distinguishes absent, blocked and available stabilised plans in English at 320 pixels`](../../../tests/test_heating_panel.mjs#L1781)
+direkt · [`OBSERVE distinguishes absent, blocked and available stabilised plans in English at 320 pixels`](../../../tests/test_heating_panel.mjs#L1867)
 
 Die englische Karte unterscheidet bei 320 px das fehlende Ergebnis von der expliziten Sperre und vom verfügbaren Vergleich. Bei verfügbarem Vorschlag ohne frühere Vergleichsbasis kennzeichnet sie das Fehlen des vorherigen Vorschlags für denselben Viertelstundenblock. Sie zeigt die Temperaturtoleranz und effektive Öffnungszeit mit englischer Zahlenformatierung. Der Vergleich bleibt als flüchtig, rein passiv und hydraulisch geschätzt gekennzeichnet. Die Zwischenzeit und ihre Modellannahmen erscheinen bei positiver Dauer, bei null Minuten entfallen beide. Die Durchfluss- und Volumenangaben beruhen auf Befehlen ohne Ventilhub, die Wärme- und Grenzprüfung berücksichtigt schließende Ventile. Bei erfüllter Mindestlaufzeit erscheint kein Unterbrechungshinweis. Bei einer erwarteten Lüftung bleibt der Zeitpunkt eine Schätzung. Fehlende Grundlagen erzeugen keine Frist.
 
@@ -9442,7 +9458,7 @@ Verwandt · [TEST-00602](nachweismatrix.md#TEST-00602)
 
 ### TEST-00605 · test_heating_panel.mjs
 
-direkt · [`OBSERVE compares the passive SHADOW hour and floor heat in German at 320 pixels`](../../../tests/test_heating_panel.mjs#L1853)
+direkt · [`OBSERVE compares the passive SHADOW hour and floor heat in German at 320 pixels`](../../../tests/test_heating_panel.mjs#L1939)
 
 Die deutsche Karte zeigt bei der Zeitumstellung die vier absoluten Blöcke, Änderungshäufigkeiten, negative Bodenwirkung, Minuten, die spätere bedingte Frist und die Defizite ohne Schreibaufruf. Die Anzeige erklärt den manuellen Richtwert nur im dafür aktivierten Profil. Die Karte nennt Anzahl, erhöhte Unsicherheit und maximale Dauer der geschätzten Signallücken. Die Karte zeigt die Planungssperre mit Entität, Zeitraum und Grund ohne Steueraufruf. Die gemeinsame CO₂-Annahme ist als Vorschau gekennzeichnet, die Öffnungswahrscheinlichkeit gilt für die einzelne Zone.
 
@@ -9454,7 +9470,7 @@ Verwandt · [TEST-00606](nachweismatrix.md#TEST-00606) · [TEST-00607](nachweism
 
 ### TEST-00606 · test_heating_panel.mjs
 
-direkt · [`OBSERVE shows missing SHADOW hour history and floor estimates in English at 320 pixels`](../../../tests/test_heating_panel.mjs#L1937)
+direkt · [`OBSERVE shows missing SHADOW hour history and floor estimates in English at 320 pixels`](../../../tests/test_heating_panel.mjs#L2023)
 
 Die englische Karte unterscheidet unbekannte Vergleiche, Nullwerte und fehlende Wahrscheinlichkeiten. Beide Optionen sind unabhängig darstellbar. Es gibt keine Heizbefehle. Die Anzeige erklärt den manuellen Richtwert nur im dafür aktivierten Profil. Die Karte nennt Anzahl, erhöhte Unsicherheit und maximale Dauer der geschätzten Signallücken. Ruhige Abwesenheit und die reguläre Anzeige ohne erwartete Öffnung werden im englischen Reservebereich unterschieden.
 
@@ -9728,7 +9744,7 @@ Prüfbezug · [REQ-DAT-0004](gesamt.md#REQ-DAT-0004)
 
 ### TEST-00630 · test_heating_panel.mjs
 
-direkt · [`OBSERVE shows report age and edits a single entity expiry`](../../../tests/test_heating_panel.mjs#L2014)
+direkt · [`OBSERVE shows report age and edits a single entity expiry`](../../../tests/test_heating_panel.mjs#L2100)
 
 Die Anzeige unterscheidet Alter, Änderung, letzte Meldung, Pumpenruhe und Recorder-Verzögerung. Nur der bearbeitete Sensor erhält die positive Frist oder die Rücksetzung. Null wird abgelehnt. Die Wohnungsanzeige übersetzt den numerischen Status in Klartext.
 
@@ -9738,7 +9754,7 @@ Prüfbezug · [REQ-DAT-0004](gesamt.md#REQ-DAT-0004) · [REQ-DAT-0005](gesamt.md
 
 ### TEST-00631 · test_recorder_history.py
 
-direkt · [`test_late_history_refreshes_only_the_tail_before_a_new_exact_cutoff`](../../../tests/test_recorder_history.py#L275)
+direkt · [`test_late_history_refreshes_only_the_tail_before_a_new_exact_cutoff`](../../../tests/test_recorder_history.py#L352)
 
 Nach Zeitüberschreitung wird der neuere Abschnitt bis zum exakten Stichtag erneut gelesen und mit passender Historie kombiniert.
 
@@ -9748,7 +9764,7 @@ Prüfbezug · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005)
 
 ### TEST-00632 · test_recorder_history.py
 
-direkt · [`test_late_history_cannot_restore_an_obsolete_snapshot`](../../../tests/test_recorder_history.py#L339)
+direkt · [`test_late_history_cannot_restore_an_obsolete_snapshot`](../../../tests/test_recorder_history.py#L416)
 
 Späte Resultate einer ungültig gewordenen Abfrage dürfen den früheren Verlauf nicht wiederherstellen.
 
@@ -9758,7 +9774,7 @@ Prüfbezug · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005)
 
 ### TEST-00633 · test_recorder_history.py
 
-direkt · [`test_late_storage_proof_is_independent_and_its_lease_expires`](../../../tests/test_recorder_history.py#L522)
+direkt · [`test_late_storage_proof_is_independent_and_its_lease_expires`](../../../tests/test_recorder_history.py#L599)
 
 Die Bestätigung der Recorder-Speicherung ist unabhängig von der laufenden Historienabfrage und läuft zeitlich begrenzt ab.
 
@@ -9768,7 +9784,7 @@ Prüfbezug · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [REQ-DAT-0002](gesamt.md
 
 ### TEST-00634 · test_recorder_history.py
 
-direkt · [`test_tail_failure_cannot_return_prior_history_for_a_new_cutoff`](../../../tests/test_recorder_history.py#L495)
+direkt · [`test_tail_failure_cannot_return_prior_history_for_a_new_cutoff`](../../../tests/test_recorder_history.py#L572)
 
 Wenn der neuere Abschnitt nicht abgerufen werden kann, ersetzt kein veralteter Stand das Ergebnis zum neuen Stichtag.
 
@@ -9778,7 +9794,7 @@ Prüfbezug · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005)
 
 ### TEST-00635 · test_recorder_history.py
 
-direkt · [`test_observed_scope_change_disqualifies_late_history_and_proof_after_return`](../../../tests/test_recorder_history.py#L381)
+direkt · [`test_observed_scope_change_disqualifies_late_history_and_proof_after_return`](../../../tests/test_recorder_history.py#L458)
 
 Auch ein zwischenzeitlicher Filter- oder Recorderwechsel entwertet beide laufenden Abfragen bei unverändertem zweitem Signal. Nach Rückkehr ist ein neuer Nachweis erforderlich.
 
@@ -9788,7 +9804,7 @@ Prüfbezug · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005) · [REQ-DAT-0001](gesamt.md
 
 ### TEST-00636 · test_recorder_history.py
 
-direkt · [`test_observed_scope_change_drops_cached_evidence_and_preserves_profile_independence`](../../../tests/test_recorder_history.py#L440)
+direkt · [`test_observed_scope_change_drops_cached_evidence_and_preserves_profile_independence`](../../../tests/test_recorder_history.py#L517)
 
 Beobachtete Filteränderungen entwerten gespeicherte Ergebnisse unabhängig vom beobachtenden Pfad. Ein reiner Profilwechsel bewahrt den Speichernachweis.
 
@@ -9894,7 +9910,7 @@ Verwandt · [TEST-00284](nachweismatrix.md#TEST-00284)
 
 ### TEST-00645 · test_recorder_history.py
 
-thematisch · [`test_recorder_proof_and_predecessors_use_bounded_composite_index_reads`](../../../tests/test_recorder_history.py#L116)
+thematisch · [`test_recorder_proof_and_predecessors_use_bounded_composite_index_reads`](../../../tests/test_recorder_history.py#L117)
 
 Unter 6003 Rohzuständen verwenden Vorzustand und Nachweis jeweils eine begrenzte Indexabfrage. Beide zeitgleichen Werte der richtigen Entität bleiben erhalten.
 
@@ -10378,7 +10394,7 @@ Verwandt · [TEST-00692](nachweismatrix.md#TEST-00692)
 
 ### TEST-00700 · test_recorder_history.py
 
-direkt · [`test_presence_excludes_restored_states_in_predecessor_and_history`](../../../tests/test_recorder_history.py#L651)
+direkt · [`test_presence_excludes_restored_states_in_predecessor_and_history`](../../../tests/test_recorder_history.py#L728)
 
 Der Recorder liefert für wiederhergestellte Zustände sowohl vor als auch innerhalb des Abfragezeitraums ausschließlich unbekannte Werte. Die anschließende echte Meldung bleibt erhalten.
 
@@ -11446,7 +11462,7 @@ Verwandt · [TEST-00783](nachweismatrix.md#TEST-00783)
 
 ### TEST-00789 · test_heating_panel.mjs
 
-direkt · [`OBSERVE installation confirms identities and ages before scanning and can pause`](../../../tests/test_heating_panel.mjs#L2178)
+direkt · [`OBSERVE installation confirms identities and ages before scanning and can pause`](../../../tests/test_heating_panel.mjs#L2264)
 
 Der Dialog sendet nach Bestätigung exakt die ausgewählten Identitäten und Fühlerfristen, zeigt Abdeckung und pausiert.
 
@@ -11458,7 +11474,7 @@ Verwandt · [TEST-00741](nachweismatrix.md#TEST-00741)
 
 ### TEST-00790 · test_heating_panel.mjs
 
-direkt · [`OBSERVE installation distinguishes held-out evidence and applies only explicit zones`](../../../tests/test_heating_panel.mjs#L2212)
+direkt · [`OBSERVE installation distinguishes held-out evidence and applies only explicit zones`](../../../tests/test_heating_panel.mjs#L2298)
 
 Der Browser kennzeichnet unvollständige und schwächere Prognosen und übernimmt nur die bewusst ausgewählte Zone.
 
@@ -11470,7 +11486,7 @@ Verwandt · [TEST-00738](nachweismatrix.md#TEST-00738)
 
 ### TEST-00791 · test_heating_panel.mjs
 
-direkt · [`OBSERVE installation dry run requires site limits and reports blocked plans without commands`](../../../tests/test_heating_panel.mjs#L2240)
+direkt · [`OBSERVE installation dry run requires site limits and reports blocked plans without commands`](../../../tests/test_heating_panel.mjs#L2326)
 
 Die virtuelle Probe verlangt die Anlagenannahmen und zeigt Plan- und Standortlücken getrennt.
 
@@ -11482,7 +11498,7 @@ Verwandt · [TEST-00783](nachweismatrix.md#TEST-00783)
 
 ### TEST-00792 · test_heating_panel.mjs
 
-direkt · [`OBSERVE installation shows short comfort intervals and their interpolated deviations`](../../../tests/test_heating_panel.mjs#L2265)
+direkt · [`OBSERVE installation shows short comfort intervals and their interpolated deviations`](../../../tests/test_heating_panel.mjs#L2351)
 
 Die Karte zeigt kurze Intervalle mit Quelle, exakten Grenzen und interpolierten Defiziten.
 
@@ -11542,7 +11558,7 @@ Verwandt · [TEST-00005](nachweismatrix.md#TEST-00005)
 
 ### TEST-00797 · test_heating_panel.mjs
 
-thematisch · [`OBSERVE first read retries not_loaded only on a poll without replaying commands`](../../../tests/test_heating_panel.mjs#L2283)
+thematisch · [`OBSERVE first read retries not_loaded only on a poll without replaying commands`](../../../tests/test_heating_panel.mjs#L2369)
 
 Nach not_loaded wiederholt das Panel bei der nächsten Statusabfrage nur den Lesezugriff. Zustandsmeldungen und fehlende Rechte lösen keine Wiederholung aus.
 
@@ -11554,7 +11570,7 @@ Verwandt · [TEST-00005](nachweismatrix.md#TEST-00005) · [TEST-00798](nachweism
 
 ### TEST-00798 · test_heating_panel.mjs
 
-thematisch · [`OBSERVE retained view drops obsolete simulation revision and draft warnings`](../../../tests/test_heating_panel.mjs#L2323)
+thematisch · [`OBSERVE retained view drops obsolete simulation revision and draft warnings`](../../../tests/test_heating_panel.mjs#L2409)
 
 Der erhaltene Menüeintrag zeigt OBSERVE ohne Simulationsnavigation und ohne Konfliktmeldung eines veralteten Simulationsentwurfs.
 
@@ -12034,7 +12050,7 @@ Verwandt · [TEST-00836](nachweismatrix.md#TEST-00836) · [TEST-00843](nachweism
 
 ### TEST-00838 · test_heating_panel.mjs
 
-direkt · [`OBSERVE installation quick start preserves unknown dimensions and reports provisional demand`](../../../tests/test_heating_panel.mjs#L2348)
+direkt · [`OBSERVE installation quick start preserves unknown dimensions and reports provisional demand`](../../../tests/test_heating_panel.mjs#L2434)
 
 Der Browser lässt Maße und optionale Sensoren offen, überträgt erst nach Bestätigung die gewählten Identitäten und zeigt Trend, Bedarf und lokale PILOT-Vorlage.
 
@@ -12046,7 +12062,7 @@ Verwandt · [TEST-00809](nachweismatrix.md#TEST-00809) · [TEST-00826](nachweism
 
 ### TEST-00839 · test_heating_panel.mjs
 
-direkt · [`OBSERVE starter forecast shows only supplied endpoint estimates and the provisional label`](../../../tests/test_heating_panel.mjs#L2405)
+direkt · [`OBSERVE starter forecast shows only supplied endpoint estimates and the provisional label`](../../../tests/test_heating_panel.mjs#L2491)
 
 Die Prognosekarte zeigt die gelieferten Zielwerte als vorläufig an und lässt fehlende Zusatzsignale aus.
 
@@ -12058,7 +12074,7 @@ Verwandt · [TEST-00854](nachweismatrix.md#TEST-00854)
 
 ### TEST-00840 · test_heating_panel.mjs
 
-direkt · [`PILOT confirms each physical pulse, waits for local enable and never replays requests`](../../../tests/test_heating_panel.mjs#L2458)
+direkt · [`PILOT confirms each physical pulse, waits for local enable and never replays requests`](../../../tests/test_heating_panel.mjs#L2544)
 
 Der Browser benennt reale Ausgänge und fragt für jeden Einzelauftrag Zone und Dauer ab. Abbruch, Pause und eine verspätete Antwort senden keinen Folgeauftrag.
 
@@ -12070,7 +12086,7 @@ Verwandt · [TEST-00817](nachweismatrix.md#TEST-00817) · [TEST-00837](nachweism
 
 ### TEST-00841 · test_heating_panel.mjs
 
-direkt · [`PILOT keeps stop accessible on setup and surfaces unconfirmed stops`](../../../tests/test_heating_panel.mjs#L2513)
+direkt · [`PILOT keeps stop accessible on setup and surfaces unconfirmed stops`](../../../tests/test_heating_panel.mjs#L2599)
 
 Der Stopp bleibt im Einrichtungsdialog erreichbar. Eine fehlende Bestätigung führt zur sichtbaren Warnung und sperrt den Anlauf.
 
@@ -12082,7 +12098,7 @@ Verwandt · [TEST-00843](nachweismatrix.md#TEST-00843)
 
 ### TEST-00842 · test_heating_panel.mjs
 
-direkt · [`PILOT non-admin sees the physical mode without commands, status requests or template access`](../../../tests/test_heating_panel.mjs#L2553)
+direkt · [`PILOT non-admin sees the physical mode without commands, status requests or template access`](../../../tests/test_heating_panel.mjs#L2639)
 
 Ohne Administratorrechte ist der reale Modus erkennbar. Schaltflächen, Vorlage und Statuszugriff bleiben gesperrt.
 
@@ -12286,7 +12302,7 @@ Verwandt · [TEST-00859](nachweismatrix.md#TEST-00859)
 
 ### TEST-00859 · test_heating_panel.mjs
 
-direkt · [`OBSERVE installation upgrades quick start with fixed identities and applies all verified zones together`](../../../tests/test_heating_panel.mjs#L2560)
+direkt · [`OBSERVE installation upgrades quick start with fixed identities and applies all verified zones together`](../../../tests/test_heating_panel.mjs#L2646)
 
 Das Vollformular bewahrt Pumpen- und Ventilidentitäten sowie bestehende Zonenschlüssel. Eine unvollständig geprüfte Auswahl bleibt gesperrt. Nach Abbruch ist der Schnellstart wieder sichtbar, die Übernahme verlangt alle Zonen.
 
@@ -12329,6 +12345,136 @@ Nach fragmentierten Starts mit gleichen gültigen Rändern rekonstruiert SHADOW 
 Prüfbezug · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
 
 Verwandt · [TEST-00861](nachweismatrix.md#TEST-00861)
+
+<a id="TEST-00863"></a>
+
+### TEST-00863 · test_room_forecast.py
+
+direkt · [`test_archive_reconciles_old_settled_and_open_rows_without_current_profile`](../../../tests/test_room_forecast.py#L165)
+
+Der Wiederanlauf ohne aktives Profil gleicht offene Zielstunden und abgeschlossene Zeilen ohne Istwert mit passenden Rohdaten ab. Er wartet die dauerhaft vorgemerkte Frist ab. Wechsel der Messbindung, bereits bestätigte Istwerte und unveränderte Ausgabedaten einschließlich beobachteter Fensteröffnung werden geprüft.
+
+Prüfbezug · [REQ-DAT-0006](gesamt.md#REQ-DAT-0006) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003)
+
+Verwandt · [TEST-00864](nachweismatrix.md#TEST-00864) · [TEST-00865](nachweismatrix.md#TEST-00865)
+
+<a id="TEST-00864"></a>
+
+### TEST-00864 · test_recorder_history.py
+
+direkt · [`test_archived_query_recovers_one_timed_out_job_and_rejects_replaced_identity`](../../../tests/test_recorder_history.py#L276)
+
+Die Archivabfrage übernimmt ein verspätetes Ergebnis für dieselbe Messbindung und beschränkt sich auf den angefragten Zeitraum. Nach Ersatz der Entität wird das frühere Ergebnis verworfen.
+
+Prüfbezug · [REQ-DAT-0006](gesamt.md#REQ-DAT-0006)
+
+Verwandt · [TEST-00863](nachweismatrix.md#TEST-00863) · [TEST-00865](nachweismatrix.md#TEST-00865)
+
+<a id="TEST-00865"></a>
+
+### TEST-00865 · test_recorder_history.py
+
+direkt · [`test_archived_query_discards_partial_raw_data_when_predecessor_read_fails`](../../../tests/test_recorder_history.py#L317)
+
+Schlägt das Lesen des Vorgängerwerts fehl, liefert auch ein erfolgreicher Teilabruf der Rohdaten keinen Messnachweis.
+
+Prüfbezug · [REQ-DAT-0006](gesamt.md#REQ-DAT-0006)
+
+Verwandt · [TEST-00863](nachweismatrix.md#TEST-00863) · [TEST-00864](nachweismatrix.md#TEST-00864)
+
+<a id="TEST-00866"></a>
+
+### TEST-00866 · test_room_outlook.py
+
+direkt · [`test_rolling_pulse_has_short_knots_residual_heat_and_no_archive_effect`](../../../tests/test_room_outlook.py#L14)
+
+Eine laufende Anforderung erscheint als Heizphase mit engeren Stützstellen in den ersten Stunden. Die geprüften Kurvenwerte enthalten die modellierte Heizwirkung und die Nachwärme. Der Abruf verändert keine archivierten Ausgaben.
+
+Prüfbezug · [REQ-PLN-0041](gesamt.md#REQ-PLN-0041) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003)
+
+Verwandt · [TEST-00867](nachweismatrix.md#TEST-00867) · [TEST-00868](nachweismatrix.md#TEST-00868) · [TEST-00869](nachweismatrix.md#TEST-00869)
+
+<a id="TEST-00867"></a>
+
+### TEST-00867 · test_room_outlook.py
+
+direkt · [`test_update_after_stop_opening_and_closure_tracks_observed_anchor`](../../../tests/test_room_outlook.py#L30)
+
+Heizstopp, Fensteröffnung und Fensterschließung wechseln die Phase zu Abkühlung, Lüftung und Erholung. Der neue gemessene Startwert und das Lüftungsende werden übernommen. Ohne frische Temperatur fehlt die Schätzung.
+
+Prüfbezug · [REQ-PLN-0041](gesamt.md#REQ-PLN-0041)
+
+Verwandt · [TEST-00866](nachweismatrix.md#TEST-00866) · [TEST-00868](nachweismatrix.md#TEST-00868) · [TEST-00869](nachweismatrix.md#TEST-00869)
+
+<a id="TEST-00868"></a>
+
+### TEST-00868 · test_room_outlook.py
+
+direkt · [`test_steady_state_and_missing_features_do_not_fabricate_heat`](../../../tests/test_room_outlook.py#L51)
+
+Ein ruhiger Zustand mit vollständigen Modellmerkmalen enthält keine erfundene Heizwirkung. Ohne Modellmerkmale ist die konstante Schätzung auf drei Stunden begrenzt. Eine fehlende Messreihe wird als Lücke geführt.
+
+Prüfbezug · [REQ-PLN-0041](gesamt.md#REQ-PLN-0041)
+
+Verwandt · [TEST-00866](nachweismatrix.md#TEST-00866) · [TEST-00867](nachweismatrix.md#TEST-00867) · [TEST-00869](nachweismatrix.md#TEST-00869)
+
+<a id="TEST-00869"></a>
+
+### TEST-00869 · test_heating_panel.mjs
+
+direkt · [`OBSERVE temperature timeline supports zoom, exact readings and archived measurement checks`](../../../tests/test_heating_panel.mjs#L987)
+
+Bei 320 Pixel Breite sind die 24- und 3-Stunden-Ansicht und genaue Werte per Tastatur und Maus erreichbar. Eine Messlücke unterbricht die Linie. Nur Archivpunkte derselben Messbindung sind auswählbar. Zielstundenmittel, lokale Ausgabezeit, bestätigter Istwert und Fehler sowie fehlender oder ausstehender Messabgleich bleiben ablesbar. Der Zonenwechsel zeigt das vereinfachte Ersatzverfahren und einen unbekannten Zustand.
+
+Prüfbezug · [REQ-PLN-0041](gesamt.md#REQ-PLN-0041) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001)
+
+Verwandt · [TEST-00866](nachweismatrix.md#TEST-00866) · [TEST-00867](nachweismatrix.md#TEST-00867) · [TEST-00868](nachweismatrix.md#TEST-00868)
+
+<a id="TEST-00870"></a>
+
+### TEST-00870 · test_recorder_history.py
+
+direkt · [`test_exact_issuance_can_wait_for_a_timed_out_query_without_resubmitting`](../../../tests/test_recorder_history.py#L327)
+
+Die Prognoseausgabe kann nach einer Zeitüberschreitung auf die laufende Recorder-Abfrage zum unveränderten exakten Stichtag warten. Der vollständige Verlauf wird ohne erneute Abfrage übernommen.
+
+Prüfbezug · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003)
+
+<a id="TEST-00871"></a>
+
+### TEST-00871 · test_room_forecast.py
+
+direkt · [`test_recorder_capable_hour_stays_open_until_complete_data_even_with_live_mean`](../../../tests/test_room_forecast.py#L212)
+
+Ein gültiger Live-Mittelwert schließt ein Recorder-Ziel weder bei Abfrage-Zeitüberschreitung noch vor der Speicherkarenz ab. Nach vollständigem Abruf ergibt der belegte Ausfall keinen Istwert. Für reine Journalziele bleibt vollständige direkte Beobachtung während der Recorder-Störung verwertbar.
+
+Prüfbezug · [REQ-DAT-0006](gesamt.md#REQ-DAT-0006) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003)
+
+Verwandt · [TEST-00358](nachweismatrix.md#TEST-00358) · [TEST-00872](nachweismatrix.md#TEST-00872)
+
+<a id="TEST-00872"></a>
+
+### TEST-00872 · test_recorder_history.py
+
+direkt · [`test_archived_temperature_breaks_unmeasured_states_in_predecessor_and_history`](../../../tests/test_recorder_history.py#L763)
+
+Wiederhergestellte, angenommene und optimistische Recorder-Temperaturen werden im Vorgängerzustand und im abgefragten Verlauf als unbekannt behandelt. Eine nachfolgende direkte Messung bleibt erhalten.
+
+Prüfbezug · [REQ-DAT-0006](gesamt.md#REQ-DAT-0006) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003)
+
+Verwandt · [TEST-00871](nachweismatrix.md#TEST-00871) · [TEST-00873](nachweismatrix.md#TEST-00873)
+
+<a id="TEST-00873"></a>
+
+### TEST-00873 · test_room_forecast.py
+
+direkt · [`test_unmeasured_journal_report_does_not_confirm_recorder_interruption`](../../../tests/test_room_forecast.py#L245)
+
+Ein scheinbar frischer, aber wiederhergestellter, angenommener oder optimistischer Journalbericht schließt eine Recorder-Messlücke derselben Zielstunde nicht und ergibt keinen Istwert.
+
+Prüfbezug · [REQ-DAT-0006](gesamt.md#REQ-DAT-0006) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003)
+
+Verwandt · [TEST-00872](nachweismatrix.md#TEST-00872)
 
 <a id="TEST-00436"></a>
 
@@ -12996,25 +13142,27 @@ Prüfbezug · [REQ-PLN-0035](gesamt.md#REQ-PLN-0035) · [REQ-PLN-0036](gesamt.md
 - custom_components/thermotwin/frontend/installation-dialog.js · [`InstallationDialog.selection`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L193) · [REQ-PLN-0025](gesamt.md#REQ-PLN-0025) · [REQ-PLN-0031](gesamt.md#REQ-PLN-0031) · [REQ-PLN-0040](gesamt.md#REQ-PLN-0040) · [ADR-0009](gesamt.md#ADR-0009)
 - custom_components/thermotwin/frontend/installation-dialog.js · [`InstallationDialog.starter`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L317) · [REQ-PLN-0033](gesamt.md#REQ-PLN-0033) · [ADR-0009](gesamt.md#ADR-0009)
 - custom_components/thermotwin/frontend/installation-dialog.js · [`InstallationDialog.template`](../../../custom_components/thermotwin/frontend/installation-dialog.js#L369) · [REQ-PLN-0035](gesamt.md#REQ-PLN-0035) · [ADR-0010](gesamt.md#ADR-0010)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L806) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005) · [ADR-0002](gesamt.md#ADR-0002)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderHistory`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1572) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderLegacy`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1585) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderPresence`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1351) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderReturnFeedback`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1270) · [REQ-PLN-0016](gesamt.md#REQ-PLN-0016)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderRollingZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1369) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderShadow`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1003) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderShadowJoint`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1044) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderShadowPlan`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1408) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderShadowPlanHour`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1464) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderSharedAiring`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1332) · [REQ-PLN-0020](gesamt.md#REQ-PLN-0020)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderSlabFeedback`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1299) · [REQ-PLN-0017](gesamt.md#REQ-PLN-0017) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderStability`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1152) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderStabilityFloor`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1237) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013) · [REQ-PLN-0020](gesamt.md#REQ-PLN-0020)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderStabilityHour`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1205) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderStabilityRecovery`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1190) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderTimeline`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1387) · [REQ-PLN-0029](gesamt.md#REQ-PLN-0029)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L916) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0034](gesamt.md#REQ-PLN-0034) · [UI-05](gesamt.md#UI-05) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003) · [ADR-0009](gesamt.md#ADR-0009)
-- custom_components/thermotwin/frontend/room-forecast-card.js · [`formats`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L596) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.render`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L934) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005) · [ADR-0002](gesamt.md#ADR-0002)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderCurveSelection`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1329) · [REQ-PLN-0041](gesamt.md#REQ-PLN-0041) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderHistory`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1933) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderLegacy`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1946) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderPresence`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1712) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderReturnFeedback`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1631) · [REQ-PLN-0016](gesamt.md#REQ-PLN-0016)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderRollingZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1730) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderShadow`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1364) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderShadowJoint`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1405) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderShadowPlan`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1769) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderShadowPlanHour`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1825) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderSharedAiring`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1693) · [REQ-PLN-0020](gesamt.md#REQ-PLN-0020)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderSlabFeedback`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1660) · [REQ-PLN-0017](gesamt.md#REQ-PLN-0017) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderStability`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1513) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderStabilityFloor`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1598) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013) · [REQ-PLN-0020](gesamt.md#REQ-PLN-0020)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderStabilityHour`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1566) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderStabilityRecovery`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1551) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderTemperatureCurve`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1138) · [REQ-PLN-0041](gesamt.md#REQ-PLN-0041) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderTimeline`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1748) · [REQ-PLN-0029](gesamt.md#REQ-PLN-0029)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`ThermoTwinRoomForecastCard.renderZone`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L1048) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0034](gesamt.md#REQ-PLN-0034) · [UI-05](gesamt.md#UI-05) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003) · [ADR-0009](gesamt.md#ADR-0009)
+- custom_components/thermotwin/frontend/room-forecast-card.js · [`formats`](../../../custom_components/thermotwin/frontend/room-forecast-card.js#L682) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
 - custom_components/thermotwin/installation.py · [`Installation._begin`](../../../custom_components/thermotwin/installation.py#L302) · [REQ-PLN-0025](gesamt.md#REQ-PLN-0025) · [REQ-PLN-0031](gesamt.md#REQ-PLN-0031) · [REQ-PLN-0040](gesamt.md#REQ-PLN-0040) · [ADR-0009](gesamt.md#ADR-0009)
 - custom_components/thermotwin/installation.py · [`Installation._commit`](../../../custom_components/thermotwin/installation.py#L401) · [REQ-PLN-0028](gesamt.md#REQ-PLN-0028)
 - custom_components/thermotwin/installation.py · [`Installation._process`](../../../custom_components/thermotwin/installation.py#L177) · [REQ-PLN-0026](gesamt.md#REQ-PLN-0026)
@@ -13084,44 +13232,46 @@ Prüfbezug · [REQ-PLN-0035](gesamt.md#REQ-PLN-0035) · [REQ-PLN-0036](gesamt.md
 - custom_components/thermotwin/observe_forecast.py · [`ForecastArchive._as_of_many`](../../../custom_components/thermotwin/observe_forecast.py#L149) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
 - custom_components/thermotwin/observe_forecast.py · [`ForecastArchive.as_of`](../../../custom_components/thermotwin/observe_forecast.py#L141) · [HIS-07](gesamt.md#HIS-07)
 - custom_components/thermotwin/observe_forecast.py · [`hourly_weather`](../../../custom_components/thermotwin/observe_forecast.py#L16) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
-- custom_components/thermotwin/observe_live.py · [`LiveObserver._check_recorder_storage`](../../../custom_components/thermotwin/observe_live.py#L297) · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [ADR-0002](gesamt.md#ADR-0002)
-- custom_components/thermotwin/observe_live.py · [`LiveObserver._mapping`](../../../custom_components/thermotwin/observe_live.py#L192) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
-- custom_components/thermotwin/observe_live.py · [`LiveObserver._open`](../../../custom_components/thermotwin/observe_live.py#L115) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018)
-- custom_components/thermotwin/observe_live.py · [`LiveObserver._refresh_shadow_diagnostics`](../../../custom_components/thermotwin/observe_live.py#L346) · [REQ-PLN-0015](gesamt.md#REQ-PLN-0015)
-- custom_components/thermotwin/observe_live.py · [`LiveObserver._renamed`](../../../custom_components/thermotwin/observe_live.py#L511) · [CFG-01](gesamt.md#CFG-01) · [REQ-SYS-0104](gesamt.md#REQ-SYS-0104)
-- custom_components/thermotwin/observe_live.py · [`LiveObserver._room_forecast_hour`](../../../custom_components/thermotwin/observe_live.py#L426) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018) · [REQ-PLN-0028](gesamt.md#REQ-PLN-0028) · [REQ-PLN-0032](gesamt.md#REQ-PLN-0032) · [ADR-0009](gesamt.md#ADR-0009)
-- custom_components/thermotwin/observe_live.py · [`LiveObserver._sample`](../../../custom_components/thermotwin/observe_live.py#L650) · [REQ-DAT-0002](gesamt.md#REQ-DAT-0002) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019) · [ADR-0002](gesamt.md#ADR-0002)
-- custom_components/thermotwin/observe_live.py · [`LiveObserver._start_shadow_diagnostics`](../../../custom_components/thermotwin/observe_live.py#L317) · [REQ-PLN-0015](gesamt.md#REQ-PLN-0015)
-- custom_components/thermotwin/observe_live.py · [`LiveObserver.async_bind`](../../../custom_components/thermotwin/observe_live.py#L245) · [REQ-DAT-0004](gesamt.md#REQ-DAT-0004) · [ADR-0002](gesamt.md#ADR-0002)
-- custom_components/thermotwin/observe_live.py · [`LiveObserver.async_room_forecast`](../../../custom_components/thermotwin/observe_live.py#L451) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0030](gesamt.md#REQ-PLN-0030) · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005) · [ADR-0002](gesamt.md#ADR-0002)
-- custom_components/thermotwin/observe_live.py · [`LiveObserver.async_start`](../../../custom_components/thermotwin/observe_live.py#L129) · [SET-03](gesamt.md#SET-03) · [ADR-0001](gesamt.md#ADR-0001)
-- custom_components/thermotwin/observe_live.py · [`LiveObserver.async_stop`](../../../custom_components/thermotwin/observe_live.py#L785) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver._check_recorder_storage`](../../../custom_components/thermotwin/observe_live.py#L331) · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [ADR-0002](gesamt.md#ADR-0002)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver._mapping`](../../../custom_components/thermotwin/observe_live.py#L193) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver._open`](../../../custom_components/thermotwin/observe_live.py#L116) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver._reconcile_room_forecasts`](../../../custom_components/thermotwin/observe_live.py#L301) · [REQ-DAT-0006](gesamt.md#REQ-DAT-0006) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver._refresh_shadow_diagnostics`](../../../custom_components/thermotwin/observe_live.py#L382) · [REQ-PLN-0015](gesamt.md#REQ-PLN-0015)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver._renamed`](../../../custom_components/thermotwin/observe_live.py#L562) · [CFG-01](gesamt.md#CFG-01) · [REQ-SYS-0104](gesamt.md#REQ-SYS-0104)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver._room_forecast_hour`](../../../custom_components/thermotwin/observe_live.py#L462) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018) · [REQ-PLN-0028](gesamt.md#REQ-PLN-0028) · [REQ-PLN-0032](gesamt.md#REQ-PLN-0032) · [ADR-0009](gesamt.md#ADR-0009)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver._sample`](../../../custom_components/thermotwin/observe_live.py#L701) · [REQ-DAT-0002](gesamt.md#REQ-DAT-0002) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019) · [ADR-0002](gesamt.md#ADR-0002)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver._start_shadow_diagnostics`](../../../custom_components/thermotwin/observe_live.py#L353) · [REQ-PLN-0015](gesamt.md#REQ-PLN-0015)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver.async_bind`](../../../custom_components/thermotwin/observe_live.py#L246) · [REQ-DAT-0004](gesamt.md#REQ-DAT-0004) · [ADR-0002](gesamt.md#ADR-0002)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver.async_room_forecast`](../../../custom_components/thermotwin/observe_live.py#L501) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0030](gesamt.md#REQ-PLN-0030) · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005) · [ADR-0002](gesamt.md#ADR-0002)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver.async_start`](../../../custom_components/thermotwin/observe_live.py#L130) · [SET-03](gesamt.md#SET-03) · [ADR-0001](gesamt.md#ADR-0001)
+- custom_components/thermotwin/observe_live.py · [`LiveObserver.async_stop`](../../../custom_components/thermotwin/observe_live.py#L838) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009)
 - custom_components/thermotwin/observe_live_buffer.py · [`LiveBuffer.append`](../../../custom_components/thermotwin/observe_live_buffer.py#L30) · [REQ-DAT-0002](gesamt.md#REQ-DAT-0002) · [ADR-0002](gesamt.md#ADR-0002)
 - custom_components/thermotwin/observe_meter.py · [`MeterJournal`](../../../custom_components/thermotwin/observe_meter.py#L18) · [ENE-02](gesamt.md#ENE-02)
-- custom_components/thermotwin/observe_quality.py · [`_analog_spans`](../../../custom_components/thermotwin/observe_quality.py#L414) · [REQ-PLN-0016](gesamt.md#REQ-PLN-0016)
-- custom_components/thermotwin/observe_quality.py · [`_binary_spans`](../../../custom_components/thermotwin/observe_quality.py#L305) · [REQ-PLN-0017](gesamt.md#REQ-PLN-0017)
-- custom_components/thermotwin/observe_quality.py · [`_collect_version`](../../../custom_components/thermotwin/observe_quality.py#L513) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
-- custom_components/thermotwin/observe_quality.py · [`_freshness`](../../../custom_components/thermotwin/observe_quality.py#L734) · [REQ-DAT-0004](gesamt.md#REQ-DAT-0004) · [ADR-0002](gesamt.md#ADR-0002)
-- custom_components/thermotwin/observe_quality.py · [`_normalize`](../../../custom_components/thermotwin/observe_quality.py#L124) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
-- custom_components/thermotwin/observe_quality.py · [`_pipe_relevance`](../../../custom_components/thermotwin/observe_quality.py#L904) · [REQ-DAT-0004](gesamt.md#REQ-DAT-0004) · [ADR-0002](gesamt.md#ADR-0002)
-- custom_components/thermotwin/observe_quality.py · [`build_quality_report`](../../../custom_components/thermotwin/observe_quality.py#L1188) · [DAT-02](gesamt.md#DAT-02) · [DAT-03](gesamt.md#DAT-03) · [HIS-03](gesamt.md#HIS-03)
-- custom_components/thermotwin/observe_quality.py · [`fuse_temperatures`](../../../custom_components/thermotwin/observe_quality.py#L992) · [DAT-04](gesamt.md#DAT-04)
+- custom_components/thermotwin/observe_quality.py · [`_analog_spans`](../../../custom_components/thermotwin/observe_quality.py#L421) · [REQ-PLN-0016](gesamt.md#REQ-PLN-0016)
+- custom_components/thermotwin/observe_quality.py · [`_binary_spans`](../../../custom_components/thermotwin/observe_quality.py#L312) · [REQ-PLN-0017](gesamt.md#REQ-PLN-0017)
+- custom_components/thermotwin/observe_quality.py · [`_collect_version`](../../../custom_components/thermotwin/observe_quality.py#L520) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
+- custom_components/thermotwin/observe_quality.py · [`_freshness`](../../../custom_components/thermotwin/observe_quality.py#L741) · [REQ-DAT-0004](gesamt.md#REQ-DAT-0004) · [ADR-0002](gesamt.md#ADR-0002)
+- custom_components/thermotwin/observe_quality.py · [`_normalize`](../../../custom_components/thermotwin/observe_quality.py#L128) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
+- custom_components/thermotwin/observe_quality.py · [`_pipe_relevance`](../../../custom_components/thermotwin/observe_quality.py#L911) · [REQ-DAT-0004](gesamt.md#REQ-DAT-0004) · [ADR-0002](gesamt.md#ADR-0002)
+- custom_components/thermotwin/observe_quality.py · [`build_quality_report`](../../../custom_components/thermotwin/observe_quality.py#L1195) · [DAT-02](gesamt.md#DAT-02) · [DAT-03](gesamt.md#DAT-03) · [HIS-03](gesamt.md#HIS-03)
+- custom_components/thermotwin/observe_quality.py · [`fuse_temperatures`](../../../custom_components/thermotwin/observe_quality.py#L999) · [DAT-04](gesamt.md#DAT-04)
 - custom_components/thermotwin/observe_shadow_diagnostics.py · [`ShadowDiagnostics.signal_rows`](../../../custom_components/thermotwin/observe_shadow_diagnostics.py#L85) · [REQ-PLN-0015](gesamt.md#REQ-PLN-0015) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
 - custom_components/thermotwin/observe_shadow_diagnostics.py · [`plan_rows`](../../../custom_components/thermotwin/observe_shadow_diagnostics.py#L221) · [REQ-PLN-0015](gesamt.md#REQ-PLN-0015)
-- custom_components/thermotwin/observe_store.py · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L574) · [DAT-01](gesamt.md#DAT-01) · [REQ-DAT-0100](gesamt.md#REQ-DAT-0100) · [REQ-DAT-0101](gesamt.md#REQ-DAT-0101) · [REQ-DAT-0102](gesamt.md#REQ-DAT-0102) · [HIS-04](gesamt.md#HIS-04)
-- custom_components/thermotwin/observe_store.py · [`ObserveStore.cold_retention`](../../../custom_components/thermotwin/observe_store.py#L374) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018)
-- custom_components/thermotwin/observe_store.py · [`ObserveStore.cold_samples`](../../../custom_components/thermotwin/observe_store.py#L355) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018)
-- custom_components/thermotwin/observe_store.py · [`ObserveStore.comfort_state`](../../../custom_components/thermotwin/observe_store.py#L315) · [REQ-PLN-0023](gesamt.md#REQ-PLN-0023)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.append_events`](../../../custom_components/thermotwin/observe_store.py#L598) · [DAT-01](gesamt.md#DAT-01) · [REQ-DAT-0100](gesamt.md#REQ-DAT-0100) · [REQ-DAT-0101](gesamt.md#REQ-DAT-0101) · [REQ-DAT-0102](gesamt.md#REQ-DAT-0102) · [HIS-04](gesamt.md#HIS-04)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.cold_retention`](../../../custom_components/thermotwin/observe_store.py#L376) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.cold_samples`](../../../custom_components/thermotwin/observe_store.py#L357) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.comfort_state`](../../../custom_components/thermotwin/observe_store.py#L317) · [REQ-PLN-0023](gesamt.md#REQ-PLN-0023)
 - custom_components/thermotwin/observe_store.py · [`ObserveStore.initialize_room_forecasts`](../../../custom_components/thermotwin/observe_store.py#L308) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
-- custom_components/thermotwin/observe_store.py · [`ObserveStore.prune`](../../../custom_components/thermotwin/observe_store.py#L451) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018)
-- custom_components/thermotwin/observe_store.py · [`ObserveStore.put_room_forecast_profile`](../../../custom_components/thermotwin/observe_store.py#L331) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018) · [REQ-PLN-0022](gesamt.md#REQ-PLN-0022)
-- custom_components/thermotwin/observe_store.py · [`ObserveStore.raw_event`](../../../custom_components/thermotwin/observe_store.py#L712) · [HIS-05](gesamt.md#HIS-05)
-- custom_components/thermotwin/observe_store.py · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L751) · [DAT-01](gesamt.md#DAT-01) · [REQ-DAT-0100](gesamt.md#REQ-DAT-0100) · [REQ-DAT-0101](gesamt.md#REQ-DAT-0101) · [REQ-DAT-0102](gesamt.md#REQ-DAT-0102) · [HIS-04](gesamt.md#HIS-04)
-- custom_components/thermotwin/observe_store.py · [`ObserveStore.record_inventory`](../../../custom_components/thermotwin/observe_store.py#L740) · [HIS-01](gesamt.md#HIS-01) · [HIS-02](gesamt.md#HIS-02)
-- custom_components/thermotwin/observe_store.py · [`ObserveStore.report_inputs`](../../../custom_components/thermotwin/observe_store.py#L854) · [HIS-06](gesamt.md#HIS-06)
-- custom_components/thermotwin/observe_store.py · [`ObserveStore.save_cold_samples`](../../../custom_components/thermotwin/observe_store.py#L382) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018)
-- custom_components/thermotwin/observe_store.py · [`ObserveStore.save_comfort`](../../../custom_components/thermotwin/observe_store.py#L320) · [REQ-PLN-0023](gesamt.md#REQ-PLN-0023)
-- custom_components/thermotwin/observe_store.py · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L424) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.prune`](../../../custom_components/thermotwin/observe_store.py#L475) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.put_room_forecast_profile`](../../../custom_components/thermotwin/observe_store.py#L333) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018) · [REQ-PLN-0022](gesamt.md#REQ-PLN-0022)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.raw_event`](../../../custom_components/thermotwin/observe_store.py#L736) · [HIS-05](gesamt.md#HIS-05)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.record_block`](../../../custom_components/thermotwin/observe_store.py#L775) · [DAT-01](gesamt.md#DAT-01) · [REQ-DAT-0100](gesamt.md#REQ-DAT-0100) · [REQ-DAT-0101](gesamt.md#REQ-DAT-0101) · [REQ-DAT-0102](gesamt.md#REQ-DAT-0102) · [HIS-04](gesamt.md#HIS-04)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.record_inventory`](../../../custom_components/thermotwin/observe_store.py#L764) · [HIS-01](gesamt.md#HIS-01) · [HIS-02](gesamt.md#HIS-02)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.report_inputs`](../../../custom_components/thermotwin/observe_store.py#L878) · [HIS-06](gesamt.md#HIS-06)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.room_forecast_rows`](../../../custom_components/thermotwin/observe_store.py#L414) · [REQ-DAT-0006](gesamt.md#REQ-DAT-0006) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.save_cold_samples`](../../../custom_components/thermotwin/observe_store.py#L384) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.save_comfort`](../../../custom_components/thermotwin/observe_store.py#L322) · [REQ-PLN-0023](gesamt.md#REQ-PLN-0023)
+- custom_components/thermotwin/observe_store.py · [`ObserveStore.save_room_forecast_tick`](../../../custom_components/thermotwin/observe_store.py#L443) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [REQ-DAT-0006](gesamt.md#REQ-DAT-0006) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
 - custom_components/thermotwin/panel.py · [`HeatingPanel.async_register`](../../../custom_components/thermotwin/panel.py#L40) · [REQ-OPS-0001](gesamt.md#REQ-OPS-0001) · [ADR-0005](gesamt.md#ADR-0005)
 - custom_components/thermotwin/panel.py · [`HeatingPanel.detach`](../../../custom_components/thermotwin/panel.py#L84) · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001) · [ADR-0001](gesamt.md#ADR-0001) · [ADR-0010](gesamt.md#ADR-0010)
 - custom_components/thermotwin/panel.py · [`HeatingPanel.retain_route`](../../../custom_components/thermotwin/panel.py#L73) · [REQ-SAFE-0001](gesamt.md#REQ-SAFE-0001) · [ADR-0001](gesamt.md#ADR-0001) · [ADR-0010](gesamt.md#ADR-0010)
@@ -13207,12 +13357,13 @@ Prüfbezug · [REQ-PLN-0035](gesamt.md#REQ-PLN-0035) · [REQ-PLN-0036](gesamt.md
 - custom_components/thermotwin/project_data.py · [`project_job`](../../../custom_components/thermotwin/project_data.py#L33) · [NFR-02](gesamt.md#NFR-02)
 - custom_components/thermotwin/project_maintenance.py · [`diagnostics`](../../../custom_components/thermotwin/project_maintenance.py#L55) · [NFR-04](gesamt.md#NFR-04)
 - custom_components/thermotwin/project_maintenance.py · [`maintain`](../../../custom_components/thermotwin/project_maintenance.py#L37) · [NFR-03](gesamt.md#NFR-03)
-- custom_components/thermotwin/recorder_history.py · [`RecorderHistory._target`](../../../custom_components/thermotwin/recorder_history.py#L122) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
-- custom_components/thermotwin/recorder_history.py · [`RecorderHistory.async_probe`](../../../custom_components/thermotwin/recorder_history.py#L186) · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [ADR-0002](gesamt.md#ADR-0002)
-- custom_components/thermotwin/recorder_history.py · [`RecorderHistory.async_read`](../../../custom_components/thermotwin/recorder_history.py#L236) · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005) · [ADR-0002](gesamt.md#ADR-0002)
-- custom_components/thermotwin/recorder_history.py · [`_prepend_cached_events`](../../../custom_components/thermotwin/recorder_history.py#L444) · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005) · [ADR-0002](gesamt.md#ADR-0002)
-- custom_components/thermotwin/recorder_history.py · [`_read_events`](../../../custom_components/thermotwin/recorder_history.py#L400) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
-- custom_components/thermotwin/recorder_history.py · [`_read_predecessors`](../../../custom_components/thermotwin/recorder_history.py#L495) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
+- custom_components/thermotwin/recorder_history.py · [`RecorderHistory._target`](../../../custom_components/thermotwin/recorder_history.py#L126) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
+- custom_components/thermotwin/recorder_history.py · [`RecorderHistory.async_probe`](../../../custom_components/thermotwin/recorder_history.py#L199) · [REQ-DAT-0001](gesamt.md#REQ-DAT-0001) · [ADR-0002](gesamt.md#ADR-0002)
+- custom_components/thermotwin/recorder_history.py · [`RecorderHistory.async_read`](../../../custom_components/thermotwin/recorder_history.py#L249) · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005) · [ADR-0002](gesamt.md#ADR-0002)
+- custom_components/thermotwin/recorder_history.py · [`RecorderHistory.async_read_settlement`](../../../custom_components/thermotwin/recorder_history.py#L344) · [REQ-DAT-0006](gesamt.md#REQ-DAT-0006) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/recorder_history.py · [`_prepend_cached_events`](../../../custom_components/thermotwin/recorder_history.py#L530) · [REQ-DAT-0005](gesamt.md#REQ-DAT-0005) · [ADR-0002](gesamt.md#ADR-0002)
+- custom_components/thermotwin/recorder_history.py · [`_read_events`](../../../custom_components/thermotwin/recorder_history.py#L486) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
+- custom_components/thermotwin/recorder_history.py · [`_read_predecessors`](../../../custom_components/thermotwin/recorder_history.py#L581) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
 - custom_components/thermotwin/recorder_merge.py · [`_closed_raw_outages`](../../../custom_components/thermotwin/recorder_merge.py#L106) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
 - custom_components/thermotwin/recorder_merge.py · [`_journal_spans`](../../../custom_components/thermotwin/recorder_merge.py#L195) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
 - custom_components/thermotwin/recorder_merge.py · [`_raw_spans`](../../../custom_components/thermotwin/recorder_merge.py#L50) · [REQ-PLN-0016](gesamt.md#REQ-PLN-0016) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
@@ -13239,20 +13390,21 @@ Prüfbezug · [REQ-PLN-0035](gesamt.md#REQ-PLN-0035) · [REQ-PLN-0036](gesamt.md
 - custom_components/thermotwin/room_cold.py · [`observations`](../../../custom_components/thermotwin/room_cold.py#L101) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018)
 - custom_components/thermotwin/room_cold.py · [`references`](../../../custom_components/thermotwin/room_cold.py#L183) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018)
 - custom_components/thermotwin/room_cold.py · [`valid`](../../../custom_components/thermotwin/room_cold.py#L139) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018)
-- custom_components/thermotwin/room_forecast.py · [`_ShadowDiagnostics.coverage`](../../../custom_components/thermotwin/room_forecast.py#L690) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
-- custom_components/thermotwin/room_forecast.py · [`_continuous_since`](../../../custom_components/thermotwin/room_forecast.py#L476) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
-- custom_components/thermotwin/room_forecast.py · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1006) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [REQ-PLN-0016](gesamt.md#REQ-PLN-0016) · [REQ-PLN-0017](gesamt.md#REQ-PLN-0017) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019) · [REQ-PLN-0020](gesamt.md#REQ-PLN-0020) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
-- custom_components/thermotwin/room_forecast.py · [`_frames`](../../../custom_components/thermotwin/room_forecast.py#L538) · [REQ-PLN-0016](gesamt.md#REQ-PLN-0016) · [REQ-PLN-0017](gesamt.md#REQ-PLN-0017)
+- custom_components/thermotwin/room_forecast.py · [`_ShadowDiagnostics.coverage`](../../../custom_components/thermotwin/room_forecast.py#L708) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
+- custom_components/thermotwin/room_forecast.py · [`_continuous_since`](../../../custom_components/thermotwin/room_forecast.py#L494) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+- custom_components/thermotwin/room_forecast.py · [`_evaluate`](../../../custom_components/thermotwin/room_forecast.py#L1024) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [REQ-PLN-0016](gesamt.md#REQ-PLN-0016) · [REQ-PLN-0017](gesamt.md#REQ-PLN-0017) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019) · [REQ-PLN-0020](gesamt.md#REQ-PLN-0020) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/room_forecast.py · [`_frames`](../../../custom_components/thermotwin/room_forecast.py#L556) · [REQ-PLN-0016](gesamt.md#REQ-PLN-0016) · [REQ-PLN-0017](gesamt.md#REQ-PLN-0017)
 - custom_components/thermotwin/room_forecast.py · [`_issue`](../../../custom_components/thermotwin/room_forecast.py#L289) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
-- custom_components/thermotwin/room_forecast.py · [`_joint_ready`](../../../custom_components/thermotwin/room_forecast.py#L871) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
-- custom_components/thermotwin/room_forecast.py · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L919) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
+- custom_components/thermotwin/room_forecast.py · [`_joint_ready`](../../../custom_components/thermotwin/room_forecast.py#L889) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
+- custom_components/thermotwin/room_forecast.py · [`_rolling_snapshot`](../../../custom_components/thermotwin/room_forecast.py#L937) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
 - custom_components/thermotwin/room_forecast.py · [`_selected`](../../../custom_components/thermotwin/room_forecast.py#L278) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
-- custom_components/thermotwin/room_forecast.py · [`_shadow_at`](../../../custom_components/thermotwin/room_forecast.py#L780) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
+- custom_components/thermotwin/room_forecast.py · [`_shadow_at`](../../../custom_components/thermotwin/room_forecast.py#L798) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
 - custom_components/thermotwin/room_forecast.py · [`_temperature`](../../../custom_components/thermotwin/room_forecast.py#L226) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
-- custom_components/thermotwin/room_forecast.py · [`_ventilation_recovery`](../../../custom_components/thermotwin/room_forecast.py#L895) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0020](gesamt.md#REQ-PLN-0020)
+- custom_components/thermotwin/room_forecast.py · [`_ventilation_recovery`](../../../custom_components/thermotwin/room_forecast.py#L913) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0020](gesamt.md#REQ-PLN-0020)
 - custom_components/thermotwin/room_forecast.py · [`bind_profile`](../../../custom_components/thermotwin/room_forecast.py#L122) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019)
 - custom_components/thermotwin/room_forecast.py · [`cold_candidates`](../../../custom_components/thermotwin/room_forecast.py#L322) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018)
-- custom_components/thermotwin/room_forecast.py · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1213) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018) · [REQ-PLN-0022](gesamt.md#REQ-PLN-0022) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/room_forecast.py · [`report`](../../../custom_components/thermotwin/room_forecast.py#L1239) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018) · [REQ-PLN-0022](gesamt.md#REQ-PLN-0022) · [REQ-PLN-0041](gesamt.md#REQ-PLN-0041) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
+- custom_components/thermotwin/room_forecast.py · [`settle_room_forecasts`](../../../custom_components/thermotwin/room_forecast.py#L367) · [REQ-DAT-0006](gesamt.md#REQ-DAT-0006) · [ADR-0003](gesamt.md#ADR-0003)
 - custom_components/thermotwin/room_forecast.py · [`tick`](../../../custom_components/thermotwin/room_forecast.py#L338) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018) · [EST-04](gesamt.md#EST-04) · [ADR-0002](gesamt.md#ADR-0002) · [ADR-0003](gesamt.md#ADR-0003)
 - custom_components/thermotwin/room_forecast.py · [`validate_profile`](../../../custom_components/thermotwin/room_forecast.py#L48) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [EST-04](gesamt.md#EST-04) · [ADR-0003](gesamt.md#ADR-0003)
 - custom_components/thermotwin/room_gaps.py · [`_covered_by_recorder`](../../../custom_components/thermotwin/room_gaps.py#L43) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014)
@@ -13292,6 +13444,7 @@ Prüfbezug · [REQ-PLN-0035](gesamt.md#REQ-PLN-0035) · [REQ-PLN-0036](gesamt.md
 - custom_components/thermotwin/room_joint_plan.py · [`_zone`](../../../custom_components/thermotwin/room_joint_plan.py#L77) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
 - custom_components/thermotwin/room_joint_plan.py · [`group_flows`](../../../custom_components/thermotwin/room_joint_plan.py#L20) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007)
 - custom_components/thermotwin/room_joint_plan.py · [`joint_plan`](../../../custom_components/thermotwin/room_joint_plan.py#L227) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008)
+- custom_components/thermotwin/room_outlook.py · [`timeline`](../../../custom_components/thermotwin/room_outlook.py#L56) · [REQ-PLN-0041](gesamt.md#REQ-PLN-0041) · [ADR-0003](gesamt.md#ADR-0003)
 - custom_components/thermotwin/room_pilot.py · [`_sequence`](../../../custom_components/thermotwin/room_pilot.py#L218) · [REQ-PLN-0030](gesamt.md#REQ-PLN-0030)
 - custom_components/thermotwin/room_pilot.py · [`_simulate`](../../../custom_components/thermotwin/room_pilot.py#L273) · [REQ-PLN-0030](gesamt.md#REQ-PLN-0030)
 - custom_components/thermotwin/room_pilot.py · [`_topology`](../../../custom_components/thermotwin/room_pilot.py#L72) · [REQ-PLN-0030](gesamt.md#REQ-PLN-0030)

@@ -2,6 +2,20 @@
 
 Die Karte zeigt die Mittelwerte der ersten und dritten Zielstunde. Die lokale Erweiterung von Schema 2 unterstützt je Zone zusätzlich die sechste, zwölfte und vierundzwanzigste Zielstunde. Eine um 12 Uhr berechnete Dreistundenprognose gehört zum Zeitraum 14 bis 15 Uhr. Nach Abschluss ergänzt das Journal das beobachtete Mittel und bei verfügbarer Kontakthistorie eine neu begonnene Öffnung. Die Karte vergleicht dieselbe Messidentität und Zielstunde. Früher ausgegebene Prognosen bleiben beim Profilwechsel erhalten. Im Journal gelten weiterhin sieben Tage Aufbewahrung und in der Abfrage 48 Stunden Sichtfenster.
 
+## Laufende Temperaturkurve
+
+Die geöffnete Karte fragt die Daten etwa jede Minute neu ab. Die letzten sechs Stunden zeigen den beobachteten Raumwert mit Unterbrechungen bei fehlenden Werten. Die Balken markieren zeitgleich angeforderte Pumpe und Raumventile sowie offene Fenster. Der Zoom wechselt zwischen drei und 24 Stunden Vorschau. Die Zeitauswahl zeigt Details, einschließlich der Ausgabezeit vergleichbarer Archivprognosen. Deren Punkte markieren die Mitte der jeweiligen Zielstunde.
+
+Für Schema 2 mit thermischem Profil berechnet [room_outlook.py](../../custom_components/thermotwin/room_outlook.py) die Vorschau ab dem frischen Raumwert. Die zwölf zurückliegenden Stunden verschieben sich mit jedem Abruf. Die SHADOW-Rekonstruktion kann dabei die Modelleingaben ergänzen. Das Modell schätzt Temperaturänderungen zwischen Stundenmitteln. Deren zeitlicher Abstand beträgt beim ersten Horizont eine Stunde. Die Vorschau überträgt diese Änderungen auf den aktuellen Messpunkt und interpoliert dazwischen. Die erste Stunde hat fünf Minuten Abstand, danach folgen 15 Minuten bis Stunde drei, 30 Minuten bis Stunde sechs und volle Stunden bis zum längsten Modellhorizont. Die Zwischenschritte sind Schätzungen ohne separat trainierte Kurzzeitmodelle.
+
+Mit SHADOW-Profil nutzt die Kurve die Basis ohne weitere Heizung und addiert für aktuelle Pumpen- und Ventilanforderungen einmalig einen angenommenen Impuls von 60 Minuten mit dem vorhandenen Zweispeichermodell. Teilanforderungen gehen anteilig ein. Die bisherige Wärme, Lüftung und Erholung stecken bereits in den Merkmalen der zurückliegenden Stunden. Ohne SHADOW gelten die regulären Modellkoeffizienten. Eine fehlende Anforderung wird nicht als sicherer Heizimpuls gewertet. Die Anzeige priorisiert offene Fenster, unklare Signale, die erste Stunde nach belegtem Fensterschluss, Heizanforderung und bis zu vier Stunden Nachwärme nach beobachteter Anforderung. Die Phasen ordnen den Verlauf ein. Sie beweisen keinen Wasserdurchfluss.
+
+Fehlen thermische Pflichtdaten, zeigt die Karte bei gültigem Raumwert höchstens drei Stunden konstanten Ersatz. Fehlt auch der Raumwert, bleibt die Vorschau leer. Das Abrufen erzeugt keine archivierten Zwischenprognosen und verändert keine Heizvorgaben. Der Abgleich bewertet ausschließlich tatsächlich ausgegebene Stundenprognosen.
+
+## Nachträglicher Messabgleich
+
+Beim Start und im Minutenlauf sucht OBSERVE innerhalb der siebentägigen Aufbewahrung auch nach bereits als fehlend markierten Istwerten. Ein Durchlauf umfasst maximal 24 Zielstunden. Der Recorder erhält mindestens zwei Minuten Zeit für ausstehende Schreibvorgänge. Bei verzögerten Ergebnissen bleibt die Abfrage vorgemerkt. Nach einem Ausfall erfolgt ein neuer Versuch nach fünf Minuten, bei weiter unzureichender Abdeckung nach einer Stunde. Bestätigte Temperaturmittel bleiben erhalten. Die Messidentität und die für den Zeitraum gültigen Altersgrenzen müssen passen. Eine nachträgliche Modellschätzung darf keine fehlende Messung ersetzen.
+
 ## Lokal einrichten
 
 1. Im OBSERVE-Panel als Administrator die externen Signale mit der passenden Rolle binden. Bei Temperatursensoren, Leistung und CO₂ ein zur Meldehäufigkeit passendes Höchstalter angeben. CO₂ verwendet ppm, Leistung W oder kW. Leistung je Kategorie nur aus disjunkten Teilmessungen summieren.

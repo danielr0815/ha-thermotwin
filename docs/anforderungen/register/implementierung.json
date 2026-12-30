@@ -1486,5 +1486,18 @@
     "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.createDraft",
     "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.selection",
     "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.review"
+  ],
+  "REQ-DAT-0006": [
+    "custom_components/thermotwin/observe_live.py::LiveObserver._reconcile_room_forecasts",
+    "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_read_settlement",
+    "custom_components/thermotwin/room_forecast.py::settle_room_forecasts",
+    "custom_components/thermotwin/observe_store.py::ObserveStore.room_forecast_rows",
+    "custom_components/thermotwin/observe_store.py::ObserveStore.save_room_forecast_tick"
+  ],
+  "REQ-PLN-0041": [
+    "custom_components/thermotwin/room_forecast.py::report",
+    "custom_components/thermotwin/room_outlook.py::timeline",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderTemperatureCurve",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderCurveSelection"
   ]
 }

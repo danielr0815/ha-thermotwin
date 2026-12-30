@@ -30,7 +30,7 @@ from .installation import Installation
 from .observe_forecast import ForecastArchive
 from .observe_live_buffer import LiveBuffer, LiveReportStore
 from .observe_meter import MeterJournal
-from .observe_quality import PRESENCE_KINDS, build_quality_report
+from .observe_quality import PRESENCE_KINDS, build_quality_report, unmeasured_room_state
 from .observe_shadow_diagnostics import (
     SHADOW_DIAGNOSTIC_INTERVAL,
     ShadowDiagnostics,
@@ -102,6 +102,7 @@ class LiveObserver:
         self._stored_mappings = None
         self.recorder_history = RecorderHistory(hass, entry_id) if observe_only else None
         self._recorder_warmup = None
+        self._settlement_rows = None
         self._live_buffer = LiveBuffer() if observe_only else None
         self._recorder_signals = set()
         self._previous_stable = None
@@ -282,6 +283,7 @@ class LiveObserver:
                 await self.async_flush(end=now)
                 if self.recorder_history is not None:
                     await self._check_recorder_storage(now)
+                    await self._reconcile_room_forecasts(now)
 
     @callback
     def _start_recorder_warmup(self, hass):
@@ -292,7 +294,39 @@ class LiveObserver:
     async def _warm_recorder(self):
         async with self.lock:
             if not self.closed and not self.stop_at:
-                await self._check_recorder_storage(datetime.now(timezone.utc))
+                now = datetime.now(timezone.utc)
+                await self._check_recorder_storage(now)
+                await self._reconcile_room_forecasts(now)
+
+    async def _reconcile_room_forecasts(self, now):
+        cutoff = utc_text(now - timedelta(days=7))
+        try:
+            rows = self._settlement_rows
+            if rows is None:
+                rows = await project_job(self.hass, partial(
+                    self.store.room_forecast_rows,
+                    pending_before=utc_text(self.recorder_history.settlement_cutoff(now)), recover_at=utc_text(now),
+                ), cutoff)
+                if not rows:
+                    return
+            self._settlement_rows = rows
+            end = max(room_forecast.utc(row["target_end"]) for row in rows)
+            history = await self.recorder_history.async_read_settlement(
+                self.bindings, {row["signal_id"] for row in rows},
+                min(room_forecast.utc(row["target_start"]) for row in rows), end,
+            )
+            if self.recorder_history.settlement_pending:
+                return
+            self._settlement_rows = None
+            retry = timedelta(minutes=5) if history is None else timedelta(hours=1)
+            await project_job(self.hass, partial(
+                room_forecast.settle_room_forecasts, history=history, defer_missing=history is None,
+                retry_at=utc_text(now + retry),
+                recorder_expected=self.recorder_history.settlement_signals(self.bindings, end),
+            ), self.report_store, tuple(self.bindings.values()), rows, cutoff)
+        except Exception:
+            self._settlement_rows = None
+            _LOGGER.exception("Could not reconcile archived passive room forecasts")
 
     async def _check_recorder_storage(self, cutoff):
         try:
@@ -302,11 +336,13 @@ class LiveObserver:
             _LOGGER.debug("Could not verify Recorder for passive live storage")
         self._sync_recorder_routes(allow_enable=True)
 
-    async def _room_forecast_history(self, cutoff, *, exact=False, profile=None):
+    async def _room_forecast_history(self, cutoff, *, exact=False, profile=None, wait_pending=False):
         try:
             if profile is None:
                 profile = await project_job(self.hass, self.store.room_forecast_profile)
-            return await self.recorder_history.async_read(profile, self.bindings, cutoff, exact=exact)
+            return await self.recorder_history.async_read(
+                profile, self.bindings, cutoff, exact=exact, wait_pending=wait_pending,
+            )
         except Exception:
             self._previous_stable = None
             self._diagnostic_previous_stable = None
@@ -435,8 +471,22 @@ class LiveObserver:
                     starter.schedule()
                     await asyncio.shield(starter.task)
                 history = await self._room_forecast_history(anchor, exact=True)
+                if (
+                    self.recorder_history.status in {"loading", "timeout", "error"}
+                    and datetime.now(timezone.utc) < anchor + timedelta(seconds=100)
+                ):
+                    retry = await self._room_forecast_history(anchor, exact=True, wait_pending=True)
+                    if self.recorder_history.status == "ready" or not history:
+                        history = retry
                 await project_job(
-                    self.hass, partial(room_forecast.tick, history=history, **({"starter_models": starter.snapshot()} if starter.models else {})),
+                    self.hass, partial(
+                        room_forecast.tick, history=history,
+                        recorder_through=self.recorder_history.settlement_cutoff(datetime.now(timezone.utc)),
+                        recorder_complete=self.recorder_history.status == "ready",
+                        recorder_expected=self.recorder_history.settlement_signals(self.bindings, anchor),
+                        recorder_queried=self.recorder_history.exact_signals(anchor),
+                        **({"starter_models": starter.snapshot()} if starter.models else {}),
+                    ),
                     self.report_store, list(self.bindings.values()), anchor,
                 )
             except Exception:
@@ -470,7 +520,8 @@ class LiveObserver:
                 now = datetime.now(timezone.utc)
                 await self.async_flush(end=now)
                 history = await self._room_forecast_history(now)
-                options = {"history": history, "weather_archive": self.forecasts, **self.comfort.options()}
+                options = {"history": history, "weather_archive": self.forecasts, "include_timeline": True,
+                           **self.comfort.options()}
                 if self.installation.starter.models:
                     options["starter_models"] = self.installation.starter.snapshot()
                 if self._previous_stable is not None:
@@ -683,6 +734,8 @@ class LiveObserver:
         if binding["kind"] in PRESENCE_KINDS and state and state.attributes.get("restored"):
             # LiveBuffer drops arbitrary attributes. Retain the evidence flag only.
             item["restored"] = True
+        if binding["kind"] == "room_temperature" and state and unmeasured_room_state(state.attributes):
+            item["state"] = "unknown"
         if reported_at:
             item["event_role"] = "report"
         if in_recorder:

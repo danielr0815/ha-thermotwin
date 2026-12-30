@@ -311,6 +311,8 @@ class ObserveStore:
             columns = {r["name"] for r in db.execute("PRAGMA table_info(room_forecast_ledger)")}
             if "actual_opened" not in columns:
                 db.execute("ALTER TABLE room_forecast_ledger ADD COLUMN actual_opened INTEGER")
+            if "reconcile_after" not in columns:
+                db.execute("ALTER TABLE room_forecast_ledger ADD COLUMN reconcile_after TEXT")
 
     def comfort_state(self):
         with self._connection() as db:
@@ -409,10 +411,27 @@ class ObserveStore:
                            "ORDER BY started DESC LIMIT -1 OFFSET ?)",
                            (group, group, room_cold.LIMIT + 1 if group in settings else 0))
 
-    def room_forecast_rows(self, cutoff, *, pending_before=None):
-        clause = "AND settled=0 AND target_end <= ?" if pending_before is not None else ""
-        args = (cutoff, pending_before) if pending_before is not None else (cutoff,)
+    def room_forecast_rows(self, cutoff, *, pending_before=None, recover_at=None, retry_before=None):
+        clause = ""
+        args = (cutoff,)
+        if pending_before is not None:
+            clause = "AND settled=0 AND target_end <= ?"
+            args += (pending_before,)
+            if retry_before is not None:
+                clause += " AND (reconcile_after IS NULL OR reconcile_after <= ?)"
+                args += (retry_before,)
         with self._connection() as db:
+            if recover_at is not None:
+                clause = "AND actual IS NULL AND target_end <= ? AND (reconcile_after IS NULL OR reconcile_after <= ?)"
+                args = (cutoff, pending_before, recover_at)
+                newest, = db.execute(
+                    f"SELECT max(target_end) FROM room_forecast_ledger WHERE target_end >= ? {clause}", args,
+                ).fetchone()
+                if newest is None:
+                    return []
+                # Bound each raw Recorder read to at most 24 target hours.
+                cutoff = max(cutoff, utc_text(instant(newest) - timedelta(hours=23)))
+                args = (cutoff, newest, recover_at)
             rows = db.execute(
                 f"SELECT data,actual,settled,actual_opened FROM room_forecast_ledger "
                 f"WHERE target_end >= ? {clause} ORDER BY target_end,zone,horizon", args,
@@ -421,17 +440,22 @@ class ObserveStore:
                 "actual_opened": None if row["actual_opened"] is None else bool(row["actual_opened"])}
                 for row in rows]
 
-    def save_room_forecast_tick(self, issued, completed, cutoff):
+    def save_room_forecast_tick(self, issued, completed, cutoff, *, retry=(), retry_at=None):
         with self._connection(write=True) as db:
             db.executemany(
                 "INSERT OR IGNORE INTO room_forecast_ledger(zone,horizon,anchor,target_end,data) VALUES (?,?,?,?,?)",
                 ((r["zone"], r["horizon"], r["anchor"], r["target_end"], _json(r)) for r in issued),
             )
             db.executemany(
-                "UPDATE room_forecast_ledger SET actual=?,actual_opened=?,settled=1 "
-                "WHERE zone=? AND horizon=? AND anchor=? AND settled=0",
-                ((actual, opened[0] if opened else None, zone, horizon, anchor)
+                "UPDATE room_forecast_ledger SET actual=?,actual_opened=coalesce(actual_opened,?),settled=1 "
+                "WHERE zone=? AND horizon=? AND anchor=? AND (settled=0 OR (actual IS NULL AND ? IS NOT NULL))",
+                ((actual, opened[0] if opened else None, zone, horizon, anchor, actual)
                  for zone, horizon, anchor, actual, *opened in completed),
+            )
+            db.executemany(
+                "UPDATE room_forecast_ledger SET reconcile_after=? "
+                "WHERE zone=? AND horizon=? AND anchor=? AND actual IS NULL",
+                ((retry_at, row["zone"], row["horizon"], row["anchor"]) for row in retry),
             )
             db.execute("DELETE FROM room_forecast_ledger WHERE target_end < ?", (cutoff,))
 

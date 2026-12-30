@@ -160,3 +160,107 @@ def test_late_recovery_preserves_a_known_hour_mean(journal):
     first, third = forecasts.report(store, later - HOUR)["rows"]
     assert first["actual"] == pytest.approx(23)
     assert third["actual"] is None and third["settled"]
+
+
+def test_archive_reconciles_old_settled_and_open_rows_without_current_profile(journal):
+    store, bindings = journal
+    cutoff = forecasts.utc_text(ANCHOR - 24 * HOUR)
+    now = ANCHOR + 48 * HOUR
+    target_end = forecasts.utc_text(ANCHOR + HOUR)
+    binding = bindings["sensor.study"]
+    row = {
+        "zone": "study", "horizon": 1, "anchor": forecasts.utc_text(ANCHOR),
+        "issued_at": forecasts.utc_text(ANCHOR + timedelta(seconds=30)), "predicted": 20,
+        "target_start": forecasts.utc_text(ANCHOR), "target_end": target_end,
+        "measured_entity": binding["entity_id"], "signal_id": binding["signal_id"], "persistence": 19,
+    }
+    store.save_room_forecast_tick([row, row | {"zone": "other"}], [("study", 1, row["anchor"], None, False)], cutoff)
+    store.put_room_forecast_profile(None)
+    opened = ObserveStore(store.path)
+
+    def due(at):
+        return opened.room_forecast_rows(cutoff, pending_before=target_end, recover_at=forecasts.utc_text(at))
+
+    forecasts.settle_room_forecasts(
+        opened, bindings.values(), due(now), cutoff, defer_missing=True,
+        retry_at=forecasts.utc_text(now + timedelta(minutes=5)),
+    )
+    assert not due(now)
+    assert not opened.room_forecast_rows(cutoff, pending_before=target_end, retry_before=forecasts.utc_text(now))
+    before = due(now + timedelta(minutes=5))
+    assert [(r["zone"], r["settled"], r["actual"]) for r in before] == [("other", False, None), ("study", True, None)]
+
+    # A much newer binding at the same entity name cannot fill the original signal.
+    replacement = binding | {"signal_id": "new-owner"}
+    history = {replacement["signal_id"]: {"events": [(ANCHOR, "90", "°C")]}}
+    forecasts.settle_room_forecasts(opened, [replacement], before, cutoff, history=history, defer_missing=True)
+    assert due(now + timedelta(minutes=5)) == before
+
+    history = {binding["signal_id"]: {"events": [(ANCHOR, "22", "°C")]}}
+    forecasts.settle_room_forecasts(opened, bindings.values(), before, cutoff, history=history)
+    other, study = opened.room_forecast_rows(cutoff)
+    assert other == row | {"zone": "other", "actual": 22, "settled": True, "actual_opened": None}
+    assert study == row | {"actual": 22, "settled": True, "actual_opened": False}
+    assert not due(now + HOUR)
+
+    # Repeating a stale reconciliation cannot replace an already confirmed result.
+    corrected = {binding["signal_id"]: {"events": [(ANCHOR, "25", "°C")]}}
+    forecasts.settle_room_forecasts(opened, bindings.values(), before, cutoff, history=corrected)
+    assert opened.room_forecast_rows(cutoff) == [other, study]
+
+
+@pytest.mark.parametrize("before_commit", [False, True])
+def test_recorder_capable_hour_stays_open_until_complete_data_even_with_live_mean(journal, before_commit):
+    store, bindings = journal
+    binding = bindings["sensor.study"]
+    zone = "study"
+    end = ANCHOR + HOUR
+    cutoff = forecasts.utc_text(ANCHOR - HOUR)
+    room = binding["signal_id"]
+    sample(store, binding, ANCHOR, 20)
+    row = {
+        "zone": zone, "horizon": 1, "anchor": forecasts.utc_text(ANCHOR), "predicted": 19,
+        "target_start": forecasts.utc_text(ANCHOR), "target_end": forecasts.utc_text(end),
+        "measured_entity": binding["entity_id"], "signal_id": room, "persistence": 19,
+    }
+    store.save_room_forecast_tick([row, row | {"zone": "journal"}], [], cutoff)
+    store.put_room_forecast_profile(None)
+    # A journal-only row with the same observations can settle during Recorder failure.
+    forecasts.settle_room_forecasts(store, bindings.values(), [row | {"zone": "journal"}], cutoff,
+                                    defer_missing=True, recorder_expected=set())
+    assert store.room_forecast_rows(cutoff)[0]["actual"] == 20
+    forecasts.tick(store, bindings.values(), end, lambda: end, history={}, recorder_expected={room},
+                   recorder_complete=before_commit,
+                   recorder_through=end - timedelta(seconds=90) if before_commit else end)
+    pending = store.room_forecast_rows(cutoff)[1]
+    assert pending["actual"] is None and not pending["settled"]
+
+    history = {room: {"events": [(ANCHOR, "20", "°C"), (ANCHOR + timedelta(minutes=10), "unavailable", None)]}}
+    forecasts.tick(store, bindings.values(), end, lambda: end + timedelta(minutes=2), history=history,
+                   recorder_through=end, recorder_expected={room}, recorder_queried={room})
+    settled = store.room_forecast_rows(cutoff)[1]
+    assert settled["actual"] is None and settled["settled"]
+
+
+@pytest.mark.parametrize("flag", ["restored", "assumed_state", "optimistic"])
+def test_unmeasured_journal_report_does_not_confirm_recorder_interruption(journal, flag):
+    store, bindings = journal
+    binding = bindings["sensor.study"]
+    measured = ANCHOR + timedelta(seconds=30)
+    store.append_event({
+        **{key: binding[key] for key in ("entity_id", "signal_id", "source", "origin")},
+        "event_at": measured.isoformat(), "received_at": measured.isoformat(), "measurement_at": measured.isoformat(),
+        "state": "22", "unit": "°C", "source_kind": "ha_live", "event_role": "report", "attributes": {flag: True},
+    })
+    room = binding["signal_id"]
+    cutoff = forecasts.utc_text(ANCHOR - HOUR)
+    row = {
+        "zone": "study", "horizon": 1, "anchor": forecasts.utc_text(ANCHOR), "predicted": 20,
+        "target_start": forecasts.utc_text(ANCHOR), "target_end": forecasts.utc_text(ANCHOR + HOUR),
+        "measured_entity": binding["entity_id"], "signal_id": room, "persistence": 19,
+    }
+    store.save_room_forecast_tick([row], [], cutoff)
+    forecasts.settle_room_forecasts(
+        store, bindings.values(), [row], cutoff, history={room: {"events": [(ANCHOR, "unknown", "°C")]}},
+    )
+    assert store.room_forecast_rows(cutoff)[0]["actual"] is None

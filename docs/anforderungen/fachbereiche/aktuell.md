@@ -612,3 +612,29 @@ status: verbindlich
 Der Administrator kann im Schnellstart fehlende Geometrie und Sensoren für den regulären Erstscan ergänzen. Die bisherige Zuordnung von Pumpe, Zonen, Raumfühlern, Heizkreisen und Ventilen bleibt erhalten. Der Wechsel erfordert die gemeinsame Bestätigung aller erfolgreich geprüften Zonen.
 
 **Abnahme** Ein veralteter Zuordnungsstand und ein Tausch bestehender Raumfühler oder Ventile sperren den Übergang. Während der Prüfung bleibt das bisherige Modell erhalten. PILOT bleibt gesperrt. Abbruch, fehlende Nachweise und eine unvollständige Auswahl bewirken keinen Teilwechsel. Nach erfolgreicher gemeinsamer Übernahme bleiben die bisherigen Programme und Signalidentitäten erhalten. Die Rücknahme stellt den vorherigen Schnellstart wieder her.
+
+## REQ-DAT-0006 · Fehlenden Istabgleich nachholen
+
+```yaml
+area: DAT
+origin: SRC-0004
+scope: Abgeschlossene archivierte Zielstunden im rückliegenden Sieben-Tage-Fenster
+status: verbindlich
+```
+
+Der Messabgleich muss noch offene oder ohne bestätigten Istwert abgeschlossene Prognosezeilen auch nach einem Neustart ohne aktives Prognoseprofil prüfen. Ein später verfügbarer Rohverlauf derselben Messbindung kann den Istwert ergänzen. Für vom Recorder erfasste Messbindungen bleibt die Zielstunde bis zum vollständigen Abruf nach der Speicherkarenz offen. Eine erfolglose Abfrage führt zu einer zeitlich begrenzten Wiederholung.
+
+**Abnahme** Passende nachgelieferte Rohwerte dürfen einen fehlenden Istwert ergänzen. Unvollständige Abrufe oder Rohwerte eines Ersatzsensors liefern keine Bestätigung. Wiederhergestellte, angenommene und optimistische Zustände gelten weder im Recorder noch im Live-Journal als Messnachweis. Ein reines Journalsignal kann bei vollständigem direktem Nachweis auch während einer Recorder-Störung abgeglichen werden. Neue Versuche beachten die dauerhaft vorgemerkte Wartezeit. Ausgabezeit, Prognose, Zielstunde, protokollierte Fensteröffnung und bereits bestätigte Istwerte bleiben erhalten.
+
+## REQ-PLN-0041 · Passiver Raumtemperaturverlauf
+
+```yaml
+area: PLN
+origin: SRC-0004
+scope: Laufende Raumtemperatur und archivierte Zielstunden in der gewählten Zone
+status: verbindlich
+```
+
+Die Prognosekarte zeigt bis zu sechs Stunden Messverlauf und bis zu 24 Stunden passive Verlaufsschätzung mit einem Zoom auf die nächsten drei Stunden. Die Zeitwerte der laufenden Schätzung beziehen sich auf einzelne Zeitpunkte. Archivprognosen derselben Messbindung beziehen sich auf Mittelwerte der Zielstunden. Mit SHADOW-Profil und bekannten Befehlen setzt die Verlaufsschätzung eine laufende Heizanforderung modellhaft für 60 Minuten fort und berücksichtigt danach die Nachwärme. Bei vereinfachtem Ersatzverfahren gilt der letzte verwertbare Temperaturwert höchstens drei Stunden als konstant.
+
+**Abnahme** Die Kurve reagiert auf beobachtetes Ende der Heizanforderung sowie Öffnen und Schließen eines Fensters. Bei fehlendem aktuellem Temperaturwert fehlt die Verlaufsschätzung. Die Darstellung unterbricht Messlücken, benennt das Ersatzverfahren und zeigt bei der Zeitauswahl genaue Werte. Archivdetails zeigen Zielstunde, Ausgabezeit, Status des Messabgleichs und bei bestätigtem Istwert den absoluten Fehler. Der Abruf verändert keine archivierten Ausgaben und die Schätzung löst keine Schaltung aus.

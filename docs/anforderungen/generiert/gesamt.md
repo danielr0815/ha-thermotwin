@@ -405,7 +405,7 @@ Kontext oder Prüfabschnitt ohne eigene Regel-ID.
 
 **Ergebnis** Ausgabe und Nachmessung bleiben getrennt nachvollziehbar.
 
-[Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [EST-04](gesamt.md#EST-04) · [EST-06](gesamt.md#EST-06) · [UI-05](gesamt.md#UI-05) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [REQ-PLN-0015](gesamt.md#REQ-PLN-0015) · [REQ-PLN-0016](gesamt.md#REQ-PLN-0016) · [REQ-PLN-0017](gesamt.md#REQ-PLN-0017) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019) · [REQ-PLN-0020](gesamt.md#REQ-PLN-0020) · [REQ-PLN-0021](gesamt.md#REQ-PLN-0021) · [REQ-PLN-0030](gesamt.md#REQ-PLN-0030)
+[Quelle](../../../docs/anforderungen/anwendungsfaelle/ablaeufe.md) · [EST-04](gesamt.md#EST-04) · [EST-06](gesamt.md#EST-06) · [UI-05](gesamt.md#UI-05) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-DAT-0006](gesamt.md#REQ-DAT-0006) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [REQ-PLN-0005](gesamt.md#REQ-PLN-0005) · [REQ-PLN-0006](gesamt.md#REQ-PLN-0006) · [REQ-PLN-0007](gesamt.md#REQ-PLN-0007) · [REQ-PLN-0008](gesamt.md#REQ-PLN-0008) · [REQ-PLN-0009](gesamt.md#REQ-PLN-0009) · [REQ-PLN-0010](gesamt.md#REQ-PLN-0010) · [REQ-PLN-0011](gesamt.md#REQ-PLN-0011) · [REQ-PLN-0012](gesamt.md#REQ-PLN-0012) · [REQ-PLN-0013](gesamt.md#REQ-PLN-0013) · [REQ-PLN-0014](gesamt.md#REQ-PLN-0014) · [REQ-PLN-0015](gesamt.md#REQ-PLN-0015) · [REQ-PLN-0016](gesamt.md#REQ-PLN-0016) · [REQ-PLN-0017](gesamt.md#REQ-PLN-0017) · [REQ-PLN-0018](gesamt.md#REQ-PLN-0018) · [REQ-PLN-0019](gesamt.md#REQ-PLN-0019) · [REQ-PLN-0020](gesamt.md#REQ-PLN-0020) · [REQ-PLN-0021](gesamt.md#REQ-PLN-0021) · [REQ-PLN-0030](gesamt.md#REQ-PLN-0030) · [REQ-PLN-0041](gesamt.md#REQ-PLN-0041)
 
 <a id="UC-0006"></a>
 
@@ -2037,6 +2037,42 @@ Der Administrator kann im Schnellstart fehlende Geometrie und Sensoren für den 
 Anwendungsfälle · [UC-0016](gesamt.md#UC-0016)
 
 Entscheidungen · [ADR-0009](gesamt.md#ADR-0009)
+
+Abnahme · —
+
+<a id="REQ-DAT-0006"></a>
+
+#### REQ-DAT-0006 · Fehlenden Istabgleich nachholen
+
+*verbindlich · DAT · Abgeschlossene archivierte Zielstunden im rückliegenden Sieben-Tage-Fenster*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-DAT-0006)
+
+Der Messabgleich muss noch offene oder ohne bestätigten Istwert abgeschlossene Prognosezeilen auch nach einem Neustart ohne aktives Prognoseprofil prüfen. Ein später verfügbarer Rohverlauf derselben Messbindung kann den Istwert ergänzen. Für vom Recorder erfasste Messbindungen bleibt die Zielstunde bis zum vollständigen Abruf nach der Speicherkarenz offen. Eine erfolglose Abfrage führt zu einer zeitlich begrenzten Wiederholung.
+
+**Abnahme** Passende nachgelieferte Rohwerte dürfen einen fehlenden Istwert ergänzen. Unvollständige Abrufe oder Rohwerte eines Ersatzsensors liefern keine Bestätigung. Wiederhergestellte, angenommene und optimistische Zustände gelten weder im Recorder noch im Live-Journal als Messnachweis. Ein reines Journalsignal kann bei vollständigem direktem Nachweis auch während einer Recorder-Störung abgeglichen werden. Neue Versuche beachten die dauerhaft vorgemerkte Wartezeit. Ausgabezeit, Prognose, Zielstunde, protokollierte Fensteröffnung und bereits bestätigte Istwerte bleiben erhalten.
+
+Anwendungsfälle · [UC-0005](gesamt.md#UC-0005)
+
+Entscheidungen · [ADR-0003](gesamt.md#ADR-0003)
+
+Abnahme · —
+
+<a id="REQ-PLN-0041"></a>
+
+#### REQ-PLN-0041 · Passiver Raumtemperaturverlauf
+
+*verbindlich · PLN · Laufende Raumtemperatur und archivierte Zielstunden in der gewählten Zone*
+
+[Quelle](../../../docs/anforderungen/fachbereiche/aktuell.md) · SRC-0004 · [Nachweise](nachweismatrix.md#REQ-PLN-0041)
+
+Die Prognosekarte zeigt bis zu sechs Stunden Messverlauf und bis zu 24 Stunden passive Verlaufsschätzung mit einem Zoom auf die nächsten drei Stunden. Die Zeitwerte der laufenden Schätzung beziehen sich auf einzelne Zeitpunkte. Archivprognosen derselben Messbindung beziehen sich auf Mittelwerte der Zielstunden. Mit SHADOW-Profil und bekannten Befehlen setzt die Verlaufsschätzung eine laufende Heizanforderung modellhaft für 60 Minuten fort und berücksichtigt danach die Nachwärme. Bei vereinfachtem Ersatzverfahren gilt der letzte verwertbare Temperaturwert höchstens drei Stunden als konstant.
+
+**Abnahme** Die Kurve reagiert auf beobachtetes Ende der Heizanforderung sowie Öffnen und Schließen eines Fensters. Bei fehlendem aktuellem Temperaturwert fehlt die Verlaufsschätzung. Die Darstellung unterbricht Messlücken, benennt das Ersatzverfahren und zeigt bei der Zeitauswahl genaue Werte. Archivdetails zeigen Zielstunde, Ausgabezeit, Status des Messabgleichs und bei bestätigtem Istwert den absoluten Fehler. Der Abruf verändert keine archivierten Ausgaben und die Schätzung löst keine Schaltung aus.
+
+Anwendungsfälle · [UC-0005](gesamt.md#UC-0005)
+
+Entscheidungen · [ADR-0003](gesamt.md#ADR-0003)
 
 Abnahme · —
 
@@ -6160,7 +6196,7 @@ Abnahme · [AT-24](gesamt.md#AT-24) · [AT-34](gesamt.md#AT-34)
 
 **Fundstelle** SRC-0004, § Auswertung, 13d5761 und f40ab13
 
-[Quelle](../../../docs/anforderungen/architekturentscheidungen/entscheidungen.md) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [EST-04](gesamt.md#EST-04) · [UI-05](gesamt.md#UI-05)
+[Quelle](../../../docs/anforderungen/architekturentscheidungen/entscheidungen.md) · [REQ-PLN-0001](gesamt.md#REQ-PLN-0001) · [REQ-PLN-0003](gesamt.md#REQ-PLN-0003) · [REQ-PLN-0041](gesamt.md#REQ-PLN-0041) · [REQ-DAT-0003](gesamt.md#REQ-DAT-0003) · [REQ-DAT-0006](gesamt.md#REQ-DAT-0006) · [EST-04](gesamt.md#EST-04) · [UI-05](gesamt.md#UI-05)
 
 [Implementierung und Prüfbezüge](nachweismatrix.md#ADR-0003)
 

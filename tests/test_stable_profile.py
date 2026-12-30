@@ -262,7 +262,8 @@ def test_observer_passes_only_last_stable_report_in_ram(tmp_path, journal, monke
         def unexpected_service(*args, **kwargs):
             pytest.fail("A SHADOW report must not dispatch Home Assistant services")
 
-        def report(store, now, *, history, weather_archive, **options):
+        def report(store, now, *, history, weather_archive, include_timeline, **options):
+            assert include_timeline is True
             assert observer.lock.locked()
             assert get_ident() != event_loop_thread
             calls.append(options)

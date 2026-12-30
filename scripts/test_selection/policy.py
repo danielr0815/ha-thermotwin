@@ -10,7 +10,7 @@ GROUPS = {
     "ventilation": ("room_ventilation", "room_airing", "room_rewarming", "room_recovery", "model_ventilation", "room_reserve"),
     "shadow": ("room_timeline", "comfort", "room_heat_plan", "room_joint_plan", "room_rolling", "room_stability", "room_hydronics",
                "room_hour", "room_shadow", "room_slab", "room_cold", "room_presence", "shadow", "joint_profile", "stable_profile", "rolling_weather"),
-    "forecast": ("observe_forecast", "room_forecast", "room_profile", "room_thermal", "primary_forecast", "p1_"),
+    "forecast": ("observe_forecast", "room_forecast", "room_outlook", "room_profile", "room_thermal", "primary_forecast", "p1_"),
     "observe": ("observe_", "history_"),
     "physics": ("fast_physics", "m4_", "thermal_", "model_"),
     "learning": ("m5_", "learning_", "installation", "starter_"),
@@ -89,7 +89,7 @@ def classify(test):
                   "test_m5_integration", "test_m7_compute"}:
         stage, runtime = "integration", "ha"
     elif name in {"test_observe_store", "test_recorder_history", "test_primary_storage", "test_p1_storage",
-                  "test_room_thermal", "test_shadow", "test_observe_forecast_reads"}:
+                  "test_room_thermal", "test_room_outlook", "test_shadow", "test_observe_forecast_reads"}:
         stage, runtime = "integration", "python-sqlite"
     elif (name in {"test_m6_qualified", "test_m6_planner", "test_m5_evaluation",
                    "test_m5_service", "test_m4_trial"} or group == "unknown"):
