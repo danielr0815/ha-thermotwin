@@ -100,6 +100,11 @@ const strings = {
   curveAirZones: ["Beteiligte Zonen", "Zones involved"],
   curveAirLags: ["Öffnungsversatz zu dieser Zone", "Opening time relative to this zone"],
   curveAirRecovery: ["Erholung um 90 % nach dem Schließen", "Time to recover 90% of the drop after closing"],
+  curvePairs: ["Vergleichbare Öffnungen mit gemessener Abkühlung", "Comparable openings with measured cooling"],
+  curveSupplement: ["Fehlende Kennwerte wurden aus späteren abgeschlossenen Lüftungen ergänzt.", "Missing parameters use later completed airing events."],
+  curveProfileDrop: ["Die Abkühlung ist aus dem Temperaturabfall im Zonenprofil geschätzt.", "Cooling is estimated from the temperature drop in the zone profile."],
+  curveNoOutdoor: ["Aktuelle Außentemperatur fehlt.", "Current outdoor temperature unavailable."],
+  curveNoRate: ["Keine belastbare Abkühlrate oder Profilangabe.", "No usable cooling rate or profile estimate."],
   curveAirAssumed: ["Die Erholungsdauer beruht auf einer Modellannahme.", "Recovery time is based on a model assumption."],
   curveAirLoss: ["Zusatzenergie ab jetzt", "Extra energy from now"],
   curveAirExpected: ["Erwartete Zusatzenergie für 3 h", "Expected extra energy over 3 h"],
@@ -1232,12 +1237,16 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       [open ? "curveAirLoss" : "loss", open ? airing.loss_wh ?? airing.expected_wh : airing.loss_wh, "Wh"],
       ["curveAirExpected", open ? null : airing.expected_wh, "Wh"],
       ["curveAirEvents", airing.events, ""],
+      ["curvePairs", airing.paired_events, ""],
     ]) {
       if (Number.isFinite(value)) entries.push([label, unit === "K" ? format.magnitude(value, unit) : format.positiveAmount(value, unit)]);
     }
     entries.push(["curveAirSource", this.t(`estimate_${airing.source}`) ?? this.t("unknown")]);
     panel.append(this.labeledFacts(entries));
     if (airing.provisional) panel.append(styled("p", "note", this.t("provisional")));
+    if (airing.supplementary) panel.append(styled("p", "note", this.t("curveSupplement")));
+    if (airing.profile_drop) panel.append(styled("p", "note", this.t("curveProfileDrop")));
+    if (airing.missing) panel.append(styled("p", "note", this.t(airing.missing === "outdoor" ? "curveNoOutdoor" : "curveNoRate")));
     if (airing.assumed_recovery) panel.append(styled("p", "note", this.t("curveAirAssumed")));
     const windows = node("ul");
     for (const window of airing.windows ?? []) {

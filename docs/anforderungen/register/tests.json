@@ -11967,7 +11967,7 @@
     "id": "TEST-00884",
     "path": "tests/test_room_habits.py",
     "symbol": "test_habits_learn_mornings_and_groups_without_future_samples",
-    "expect": "Die morgendliche Öffnung ist wahrscheinlicher als nachts. Gemeinsame Öffnungen, Zeitversatz, Energie und CO₂-Ersatz stammen aus früheren Daten. Zukünftige Werte ändern das Modell nicht.",
+    "expect": "Die morgendliche Öffnung ist wahrscheinlicher als nachts. Gemeinsame Öffnungen, Zeitversatz, Energie und CO₂-Ersatz stammen aus früheren Daten. Zukünftige Werte ändern das Modell nicht. Später verfügbare Temperaturpaare ergänzen fehlende Raten. Profilwerte sind vorläufig und erfordern einen Außenwert.",
     "requirements": [
       "REQ-PLN-0041"
     ],

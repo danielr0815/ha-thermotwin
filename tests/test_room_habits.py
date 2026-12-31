@@ -73,6 +73,41 @@ def test_habits_learn_mornings_and_groups_without_future_samples():
     assert habits.fit(CONFIG, data, NOW, "UTC") == model
     assert view(model, data, NOW - MIN)["status"] == "unknown"
 
+    # Contacts predate trustworthy temperatures. The accepted timing sample
+    # contains no temperature pairs, but three more recent openings do.
+    late = synthetic()
+    late["temp"] = [s for s in late["temp"] if s.start >= NOW - 3 * DAY]
+    trained = habits.fit(CONFIG, late, NOW, "UTC")
+    assert all(e.rate is None for e in trained["a"]["events"])
+    recovered = view(trained, late, NOW + 390 * MIN)
+    assert recovered["paired_events"] == 3 and recovered["supplementary"] and recovered["provisional"]
+    assert recovered["drop_k"] == pytest.approx(2)
+    assert recovered["probability_3h"] == morning["probability_3h"]
+    assert min(y for _, y in recovered["forecast"]) == pytest.approx(18)
+
+    late["temp"] = []
+    empty = habits.fit(CONFIG, late, NOW, "UTC")
+    assert view(empty, late, NOW + 390 * MIN)["missing"] == "cooling"
+    profile = dict(CONFIG, zones=dict(CONFIG["zones"]))
+    profile["zones"]["a"] = dict(profile["zones"]["a"], ventilation=dict(drop_k=1, duration_min=10))
+    at = NOW + 390 * MIN
+    curve = [[utc_text(at + n * MIN), 20] for n in (0, 60, 180)]
+    estimate = habits.predict(empty, profile, late, at, "a", curve, "UTC")
+    assert estimate["profile_drop"] and estimate["provisional"]
+    assert estimate["drop_k"] == pytest.approx(1)
+    assert min(y for _, y in estimate["forecast"]) == pytest.approx(19)
+    profile["zones"]["a"]["ventilation"]["duration_min"] = 5
+    late["out"] = [sample(START_DAY, NOW + DAY, 19.5, "°C")]
+    curve[1][1] = curve[2][1] = 19.6
+    bounded = habits.predict(empty, profile, late, at, "a", curve, "UTC")
+    onset = datetime.fromisoformat(bounded["start"])
+    actual = dict(bounded["forecast"])
+    assert utc_text(onset + 5 * MIN) in actual
+    assert min(actual.values()) >= 19.5
+    assert actual[curve[-1][0]] > actual[curve[1][0]]
+    late["out"] = []
+    assert habits.predict(empty, profile, late, at, "a", curve, "UTC")["missing"] == "outdoor"
+
 
 def test_recovery_and_open_alternatives_use_observed_deficit_once():
     spans = synthetic()
@@ -219,6 +254,13 @@ def test_long_opening_relaxes_without_double_counting_or_heat_creation():
         if t in dict(result["baseline"])
     )
     assert result["drop_k"] == 0
+    # Short openings cannot qualify a long event even within a factor of two.
+    group = model["a"]["events"]
+    model["a"]["events"] = [habits.replace(e, duration=25 if i < 3 else 40,
+        rate=0.01 if i < 3 else None) for i, e in enumerate(group)]
+    limited = view(model, spans, NOW + 390 * MIN)
+    assert limited["duration_min"] == 40 and limited["paired_events"] == 0
+    assert not limited["forecast"]
     assert habits._open_deficit(120, 120, 20, 0, 0.0003, 20) == pytest.approx(20 * (1 - exp(-0.0003 * 120)))
     assert habits._open_deficit(30, 120, 20, 0, 0.0003, 20) > 0
     assert habits._open_deficit(0, 120, 20, 2, 0.0003, 20) == 2

@@ -19546,28 +19546,28 @@
     "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.selection": 196,
     "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.starter": 332,
     "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.template": 384,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render": 993,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderAiringScenario": 1198,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderCurveSelection": 1533,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderHistory": 2142,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderLegacy": 2155,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderPresence": 1921,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderReturnFeedback": 1840,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderRollingZone": 1939,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadow": 1573,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowJoint": 1614,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlan": 1978,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlanHour": 2034,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderSharedAiring": 1902,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderSlabFeedback": 1869,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStability": 1722,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityFloor": 1807,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityHour": 1775,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityRecovery": 1760,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderTemperatureCurve": 1255,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderTimeline": 1957,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderZone": 1108,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::formats": 738,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render": 998,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderAiringScenario": 1203,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderCurveSelection": 1542,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderHistory": 2151,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderLegacy": 2164,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderPresence": 1930,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderReturnFeedback": 1849,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderRollingZone": 1948,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadow": 1582,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowJoint": 1623,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlan": 1987,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlanHour": 2043,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderSharedAiring": 1911,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderSlabFeedback": 1878,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStability": 1731,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityFloor": 1816,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityHour": 1784,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityRecovery": 1769,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderTemperatureCurve": 1264,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderTimeline": 1966,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderZone": 1113,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::formats": 743,
     "custom_components/thermotwin/installation.py::Installation._begin": 304,
     "custom_components/thermotwin/installation.py::Installation._commit": 403,
     "custom_components/thermotwin/installation.py::Installation._process": 177,
@@ -19823,7 +19823,7 @@
     "custom_components/thermotwin/room_gaps.py::reconstruct": 152,
     "custom_components/thermotwin/room_gaps.py::span_overlaps": 17,
     "custom_components/thermotwin/room_habits.py::collect": 168,
-    "custom_components/thermotwin/room_habits.py::predict": 451,
+    "custom_components/thermotwin/room_habits.py::predict": 454,
     "custom_components/thermotwin/room_habits.py::train": 382,
     "custom_components/thermotwin/room_habits_live.py::Habits.schedule": 102,
     "custom_components/thermotwin/room_heat_plan.py::_band": 28,
@@ -20055,7 +20055,7 @@
     "tests/test_heating_panel.mjs::OBSERVE shows the passive joint SHADOW plan above individual plans at 320 pixels": "8c28979d4cd9f28b555e70a6c2853eb0b80aef7733781050d916b4ce94515149",
     "tests/test_heating_panel.mjs::OBSERVE signal bindings offer CO₂ and power with their units": "2432e108b079f49715e0a996f128763ae8cef506d1c51706dc1e3f6012856438",
     "tests/test_heating_panel.mjs::OBSERVE starter forecast shows only supplied endpoint estimates and the provisional label": "176d02bc918e12efc4d790927d348880893e0f15649295160963b8af2cfc6c7f",
-    "tests/test_heating_panel.mjs::OBSERVE temperature timeline supports zoom, exact readings and archived measurement checks": "c6976d528144a5339a194fb6f76f11128b97377d236ba25b407ef1ce0b32f16e",
+    "tests/test_heating_panel.mjs::OBSERVE temperature timeline supports zoom, exact readings and archived measurement checks": "16433324a4b36edd284c99399a470dfdf0c7475b5fad4b28acf01938386a227e",
     "tests/test_heating_panel.mjs::OBSERVE v2 separates sensor identities and shows issued forecasts, measured errors and airing estimates": "3afbe62c11c329aab4e8d34c11258be20ab092ebd072026e3610123020929b02",
     "tests/test_heating_panel.mjs::PILOT confirms each physical pulse, waits for local enable and never replays requests": "eb38cc38db5b18e3dccdf74d59b21c299dbb0718911c03e1c004ed4197dbe3da",
     "tests/test_heating_panel.mjs::PILOT keeps stop accessible on setup and surfaces unconfirmed stops": "30785edf90c1d49674ac45216d0733adfd12a59056959361ca0d1f77c67108a0",
@@ -20684,8 +20684,8 @@
     "tests/test_room_gaps.py::test_shadow_temperature_interpolates_in_time_across_the_hour_boundary": "82814fb777584a13d3f2fafbe78d14b0b9d71847c92f4483205fb233a1c04c4d",
     "tests/test_room_gaps.py::test_shadow_uses_recorder_update_times_and_row_units_for_pinned_signal": "389e9b864b3987e59a7bc2751366a165a0ac38f49e492a25e1eabe00f5a6744e",
     "tests/test_room_habits.py::test_comparison_excludes_boundary_and_unknown_pools": "cd48323db3e74b835e7ebe98198fc1c8dbf43a9b71faa3ccd046c55ce33aeb9f",
-    "tests/test_room_habits.py::test_habits_learn_mornings_and_groups_without_future_samples": "56cd5d5509d33ecf0b44485236a56537fa987c9301103b79ebb9b5ef573fd744",
-    "tests/test_room_habits.py::test_long_opening_relaxes_without_double_counting_or_heat_creation": "2064577451dd14e41b5213eae568926566754b881d54574e87d52044bfe2ed83",
+    "tests/test_room_habits.py::test_habits_learn_mornings_and_groups_without_future_samples": "acddcaec44aaee06e580b269905ca2346cbd688bc6e6fe4ad5f4de7577eaa79e",
+    "tests/test_room_habits.py::test_long_opening_relaxes_without_double_counting_or_heat_creation": "8ccf4c3d729943f5c678565c53fbfc29ba193f3bc356aefe65ac1c7029ad39cc",
     "tests/test_room_habits.py::test_presence_scope_and_unconfirmed_room_measurements": "48480405cfc8bbc1749c0b25daa6763de5717e70de03f3e49eed789a95aaab3d",
     "tests/test_room_habits.py::test_rate_change_requires_two_independent_days_and_reverts": "9adb9f31ac41aa152e66633aa95376ff0ea7cd0af83fbee7af7c262b65ffa259",
     "tests/test_room_habits.py::test_recorder_survey_incremental_tail_and_scope_change": "24c85f6f992fa8aa25f76da4fdd72ae76a78b552c13555bafacae38245421310",
@@ -21378,7 +21378,7 @@
       "group": "frontend",
       "id": "TEST-00027",
       "kind": "direkt",
-      "line": 2294,
+      "line": 2295,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00026"
@@ -29891,7 +29891,7 @@
       "group": "frontend",
       "id": "TEST-00503",
       "kind": "direkt",
-      "line": 2316,
+      "line": 2317,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00471"
@@ -29908,7 +29908,7 @@
       "group": "frontend",
       "id": "TEST-00504",
       "kind": "direkt",
-      "line": 2357,
+      "line": 2358,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00490"
@@ -30092,7 +30092,7 @@
       "group": "frontend",
       "id": "TEST-00515",
       "kind": "thematisch",
-      "line": 1229,
+      "line": 1230,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00026",
@@ -30316,7 +30316,7 @@
       "group": "frontend",
       "id": "TEST-00528",
       "kind": "direkt",
-      "line": 1283,
+      "line": 1284,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00529",
@@ -30334,7 +30334,7 @@
       "group": "frontend",
       "id": "TEST-00529",
       "kind": "direkt",
-      "line": 1353,
+      "line": 1354,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00528",
@@ -30440,7 +30440,7 @@
       "group": "frontend",
       "id": "TEST-00535",
       "kind": "direkt",
-      "line": 1393,
+      "line": 1394,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00536",
@@ -30458,7 +30458,7 @@
       "group": "frontend",
       "id": "TEST-00536",
       "kind": "direkt",
-      "line": 1453,
+      "line": 1454,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00535",
@@ -30724,7 +30724,7 @@
       "group": "frontend",
       "id": "TEST-00551",
       "kind": "direkt",
-      "line": 1538,
+      "line": 1539,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00552",
@@ -30742,7 +30742,7 @@
       "group": "frontend",
       "id": "TEST-00552",
       "kind": "direkt",
-      "line": 1622,
+      "line": 1623,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00551",
@@ -30969,7 +30969,7 @@
       "group": "frontend",
       "id": "TEST-00565",
       "kind": "direkt",
-      "line": 1679,
+      "line": 1680,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00566"
@@ -30986,7 +30986,7 @@
       "group": "frontend",
       "id": "TEST-00566",
       "kind": "direkt",
-      "line": 1755,
+      "line": 1756,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00565"
@@ -31238,7 +31238,7 @@
       "group": "frontend",
       "id": "TEST-00580",
       "kind": "direkt",
-      "line": 1870,
+      "line": 1871,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00581"
@@ -31261,7 +31261,7 @@
       "group": "frontend",
       "id": "TEST-00581",
       "kind": "direkt",
-      "line": 2023,
+      "line": 2024,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00580"
@@ -31683,7 +31683,7 @@
       "group": "frontend",
       "id": "TEST-00605",
       "kind": "direkt",
-      "line": 2095,
+      "line": 2096,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00606",
@@ -31705,7 +31705,7 @@
       "group": "frontend",
       "id": "TEST-00606",
       "kind": "direkt",
-      "line": 2179,
+      "line": 2180,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00605",
@@ -32113,7 +32113,7 @@
       "group": "frontend",
       "id": "TEST-00630",
       "kind": "direkt",
-      "line": 2256,
+      "line": 2257,
       "path": "tests/test_heating_panel.mjs",
       "related": [],
       "requirements": [
@@ -34847,7 +34847,7 @@
       "group": "frontend",
       "id": "TEST-00789",
       "kind": "direkt",
-      "line": 2420,
+      "line": 2421,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00741"
@@ -34865,7 +34865,7 @@
       "group": "frontend",
       "id": "TEST-00790",
       "kind": "direkt",
-      "line": 2454,
+      "line": 2455,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00738"
@@ -34883,7 +34883,7 @@
       "group": "frontend",
       "id": "TEST-00791",
       "kind": "direkt",
-      "line": 2482,
+      "line": 2483,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00783"
@@ -34900,7 +34900,7 @@
       "group": "frontend",
       "id": "TEST-00792",
       "kind": "direkt",
-      "line": 2507,
+      "line": 2508,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00774"
@@ -34991,7 +34991,7 @@
       "group": "frontend",
       "id": "TEST-00797",
       "kind": "thematisch",
-      "line": 2525,
+      "line": 2526,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00005",
@@ -35009,7 +35009,7 @@
       "group": "frontend",
       "id": "TEST-00798",
       "kind": "thematisch",
-      "line": 2565,
+      "line": 2566,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00005",
@@ -35769,7 +35769,7 @@
       "group": "frontend",
       "id": "TEST-00838",
       "kind": "direkt",
-      "line": 2590,
+      "line": 2591,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00809",
@@ -35790,7 +35790,7 @@
       "group": "frontend",
       "id": "TEST-00839",
       "kind": "direkt",
-      "line": 2647,
+      "line": 2648,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00854"
@@ -35807,7 +35807,7 @@
       "group": "frontend",
       "id": "TEST-00840",
       "kind": "direkt",
-      "line": 2700,
+      "line": 2701,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00817",
@@ -35826,7 +35826,7 @@
       "group": "frontend",
       "id": "TEST-00841",
       "kind": "direkt",
-      "line": 2755,
+      "line": 2756,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00843"
@@ -35844,7 +35844,7 @@
       "group": "frontend",
       "id": "TEST-00842",
       "kind": "direkt",
-      "line": 2795,
+      "line": 2796,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00852",
@@ -36178,7 +36178,7 @@
       "group": "frontend",
       "id": "TEST-00859",
       "kind": "direkt",
-      "line": 2802,
+      "line": 2803,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00858"
@@ -36512,7 +36512,7 @@
       "group": "frontend",
       "id": "TEST-00877",
       "kind": "direkt",
-      "line": 1154,
+      "line": 1155,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00869"
@@ -36630,7 +36630,7 @@
       "symbol": "test_return_cannot_heat_water_above_all_sources"
     },
     "TEST-00884": {
-      "expect": "Die morgendliche Öffnung ist wahrscheinlicher als nachts. Gemeinsame Öffnungen, Zeitversatz, Energie und CO₂-Ersatz stammen aus früheren Daten. Zukünftige Werte ändern das Modell nicht.",
+      "expect": "Die morgendliche Öffnung ist wahrscheinlicher als nachts. Gemeinsame Öffnungen, Zeitversatz, Energie und CO₂-Ersatz stammen aus früheren Daten. Zukünftige Werte ändern das Modell nicht. Später verfügbare Temperaturpaare ergänzen fehlende Raten. Profilwerte sind vorläufig und erfordern einen Außenwert.",
       "group": "ventilation",
       "id": "TEST-00884",
       "kind": "direkt",
@@ -36649,7 +36649,7 @@
       "group": "ventilation",
       "id": "TEST-00885",
       "kind": "direkt",
-      "line": 77,
+      "line": 112,
       "path": "tests/test_room_habits.py",
       "related": [
         "TEST-00890",
@@ -36667,7 +36667,7 @@
       "group": "ventilation",
       "id": "TEST-00886",
       "kind": "direkt",
-      "line": 94,
+      "line": 129,
       "path": "tests/test_room_habits.py",
       "related": [],
       "requirements": [
@@ -36682,7 +36682,7 @@
       "group": "ventilation",
       "id": "TEST-00887",
       "kind": "direkt",
-      "line": 140,
+      "line": 175,
       "path": "tests/test_room_habits.py",
       "related": [],
       "requirements": [
@@ -36697,7 +36697,7 @@
       "group": "ventilation",
       "id": "TEST-00888",
       "kind": "direkt",
-      "line": 157,
+      "line": 192,
       "path": "tests/test_room_habits.py",
       "related": [],
       "requirements": [
@@ -36727,7 +36727,7 @@
       "group": "ventilation",
       "id": "TEST-00890",
       "kind": "direkt",
-      "line": 175,
+      "line": 210,
       "path": "tests/test_room_habits.py",
       "related": [
         "TEST-00885"
@@ -36744,7 +36744,7 @@
       "group": "ventilation",
       "id": "TEST-00891",
       "kind": "direkt",
-      "line": 203,
+      "line": 238,
       "path": "tests/test_room_habits.py",
       "related": [
         "TEST-00885"

@@ -827,3 +827,24 @@ steigen. Nach dem Schließen klingt der verbleibende Abstand mit der
 bisherigen Halbwertszeit ab. Der Vergleich zieht die in der Ausgangskurve
 enthaltene Erholung nur einmal ab. Dieses vereinfachte Modell trennt die
 einzelnen Wärmeströme von Bauteilen und Luft nicht messtechnisch.
+
+### Unterschiedlich lange Messreihen ab 0.22.1
+
+Fensterkontakte können länger aufgezeichnet sein als Raum- und Außentemperatur.
+Der geprüfte Beispielsatz für den Öffnungszeitpunkt bleibt erhalten. Fehlt
+ein Kennwert im passenden und im gesamten ausgewählten Zonenbestand, kommen
+abgeschlossene Messungen derselben Zone bis zum Trainingsstichtag infrage.
+Ihre Dauer muss zwischen der halben und doppelten erwarteten Gesamtdauer
+liegen und zur selben Gruppe gehören (bis 30 Minuten oder darüber).
+Ein solcher Ersatz bleibt vorläufig. Die Karte nennt die Zahl vergleichbarer
+Öffnungen mit messbarer Abkühlung. Die bisherige Freigabe stärkerer oder
+schwächerer bereits belegter Raten bleibt unverändert.
+
+Fehlt auch zonenübergreifend eine Rate, kann für kurze Öffnungen ein
+positiver Temperaturabfall aus dem Zonenprofil einspringen. Die gekennzeichnete
+Schätzung verteilt ihn linear auf die zugehörige Referenzdauer und endet
+spätestens beim Profilwert oder der verfügbaren Innen-Außen-Differenz.
+Bei bereits geöffnetem Fenster zählt nur der verbleibende Anteil. Daraus
+wird kein Luftwechsel abgeleitet. Ohne aktuelle Außentemperatur oder ohne
+thermische Grundlage bleibt die Linie aus. Für lange Öffnungen bleiben
+drei vergleichbare gemessene Abkühlungen erforderlich.

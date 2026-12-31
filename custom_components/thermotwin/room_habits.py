@@ -392,7 +392,10 @@ def train(examples, now):
         if not rows:
             continue
         choice = _select(rows, events, now)
-        result[key] = dict(choice, cutoff=now, short_rate=_recent_cooling(events, now))
+        # Contacts may predate the first trustworthy temperature pairing by
+        # months. Keep the validated timing population intact, but retain
+        # completed thermal observations for missing parameters separately.
+        result[key] = dict(choice, cutoff=now, short_rate=_recent_cooling(events, now), completed=events)
     return result
 
 
@@ -526,22 +529,34 @@ def predict(model, config, spans, now, key, forecast, timezone="Europe/Berlin", 
     events = similar_duration if len(similar_duration) >= 3 else survivors
     result["duration_min"] = duration
 
+    total = duration + elapsed
+    completed = entry.get("completed", local)
+
+    def comparable_duration(e):
+        return 0.5 * total <= e.duration <= 2 * total and (e.duration > 30) == (total > 30)
+
+    compatible = [e for e in completed if comparable_duration(e)]
+    result["paired_events"] = sum(e.rate is not None for e in compatible)
+
     def estimate(field):
-        for data in (events, local, pooled):
+        for data in (events, local, compatible, pooled):
             value = _typical(data, field)
             if value is not None:
+                if data is compatible:
+                    result.update(provisional=True, supplementary=True)
                 if data is pooled:
                     result["source"] = "pooled"
                 return value
 
     rate, half, exchange = estimate("rate"), estimate("half"), estimate("exchange")
     if duration + elapsed > 30:
-        comparable = [
-            e for e in (local or pooled) if 0.5 * (duration + elapsed) <= e.duration <= 2 * (duration + elapsed)
-        ]
+        comparable = [e for e in (local or pooled) if comparable_duration(e)]
         # No extrapolation of an isolated long episode.
         if sum(e.rate is not None for e in comparable) < 3:
-            return result
+            if result["paired_events"] < 3:
+                return result
+            comparable = compatible
+            result.update(provisional=True, supplementary=True)
         rate = _typical(comparable, "rate")
         exchange = _typical(comparable, "exchange")
     elif not opened and (adaptation := entry.get("short_rate")):
@@ -554,8 +569,20 @@ def predict(model, config, spans, now, key, forecast, timezone="Europe/Berlin", 
         result["assumed_recovery"] = True
     half = min(480.0, max(5.0, half))
     result["recovery_min"] = half * log(10) / log(2)
-    if outside is None or rate is None:
+    if outside is None:
+        result["missing"] = "outdoor"
         return result
+    if rate is None:
+        # A profile drop is a temperature difference at a reference duration,
+        # not an air exchange or an inferred rate at today's outdoor temperature.
+        profile = zone.get("ventilation") or {}
+        drop, reference = profile.get("drop_k"), profile.get("duration_min")
+        if not (drop and drop > 0 and reference and reference > 0 and total <= 30):
+            result["missing"] = "cooling"
+            return result
+        result.update(provisional=True, profile_drop=True)
+        if profile.get("drop_source") == "pooled":
+            result["source"] = "pooled"
     # Current sensor anchor. Only a proven opening can supply a prior deficit.
     current = forecast[0][1]
     prior = 0.0
@@ -586,6 +613,10 @@ def predict(model, config, spans, now, key, forecast, timezone="Europe/Berlin", 
     delta = max(0.0, initial - outside)
 
     def deficit(minutes):
+        if rate is None:
+            initial_loss = min(delta + (prior if opened else 0), drop)
+            extra = initial_loss * (min(total, reference, elapsed + minutes) - min(elapsed, reference)) / reference
+            return (prior if opened else 0) + min(delta, extra)
         if opened and duration + elapsed > 30:
             return _open_deficit(minutes, duration + elapsed, delta + prior, prior, rate, half)
         return (prior if opened else 0.0) + delta * -expm1(-rate * minutes)
@@ -597,17 +628,32 @@ def predict(model, config, spans, now, key, forecast, timezone="Europe/Berlin", 
         loss = AIR_HEAT_CAPACITY_WH_PER_M3_K * zone["area_m2"] * zone["height_m"] * exchange * delta
         result.update(loss_wh=loss, expected_wh=loss * when["probability_3h"])
     # Plot actual knots at opening and closing even for short ventilation.
-    for m in (lead, lead + duration):
+    knots = [lead, lead + duration]
+    if rate is None and elapsed < reference < total:
+        knots.append(lead + reference - elapsed)
+    for m in knots:
         for (a, x), (b, y) in zip(points, points[1:]):
             if a < m < b:
                 points.append((m, x + (y - x) * (m - a) / (b - a)))
                 points.sort()
                 break
+    closing_gap = None
     for m, base in points:
         minutes = max(0.0, m - lead)
         remaining = 2 ** (-max(0.0, minutes - duration) / half)
         # The close-now baseline already contains the recovery of the observed deficit.
         close_now = prior * 2 ** (-minutes / half) if opened else 0.0
         difference = deficit(min(minutes, duration)) * remaining - close_now
+        if rate is None:
+            # Profile drops are absolute. Constrain them against the evolving
+            # baseline and decay only the deficit actually reached at closure.
+            available = max(0.0, base - outside)
+            if closing_gap is None:
+                difference = min(available, difference)
+                if m >= lead + duration:
+                    closing_gap = difference
+                    result["drop_k"] = max(0.0, difference + close_now - (prior if opened else 0.0))
+            else:
+                difference = min(available, closing_gap * remaining)
         result["forecast"].append([utc_text(now + m * MIN), base - difference])
     return result

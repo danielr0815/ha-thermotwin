@@ -1072,7 +1072,7 @@ test("OBSERVE temperature timeline supports zoom, exact readings and archived me
     const airing = {status: "expected", probability_1h: 0, probability_3h: 0.72,
       start: "2026-01-05T07:15:00Z", earliest: "2026-01-05T07:05:00Z", latest: "2026-01-05T07:40:00Z",
       duration_min: 12, zones: ["study", "hall"], lags_min: {hall: -2}, drop_k: 2.45, recovery_min: 58,
-      assumed_recovery: true, recovering: true,
+      assumed_recovery: true, recovering: true, supplementary: true, paired_events: 3,
       loss_wh: 250, expected_wh: 180, events: 47, source: "pooled",
       forecast: [[asOf, 20.28], ["2026-01-05T07:00:00Z", 20.54], ["2026-01-05T07:30:00Z", 18.09],
         ["2026-01-05T08:00:00Z", null], ["2026-01-05T09:00:00Z", 20.41], ["2026-01-06T06:00:00Z", 19.31]],
@@ -1104,7 +1104,8 @@ test("OBSERVE temperature timeline supports zoom, exact readings and archived me
     assert.deepEqual(facts.slice(0, 2), ["0%", "72%"]);
     assert.match(await scenario.locator("time").first().textContent(), /08:15:00 GMT\+1/);
     assert.deepEqual(facts.slice(5),
-      ["Study, Hall", "Hall -2 min", "12 min", "2.45 K", "58 min", "250 Wh", "180 Wh", "47", "Measurements pooled across zones"]);
+      ["Study, Hall", "Hall -2 min", "12 min", "2.45 K", "58 min", "250 Wh", "180 Wh", "47", "3", "Measurements pooled across zones"]);
+    await scenario.getByText("Missing parameters use later completed airing events.").waitFor();
     await scenario.getByText("Recovery time is based on a model assumption.").waitFor();
     await curve.getByText("Recovering after airing", {exact: true}).waitFor();
     assert.deepEqual(await scenario.locator("li strong").allTextContents(), ["35%"]);
