@@ -282,6 +282,8 @@ class Installation:
         if result["can_scan"] or "starter" in result:
             result["assignment"] = self.assignment()
             result["assignments"] = {k: active[k] for k in ("pump", "supply", "outdoor", "fallback_outdoor", "hall", "circuits")}
+            if "pressure_stage" in active:
+                result["assignments"]["pressure_stage"] = active["pressure_stage"]
             result["assignments"]["zones"] = {key: {k: zone[k] for k in ("name", "indoor", "co2", "windows", "neighbor", "paths", "area_m2", "height_m")}
                                                  for key, zone in active["zones"].items()}
         if run:

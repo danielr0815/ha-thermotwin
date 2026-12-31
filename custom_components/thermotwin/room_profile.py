@@ -7,7 +7,7 @@ from dataclasses import asdict, fields
 from sys import float_info
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from . import room_presence
+from . import room_balance, room_presence, room_transfer
 from .room_rewarming import Rewarming
 from .room_shadow import HORIZONS
 
@@ -235,6 +235,11 @@ def validate_v2(raw, entity, number, validate_legacy):
         if role not in POWER or not values:
             raise ValueError("Invalid power source")
         result["power"][role] = signals(values)
+    stage = raw.get("pressure_stage")
+    if "pressure_stage" in raw:
+        if type(stage) is not int or stage not in (1, 2, 3):
+            raise ValueError("Expected constant pressure stage 1, 2 or 3")
+        result["pressure_stage"] = stage
     circuits = result["circuits"]
     for key, item in _object(raw.get("circuits")).items():
         item = _object(item)
@@ -243,6 +248,17 @@ def validate_v2(raw, entity, number, validate_legacy):
         circuits[key] = dict(valve=entity(item.get("valve")), length_m=length,
                              return_sensor=optional(item.get("return_sensor")),
                              flow_lph=None if flow is None else number(flow, 0.01, 2000))
+        if stage is not None:
+            # The scalar is a derived view for existing consumers, never a
+            # second source of truth when switching a normalized profile.
+            table = _object(item.get("flow_by_stage_lph"), 0, 3)
+            if table.keys() - {"1", "2", "3"}:
+                raise ValueError("Unknown pump pressure stage")
+            rates = {str(i): None if table.get(str(i)) is None else number(table[str(i)], .01, 2000)
+                     for i in (1, 2, 3)}
+            circuits[key].update(flow_by_stage_lph=rates, flow_lph=rates[str(stage)])
+        elif "flow_by_stage_lph" in item:
+            raise ValueError("Select the pressure stage for the flow table")
     counts = Counter(c["valve"] for c in circuits.values())
     for item in circuits.values():
         item["shared"] = counts[item["valve"]] > 1
@@ -292,6 +308,15 @@ def validate_v2(raw, entity, number, validate_legacy):
             raise ValueError("Confirm one owner per circuit and distinct room sensors")
     if "shadow_joint" in raw:
         result["shadow_joint"] = _shadow_joint(raw["shadow_joint"], result["zones"], circuits, number, entity)
+    if "physics" in raw:
+        if starter:
+            raise ValueError("Heat balance requires pipe geometry")
+        model = _object(raw["physics"]).copy()
+        transfer = model.pop("transfer", None)
+        result["physics"] = room_balance.validate(model, number)
+        if "transfer" in raw["physics"]:
+            result["physics"]["transfer"] = room_transfer.validate(
+                transfer, result["zones"], number, result["physics"]["floor_wh_m2k"])
     legacy = raw.get("legacy")
     if legacy is not None:
         if not isinstance(legacy, dict) or legacy.get("schema_version") != 1:

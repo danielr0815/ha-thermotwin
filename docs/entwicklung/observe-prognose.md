@@ -12,6 +12,23 @@ Mit SHADOW-Profil nutzt die Kurve die Basis ohne weitere Heizung und addiert fü
 
 Fehlen thermische Pflichtdaten, zeigt die Karte bei gültigem Raumwert höchstens drei Stunden konstanten Ersatz. Fehlt auch der Raumwert, bleibt die Vorschau leer. Das Abrufen erzeugt keine archivierten Zwischenprognosen und verändert keine Heizvorgaben. Der Abgleich bewertet ausschließlich tatsächlich ausgegebene Stundenprognosen.
 
+## Optionale Wärmebilanz der laufenden Kurve
+
+Nur für vollständige Profile nach Schema 2. Ohne den privaten Schlüssel `physics` bleibt die bisherige Kurve aktiv. Das folgende synthetische Beispiel zeigt die erwarteten Felder. Die Werte sind keine Anlagenempfehlung.
+
+```json
+{"physics":{"open_min":4,"close_min":3,"supply_c":35,"inner_mm":12,"fallback_lph":80,
+"pipe_w_mk":2,"surface_w_m2k":8,"floor_wh_m2k":30,"room_wh_m2k":40,"loss_w_m2k":0.6}}
+```
+
+[room_balance.py](../../custom_components/thermotwin/room_balance.py) bilanziert je eigenem Rohranteil einen Wasserspeicher und je Zone einen Estrich- und einen effektiven Raumspeicher. Rohrvolumen aus Innendurchmesser und Länge mal 1,163 Wh/(l K) ergibt die Wasserkapazität. Durchfluss mal 1,163 W/(l/h K) mal Temperaturdifferenz zwischen gemischtem Zulauf und Wasser liefert die Leistung. Der Streckenanteil gewichtet den Durchfluss. Bei unbekanntem Durchfluss teilen sich Zweige am selben Ventil den Ersatzwert. Fremde Durchgangsleitungen, Sonne, Bewohner und Nachbarräume sind im Versuch nicht separat aufgelöst.
+
+Die Wärmeflüsse durchs Rohr, über die Bodenoberfläche und nach außen folgen jeweils Leitwert mal Temperaturdifferenz. Interne Flüsse gehen mit entgegengesetztem Vorzeichen in die Nachbarknoten ein. Ein impliziter Schritt dauert höchstens fünf Minuten. Der Ventilhub folgt einer gemeinsamen linearen Rampe in Minuten mit begrenzter Geschwindigkeit. Er wird über den Schritt gemittelt. Die Anforderung der Pumpe skaliert den zeitlich gemittelten Durchfluss. Die Rampe ist eine Annahme aus der Inbetriebnahme. Der erste positive Zählerwert belegt weder Totzeit noch vollständige Öffnung. Raumwerte passen diese Zeiten nicht an.
+
+Der Vorlauf ist der angenommene gemischte Vorlauf. Für die Initialisierung gelten die letzten maximal zwölf Stunden ununterbrochener Befehle, mindestens vier als vorläufige Prüfannahme. Alle Speicher starten auf dem ersten verfügbaren Raumwert, ersatzweise dem aktuellen. Während der Initialisierung setzt ein gültiger Raumwert die Randbedingung, bei Messlücken läuft der Raumknoten frei. Ab dem aktuellen Messwert gelten konstante Außen- und Vorlauftemperatur, eine Stunde unveränderte Anforderung und anschließend Pumpenstillstand. Bei fehlenden Voraussetzungen, Lüftung oder Erholung greift das bisherige Verfahren. Das Szenario ist keine Vorhersage künftiger Schaltentscheidungen. Die Phasen dienen nur der Beschreibung.
+
+Je älter die Ausgabe relativ zum Kurvenstand, desto blauer erscheint der Archivpunkt. Bei Überlagerung zeigen Verbindungslinien die Zielstundenmitte. Die Detailauswahl nennt Ausgabezeit und Horizont. Das Stundenmittel ist kein Momentanwert.
+
 ## Nachträglicher Messabgleich
 
 Beim Start und im Minutenlauf sucht OBSERVE innerhalb der siebentägigen Aufbewahrung auch nach bereits als fehlend markierten Istwerten. Ein Durchlauf umfasst maximal 24 Zielstunden. Der Recorder erhält mindestens zwei Minuten Zeit für ausstehende Schreibvorgänge. Bei verzögerten Ergebnissen bleibt die Abfrage vorgemerkt. Nach einem Ausfall erfolgt ein neuer Versuch nach fünf Minuten, bei weiter unzureichender Abdeckung nach einer Stunde. Bestätigte Temperaturmittel bleiben erhalten. Die Messidentität und die für den Zeitraum gültigen Altersgrenzen müssen passen. Eine nachträgliche Modellschätzung darf keine fehlende Messung ersetzen.
@@ -663,3 +680,150 @@ Bei einem Messsignal bezeichnet **last report** den letzten erfassten Meldezeitp
 Eine explizite Altersgrenze hat Vorrang. Für Temperaturen ohne feste Frist verwendet die Hintergrunddiagnose das Dreifache des erwarteten Meldeabstands, mindestens 300 Sekunden. Ohne konfigurierten Meldeabstand verwendet sie den Median der letzten bis zu 32 gültigen Live-Intervalle seit dem Start der Erfassung. Solange diese fehlen, gelten 300 Sekunden. Das Panel kann durch sein anderes Auswertungsfenster eine abweichende automatische Frist anzeigen. Bei CO₂ gilt ohne feste Frist die Berichtsgrenze des Lüftungsmodells. Ein fehlender oder ungültiger Messwert bleibt auch vor Fristablauf erkennbar.
 
 Die stabilisierte Hintergrundplanung vergleicht mit dem letzten Hintergrundlauf. Die Karte hat eine eigene Folge von Abrufen. Darum können die Vergleichspläne voneinander abweichen. Nach einem Neustart beginnt die Stabilisierung erneut. Bei einer Umbenennung der Quelle bleibt die Diagnose über die Signalidentität zugeordnet. Das Attribut `entity_id` zeigt die aktuelle Quelle.
+
+## Konstanter Pumpendruck und veränderlicher Vorlauf
+
+Im Einrichtungsdialog die mechanisch eingestellte **Konstantdruckstufe** der Pumpengruppe ablesen und auswählen. Je Kreis die bei voller Öffnung ermittelten Liter pro Stunde eintragen. Unbekannte Felder leer lassen. Ohne Stufentabelle gelten die bisherigen Angaben weiter. Die Auswahl verändert keine Hardware. 40 % Pumpenanforderung bezeichnet einen Zeitanteil und keine Druckstufe.
+
+Ein synthetischer Ausschnitt eines privaten Schema-2-Profils sieht beispielsweise so aus.
+
+```json
+{
+  "pressure_stage": 1,
+  "circuits": {
+    "loop": {
+      "valve": "number.example_valve",
+      "length_m": 60,
+      "flow_by_stage_lph": {"1": 90, "2": null, "3": null}
+    }
+  }
+}
+```
+
+Die Tabelle ersetzt im Eingabeprofil das einzelne Feld `flow_lph` für alle Kreise. Bei der Validierung erhält das interne Feld den Wert der ausgewählten Stufe. Die Werte werden beim Lernen nicht angepasst. Unbekannte Durchflüsse eines aktiven eigenen Kreises verhindern die quantitative Wärmebilanz. Eine gemeinsam betätigte Gruppe mit unbekanntem Zweig hat keine bekannte Summe. Auch ein leerer Wert der Stufe 2 oder 3 bleibt unbekannt. Ohne Stufentabelle bleibt der bisherige Ersatzwert für thermische Schätzungen verfügbar.
+
+Die optionale Bilanz nutzt den gemischten Vorlauffühler nach mindestens zehn Minuten durchgehend beobachteter voller Pumpen- und Ventilanforderung, frühestens nach der Öffnungsdauer. Die Meldung muss aus der eingeschwungenen Phase stammen. Bei fehlendem Beleg gilt der konfigurierte gemischte Vorlauf. Für die Zukunft wird der am Prognosestart gültige Wert konstant gehalten. Bei gleicher Rate verändert die Temperaturdifferenz die Wärmeleistung.
+
+Jedes Profil beschreibt eine feste hydraulische Einstellung. Bei geänderten Durchflussbegrenzern erneut messen. Für eine andere Druckstufe die zugehörigen Werte im privaten Profil eintragen und die Stufe gemeinsam wechseln. Bei historischen Auswertungen die Zeiträume verschiedener Stufen getrennt halten. Es gibt keine automatische Erkennung des mechanischen Umschaltzeitpunkts.
+
+## Getrennte Oberflächen und Rücklauf im Rückblick
+
+Das optionale Objekt `transfer` innerhalb von `physics` aktiviert [das erweiterte Modell](../../custom_components/thermotwin/room_transfer.py) für die passive Kurve. Ohne diesen Eintrag bleibt die bisherige Bilanz aktiv. Beispiel mit synthetischen Zonen- und Kreisschlüsseln passend zum Beispielprofil.
+
+```json
+{
+  "transfer": {
+    "skin_wh_m2k": 10,
+    "conduction_w_m2k": 20,
+    "surface_by_zone": {"example_zone": 6},
+    "weights": {"example_zone": {"loop": 1}}
+  }
+}
+```
+
+Jeder eigene Kreis erhält einen Wasserknoten, einen Estrichkern und eine Oberfläche. Alle Oberflächen einer Zone sind an denselben Raum gekoppelt. Die relativen Flächengewichte werden auf die Zonenfläche normiert. Ohne vollständige benutzerdefinierte Aufteilung für eine Zone gelten die dort liegenden eigenen Rohrlängen als Gewichte. Eine unvollständige Liste von Kreisgewichten wird abgewiesen. Die Querverteilung innerhalb einer Platte und Fremdleitungen sind in dieser Variante nicht separat aufgelöst.
+
+Die effektive Oberflächenkapazität `skin_wh_m2k` in Wh/(m² K) wird von der gesamten Bodenkapazität abgezogen. `conduction_w_m2k` verbindet Kern und Oberfläche. Der effektive Übergang von der Oberfläche zum Raum in W/(m² K) stammt aus `surface_by_zone` oder dem gemeinsamen `surface_w_m2k`. Er fasst Wärmeübertragung und freie Fläche zusammen. Aus ihm lassen sich Möbel, Teppich und Bodenbelag nicht einzeln identifizieren.
+
+In der Vorgeschichte gilt bei verwertbaren Messungen für den Wasseranteil des Kreises die Leistung 1,163 × zugeordnete l/h × (Mischvorlauf − Kreisrücklauf) in Watt. Sie ersetzt die modellierte Wasserzufuhr abzüglich Abfluss und wird nicht erneut dem Boden zugerechnet. Es gelten die Einschwingzeit des Vorlaufs und die bisherige plausible Spreizung von 2 bis 40 K. Beide Temperaturen müssen mit neuen Meldungen nach dem Einschwingen belegt sein. Bei gemeinsamem Ventil, geteilter Rücklaufmessung, unbekannter Rate oder fehlendem Beleg wird keine gemessene Leistung eingesetzt. Im Vorhersagezeitraum wird der Austritt immer berechnet. Der Wasserknoten ist eine Näherung für ein durchmischtes Volumen und bildet keine wandernde Temperaturfront im Rohr ab.
+
+Zur Anpassung zuerst den gemessenen Verlauf von Rücklauf und Oberfläche eines einzelnen Kreises verwenden. Währenddessen dient die beobachtete Raumtemperatur als Randbedingung. Die Anpassung des Wasserknotens muss ohne Einspeisung des gemessenen Rücklaufs geprüft werden. Einen abweichenden Raumübergang erst auf früheren Heiztagen ohne Lüftung vergleichen und an einem weiteren Tag prüfen. Parameter vor dem abschließenden Vergleich einfrieren. Ein einzelner Bodenmesspunkt ist kein räumlicher Mittelwert. Das Profil enthält nur feste Annahmen und löst kein automatisches Nachlernen oder Schalten aus.
+
+Widersprüchliche rückdatierte Befehle gelten nicht als Durchflussbeleg. Ergäbe der gemessene Leistungseintrag eine Wassertemperatur oberhalb des Vorlaufs, aller zuvor gespeicherten Temperaturen dieses Zweigs und der neuen Raumtemperatur, wird der Zeitschritt für die Zone mit berechneten Austritten wiederholt. Bereits gespeicherte Wärme darf bei sinkendem Vorlauf höhere Temperaturen verursachen.
+
+Eine Zone kann innerhalb von `transfer` zusätzlich eine eigene effektive Raumkapazität und einen Außenverlust pro Quadratmeter erhalten. Beispiel für das optionale Feld ist `"room_by_zone": {"example_zone": {"room_wh_m2k": 60, "loss_w_m2k": 0.6}}`. Beide Werte gehören zusammen. Ohne Eintrag gelten die allgemeinen Werte. Der Außenverlust bezieht sich auf die Bodenfläche und beschreibt den zusammengefassten Wärmestrom zur Außenluft. Er ist kein gemessener U-Wert einer einzelnen Wand. Bei geringer Zahl unabhängiger Heiztage die gemeinsame Annahme als Vergleich beibehalten. Die Einstellung ändert ausschließlich die passive Kurve.
+
+## Gelernte Lüftungsvarianten in der laufenden Anzeige
+
+Bei einem gebundenen V2-Raumprofil wertet ThermoTwin die verfügbare rohe
+Recorder-Historie in Abschnitten von höchstens sieben Tagen mit drei Stunden
+Randdaten je Seite aus. Die Auswertung läuft im Hintergrund. Nach dem Start
+wird sie neu aufgebaut. Bei einer neuen abgeschlossenen UTC-Stunde liest sie
+die letzten sechs Stunden erneut ein, damit nachgelieferte Zustände und das
+Ende einer Erholung berücksichtigt werden. Ein Wechsel der Identität, der
+Zeitzone oder des Profils verwirft den bisherigen Stand. Abgeleitete Beispiele
+bleiben im Arbeitsspeicher. Es entsteht keine zweite Messdatenbank.
+
+Beobachtete, geschlossene Viertelstunden liefern auch dann Evidenz, wenn
+niemand lüftet. Die lokale Uhrzeit, die Unterscheidung zwischen Wochentagen
+und Wochenende, CO₂-Niveau und Änderung, letzte Lüftung, verfügbare Präsenz
+und offene Fenster weiterer Zonen bestimmen die bedingte Öffnungswahrscheinlichkeit.
+Aktivität während der letzten 30 Minuten dient als Hinweis auf den Tagesbeginn.
+Die Sensordaten belegen kein tatsächliches Aufstehen. Die Zeitverteilung
+entsteht auch ohne CO₂. Ein fehlender Kontakt ergibt keine negative Beobachtung.
+Die Schätzung verwendet geglättete Häufigkeiten und kombiniert die Verhältnisse
+der bedingten Chancen zur Grundhäufigkeit. Der Einfluss momentaner Signale
+nimmt mit dem Vorlauf ab. Die angegebenen Wahrscheinlichkeiten sind Schätzungen.
+
+Die zweite Linie setzt eine Öffnung in den nächsten drei Stunden voraus.
+Ihr Beginn ist die Mitte des wahrscheinlichsten Viertelstundenintervalls.
+Das Band umfasst die 10- bis 90-Prozent-Quantile der bedingten Verteilung
+und das Maximum. Die drei späteren Zeitfenster bis 24 Stunden geben jeweils
+das Risiko einer Öffnung in dieser Stunde bei geschlossenem Start an.
+Sie lösen keine weiteren modellierten Lüftungen aus. Ein bereits offenes
+Fenster führt zum Vergleich zwischen sofortigem Schließen und geschätzter
+Restdauer. Bei unzureichender Evidenz entfällt die zweite Kurve.
+
+Die Gruppierung erfordert gleichzeitige Öffnungen unterschiedlicher Zonen.
+Eine Zone mit mehreren Fenstern zählt einmal. Typische zeitliche Abstände
+und Verläufe ähnlicher Gruppen und Außentemperaturen dienen als Vergleich.
+Eine gleichzeitige Öffnung allein beweist keinen Durchzug.
+Aus der Abnahme der Innen-Außen-Differenz wird eine effektive Abkühlrate
+pro Minute geschätzt. Die Erholung nutzt die gemessene Restabweichung und
+eine aus den zurückliegenden Erholungen abgeleitete Halbwertszeit. Bei
+fehlender Evidenz gilt eine als Annahme markierte Stunde. Lange Öffnungen
+über 30 Minuten benötigen mindestens drei vergleichbare Abkühlverläufe.
+Der CO₂-Abfall liefert bei plausiblen Werten separat einen effektiven
+Luftwechsel unter der Annahme von 420 ppm Außenluft. Die Anzeige berechnet
+den Luftwärmeverlust mit 0,336 Wh/(m³ K) und gewichtet ihn zusätzlich mit
+der Drei-Stunden-Wahrscheinlichkeit. Das ist keine zusätzliche Heizanforderung.
+
+Ab acht UTC-Kalendertagen ab Beginn der Beispiele werden in aufeinanderfolgenden
+dreitägigen Blöcken der bisherige Stand, sein Vorgänger und Kandidaten mit
+gleichmäßiger oder zeitlich abnehmender Gewichtung (28 Tage Halbwertszeit)
+verglichen. Der mittlere quadratische Fehler der Öffnungswahrscheinlichkeit
+im nächsten Viertelstundenintervall entscheidet. Für die physikalischen
+Kenngrößen werden die absoluten Fehler der Mediane getrennt verglichen.
+Eine Verschlechterung einer belegten Kenngröße verhindert den Austausch des
+physikalischen Beispielsatzes. Der Vorgänger kann erneut ausgewählt werden.
+Die Vergleichsprüfung bewertet keine absolute Prognosegenauigkeit. Bis
+genügend Ereignisse vorliegen, bleiben Ergebnisse vorläufig.
+
+Die optionale Antwort unter `current[zone].timeline.airing` enthält den
+Status, bedingte Kurve, Zeitfenster, Wahrscheinlichkeiten, beteiligte Zonen,
+Dauer, Erholungszeit bis 90 Prozent und verfügbare Wärmemengen. Die Hauptkurve
+bleibt unter `timeline.forecast`. Beide sind flüchtige Schätzungen der Anzeige.
+Archivierte Stundenmittel, Komfortvorgaben, SHADOW und reale Ausgänge bleiben
+unverändert. Für reproduzierbare Vergleiche müssen die historischen Rohdaten
+weiterhin im Recorder verfügbar sein.
+
+### Änderungen der Abkühlung und lange Fensteröffnungen
+
+Für eine noch bevorstehende Öffnung bis 30 Minuten kann sich die effektive
+Abkühlrate schneller an eine schwächere Temperaturreaktion anpassen. Eine
+Abnahme muss unabhängig von Lüftungsdauer, Luftwechsel und Erholungszeit
+nachweisbar sein. Dazu vergleicht die Anzeige den Median der letzten drei
+Trainingstage mit der längerfristigen Rate. Mindestens vier abgeschlossene
+Fälle im jüngeren und vier weitere im älteren Bestand sind erforderlich.
+Der jüngere Median muss unter der Hälfte des historischen Medians liegen.
+
+Zwei darauf folgende abgeschlossene UTC-Tage prüfen getrennt die absolute
+Abweichung des Anteils der abgebauten Innen-Außen-Differenz bei beobachteter
+Öffnungsdauer. An beiden Tagen muss die neue Rate sowohl den allgemeinen
+als auch den für diese Vorhersage verwendeten Vergleichswert schlagen.
+Fehlt Evidenz, bleibt das reguläre Verfahren aktiv. Stärkere Abkühlung
+durchläuft weiterhin die gewöhnliche Modellprüfung. Diese Schwellen sind
+konservative technische Annahmen für die passive Anzeige.
+
+Für bereits offene Fenster mit mehr als 30 Minuten erwarteter Gesamtdauer
+modelliert die Anzeige einen gleichzeitigen Temperaturausgleich mit der
+Umgebung im Raum. Der Temperaturabstand zum Ausgangsniveau nähert sich
+einem Gleichgewicht. Die Relaxationsrate ist das Maximum aus effektiver
+Abkühlrate und Erholungsrate. Die Gleichgewichtsdifferenz ergibt sich so,
+dass bei einem Start ohne Defizit der beobachtete Verlustanteil über die
+gesamte angenommene Öffnungsdauer reproduziert wird. Bei bereits starker
+Abkühlung kann die Lufttemperatur deshalb auch vor dem Schließen wieder
+steigen. Nach dem Schließen klingt der verbleibende Abstand mit der
+bisherigen Halbwertszeit ab. Der Vergleich zieht die in der Ausgangskurve
+enthaltene Erholung nur einmal ab. Dieses vereinfachte Modell trennt die
+einzelnen Wärmeströme von Bauteilen und Luft nicht messtechnisch.

@@ -197,6 +197,13 @@ def test_pause_resume_empty_and_reject_insufficient_hours(journal, monkeypatch):
 
 def test_proposal_never_admits_actions_or_ambiguous_hydraulics():
     config = _raw()
+    staged = _raw() | {"pressure_stage": 2}
+    staged["circuits"]["loop"]["flow_by_stage_lph"] = {"1": 80, "2": 95}
+    assert proposal(staged)["circuits"]["loop"]["flow_lph"] == 95
+    assert proposal(staged | {"pressure_stage": 3})["circuits"]["loop"]["flow_lph"] is None
+    staged["circuits"]["loop"]["flow_lph"] = 80
+    with pytest.raises(ValueError):
+        proposal(staged)
     assert proposal(config)["zones"][ZONE]["provisional"]
     for raw in (config | {"service": "switch.turn_on"}, config | {"pump": config["outdoor"]},
                 config | {"circuits": {}}, config | {"zones": config["zones"] | {"dup": config["zones"][ZONE]}}):

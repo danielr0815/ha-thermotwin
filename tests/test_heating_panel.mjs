@@ -1000,7 +1000,7 @@ test("OBSERVE temperature timeline supports zoom, exact readings and archived me
   ];
   const report = {configured: true, rows, current: {
     study: {name: "Study", measurement_key: "study-new", indoor: 20.28, timeline: {
-      as_of: asOf, phase: "heating", method: "thermal",
+      as_of: asOf, phase: "startup", method: "thermal",
       measured: [["2026-01-05T01:00:00Z", 19.875], ["2026-01-05T02:00:00Z", 19.875],
         ["2026-01-05T02:00:00Z", 19.95], ["2026-01-05T02:15:00Z", 19.95],
         ["2026-01-05T02:15:00Z", null], ["2026-01-05T03:00:00Z", 20.12], [asOf, 20.28]],
@@ -1030,6 +1030,7 @@ test("OBSERVE temperature timeline supports zoom, exact readings and archived me
     assert.equal(await plot.locator(".curve-event-heating").count(), 1);
     await selection.getByText("Estimated temperature at this time", {exact: true}).waitFor();
     await selection.getByText("No measurement check is available for this timeline estimate.").waitFor();
+    await curve.getByText(/Issued.*Heating start/).waitFor();
     await curve.getByText(/demand continues for 60 minutes, followed by residual heat/).waitFor();
 
     await slider.press("End");
@@ -1040,16 +1041,16 @@ test("OBSERVE temperature timeline supports zoom, exact readings and archived me
     await slider.press("End");
     await selection.getByText("20.61 °C", {exact: true}).waitFor();
     await slider.press("Home");
-    await selection.getByText("19.875 °C", {exact: true}).waitFor();
+    await selection.getByText("19.88 °C", {exact: true}).waitFor();
     await slider.press("ArrowRight");
     await selection.getByText("19.95 °C", {exact: true}).waitFor();
     await slider.press("ArrowRight");
     await selection.getByText("Missing measurement", {exact: true}).waitFor();
 
     const marker = await plot.locator(".curve-archive-dot").first().boundingBox();
-    await page.mouse.click(marker.x, marker.y);
+    await page.mouse.click(marker.x + marker.width / 2, marker.y + marker.height / 2);
     await selection.getByText("Forecast hourly average", {exact: true}).first().waitFor();
-    await selection.getByText("20.123 °C", {exact: true}).waitFor();
+    await selection.getByText("20.12 °C", {exact: true}).waitFor();
     await selection.getByText("20.25 °C", {exact: true}).waitFor();
     await selection.getByText("Checked", {exact: true}).waitFor();
     await selection.getByText("0.13 K", {exact: true}).waitFor();
@@ -1067,6 +1068,161 @@ test("OBSERVE temperature timeline supports zoom, exact readings and archived me
     await curve.getByText(/Issued.*Unknown/).waitFor();
     await slider.press("End");
     await selection.getByText("18.42 °C", {exact: true}).waitFor();
+
+    const airing = {status: "expected", probability_1h: 0, probability_3h: 0.72,
+      start: "2026-01-05T07:15:00Z", earliest: "2026-01-05T07:05:00Z", latest: "2026-01-05T07:40:00Z",
+      duration_min: 12, zones: ["study", "hall"], lags_min: {hall: -2}, drop_k: 2.45, recovery_min: 58,
+      assumed_recovery: true, recovering: true,
+      loss_wh: 250, expected_wh: 180, events: 47, source: "pooled",
+      forecast: [[asOf, 20.28], ["2026-01-05T07:00:00Z", 20.54], ["2026-01-05T07:30:00Z", 18.09],
+        ["2026-01-05T08:00:00Z", null], ["2026-01-05T09:00:00Z", 20.41], ["2026-01-06T06:00:00Z", 19.31]],
+      windows: [{start: "2026-01-05T12:00:00Z", probability: 0.35}, {start: "2026-01-05T21:00:00Z", probability: null},
+        {start: "2026-01-06T07:00:00Z", probability: 0.92}]};
+    await card.evaluate((element, model) => {
+      element.result.current.study.timeline.airing = model;
+      element.result.current.hall.timeline.airing = {status: "unknown", forecast: null, windows: null};
+      element.render();
+    }, airing);
+    await curve.getByText("Airing status unknown", {exact: true}).waitFor();
+    assert.equal(await curve.locator(".curve-toggle, .curve-air").count(), 0);
+    await card.getByRole("combobox", {name: "Select zone"}).selectOption("study");
+    const closed = curve.getByRole("button", {name: "Window stays closed"});
+    const alternate = curve.getByRole("button", {name: "With airing"});
+    assert.equal(await closed.getAttribute("aria-pressed"), "true");
+    assert.equal(await alternate.getAttribute("aria-pressed"), "true");
+    assert.equal(await plot.locator(".curve-scenario-line").count(), 1);
+    assert.equal(await plot.locator(".curve-scenario-dot").count(), 1);
+    assert.equal(await plot.locator(".curve-archive-dot").count(), 3);
+    await slider.press("End");
+    assert.deepEqual(await selection.locator("dd").allTextContents(), ["20.61 °C", "20.41 °C"]);
+    assert.match(await slider.getAttribute("aria-valuetext"), /Window stays closed 20.61 °C.*With airing 20.41 °C/);
+    await slider.press("ArrowLeft");
+    assert.deepEqual(await selection.locator("dd").allTextContents(), ["18.09 °C"]);
+    const scenario = curve.locator(".curve-air");
+    await scenario.locator("summary").press("Enter");
+    const facts = await scenario.locator("dd").allTextContents();
+    assert.deepEqual(facts.slice(0, 2), ["0%", "72%"]);
+    assert.match(await scenario.locator("time").first().textContent(), /08:15:00 GMT\+1/);
+    assert.deepEqual(facts.slice(5),
+      ["Study, Hall", "Hall -2 min", "12 min", "2.45 K", "58 min", "250 Wh", "180 Wh", "47", "Measurements pooled across zones"]);
+    await scenario.getByText("Recovery time is based on a model assumption.").waitFor();
+    await curve.getByText("Recovering after airing", {exact: true}).waitFor();
+    assert.deepEqual(await scenario.locator("li strong").allTextContents(), ["35%"]);
+    await closed.press("Space");
+    assert.equal(await closed.getAttribute("aria-pressed"), "false");
+    assert.equal(await closed.evaluate(node => node.matches(":focus")), true);
+    assert.equal(await plot.locator(".curve-future-line").count(), 0);
+    await slider.press("End");
+    assert.deepEqual(await selection.locator("dd").allTextContents(), ["20.41 °C"]);
+    await alternate.press("Enter");
+    assert.equal(await plot.locator(".curve-scenario-line, .curve-future-line").count(), 0);
+    assert.equal(await plot.locator(".curve-measure-line").count(), 2);
+    await closed.press("Enter");
+    await curve.getByRole("button", {name: "Next 24 h"}).click();
+    await slider.press("End");
+    assert.deepEqual(await selection.locator("dd").allTextContents(), ["19.43 °C"]);
+    assert.equal(await scenario.evaluate(node => node.open), true);
+    await alternate.press("Enter");
+    assert.deepEqual(await selection.locator("dd").allTextContents(), ["19.43 °C", "19.31 °C"]);
+    assert.equal(await curve.evaluate(node => node.scrollWidth <= node.clientWidth), true);
+
+    await card.evaluate(element => {
+      const {timeline} = element.result.current.study;
+      timeline.airing = {status: "open", duration_min: 4, loss_wh: 39, expected_wh: 39, events: 0,
+        start: timeline.as_of, probability_1h: 1, probability_3h: 1,
+        forecast: timeline.airing.forecast, recovery_min: null, windows: null, zones: null, source: null};
+      element.hass = {...element._hass, locale: {language: "de"}, themes: {darkMode: true}};
+    });
+    const german = card.getByRole("region", {name: "Temperaturverlauf"});
+    await german.getByRole("button", {name: "Bei sofortigem Schließen"}).waitFor();
+    await german.getByRole("button", {name: "Bei weiterem Lüften"}).waitFor();
+    const remaining = german.locator(".curve-air");
+    await remaining.getByText("Geschätzte Restdauer", {exact: true}).waitFor();
+    await remaining.getByText("Zusatzenergie ab jetzt", {exact: true}).waitFor();
+    assert.deepEqual(await remaining.locator("dd").allTextContents(), ["4 min", "39 Wh", "0", "Unbekannt"]);
+    assert.equal(await german.evaluate(node => node.scrollWidth <= node.clientWidth), true);
+    await card.evaluate(element => {
+      element.result.current.study.timeline.airing.forecast = null;
+      element.render();
+    });
+    await german.getByText("Keine Temperaturkurve für das Lüftungsszenario verfügbar.").waitFor();
+    assert.equal(await german.locator(".curve-scenario-line, .curve-scenario-dot").count(), 0);
+    assert.equal(await german.locator(".curve-future-line").count(), 1);
+  });
+});
+
+test("OBSERVE distinguishes overlapping archive issues by age and explains the physical estimate", async () => {
+  const asOf = "2026-01-05T06:00:00Z";
+  const point = {zone: "study", name: "Study", measurement_key: "study", persistence: 20,
+    target_start: "2026-01-05T04:00:00Z", target_end: "2026-01-05T05:00:00Z",
+    predicted: 20.123456, actual: 20.25123, settled: true};
+  const rows = [
+    {...point, horizon: 1, issued_at: "2026-01-05T03:02:11Z"},
+    {...point, horizon: 3, issued_at: "2026-01-05T01:02:11Z"},
+    {...point, horizon: 3, issued_at: "2026-01-05T00:02:11Z"},
+  ];
+  const report = {configured: true, rows, current: {study: {name: "Study", measurement_key: "study",
+    timeline: {as_of: asOf, phase: "cooling", method: "physical", measured: [],
+      forecast: [[asOf, 20.123456], ["2026-01-05T09:00:00Z", 20.61]]}}}};
+  await withPanel({language: "de", admin: true, forecastResult: report}, async page => {
+    await page.setViewportSize({width: 320, height: 900});
+    const card = page.locator("thermotwin-room-forecast");
+    const curve = card.locator(".curve");
+    await curve.getByText(/Wärmebilanz bei konstanter Außen- und Vorlauftemperatur.*60 Minuten.*Nachwärme.*keine Schaltung/).waitFor();
+    await curve.getByText(/Je älter die Ausgabe, desto blauer/).waitFor();
+    await curve.locator(".curve-selected").getByText("20,12 °C", {exact: true}).waitFor();
+    const dots = curve.locator(".curve-archive-dot");
+    const colors = () => dots.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
+    const light = await colors();
+    assert.equal(new Set(light).size, 3);
+    const blue = await dots.evaluateAll(nodes => nodes.map(node => parseFloat(node.style.getPropertyValue("--blue"))));
+    assert.ok(blue[0] < blue[1] && blue[1] < blue[2]);
+    await curve.locator('.curve-archive-dot[style*="left:"]').first().waitFor();
+    assert.equal(new Set(await dots.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().x))).size, 3);
+    await dots.last().click();
+    const chosen = curve.locator('.curve-archive-detail:has([aria-pressed="true"])');
+    await chosen.getByText("Prognose 3 h", {exact: true}).waitFor();
+    await chosen.locator('time[datetime="2026-01-05T00:02:11Z"]').waitFor();
+    await chosen.getByText("20,25 °C", {exact: true}).waitFor();
+    const active = curve.locator(".curve-archive-dot.active");
+    assert.equal(await active.evaluate(node => getComputedStyle(node).backgroundColor), light[2]);
+    await curve.locator(".curve-pick").nth(1).press("Enter");
+    await chosen.locator('time[datetime="2026-01-05T01:02:11Z"]').waitFor();
+    assert.equal(await active.evaluate(node => getComputedStyle(node).backgroundColor), light[1]);
+    assert.equal(await chosen.locator(".curve-swatch").evaluate(node => getComputedStyle(node).backgroundColor), light[1]);
+    await card.evaluate(element => {
+      element.hass = {...element._hass, themes: {darkMode: true}, locale: {language: "en"}};
+    });
+    await curve.getByText(/Heat balance with constant outdoor and supply temperatures.*60 minutes.*residual heat.*does not switch/).waitFor();
+    await curve.getByText(/Older issues are bluer/).waitFor();
+    await curve.getByText(/Issued.*Residual heat/).waitFor();
+    const dark = await colors();
+    assert.equal(new Set(dark).size, 3);
+    assert.notDeepEqual(dark, light);
+    await chosen.locator('time[datetime="2026-01-05T01:02:11Z"]').waitFor();
+    assert.equal(await curve.evaluate(element => element.scrollWidth <= element.clientWidth), true);
+    await card.evaluate(element => {
+      const {rows} = element.result;
+      rows.push({...rows[0], issued_at: "2026-01-05T04:02:11Z",
+        target_start: "2026-01-05T05:00:00Z", target_end: "2026-01-05T06:00:00Z"});
+      element.render();
+      element.shadowRoot.querySelector(".curve-plot").style.width = "180px";
+    });
+    await dots.last().waitFor();
+    await dots.evaluateAll(async nodes => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (nodes.length !== 4) throw new Error("Missing archive marker");
+      const boxes = nodes.map(node => node.getBoundingClientRect());
+      for (const [index, box] of boxes.entries()) {
+        if (boxes.slice(index + 1).some(other => Math.hypot(box.x - other.x, box.y - other.y) < 9.9)) {
+          throw new Error("Archive markers from adjacent target hours overlap");
+        }
+      }
+    });
+    for (const dot of await dots.all()) {
+      await dot.click();
+      assert.equal(await chosen.locator("button").getAttribute("aria-label"), await dot.getAttribute("title"));
+    }
   });
 });
 
@@ -2688,6 +2844,7 @@ test("OBSERVE installation upgrades quick start with fixed identities and applie
     await open.click();
     await dialog.getByRole("button", {name: "Zum Vollmodell erweitern"}).click();
     assert.equal(await dialog.getByLabel("Pumpenanforderung").isDisabled(), true);
+    await dialog.getByLabel("Konstantdruckstufe der Pumpe").selectOption("1");
     await dialog.getByText("Weiter", {exact: true}).click();
     await dialog.getByLabel("Außentemperatur").selectOption("sensor.weather");
     await dialog.getByText("Weiter", {exact: true}).click();
@@ -2697,6 +2854,9 @@ test("OBSERVE installation upgrades quick start with fixed identities and applie
     assert.equal(await dialog.getByText(/Zone hinzufügen|Heizkreis hinzufügen|Entfernen|\+ Heizkreis/).count(), 0);
     assert.equal(await dialog.getByLabel("Fläche (m²)").last().inputValue(), "12");
     await dialog.getByLabel("Fläche (m²)").first().fill("17");
+    await dialog.getByLabel("Durchfluss Stufe 1").first().fill("81");
+    assert.equal(await dialog.getByLabel("Durchfluss Stufe 2").first().inputValue(), "");
+    assert.equal(await dialog.getByLabel("Durchfluss Stufe 3").first().inputValue(), "");
     await dialog.getByLabel("Rohrlänge (m)").first().fill("85");
     await dialog.getByLabel("Fenster 1").first().selectOption("binary_sensor.window");
     await dialog.getByText("Weiter", {exact: true}).click();
@@ -2712,6 +2872,9 @@ test("OBSERVE installation upgrades quick start with fixed identities and applie
     assert.deepEqual(start.payload.ages, {"sensor.weather": 3600});
     assert.deepEqual(Object.keys(start.payload.proposal.zones), ["custom", "hall"]);
     assert.equal(start.payload.proposal.zones.custom.paths.north.meters, 85);
+    assert.equal(start.payload.proposal.pressure_stage, 1);
+    assert.deepEqual(start.payload.proposal.circuits.north.flow_by_stage_lph, {"1": 81});
+    assert.equal(Object.hasOwn(start.payload.proposal.circuits.north, "flow_lph"), false);
     assert.equal(start.payload.proposal.circuits.south.valve, "switch.second");
     assert.equal(start.payload.identities["sensor.hall"], "id_sensor.hall");
     await page.evaluate(() => { window.review = structuredClone(window.setup); });

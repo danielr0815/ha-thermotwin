@@ -40,6 +40,11 @@ def heat_inputs(circuits, commands, supply, returns):
         stable = steady and not path["shared"] and 2 <= delta <= 40
         # A reference scale for unmeasured paths. Nominal flow is conditional
         # on unchanged inlet restriction and pump setting.
+        if "flow_by_stage_lph" in path and path["flow_lph"] is None:
+            if duty:
+                continue
+            heat[key] = (0., False, duty)
+            continue
         flow = path.get("flow_lph") or 100
         heat[key] = (1.163 * flow * duty * (delta if stable else REFERENCE_K), stable, duty)
     return heat

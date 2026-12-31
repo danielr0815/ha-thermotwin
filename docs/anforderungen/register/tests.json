@@ -9902,7 +9902,7 @@
     "id": "TEST-00740",
     "path": "tests/test_installation.py",
     "symbol": "test_proposal_never_admits_actions_or_ambiguous_hydraulics",
-    "expect": "Vorlagen erlauben weder Aktionen noch überlappende Zuständigkeit unabhängiger Zonen.",
+    "expect": "Vorlagen erlauben weder Aktionen noch überlappende Zuständigkeit unabhängiger Zonen. Die gewählte Druckstufe bestimmt den Durchfluss. Leerwerte bleiben unbekannt und doppelte Vorgaben sind unzulässig.",
     "requirements": [
       "REQ-PLN-0025"
     ],
@@ -11611,7 +11611,7 @@
     "id": "TEST-00859",
     "path": "tests/test_heating_panel.mjs",
     "symbol": "OBSERVE installation upgrades quick start with fixed identities and applies all verified zones together",
-    "expect": "Das Vollformular bewahrt Pumpen- und Ventilidentitäten sowie bestehende Zonenschlüssel. Eine unvollständig geprüfte Auswahl bleibt gesperrt. Nach Abbruch ist der Schnellstart wieder sichtbar, die Übernahme verlangt alle Zonen.",
+    "expect": "Das Vollformular bewahrt Pumpen- und Ventilidentitäten sowie bestehende Zonenschlüssel. Eine unvollständig geprüfte Auswahl bleibt gesperrt. Nach Abbruch ist der Schnellstart wieder sichtbar, die Übernahme verlangt alle Zonen. Nur Stufe 1 wird befüllt und als Tabelle übergeben. Stufe 2 und 3 sind leer.",
     "requirements": [
       "REQ-PLN-0040"
     ],
@@ -11718,7 +11718,10 @@
     "related": [
       "TEST-00867",
       "TEST-00868",
-      "TEST-00869"
+      "TEST-00869",
+      "TEST-00874",
+      "TEST-00875",
+      "TEST-00876"
     ]
   },
   {
@@ -11755,7 +11758,7 @@
     "id": "TEST-00869",
     "path": "tests/test_heating_panel.mjs",
     "symbol": "OBSERVE temperature timeline supports zoom, exact readings and archived measurement checks",
-    "expect": "Bei 320 Pixel Breite sind die 24- und 3-Stunden-Ansicht und genaue Werte per Tastatur und Maus erreichbar. Eine Messlücke unterbricht die Linie. Nur Archivpunkte derselben Messbindung sind auswählbar. Zielstundenmittel, lokale Ausgabezeit, bestätigter Istwert und Fehler sowie fehlender oder ausstehender Messabgleich bleiben ablesbar. Der Zonenwechsel zeigt das vereinfachte Ersatzverfahren und einen unbekannten Zustand.",
+    "expect": "Bei 320 Pixel Breite sind die 24- und 3-Stunden-Ansicht und genaue Werte per Tastatur und Maus erreichbar. Eine Messlücke unterbricht die Linie. Nur Archivpunkte derselben Messbindung sind auswählbar. Zielstundenmittel, lokale Ausgabezeit, bestätigter Istwert und Fehler sowie fehlender oder ausstehender Messabgleich bleiben ablesbar. Der Zonenwechsel zeigt das vereinfachte Ersatzverfahren und einen unbekannten Zustand. Die beiden Lüftungsverläufe lassen sich getrennt einblenden. Die Anzeige unterscheidet ein offenes Fenster und eine erwartete Lüftung.",
     "requirements": [
       "REQ-PLN-0041",
       "REQ-PLN-0001"
@@ -11764,7 +11767,8 @@
     "related": [
       "TEST-00866",
       "TEST-00867",
-      "TEST-00868"
+      "TEST-00868",
+      "TEST-00877"
     ]
   },
   {
@@ -11821,6 +11825,237 @@
     "kind": "direkt",
     "related": [
       "TEST-00872"
+    ]
+  },
+  {
+    "id": "TEST-00874",
+    "path": "tests/test_room_outlook.py",
+    "symbol": "test_phase_edges_require_continuous_joint_evidence_and_merge_parallel_valves",
+    "expect": "Die erste Stunde nach belegtem Start zählt als Heizbeginn, anschließend gilt Heizbetrieb. Parallele Ventile teilen sich eine Uhr. Eine Lücke belegt weder Start noch Abschaltung.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00866"
+    ]
+  },
+  {
+    "id": "TEST-00875",
+    "path": "tests/test_room_outlook.py",
+    "symbol": "test_balance_conserves_energy_and_integrates_valve_stroke",
+    "expect": "Bei Stillstand, Teil- und Volllast entspricht die Speicheränderung der zugeführten Energie abzüglich Außenverlust. Der mittlere Ventilhub enthält auch die Zeit nach Erreichen des Endanschlags.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00866"
+    ]
+  },
+  {
+    "id": "TEST-00876",
+    "path": "tests/test_room_outlook.py",
+    "symbol": "test_balance_changes_only_the_display_curve",
+    "expect": "Ungültige Parameter werden abgewiesen. Die Wärmebilanz verändert die angezeigte Kurve bei gleichem Startwert und unverändertem Plan und Archiv.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00866",
+      "TEST-00878",
+      "TEST-00879",
+      "TEST-00880"
+    ]
+  },
+  {
+    "id": "TEST-00877",
+    "path": "tests/test_heating_panel.mjs",
+    "symbol": "OBSERVE distinguishes overlapping archive issues by age and explains the physical estimate",
+    "expect": "Die Karte unterscheidet Archivpunkte nach Ausgabealter und macht überlagerte Punkte einzeln zugänglich. Die Wärmebilanz erklärt die Annahme für die nächste Stunde.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00869"
+    ]
+  },
+  {
+    "id": "TEST-00878",
+    "path": "tests/test_room_outlook.py",
+    "symbol": "test_balance_restarts_only_from_contiguous_history",
+    "expect": "Eine Befehlslücke begrenzt die Initialisierung auf die zusammenhängende Zeit danach. Unter vier Stunden entfällt die Bilanz.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00876"
+    ]
+  },
+  {
+    "id": "TEST-00879",
+    "path": "tests/test_room_outlook.py",
+    "symbol": "test_pressure_stage_selects_fixed_flows_without_interpolation",
+    "expect": "Der Stufenwechsel wählt ausschließlich hinterlegte Durchflüsse. Unbekannte aktive Zweige verhindern die Summenbildung. Ungültige Stufen und Raten werden abgewiesen.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00876"
+    ]
+  },
+  {
+    "id": "TEST-00880",
+    "path": "tests/test_room_outlook.py",
+    "symbol": "test_balance_tracks_settled_mixed_supply_and_never_guesses_stage_flow",
+    "expect": "Nur ein neuer Vorlaufwert nach durchgehender voller Anforderung beeinflusst die Bilanz. Die Rate bleibt fest und eine fehlende Stufenmessung verhindert die Berechnung bei Durchfluss.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00876",
+      "TEST-00881",
+      "TEST-00882"
+    ]
+  },
+  {
+    "id": "TEST-00881",
+    "path": "tests/test_room_outlook.py",
+    "symbol": "test_separate_surfaces_conserve_energy_with_measured_and_modelled_outlets",
+    "expect": "Zwei Heizkreise erhalten die Gesamtenergie in der Bilanz mit berechnetem und gemessenem Austritt. Geringerer Übergang hält die Oberfläche wärmer und erwärmt den Raum langsamer.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00880"
+    ]
+  },
+  {
+    "id": "TEST-00882",
+    "path": "tests/test_room_outlook.py",
+    "symbol": "test_surface_parameters_and_return_require_local_evidence",
+    "expect": "Das Profil weist unbekannte Zonen, ungültige Flächen und Kapazitäten ab. Nur beobachtete, plausible Rückläufe nach der Einschwingzeit wirken bei Vollanforderung. Rückdatierte widersprüchliche Einschaltmeldungen qualifizieren keine Messung. Lokale Raumkapazität und Verlustleitwert wirken wie gleichwertige globale Parameter, ohne die Vorlage zu verändern.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00880",
+      "TEST-00883"
+    ]
+  },
+  {
+    "id": "TEST-00883",
+    "path": "tests/test_room_outlook.py",
+    "symbol": "test_return_cannot_heat_water_above_all_sources",
+    "expect": "Die Bilanz verwirft widersprüchliche Rücklaufleistungen, die Wasser über alle Wärmequellen erhitzen würden. Gespeicherte höhere Temperaturen bleiben beim Abkühlen möglich.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00882"
+    ]
+  },
+  {
+    "id": "TEST-00884",
+    "path": "tests/test_room_habits.py",
+    "symbol": "test_habits_learn_mornings_and_groups_without_future_samples",
+    "expect": "Die morgendliche Öffnung ist wahrscheinlicher als nachts. Gemeinsame Öffnungen, Zeitversatz, Energie und CO₂-Ersatz stammen aus früheren Daten. Zukünftige Werte ändern das Modell nicht.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00885",
+    "path": "tests/test_room_habits.py",
+    "symbol": "test_recovery_and_open_alternatives_use_observed_deficit_once",
+    "expect": "Laufende Öffnungen verwenden die verbleibende Zeit. Nach Schließen beginnt die Erholung am Messwert. Lücken und nicht belegte Langöffnungen erhalten keine fiktive Kurve.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00890",
+      "TEST-00891"
+    ]
+  },
+  {
+    "id": "TEST-00886",
+    "path": "tests/test_room_habits.py",
+    "symbol": "test_recorder_survey_incremental_tail_and_scope_change",
+    "expect": "Der Nur-Lese-Abruf übernimmt einen vollständigen Vorgang genau einmal, aktualisiert den jüngsten Abschnitt und verwirft den Modellstand bei Sensorwechsel.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00887",
+    "path": "tests/test_room_habits.py",
+    "symbol": "test_presence_scope_and_unconfirmed_room_measurements",
+    "expect": "Binäre Präsenzkontakte respektieren das vorgegebene Messwertalter. Geschätzte und optimistische Raumtemperaturen sind im Lernbestand ausgeschlossen.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00888",
+    "path": "tests/test_room_habits.py",
+    "symbol": "test_comparison_excludes_boundary_and_unknown_pools",
+    "expect": "Die Trainingszeile unmittelbar vor der Prüfgrenze bleibt ausgeschlossen. Bestätigte Zonen übernehmen keine CO₂-Ersatzdaten aus ungeprüften Lernständen.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00889",
+    "path": "tests/test_room_outlook.py",
+    "symbol": "test_airing_replaces_window_terms_without_changing_shadow_or_archive",
+    "expect": "Die Anzeige ersetzt den vorhandenen Fensterterm einmalig. Messarchiv und SHADOW bleiben identisch. Bei anderem Profil entfallen die Szenarien.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00890",
+    "path": "tests/test_room_habits.py",
+    "symbol": "test_rate_change_requires_two_independent_days_and_reverts",
+    "expect": "Eine vorübergehend schwächere Abkühlung benötigt zwei getrennte Prüftage und einen Vorteil gegenüber der konkreten Vergleichsrate. Ohne Beleg entfällt die Übernahme. Dauer, Energie, Öffnungsrisiko und bereits laufende Öffnungen bleiben gleich.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00885"
+    ]
+  },
+  {
+    "id": "TEST-00891",
+    "path": "tests/test_room_habits.py",
+    "symbol": "test_long_opening_relaxes_without_double_counting_or_heat_creation",
+    "expect": "Bei langem Lüften kann sich die gemessene Temperatur trotz fortdauernder Öffnung erholen. Die Kurve startet am Messwert und bleibt unter der Variante bei sofortiger Schließung. Die Lösung erreicht den vorgegebenen Verlust am Ende einer vollständigen Öffnung.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00885"
     ]
   }
 ]

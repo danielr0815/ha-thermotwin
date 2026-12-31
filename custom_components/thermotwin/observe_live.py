@@ -40,6 +40,7 @@ from .observe_shadow_diagnostics import (
 from .observe_store import ObserveStore, signal_id_for_entity, utc_text
 from .project_data import project_job
 from .recorder_history import RecorderHistory
+from .room_habits_live import Habits
 
 _LOGGER = logging.getLogger(__name__)
 KINDS = {
@@ -101,6 +102,7 @@ class LiveObserver:
         self.installation = Installation(self) if observe_only else None
         self._stored_mappings = None
         self.recorder_history = RecorderHistory(hass, entry_id) if observe_only else None
+        self.habits = Habits(self) if observe_only else None
         self._recorder_warmup = None
         self._settlement_rows = None
         self._live_buffer = LiveBuffer() if observe_only else None
@@ -400,6 +402,7 @@ class LiveObserver:
         signal_rows = self.shadow_diagnostics.signal_rows(bindings, states, now)
         try:
             profile = await project_job(self.hass, self.store.room_forecast_profile)
+            self.habits.schedule(profile, now)
             if not _has_shadow_profile(profile):
                 if not self._shadow_diagnostic_paused:
                     self.shadow_diagnostics.async_publish({})
@@ -519,9 +522,12 @@ class LiveObserver:
                         self.installation.starter.schedule()
                 now = datetime.now(timezone.utc)
                 await self.async_flush(end=now)
-                history = await self._room_forecast_history(now)
+                active = await project_job(self.hass, self.store.room_forecast_profile)
+                history = await self._room_forecast_history(now, profile=active)
                 options = {"history": history, "weather_archive": self.forecasts, "include_timeline": True,
                            **self.comfort.options()}
+                if rehearsal is None and (habits := self.habits.schedule(active, now)):
+                    options["habits"] = (active, *habits)
                 if self.installation.starter.models:
                     options["starter_models"] = self.installation.starter.snapshot()
                 if self._previous_stable is not None:
@@ -837,6 +843,8 @@ class LiveObserver:
 
     async def async_stop(self, _event=None):
         self.async_pause_shadow_diagnostics()
+        if self.habits:
+            await self.habits.close()
         if self.installation:
             await self.installation.async_close()
         async with self.lock:

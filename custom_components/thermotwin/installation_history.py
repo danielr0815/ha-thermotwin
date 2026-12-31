@@ -68,6 +68,8 @@ def _hour(value):
 
 
 def _age(binding):
+    if binding["kind"] in {"presence_contact", "presence_state"}:
+        return _seconds(binding.get("max_age_seconds")) or None
     if binding["kind"] in room_forecast.STEP_KINDS:
         return None
     if maximum := _seconds(binding.get("max_age_seconds")):
@@ -102,15 +104,15 @@ class InstallationHistory:
         elif target.config_version != 1:
             return None
         value_type = binding.get("value_type", "binary" if kind in room_forecast.STEP_KINDS else "continuous")
-        if value_type != "continuous" and (value_type != "binary" or kind not in room_forecast.STEP_KINDS):
+        if value_type != "continuous" and (value_type != "binary" or kind not in room_forecast.STEP_KINDS | {"presence_contact"}):
             return None
         return _Target(
             alias, target.signal_id, target.entity_id, target.registry_id, lower, target.config_version,
             kind, value_type, binding.get("dimensionless") is True, _age(binding),
         )
 
-    def scope(self, profile, bindings, cutoff):
-        """Freeze only V2 thermal inputs. Presence and legacy-only inputs are out of scope."""
+    def scope(self, profile, bindings, cutoff, *, airing=False):
+        """Freeze V2 inputs. Only the separate airing survey includes presence."""
         _hour(cutoff)
         recorder = self._history.hass.data.get(DATA_INSTANCE)
         if not self._history._ready(recorder):
@@ -118,6 +120,10 @@ class InstallationHistory:
         if profile.get("schema_version") != 2:
             raise ValueError("Installation history requires a V2 profile")
         expected = room_forecast.required_entities(dict(profile, legacy=None, shadow_joint={}))
+        if airing:
+            expected = {e:k for e,k in room_forecast.required_entities(dict(profile, legacy=None)).items()
+                        if k in {"window_contact", "co2", "room_temperature", "outdoor_temperature",
+                                 "presence_contact", "presence_state"}}
         pinned = profile["signal_ids"]
         identities = Counter(pinned.values())
         active = defaultdict(list)

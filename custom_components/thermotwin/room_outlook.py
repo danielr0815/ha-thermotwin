@@ -6,6 +6,8 @@ from math import isfinite
 from .observe_quality import utc_text
 from .recorder_merge import RECORDER_HELD
 from .room_gaps import command_value, span_overlaps
+from .room_phases import heat_phase
+from .room_balance import project
 from .room_shadow import instantaneous_response
 from .room_thermal import predict
 
@@ -53,7 +55,7 @@ def _estimate(knots, hour):
     return knots[-1][1]
 
 
-def timeline(config, zone, spans, now, indoor, features, opened, pump, valves, closed_at):
+def timeline(config, zone, spans, now, indoor, features, opened, pump, valves, closed_at, *, outdoor=None):
     start = now - 6 * HOUR
     heat = _events(spans, [(config["pump"], v) for v in valves], start, now)
     air = _events(spans, [(w,) for w in zone["windows"]], start, now, contact=True)
@@ -68,12 +70,26 @@ def timeline(config, zone, spans, now, indoor, features, opened, pump, valves, c
         phase = "heating"
     elif heat and now - heat[-1][1] <= 4 * HOUR:
         phase = "cooling"
+    witnessed = None
+    if phase in ("heating", "cooling"):
+        witnessed = heat_phase(spans, config["pump"], valves, now)
+        if witnessed == "startup":
+            phase = witnessed
+        elif witnessed is None:
+            phase = "unknown"
     result = dict(as_of=utc_text(now), measured=_history(spans.get(zone["indoor"], ()), start, now),
                   forecast=[], phase=phase, method="reduced",
                   events=[dict(start=utc_text(a), end=utc_text(b), kind=kind)
                           for kind, periods in (("heating", heat), ("ventilating", air)) for a, b in periods])
     if indoor is None:
         return result
+    if "physics" in config and outdoor is not None and phase in ("startup", "heating", "cooling", "idle"):
+        curve = project(config, zone, spans, now, indoor, outdoor, pump, valves, MINUTES)
+        if curve is not None:
+            result["method"] = "physical"
+            result["forecast"] = [[utc_text(now + timedelta(minutes=m)), round(t, 4)]
+                                  for m, t in zip(MINUTES, curve, strict=True)]
+            return result
     shadow = zone.get("shadow")
     models = shadow["baseline"] if shadow else zone["models"]
     # Recompute increments at the observed air temperature. The trailing

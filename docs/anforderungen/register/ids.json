@@ -3722,6 +3722,60 @@
   "TEST-00873": {
     "initial": "tests/test_room_forecast.py::test_unmeasured_journal_report_does_not_confirm_recorder_interruption"
   },
+  "TEST-00874": {
+    "initial": "tests/test_room_outlook.py::test_phase_edges_require_continuous_joint_evidence_and_merge_parallel_valves"
+  },
+  "TEST-00875": {
+    "initial": "tests/test_room_outlook.py::test_balance_conserves_energy_and_integrates_valve_stroke"
+  },
+  "TEST-00876": {
+    "initial": "tests/test_room_outlook.py::test_balance_changes_only_the_display_curve"
+  },
+  "TEST-00877": {
+    "initial": "tests/test_heating_panel.mjs::OBSERVE distinguishes overlapping archive issues by age and explains the physical estimate"
+  },
+  "TEST-00878": {
+    "initial": "tests/test_room_outlook.py::test_balance_restarts_only_from_contiguous_history"
+  },
+  "TEST-00879": {
+    "initial": "tests/test_room_outlook.py::test_pressure_stage_selects_fixed_flows_without_interpolation"
+  },
+  "TEST-00880": {
+    "initial": "tests/test_room_outlook.py::test_balance_tracks_settled_mixed_supply_and_never_guesses_stage_flow"
+  },
+  "TEST-00881": {
+    "initial": "tests/test_room_outlook.py::test_separate_surfaces_conserve_energy_with_measured_and_modelled_outlets"
+  },
+  "TEST-00882": {
+    "initial": "tests/test_room_outlook.py::test_surface_parameters_and_return_require_local_evidence"
+  },
+  "TEST-00883": {
+    "initial": "tests/test_room_outlook.py::test_return_cannot_heat_water_above_all_sources"
+  },
+  "TEST-00884": {
+    "initial": "tests/test_room_habits.py::test_habits_learn_mornings_and_groups_without_future_samples"
+  },
+  "TEST-00885": {
+    "initial": "tests/test_room_habits.py::test_recovery_and_open_alternatives_use_observed_deficit_once"
+  },
+  "TEST-00886": {
+    "initial": "tests/test_room_habits.py::test_recorder_survey_incremental_tail_and_scope_change"
+  },
+  "TEST-00887": {
+    "initial": "tests/test_room_habits.py::test_presence_scope_and_unconfirmed_room_measurements"
+  },
+  "TEST-00888": {
+    "initial": "tests/test_room_habits.py::test_comparison_excludes_boundary_and_unknown_pools"
+  },
+  "TEST-00889": {
+    "initial": "tests/test_room_outlook.py::test_airing_replaces_window_terms_without_changing_shadow_or_archive"
+  },
+  "TEST-00890": {
+    "initial": "tests/test_room_habits.py::test_rate_change_requires_two_independent_days_and_reverts"
+  },
+  "TEST-00891": {
+    "initial": "tests/test_room_habits.py::test_long_opening_relaxes_without_double_counting_or_heat_creation"
+  },
   "TIM-01": {
     "initial": "Zeitzone und UTC-Zeitpunkte"
   },

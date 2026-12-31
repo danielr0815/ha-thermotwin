@@ -95,13 +95,13 @@ export class InstallationDialog {
       const zones = Object.entries(current.zones).map(([key, zone]) => ({
         ...structuredClone(zone), key,
         circuits: Object.entries(zone.paths).filter(([, part]) => part.own)
-          .map(([path]) => ({...current.circuits[path], path})),
+          .map(([path]) => ({...structuredClone(current.circuits[path]), path})),
       }));
       for (const zone of zones) for (const [path, part] of Object.entries(zone.paths)) {
         part.allocate = zones.filter(z => Object.hasOwn(z.paths, path)).length > 1
           || part.meters !== current.circuits[path].length_m;
       }
-      this.draft = {step: 0, assignment, pump: current.pump, outdoor: current.outdoor,
+      this.draft = {step: 0, assignment, pressure_stage: current.pressure_stage, pump: current.pump, outdoor: current.outdoor,
         supply: current.supply, ages: {}, zones};
       return;
     }
@@ -176,7 +176,10 @@ export class InstallationDialog {
       block.append(heading(t("Heizkreis", "Circuit"), zone.circuits, j),
         this.select(t("Ventilanforderung", "Valve demand"), "valve_command", loop, "valve"),
         this.quantity(t("Rohrlänge (m)", "Pipe length (m)") + optional, loop, "length_m", .01, 2000, draft.quick),
-        this.quantity(t("Durchfluss (l/h, optional)", "Flow (l/h, optional)"), loop, "flow_lph", .01, 2000, true),
+        ...(draft.pressure_stage ? [1, 2, 3].map(stage =>
+          this.quantity(t("Durchfluss Stufe ", "Flow stage ") + stage + " (l/h, optional)",
+            loop.flow_by_stage_lph ??= {}, String(stage), .01, 2000, true))
+          : [this.quantity(t("Durchfluss (l/h, optional)", "Flow (l/h, optional)"), loop, "flow_lph", .01, 2000, true)]),
         this.select(t("Rücklauf (optional)", "Return (optional)"), "return_temperature", loop, "return_sensor", true));
     });
     if (draft.assignment) {
@@ -193,6 +196,7 @@ export class InstallationDialog {
   selection() {
     const {pump, outdoor, supply, zones, ages, assignment} = this.draft;
     const proposal = {pump, outdoor: outdoor || null, supply: supply || null, zones: Object.create(null), circuits: Object.create(null)};
+    if (this.draft.pressure_stage) proposal.pressure_stage = this.draft.pressure_stage;
     const ids = new Set([pump, outdoor, supply]);
     if (assignment) for (const key of ["fallback_outdoor", "hall"]) {
       const sensor = this.state.assignments[key];
@@ -210,6 +214,10 @@ export class InstallationDialog {
         const {valve, length_m, flow_lph, return_sensor} = loop;
         paths[path] = {meters: length_m ?? null, own: true};
         proposal.circuits[path] = {valve, length_m: length_m ?? null, flow_lph: flow_lph || null, return_sensor: return_sensor || null};
+        if (proposal.pressure_stage) {
+          delete proposal.circuits[path].flow_lph;
+          proposal.circuits[path].flow_by_stage_lph = {...loop.flow_by_stage_lph};
+        }
         ids.add(valve).add(return_sensor);
       }
       if (assignment) for (const [path, part] of Object.entries(zone.paths)) {
@@ -242,6 +250,13 @@ export class InstallationDialog {
         : t("Die Vorschläge stammen aus Home Assistant. Prüfe jede Zuordnung. ThermoTwin liest nur den Verlauf.",
         "Suggestions come from Home Assistant. Check each assignment. ThermoTwin only reads the history.")),
         this.select(t("Pumpenanforderung", "Pump demand"), "pump_command", draft, "pump"),
+        this.panel.select(t("Konstantdruckstufe der Pumpe", "Pump constant pressure stage"),
+          String(draft.pressure_stage ?? ""),
+          [...(this.state.assignments?.pressure_stage ? [] : [["", t("Ohne Stufentabelle", "No stage table")]]),
+            ...["1", "2", "3"].map(stage => [stage, stage])],
+          value => { draft.pressure_stage = value ? Number(value) : null; }),
+        node("p", {class: "hint"}, t("Die Stufe an der Pumpe ablesen. Nur gemessene Durchflüsse eintragen. Die Pumpe wird nicht umgestellt.",
+          "Read the stage on the pump. Enter measured flows only. This does not change the pump setting.")),
         this.select(t("Außentemperatur", "Outdoor temperature") + (draft.quick ? " (optional)" : ""),
           "outdoor_temperature", draft, "outdoor", draft.quick),
         this.select(t("Gemischter Vorlauf (optional)", "Mixed supply (optional)"), "supply_temperature", draft, "supply", true));

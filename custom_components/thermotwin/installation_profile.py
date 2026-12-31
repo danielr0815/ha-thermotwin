@@ -38,7 +38,7 @@ def proposal(raw, *, starter=False):
     """No hidden control addresses, model values or assumed comfort schedules."""
     if starter and isinstance(raw, dict):
         raw = {"outdoor": None, **raw}
-    _object(raw, ("pump", "outdoor", "zones", "circuits"), ("supply", "fallback_outdoor", "hall"))
+    _object(raw, ("pump", "outdoor", "zones", "circuits"), ("supply", "fallback_outdoor", "hall", "pressure_stage"))
     zones, circuits = raw["zones"], raw["circuits"]
     if not isinstance(zones, dict) or not isinstance(circuits, dict):
         raise ValueError("Expected zones and circuits")
@@ -47,7 +47,9 @@ def proposal(raw, *, starter=False):
             raise ValueError("Invalid starter circuits")
         circuits = raw["circuits"] = {k: {"length_m": None, **v} for k, v in circuits.items()}
     for item in circuits.values():
-        _object(item, ("valve", "length_m"), ("return_sensor", "flow_lph"))
+        _object(item, ("valve", "length_m"), ("return_sensor", "flow_lph", "flow_by_stage_lph"))
+        if "flow_by_stage_lph" in item and "flow_lph" in item:
+            raise ValueError("Specify only the pressure table for staged circuits")
     owners = Counter()
     prepared = {}
     for key, zone in zones.items():

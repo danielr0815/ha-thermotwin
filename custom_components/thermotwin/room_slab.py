@@ -89,6 +89,8 @@ def estimate(config, zone, group, feedback, hours, observed, spans, bounds, hour
     if not 0 < age < 12 or confirmed >= now:
         return unavailable
     circuit = config["circuits"][group]
+    if not circuit.get("flow_lph"):
+        return unavailable
     indoor, windows = zone["indoor"], zone["windows"]
     sources = [indoor, config["pump"], circuit["valve"],
                config["supply"], circuit["return_sensor"]]

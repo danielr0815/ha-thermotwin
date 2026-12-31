@@ -1023,7 +1023,7 @@ def _rolling_snapshot(config, zone, selected, spans, frames, hour, now, indoor, 
 
 def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_inputs=None, cold_samples=(),
               cold_retention=room_cold.RETENTION, shadow_gaps=None, shadow_diagnostics=None, scoped_diagnostics=False,
-              starter_models=None, include_timeline=False):
+              starter_models=None, include_timeline=False, habits=None):
     samples = {}
     hour = anchor if history is None else anchor.replace(minute=0, second=0, microsecond=0)
     evidence = RecorderEvidence()
@@ -1068,7 +1068,7 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
             rolling_frames = _frames(config, shadow_spans, shadow_hour, evidence.means, feedback=feedback,
                                      heat_history=heat_history)
     # The revision identifies the issued temperature model and its inputs.
-    forecast_config = {k: v for k, v in config.items() if k != "shadow_joint"} | {"zones": {
+    forecast_config = {k: v for k, v in config.items() if k not in ("shadow_joint", "physics")} | {"zones": {
         key: {k: v for k, v in zone.items() if k != "shadow"} for key, zone in config["zones"].items()
     }}
     activity = {}
@@ -1149,8 +1149,25 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
             closed = _ventilation_recovery(spans, zone, anchor, indoor)[0] if indoor is not None else None
             current[key]["timeline"] = room_outlook.timeline(
                 config, zone, spans, anchor, indoor, thermal_features(trailing[key], anchor), opened, pump,
-                {c["valve"]: call for c, call in zip(own, calls, strict=True)}, closed,
+                {c["valve"]: call for c, call in zip(own, calls, strict=True)}, closed, outdoor=outdoor,
             )
+            if habits:
+                from . import room_habits
+                view = current[key]["timeline"]
+                curve = view["forecast"]
+                if view["method"] == "thermal":
+                    # Replace explicit airing terms only when a second path can be
+                    # established. Keep actual initial temperature, heat and weather.
+                    neutral = dict(thermal_features(trailing[key], anchor))
+                    for term in ("window_loss", "window_recovery", "window_minutes", "cooling", "rebound"):
+                        neutral[term] = 0.
+                    curve = room_outlook.timeline(
+                        config, zone, spans, anchor, indoor, neutral, opened, pump,
+                        {c["valve"]: call for c, call in zip(own, calls, strict=True)}, closed, outdoor=outdoor,
+                    )["forecast"]
+                scenario = room_habits.predict(habits[1], config, spans, anchor, key, curve, habits[2])
+                view["forecast"] = scenario.pop("baseline", view["forecast"])
+                view["airing"] = scenario
         if not issue and "shadow" in zone:
             if diagnostic is not None:
                 diagnostic.scope = ("zone", key)
@@ -1237,7 +1254,7 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
 
 
 def report(store, now, history=None, weather_archive=None, *, previous_stable=None, diagnostic_profile=None,
-           cold_samples=None, comfort_state=None, pilot_limits=None, starter_models=None, include_timeline=False):
+           cold_samples=None, comfort_state=None, pilot_limits=None, starter_models=None, include_timeline=False, habits=None):
     config = diagnostic_profile if diagnostic_profile is not None else store.room_forecast_profile()
     rows = [] if diagnostic_profile is not None else store.room_forecast_rows(utc_text(now - 48 * HOUR))
     public = ("zone", "name", "horizon", "issued_at", "target_start", "target_end", "predicted", "actual",
@@ -1254,6 +1271,8 @@ def report(store, now, history=None, weather_archive=None, *, previous_stable=No
         if "ventilation" not in row:
             row.pop("actual_opened", None)
     if config and config.get("schema_version") == 2:
+        if habits and config != habits[0]:
+            habits = None
         if comfort_state:
             from .comfort import apply
 
@@ -1277,8 +1296,11 @@ def report(store, now, history=None, weather_archive=None, *, previous_stable=No
             store, config, selected, now, issue=False, history=history, rolling_inputs=snapshots,
             cold_samples=cold_samples, cold_retention=cold_retention,
             shadow_gaps=shadow_gaps, shadow_diagnostics=shadow_diagnostics,
-            scoped_diagnostics=diagnostic_profile is not None, starter_models=starter_models, include_timeline=include_timeline,
+            scoped_diagnostics=diagnostic_profile is not None, starter_models=starter_models, include_timeline=include_timeline, habits=habits,
         )
+        # The optional balance is a display scenario only.
+        if "physics" in config:
+            config = {k: v for k, v in config.items() if k != "physics"}
         if shadow_gaps:
             result["shadow_gaps"] = shadow_gaps
         if snapshots is not None:

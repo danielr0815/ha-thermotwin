@@ -104,7 +104,7 @@ def runs(session, start, end):
     return [(process_timestamp(a), process_timestamp(b) or end) for a, b in session.execute(query)]
 
 
-def events(session, row_id, lower, start, end):
+def events(session, row_id, lower, start, end, *, measured=False):
     """Read the real predecessor and range, including removals and attribute changes."""
     at = States.last_updated_ts
     floor = lower.timestamp()
@@ -127,6 +127,7 @@ def events(session, row_id, lower, start, end):
         except ValueError:
             attributes = {"restored": True}
         unit = attributes.get(ATTR_UNIT_OF_MEASUREMENT)
-        if attributes.get("restored") or unit is not None and not isinstance(unit, str):
+        if (attributes.get("restored") or unit is not None and not isinstance(unit, str)
+                or measured and (attributes.get("assumed_state") or attributes.get("optimistic"))):
             state, unit = None, None
         yield _time(stamp), state, unit

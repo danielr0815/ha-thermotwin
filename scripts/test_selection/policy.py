@@ -7,10 +7,10 @@ GROUPS = {
     "freshness": ("observe_quality", "observe_shadow_diagnostics", "shadow_diagnostics"),
     "recorder": ("recorder_", "observe_live_buffer", "observe_forecast_reads", "room_gaps"),
     "storage": ("observe_store", "primary_storage", "project_", "p0_backup", "m7_project_data"),
-    "ventilation": ("room_ventilation", "room_airing", "room_rewarming", "room_recovery", "model_ventilation", "room_reserve"),
+    "ventilation": ("room_ventilation", "room_habits", "room_airing", "room_rewarming", "room_recovery", "model_ventilation", "room_reserve"),
     "shadow": ("room_timeline", "comfort", "room_heat_plan", "room_joint_plan", "room_rolling", "room_stability", "room_hydronics",
                "room_hour", "room_shadow", "room_slab", "room_cold", "room_presence", "shadow", "joint_profile", "stable_profile", "rolling_weather"),
-    "forecast": ("observe_forecast", "room_forecast", "room_outlook", "room_profile", "room_thermal", "primary_forecast", "p1_"),
+    "forecast": ("observe_forecast", "room_forecast", "room_outlook", "room_phases", "room_balance", "room_transfer", "room_profile", "room_thermal", "primary_forecast", "p1_"),
     "observe": ("observe_", "history_"),
     "physics": ("fast_physics", "m4_", "thermal_", "model_"),
     "learning": ("m5_", "learning_", "installation", "starter_"),
@@ -71,7 +71,7 @@ def classify(test):
     if name in {"test_installation", "test_installation_end_to_end", "test_pilot_adapter",
                 "test_pilot_live", "test_pilot_site", "test_starter_learning"} or test["id"] == "TEST-00755":
         stage, runtime = "integration", "ha"
-    elif name in {"test_installation_history", "test_room_pilot"} or test["id"] == "TEST-00782":
+    elif name in {"test_installation_history", "test_room_pilot"} or test["id"] in {"TEST-00782", "TEST-00886", "TEST-00887"}:
         stage, runtime = "integration", "python-sqlite"
     elif test["id"] == "TEST-00726":
         stage, runtime = "integration", "ha"

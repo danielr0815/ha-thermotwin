@@ -82,16 +82,41 @@ const strings = {
   curveMeasured: ["Messverlauf", "Measured history"],
   curveMeasuredPoint: ["Messwert zum Zeitpunkt", "Measurement at this time"],
   curveArchive: ["Archivprognosen", "Archived forecasts"],
+  curveArchiveAge: ["Archivprognosen · Je älter die Ausgabe, desto blauer", "Archived forecasts · Older issues are bluer"],
   curveForecast: ["Aktuelle Schätzung", "Current estimate"],
   curveForecastPoint: ["Geschätzte Temperatur zum Zeitpunkt", "Estimated temperature at this time"],
+  curveClosed: ["Fenster bleibt zu", "Window stays closed"],
+  curveCloseNow: ["Bei sofortigem Schließen", "If closed now"],
+  curveWithAiring: ["Mit Lüftung", "With airing"],
+  curveKeepOpen: ["Bei weiterem Lüften", "If airing continues"],
+  curveNoAiring: ["Keine Temperaturkurve für das Lüftungsszenario verfügbar.", "No temperature curve available for the airing scenario."],
+  curveAirDetails: ["Lüftungsszenario", "Airing scenario"],
+  curveAirOne: ["Öffnung in der nächsten Stunde", "Opening in the next hour"],
+  curveAirThree: ["Öffnung in den nächsten 3 h", "Opening in the next 3 h"],
+  curveAirStart: ["Geschätzter Beginn", "Estimated start"],
+  curveAirEarly: ["Geschätzter Beginn frühestens", "Estimated start range begins"],
+  curveAirLate: ["Geschätzter Beginn spätestens", "Estimated start range ends"],
+  curveAirRemaining: ["Geschätzte Restdauer", "Estimated time remaining"],
+  curveAirZones: ["Beteiligte Zonen", "Zones involved"],
+  curveAirLags: ["Öffnungsversatz zu dieser Zone", "Opening time relative to this zone"],
+  curveAirRecovery: ["Erholung um 90 % nach dem Schließen", "Time to recover 90% of the drop after closing"],
+  curveAirAssumed: ["Die Erholungsdauer beruht auf einer Modellannahme.", "Recovery time is based on a model assumption."],
+  curveAirLoss: ["Zusatzenergie ab jetzt", "Extra energy from now"],
+  curveAirExpected: ["Erwartete Zusatzenergie für 3 h", "Expected extra energy over 3 h"],
+  curveAirEvents: ["Beobachtete Lüftungen dieser Zone", "Observed airing events in this zone"],
+  curveAirSource: ["Datengrundlage", "Data source"],
+  curveAirWindows: ["Weitere Zeitfenster in den nächsten 24 h. Die Wahrscheinlichkeit gilt je Stunde, wenn das Fenster zu Stundenbeginn geschlossen ist.",
+    "Other periods in the next 24 h. Each probability assumes the window is closed at the start of that hour."],
   curveMissingHistory: ["Keine Messwerte im angezeigten Zeitraum.", "No measurements in the displayed period."],
   curveMissingForecast: ["Keine aktuelle Verlaufsschätzung verfügbar.", "No current timeline estimate available."],
   curveBasis: ["Passive Modellschätzung. Mit SHADOW-Profil und bekannten Befehlen gilt die aktuelle Heizanforderung für weitere 60 Minuten, danach wirkt die Nachwärme. Die Kurve löst keine Schaltung aus.",
     "Passive model estimate. With a SHADOW profile and known commands, demand continues for 60 minutes, followed by residual heat. The curve does not switch equipment."],
+  curvePhysicalBasis: ["Wärmebilanz bei konstanter Außen- und Vorlauftemperatur. Die aktuelle Heizanforderung gilt für weitere 60 Minuten, danach wirkt die Nachwärme. Die Kurve löst keine Schaltung aus.",
+    "Heat balance with constant outdoor and supply temperatures. Current heating demand continues for 60 minutes, followed by residual heat. The curve does not switch equipment."],
   curveReducedBasis: ["Ersatzverfahren · Die Temperatur wird für bis zu 3 Stunden konstant fortgeschrieben. Die Kurve löst keine Schaltung aus.",
     "Fallback · The temperature is held constant for up to 3 hours. The curve does not switch equipment."],
-  curveHourBasis: ["Archivpunkte stehen in der Mitte der Zielstunde und zeigen deren Mittelwert. Messkurve und aktuelle Schätzung zeigen Werte zu einzelnen Zeitpunkten.",
-    "Archive markers sit at the midpoint of the target hour and show its average. Measurements and the current estimate show values at individual times."],
+  curveHourBasis: ["Archivpunkte zeigen den Mittelwert der Zielstunde. Bei Überlagerung verbindet eine Linie die versetzten Punkte mit der Stundenmitte. Messkurve und aktuelle Schätzung zeigen Werte zu einzelnen Zeitpunkten.",
+    "Archive markers show the target hour’s average. Where markers overlap, a line connects the offset dots to the hour’s midpoint. Measurements and the current estimate show values at individual times."],
   curveHourForecast: ["Prognostiziertes Stundenmittel", "Forecast hourly average"],
   curveHourMeasured: ["Gemessenes Stundenmittel", "Measured hourly average"],
   curveCheck: ["Messabgleich", "Measurement check"],
@@ -106,7 +131,8 @@ const strings = {
   curveRange: ["Prognosezeitraum", "Forecast range"],
   curveHeating: ["Heizanforderung", "Heating demand"],
   curveAiring: ["Lüftung", "Airing"],
-  cooling: ["Kühlt ab", "Cooling"],
+  startup: ["Heizbeginn", "Heating start"],
+  cooling: ["Nachwärme", "Residual heat"],
   previousHistory: ["Frühere Prognosen", "Earlier forecasts"],
   comparison: ["Vergleichswerte", "Reference forecasts"],
   shadow: ["Passiver Impulsvergleich", "Passive heat-pulse comparison"],
@@ -574,13 +600,17 @@ const css = `
   .curve {
     --curve-measured:var(--primary-color, #077982);
     --curve-future:var(--primary-text-color, #1d2732);
-    --curve-archive:var(--secondary-text-color, #536477);
+    --curve-scenario:#8040aa;
+    --curve-new:#63776e;
+    --curve-old:#003ee0;
+    --curve-halo:var(--card-background-color, #fff);
     --curve-heating:var(--warning-color, #cc8125);
     --curve-airing:var(--info-color, #4188c6);
     --curve-grid:var(--divider-color, #bdc9d4);
     padding:clamp(10px, 2.5vw, 18px); margin-block:12px;
     border:1px solid var(--curve-grid); border-radius:12px;
   }
+  :host([dark]) .curve { --curve-new:#bac6bd; --curve-old:#509aff; --curve-scenario:#d8a6ff; --curve-halo:var(--card-background-color, #202020); }
   .curve-heading, .curve-ranges, .curve-legend {
     display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px;
   }
@@ -592,10 +622,26 @@ const css = `
   }
   .curve-range-button[aria-pressed="true"] { background:var(--primary-color, #166485); color:var(--text-primary-color, #fff); }
   .curve-legend { padding:0; margin:9px 0 12px; list-style:none; font-size:.75rem; }
-  .curve-legend li { display:flex; align-items:center; gap:5px; }
-  .curve-key { display:inline-block; width:17px; height:0; border-top:3px solid var(--curve-measured); }
+  .curve-legend li, .curve-toggle { display:flex; align-items:center; gap:6px; min-width:0; overflow-wrap:anywhere; }
+  .curve-toggle {
+    background:transparent; color:inherit; border:1px solid var(--curve-grid); min-height:40px;
+    padding:5px 9px; text-align:start; font-weight:600;
+  }
+  .curve-toggle[aria-pressed=true] { border-color:currentColor; background:var(--secondary-background-color, transparent); }
+  .curve-toggle[aria-pressed=false] .curve-key { visibility:hidden; }
+  .curve-toggle[aria-pressed=false] { text-decoration:line-through; }
+  .curve-toggle:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+  .curve-key { flex:none; display:inline-block; width:17px; height:0; border-top:3px solid var(--curve-measured); }
   .curve-key.forecast-line { border-top:3px dashed var(--curve-future); }
-  .curve-key.archived { width:5px; height:5px; border:2px solid var(--curve-archive); border-radius:50%; margin-inline:5px; }
+  .curve-key.scenario-line { border-color:var(--curve-scenario); }
+  .curve-air { margin-top:10px; padding:0 10px; border-inline-start:3px solid var(--curve-scenario); overflow-wrap:anywhere; }
+  .curve-air summary { font-size:.85rem; font-weight:600; }
+  .curve-air ul { list-style:none; margin:6px 0; padding:0; font-size:.8rem; }
+  .curve-air li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 8px; padding-block:4px; }
+  .curve-key.archived {
+    flex:none; width:36px; height:8px; border:0; border-radius:4px;
+    background:linear-gradient(to right, var(--curve-new), var(--curve-old));
+  }
   .curve-key.heating, .curve-key.ventilating { width:12px; height:9px; border:0; background:var(--curve-heating); opacity:.55; }
   .curve-key.ventilating { background:var(--curve-airing); }
   .curve-stage { display:grid; grid-template-columns:max-content minmax(0, 1fr); gap:5px 7px; padding-block-start:5px; }
@@ -616,10 +662,20 @@ const css = `
   .curve-measure-line, .curve-measure-dot { stroke:var(--curve-measured); }
   .curve-future-line, .curve-future-dot { stroke:var(--curve-future); }
   .curve-future-line { stroke-dasharray:6 5; }
-  .curve-archive-dot { stroke:var(--curve-archive); }
-  .curve-plot :is(.curve-measure-dot, .curve-future-dot, .curve-archive-dot) { stroke-width:5; stroke-linecap:round; }
+  .curve-scenario-line, .curve-scenario-dot { stroke:var(--curve-scenario); }
+  .curve-archive-dot, .curve-swatch {
+    background:color-mix(in srgb, var(--curve-old) var(--blue), var(--curve-new));
+    border-radius:50%; width:8px; height:8px; box-shadow:0 0 0 1px var(--curve-halo);
+  }
+  .curve-archive-dot { position:absolute; transform:translate(-50%, -50%); }
+  .curve-connector { position:absolute; height:1px; background:var(--curve-future); pointer-events:none; transform-origin:left center; }
+  .curve-archive-dot.active { z-index:1; outline:2px solid var(--curve-future); outline-offset:1px; }
+  .curve-swatch { display:inline-block; margin-inline-end:7px; }
+  .curve-pick { background:transparent; color:inherit; font-weight:600; padding:7px; }
+  .curve-pick[aria-pressed=true] { outline:2px solid var(--curve-future); }
+  .curve-plot :is(.curve-measure-dot, .curve-future-dot, .curve-scenario-dot) { stroke-width:5; stroke-linecap:round; }
   .curve-grid-line { stroke:var(--curve-grid); }
-  .curve-now-line { stroke:var(--curve-archive); stroke-dasharray:3 3; }
+  .curve-now-line { stroke:var(--secondary-text-color, #536477); stroke-dasharray:3 3; }
   .curve-guide { stroke:var(--curve-future); }
   .curve-event-heating { fill:var(--curve-heating); opacity:.18; }
   .curve-event-ventilating { fill:var(--curve-airing); opacity:.18; }
@@ -783,6 +839,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     this.zonePicker.append(this.zoneLabel, this.zoneSelect);
     this.zoneSelect.addEventListener("change", () => {
       this.zoneId = this.zoneSelect.value;
+      this.hiddenCurves.clear();
       this.render();
     });
     this.content = node("div");
@@ -809,6 +866,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
   }
 
   set hass(hass) {
+    this.toggleAttribute("dark", Boolean(hass.themes?.darkMode));
     const old = this._hass;
     this._hass = hass;
     if (!old || old.connection !== hass.connection || old.user?.id !== hass.user?.id
@@ -835,6 +893,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     if (!keepZone) this.zoneId = null;
     this.curveSelection = null;
     if (!keepZone) this.curveHours = null;
+    if (!keepZone) this.hiddenCurves = new Set();
     this.result = null;
     this.readError = null;
     this.saving = false;
@@ -942,6 +1001,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     const open = new Set([...this.content.querySelectorAll("details[open]")].map(element => element.dataset.detail));
     const focus = this.shadowRoot.activeElement?.closest("details[data-detail]")?.dataset.detail;
     const curveFocus = this.shadowRoot.activeElement?.dataset.curveFocus;
+    this.curveObserver?.disconnect();
     this.content.replaceChildren();
     if (!this.result || this.readError) {
       if (this.readError) this.content.append(node("p", this.t(this.readError)));
@@ -1135,14 +1195,75 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     return section;
   }
 
+  renderAiringScenario(id, airing, issue, format) {
+    const open = airing.status === "open";
+    const probability = value => Number.isFinite(value) && value >= 0 && value <= 1;
+    const validTime = value => typeof value === "string" && Number.isFinite(Date.parse(value));
+    const summary = [this.t("curveAirDetails")];
+    if (open) {
+      summary.push(this.t("air_open"));
+      if (Number.isFinite(airing.duration_min)) summary.push(`${this.t("curveAirRemaining")} ${format.number(airing.duration_min, "min")}`);
+    } else {
+      if (probability(airing.probability_3h)) summary.push(`${this.t("curveAirThree")} · ${format.percent(airing.probability_3h)}`);
+      if (validTime(airing.start)) summary.push(format.date.format(Date.parse(airing.start)));
+    }
+    const panel = details(summary.join(" · "), JSON.stringify([id, "curve-air"]));
+    panel.className = "curve-air";
+    const entries = [];
+    if (!open) {
+      for (const [label, value] of [["curveAirOne", airing.probability_1h], ["curveAirThree", airing.probability_3h]]) {
+        if (probability(value)) entries.push([label, format.percent(value)]);
+      }
+      for (const [label, value] of [["curveAirStart", airing.start], ["curveAirEarly", airing.earliest], ["curveAirLate", airing.latest]]) {
+        if (validTime(value)) entries.push([label, timestamp(format.local, value)]);
+      }
+    }
+    if (airing.zones?.length) {
+      const name = zone => this.result.current?.[zone]?.name ?? this.result.profile?.zones?.[zone]?.name ?? zone;
+      entries.push(["curveAirZones", airing.zones.map(name).join(", ")]);
+      const offsets = airing.zones.filter(zone => Number.isFinite(airing.lags_min?.[zone]))
+        .map(zone => `${name(zone)} ${format.signedAmount(airing.lags_min[zone], "min")}`);
+      if (offsets.length) entries.push(["curveAirLags", offsets.join(", ")]);
+    }
+    for (const [label, value, unit] of [
+      [open ? "curveAirRemaining" : "duration", airing.duration_min, "min"],
+      ["dropK", airing.drop_k, "K"],
+      ["curveAirRecovery", airing.recovery_min, "min"],
+      [open ? "curveAirLoss" : "loss", open ? airing.loss_wh ?? airing.expected_wh : airing.loss_wh, "Wh"],
+      ["curveAirExpected", open ? null : airing.expected_wh, "Wh"],
+      ["curveAirEvents", airing.events, ""],
+    ]) {
+      if (Number.isFinite(value)) entries.push([label, unit === "K" ? format.magnitude(value, unit) : format.positiveAmount(value, unit)]);
+    }
+    entries.push(["curveAirSource", this.t(`estimate_${airing.source}`) ?? this.t("unknown")]);
+    panel.append(this.labeledFacts(entries));
+    if (airing.provisional) panel.append(styled("p", "note", this.t("provisional")));
+    if (airing.assumed_recovery) panel.append(styled("p", "note", this.t("curveAirAssumed")));
+    const windows = node("ul");
+    for (const window of airing.windows ?? []) {
+      if (!validTime(window?.start) || !probability(window.probability)) continue;
+      const at = Date.parse(window.start);
+      if (at <= issue || at > issue + 24 * hourMs) continue;
+      const item = node("li");
+      item.append(timestamp(format.local, window.start), node("strong", format.percent(window.probability)));
+      windows.append(item);
+    }
+    if (windows.childElementCount) panel.append(styled("p", "note", this.t("curveAirWindows")), windows);
+    return panel;
+  }
+
   renderTemperatureCurve(id, {timeline, measurement_key: measurementKey}, archive, format) {
-    const {as_of: asOf, phase, method} = timeline;
+    const {as_of: asOf, phase, method, airing} = timeline;
     const issue = Date.parse(asOf);
     const hours = this.curveHours ?? 24;
     const start = issue - 6 * hourMs;
     const end = issue + hours * hourMs;
     const measured = curveSeries(timeline.measured, start, issue);
     const forecast = curveSeries(timeline.forecast, issue, end);
+    const hasScenario = airing?.status === "expected" || airing?.status === "open";
+    const scenario = curveSeries(hasScenario ? airing.forecast : null, issue, end);
+    const closedLabel = !scenario.some(([, v]) => v !== null) ? "curveForecast" : airing?.status === "open" ? "curveCloseNow" : "curveClosed";
+    const airingLabel = airing?.status === "open" ? "curveKeepOpen" : "curveWithAiring";
     const archived = [];
     for (const point of archive) {
       if (!measurementKey || point.measurement_key !== measurementKey || !Number.isFinite(point.predicted)) continue;
@@ -1183,40 +1304,63 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     issued.append(this.t("issued"), " · ", timestamp(format.local, asOf));
     if (phase) issued.append(" · ", this.t(phase) ?? this.t("unknown"));
     section.append(heading, issued);
-    if (forecast.some(([, value]) => value !== null) && (method === "thermal" || method === "reduced")) {
-      section.append(styled("p", "note curve-note", this.t(method === "reduced" ? "curveReducedBasis" : "curveBasis")));
+    const basis = {thermal: "curveBasis", physical: "curvePhysicalBasis", reduced: "curveReducedBasis"};
+    if (forecast.some(([, value]) => value !== null) && Object.hasOwn(basis, method)) {
+      section.append(styled("p", "note curve-note", this.t(basis[method])));
     }
 
     const readings = measured.filter(([, value]) => value !== null);
     const estimates = forecast.filter(([, value]) => value !== null);
+    const alternatives = scenario.filter(([, value]) => value !== null);
+    const showForecast = !alternatives.length || !this.hiddenCurves.has("future");
+    const showScenario = hasScenario && !this.hiddenCurves.has("scenario");
+    const scenarioPanel = hasScenario ? this.renderAiringScenario(id, airing, issue, format) : null;
     if (!readings.length) section.append(styled("p", "note curve-note", this.t("curveMissingHistory")));
     if (!estimates.length) section.append(styled("p", "note curve-note", this.t("curveMissingForecast")));
-    if (!(readings.length || estimates.length || archived.length)) return section;
+    if (hasScenario && !alternatives.length) section.append(styled("p", "note curve-note", this.t("curveNoAiring")));
+    if (!hasScenario && Object.hasOwn(timeline, "airing")) section.append(styled("p", "note curve-note", this.t("air_unknown")));
+    if (airing?.recovering) section.append(styled("p", "note curve-note", this.t("recovery")));
 
     const legend = styled("ul", "curve-legend");
     const labels = [
       [readings.length, "curveMeasured", "measured"],
-      [estimates.length, "curveForecast", "forecast-line"],
-      [archived.length, "curveArchive", "archived"],
+      [estimates.length, hasScenario ? closedLabel : "curveForecast", "forecast-line", alternatives.length ? "future" : null],
+      [alternatives.length, airingLabel, "scenario-line", "scenario"],
+      [archived.length, "curveArchiveAge", "archived"],
       [events.some(event => event.kind === "heating"), "curveHeating", "heating"],
       [events.some(event => event.kind === "ventilating"), "curveAiring", "ventilating"],
     ];
-    for (const [visible, label, style] of labels) {
+    for (const [visible, label, style, toggle] of labels) {
       if (visible) {
         const key = node("li");
-        key.append(styled("span", `curve-key ${style}`), this.t(label));
+        const target = toggle ? styled("button", "curve-toggle") : key;
+        if (toggle) {
+          target.type = "button";
+          target.dataset.curveFocus = toggle;
+          target.setAttribute("aria-pressed", String(!this.hiddenCurves.has(toggle)));
+          target.addEventListener("click", () => {
+            if (!this.hiddenCurves.delete(toggle)) this.hiddenCurves.add(toggle);
+            this.render();
+          });
+          key.append(target);
+        }
+        target.append(styled("span", `curve-key ${style}`), this.t(label));
         legend.append(key);
       }
     }
-    section.append(legend);
+    if (legend.childElementCount) section.append(legend);
     if (archived.length) section.append(styled("p", "note curve-note", this.t("curveHourBasis")));
 
-    const values = [...readings, ...estimates].map(([, value]) => value)
+    const values = [...readings, ...estimates, ...alternatives].map(([, value]) => value)
       .concat(archived.map(([, point]) => point.predicted));
+    if (!values.length) {
+      if (scenarioPanel) section.append(scenarioPanel);
+      return section;
+    }
     const low = Math.min(...values);
     const high = Math.max(...values);
     const step = Math.max(0.5, Math.ceil((high - low) / 2) / 2);
-    const floor = Math.floor((low - step * 0.4) / step) * step;
+    const floor = Math.max(Math.floor((low - step * 0.4) / step), Math.ceil(high / step) - 5) * step;
     const ceiling = floor + 5 * step;
     const x = time => (time - start) / (end - start) * 1000;
     const y = value => (ceiling - value) / (ceiling - floor) * 240;
@@ -1247,20 +1391,66 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     const vertical = (at, className) => svgNode("line", {x1: at, x2: at, y1: 0, y2: 240, class: className});
     plot.append(vertical(x(issue), "curve-now-line"));
     curveLine(plot, measured, "measure", x, y);
-    curveLine(plot, forecast, "future", x, y);
-    for (const [time, point] of archived) {
-      const at = x(time);
-      const position = y(point.predicted);
-      plot.append(svgNode("line", {x1: at, x2: at, y1: position, y2: position + 0.1, class: "curve-archive-dot"}));
-    }
+    if (showScenario) curveLine(plot, scenario, "scenario", x, y);
+    if (showForecast) curveLine(plot, forecast, "future", x, y);
     const guide = vertical(x(issue), "curve-guide");
     plot.append(guide);
     surface.append(plot);
+    const markers = new Map();
+    for (const [time, point] of archived) {
+      const marker = styled("span", "curve-archive-dot");
+      const age = (issue - Date.parse(point.issued_at)) / hourMs;
+      marker.style.setProperty("--blue", `${100 * age / (age + 6)}%`);
+      marker.title = [this.t(horizonLabels.get(point.horizon)), format.temperature(point.predicted),
+        this.t("issued"), format.local.format(Date.parse(point.issued_at))].join(" · ");
+      const connector = styled("span", "curve-connector");
+      connector.style.top = `${y(point.predicted) / 2.4}%`;
+      connector.style.left = `${x(time) / 10}%`;
+      plot.after(connector);
+      markers.set(point, {marker, connector, time});
+      surface.append(marker);
+    }
+    // Resolve collisions across all target hours in screen pixels. Each leader
+    // starts at the unmodified hourly midpoint and forecast temperature.
+    if (markers.size) {
+      this.curveObserver = new ResizeObserver(([{contentRect: {width, height}}]) => {
+        if (!width || !height) return;
+        const placed = [];
+        for (const [point, entry] of markers) {
+          const {marker, connector, time} = entry;
+          const cx = x(time) * width / 1000;
+          const cy = y(point.predicted) * height / 240;
+          let best = Infinity;
+          for (let radius = 0; radius <= Math.max(width, height) && radius <= best; radius += 11) {
+            for (let dx = -radius; dx <= radius; dx += 11) {
+              for (let dy = -radius; dy <= radius; dy += 11) {
+                if (Math.max(Math.abs(dx), Math.abs(dy)) !== radius) continue;
+                const left = cx + dx;
+                const top = cy + dy;
+                const score = Math.hypot(dx, dy) + Math.abs(dy) * 0.1;
+                if (score >= best || left < 4 || top < 4 || left > width - 4 || top > height - 4) continue;
+                if (placed.some(other => Math.hypot(other.left - left, other.top - top) < 10)) continue;
+                best = score;
+                Object.assign(entry, {left, top});
+              }
+            }
+          }
+          if (!Number.isFinite(best)) Object.assign(entry, {left: cx, top: cy});
+          placed.push(entry);
+          marker.style.left = `${entry.left}px`;
+          marker.style.top = `${entry.top}px`;
+          connector.style.width = `${Math.hypot(entry.left - cx, entry.top - cy)}px`;
+          connector.style.transform = `rotate(${Math.atan2(entry.top - cy, entry.left - cx)}rad)`;
+        }
+      });
+      this.curveObserver.observe(surface);
+    }
     stage.append(valueAxis, surface, timeAxis);
     section.append(stage);
 
     const selections = new Map([[issue, {}]]);
-    for (const [key, list] of [["measured", measured], ["forecast", estimates], ["archive", archived]]) {
+    for (const [key, list] of [["measured", measured], ["forecast", showForecast ? estimates : []],
+      ["scenario", showScenario ? alternatives : []], ["archive", archived]]) {
       for (const [time, value] of list) {
         if (!selections.has(time)) selections.set(time, {});
         const selection = selections.get(time);
@@ -1276,40 +1466,53 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     input.dataset.curveFocus = "time";
     input.setAttribute("aria-label", this.t("curveTime"));
     const selected = styled("div", "curve-selected");
-    const display = (index, remember = true) => {
+    const display = (index, remember = true, picked) => {
       const at = times[index];
       input.value = String(index);
-      if (remember) this.curveSelection = {id, at};
+      const group = selections.get(at).archive ?? [];
+      const active = picked ?? group[0];
+      if (remember) this.curveSelection = {id, at, issued: active?.issued_at, horizon: active?.horizon};
+      for (const [point, {marker}] of markers) {
+        marker.classList.toggle("active", point === active);
+      }
       const date = new Date(at).toISOString();
       const selection = selections.get(at);
       const label = [format.local.format(at)];
-      if (selection.measured === null) label.push(this.t("missing"));
-      if (Number.isFinite(selection.measured)) label.push(`${this.t("curveMeasuredPoint")} ${format.exactNumber(selection.measured, "°C")}`);
-      if (Number.isFinite(selection.forecast)) label.push(`${this.t("curveForecastPoint")} ${format.exactNumber(selection.forecast, "°C")}`);
-      if (selection.archive) label.push(this.t("curveArchive"));
+      const values = [];
+      if (selection.measured !== undefined) values.push(["curveMeasuredPoint",
+        selection.measured === null ? this.t("missing") : format.temperature(selection.measured)]);
+      if (selection.forecast !== undefined) values.push([hasScenario ? closedLabel : "curveForecastPoint", format.temperature(selection.forecast)]);
+      if (selection.scenario !== undefined) values.push([airingLabel, format.temperature(selection.scenario)]);
+      for (const [key, value] of values) label.push(`${this.t(key)} ${value}`);
+      if (active) label.push(this.t("curveArchive"), markers.get(active).marker.title);
       input.setAttribute("aria-valuetext", label.join(" · "));
       guide.setAttribute("x1", x(at));
       guide.setAttribute("x2", x(at));
-      this.renderCurveSelection(selected, at === issue, date, selection, format, events);
+      this.renderCurveSelection(selected, at === issue, date, selection, values, format, events, markers, active, point => {
+        display(index, true, point);
+        selected.querySelector('[aria-pressed="true"]').focus({preventScroll: true});
+      });
     };
     const prior = this.curveSelection?.id === id && this.curveSelection.at;
     const index = times.indexOf(prior);
-    display(index < 0 ? times.indexOf(issue) : index, false);
+    const previous = selections.get(prior)?.archive?.find(point =>
+      point.issued_at === this.curveSelection.issued && point.horizon === this.curveSelection.horizon);
+    display(index < 0 ? times.indexOf(issue) : index, false, previous);
     input.addEventListener("input", () => display(Number(input.value)));
     const inspect = event => {
-      const {left, top, width, height} = surface.getBoundingClientRect();
+      const {left, top, width} = surface.getBoundingClientRect();
       let closestArchive;
       let closestDistance = 8;
       for (const [time, point] of archived) {
-        const distance = Math.hypot(event.clientX - left - x(time) * width / 1000,
-          event.clientY - top - y(point.predicted) * height / 240);
+        const marker = markers.get(point);
+        const distance = Math.hypot(event.clientX - left - marker.left, event.clientY - top - marker.top);
         if (distance < closestDistance) {
           closestDistance = distance;
-          closestArchive = time;
+          closestArchive = {time, point};
         }
       }
       if (closestArchive !== undefined) {
-        display(times.indexOf(closestArchive));
+        display(times.indexOf(closestArchive.time), true, closestArchive.point);
         return;
       }
       const at = start + (event.clientX - left) / width * (end - start);
@@ -1323,21 +1526,18 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     });
     surface.addEventListener("click", inspect);
     section.append(input, selected);
+    if (scenarioPanel) section.append(scenarioPanel);
     return section;
   }
 
-  renderCurveSelection(container, atIssue, date, selection, format, events) {
-    const {measured, forecast, archive = []} = selection;
+  renderCurveSelection(container, atIssue, date, selection, values, format, events, markers, active, pick) {
+    const {forecast, scenario, archive = []} = selection;
     const title = styled("p", "time");
     if (atIssue) title.append(this.t("curveStart"), " · ");
     title.append(timestamp(format.local, date));
     container.replaceChildren(title);
-    const values = [];
-    if (measured !== undefined) values.push(["curveMeasuredPoint",
-      measured === null ? this.t("missing") : format.exactNumber(measured, "°C")]);
-    if (forecast !== undefined) values.push(["curveForecastPoint", format.exactNumber(forecast, "°C")]);
     if (values.length) container.append(this.labeledFacts(values));
-    if (forecast !== undefined) container.append(styled("p", "note curve-note", this.t("curveCurrentPending")));
+    if (forecast !== undefined || scenario !== undefined) container.append(styled("p", "note curve-note", this.t("curveCurrentPending")));
     const at = Date.parse(date);
     for (const event of events) {
       if (at < event.from || at >= event.to) continue;
@@ -1346,15 +1546,24 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
         timestamp(format.local, event.start), " – ", timestamp(format.local, event.end));
       container.append(label);
     }
-    for (const point of archive) {
+    for (const [index, point] of archive.entries()) {
       const box = styled("div", "curve-archive-detail");
       const label = this.t(horizonLabels.get(point.horizon)) ?? this.t("curveArchive");
       const checked = Number.isFinite(point.actual);
       const status = checked ? "curveChecked" : point.settled ? "curveCheckMissing" : "curveCheckPending";
-      box.append(node("strong", label), this.forecastTimes(point, format),
-        this.labeledFacts([["curveHourForecast", format.exactNumber(point.predicted, "°C")],
+      const button = styled("button", "curve-pick");
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(active === point));
+      button.setAttribute("aria-label", markers.get(point).marker.title);
+      button.dataset.curveFocus = `point-${index}`;
+      const swatch = styled("span", "curve-swatch");
+      swatch.style.setProperty("--blue", markers.get(point).marker.style.getPropertyValue("--blue"));
+      button.append(swatch, label);
+      button.addEventListener("click", () => pick(point));
+      box.append(button, this.forecastTimes(point, format),
+        this.labeledFacts([["curveHourForecast", format.temperature(point.predicted)],
           ["curveCheck", this.t(status)],
-          ...(checked ? [["curveHourMeasured", format.exactNumber(point.actual, "°C")],
+          ...(checked ? [["curveHourMeasured", format.temperature(point.actual)],
             ["error", format.difference(Math.abs(point.predicted - point.actual))]] : [])]));
       if (point.quality?.includes("reduced")) box.append(styled("p", "note curve-note", this.t("reduced")));
       container.append(box);

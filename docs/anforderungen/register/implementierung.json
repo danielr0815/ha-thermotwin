@@ -1498,6 +1498,22 @@
     "custom_components/thermotwin/room_forecast.py::report",
     "custom_components/thermotwin/room_outlook.py::timeline",
     "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderTemperatureCurve",
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderCurveSelection"
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderCurveSelection",
+    "custom_components/thermotwin/room_phases.py::heat_phase",
+    "custom_components/thermotwin/room_balance.py::step",
+    "custom_components/thermotwin/room_balance.py::project",
+    "custom_components/thermotwin/room_profile.py::validate_v2",
+    "custom_components/thermotwin/room_balance.py::supply_history",
+    "custom_components/thermotwin/room_thermal.py::heat_inputs",
+    "custom_components/thermotwin/room_joint_plan.py::group_flows",
+    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.selection",
+    "custom_components/thermotwin/room_transfer.py::validate",
+    "custom_components/thermotwin/room_transfer.py::step",
+    "custom_components/thermotwin/room_transfer.py::return_history",
+    "custom_components/thermotwin/room_habits.py::collect",
+    "custom_components/thermotwin/room_habits.py::train",
+    "custom_components/thermotwin/room_habits.py::predict",
+    "custom_components/thermotwin/room_habits_live.py::Habits.schedule",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderAiringScenario"
   ]
 }
