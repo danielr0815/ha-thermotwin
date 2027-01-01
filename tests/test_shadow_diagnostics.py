@@ -73,6 +73,23 @@ def test_background_diagnostics_run_each_configured_plan_and_show_window_pause(
             await observer._refresh_shadow_diagnostics()
             rows = observer.shadow_diagnostics.rows
             assert all(rows[key].value == "ready" for key in PLAN_KEYS)
+            mpc = rows[f"mpc_{ZONE}"]
+            assert mpc.value in ("ok", "limited") and len(mpc.attributes["trajectory"]) == 8
+            assert observer._mpc["minute_verified"]
+            cached = observer._mpc
+            observer._mpc = None
+            ticks = []
+            with monkeypatch.context() as tick_patch:
+                tick_patch.setattr(observer, "_schedule_shadow_diagnostics", ticks.append)
+                observer._shadow_tick(now)
+            assert ticks == [now]
+            observer._mpc = cached
+            preview = dict(zone=ZONE, start=(NOW + 65 * MIN).isoformat(), end=(NOW + 125 * MIN).isoformat(),
+                           minimum_c=18., nominal_c=19., maximum_c=22., grace_minutes=10)
+            hypothetical = await observer.async_room_forecast(preview=preview)
+            assert hypothetical["mpc"]["preview"] and hypothetical["mpc"]["minute_verified"]
+            assert observer._mpc is cached and observer.shadow_diagnostics.rows is rows
+            assert (await observer.async_room_forecast())["mpc"] == cached
             assert all(rows[key].attributes["blockers"] == [] for key in PLAN_KEYS)
             assert _timestamp(rows["last_run"].value) == now
             assert _timestamp(rows["last_run"].attributes["valid_until"]) > now
@@ -107,7 +124,7 @@ def test_home_assistant_schedules_diagnostics_and_exports_real_report_and_expiry
 
     def track_interval(hass, action, interval, **options):
         cancel = track(hass, action, interval, **options)
-        if interval != 5 * MIN:
+        if interval != MIN or action.__name__ != "_shadow_tick":
             return cancel
         scheduled.append(action)
 
@@ -365,3 +382,42 @@ def test_observe_unloads_without_publishing_an_inflight_calculation(tmp_path, mo
             await hass.async_stop(force=True)
 
     asyncio.run(asyncio.wait_for(exercise(), timeout=25))
+
+
+def test_night_reference_is_independent_of_cached_plan(tmp_path, journal, monkeypatch):
+    from test_room_adaptive import _night_model
+
+    store, bindings = journal
+    profile = _profile()
+    profile["zones"][ZONE]["shadow"].update(_night_model())
+    _activate(store, bindings, profile)
+    for sensor, value in ((ROOM, 19), (PUMP, 0), (VALVE, 0)):
+        event(store, bindings[sensor], NOW, value)
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return (NOW + MIN).astimezone(tz)
+
+    monkeypatch.setattr(observe_live, "datetime", Clock)
+    (tmp_path / ".storage").mkdir()
+
+    async def exercise():
+        hass = HomeAssistant(str(tmp_path))
+        observer = observe_live.LiveObserver(hass, "night", observe_only=True)
+        await observer.async_prepare_storage()
+        observer.store = observer.report_store = store
+        observer.bindings = {b["signal_id"]: b for b in bindings.values()}
+        try:
+            await observer._refresh_shadow_diagnostics()
+            frozen = store.night_caps()
+            assert frozen[ZONE] and observer._mpc["night_caps"] == frozen
+            observer._mpc = None
+            context = observer._mpc_options(profile)["mpc_context"]
+            assert context["previous"] is None and context["night_caps"] == frozen
+            await observer._refresh_shadow_diagnostics()
+            assert store.night_caps() == frozen
+        finally:
+            await observer.async_stop()
+
+    asyncio.run(asyncio.wait_for(exercise(), timeout=30))

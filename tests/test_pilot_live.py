@@ -239,6 +239,16 @@ def test_physical_pilot_requires_local_file_explicit_mode_and_each_new_edge(tmp_
         assert (await flow.async_configure(step["flow_id"], {"confirm": True}))["reason"] == "reconfigure_successful"
         await hass.async_block_till_done()
         assert entry.data["mode"] == "pilot" and (await admin(command="get"))["mode"] == "pilot"
+        from custom_components.thermotwin.diagnostics import async_get_config_entry_diagnostics
+
+        assert (await async_get_config_entry_diagnostics(hass, entry))["mode"] == "pilot"
+        observe = await admin(command="observe")
+        assert observe["mode"] == "PILOT" and observe["physical_control_enabled"] is True
+        forecast = await admin(command="room_forecast")
+        assert forecast["mode"] == "PILOT"
+        await admin(command="room_forecast", profile=None, expected_profile=forecast["profile"],
+                    confirm_program_loss=True, error="invalid_input")
+        assert not calls
         pilot = entry.runtime_data.pilot
         assert pilot is not None
         await guest("stop", command="pilot", error="unauthorized")
@@ -340,6 +350,10 @@ def test_planned_pulse_respects_site_ceiling_and_residual_heat():
     weekly = comfort.WeeklyPeriods(state, "lab")
     assert starter_learning.demand(model, 19.9, True, weekly, now)[0] == 60
     assert starter_learning.demand(model, 19.9, True, weekly, now, ceiling=20)[0] == 0
+    point.update(maximum_offset_k=None)
+    weekly = comfort.WeeklyPeriods(state, "lab")
+    assert starter_learning.demand(model, 19.9, True, weekly, now, ceiling=20)[0] == 0
+    assert starter_learning.demand(model, 20, True, weekly, now, ceiling=20) == (0, "limit")
     point.update(nominal_c=20.15, maximum_offset_k=.3)
     weekly = comfort.WeeklyPeriods(state, "lab")
     assert starter_learning.demand(model, 20, True, weekly, now)[0] == 15

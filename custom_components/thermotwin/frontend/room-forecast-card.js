@@ -152,6 +152,64 @@ const strings = {
   shadowValues: ["Jedes Szenario öffnet im Modell nur diese Gruppe. Je Horizont steht die Mehrtemperatur zur Basis neben der geschätzten Raumtemperatur.",
     "Each scenario opens only this group in the model. Each horizon shows the temperature change from baseline alongside the estimated room temperature."],
   shadowPlan: ["Passiver SHADOW-Heizplan", "Passive SHADOW heating plan"],
+  mpcTitle: ["SHADOW-Fahrplan", "SHADOW schedule"],
+  mpcInfo: ["Nur eine Schätzung. Die Vorschau speichert nichts und schaltet keine Geräte. Das Maximum begrenzt die eigenen Heizkreise. Durchlaufende Leitungen anderer Zonen können zusätzlich wärmen.",
+    "Estimates only. This preview saves nothing and does not control any equipment. The maximum limits this zone’s own circuits. Pipes serving other zones may add heat."],
+  mpc_ok: ["Suche im Rechenbudget abgeschlossen", "Search completed within budget"],
+  mpc_limited: ["Rechenbudget erreicht. Der Fahrplan ist vorläufig.", "Compute budget reached. The schedule is provisional."],
+  mpc_infeasible: ["Kein zulässiger Fahrplan gefunden. Die Kurven zeigen den Vergleich ohne neue Heizimpulse.",
+    "No feasible schedule found. The curves show a comparison without new heating pulses."],
+  mpc_stale: ["Die Berechnung ist veraltet. Bitte auf aktuelle Daten warten.",
+    "This calculation is out of date. Wait for fresh data."],
+  mpcBlocked: ["Für diese Zone ist die Planung gesperrt.", "Planning is blocked for this zone."],
+  mpcStart: ["Frühester Heizbeginn", "Earliest heating start"],
+  mpcLatest: ["Spätester Heizbeginn", "Latest heating start"],
+  mpcOff: ["Beim Abschalten", "At switch-off"],
+  mpcPeak: ["Temperaturspitze", "Peak temperature"],
+  mpcNext: ["Erneuter Heizbedarf", "Next heating demand"],
+  mpcDuration: ["Dauer", "Duration"],
+  mpcHeat: ["Wärme", "Heat"],
+  mpcAbout: ["ca.", "approx."],
+  mpcUncertainty: ["Ab der vierten Stunde sind Beginn und Dauer besonders unsicher. Bei fehlender Messung beruht die Wärmeschätzung auf der Referenzspreizung.",
+    "Start times and durations are less certain after three hours. Where readings are missing, heat estimates use the reference flow–return temperature difference."],
+  mpcReference: ["Referenzspreizung", "Reference temperature difference"],
+  mpcBand: ["Zielband", "Target range"],
+  mpcBase: ["Ohne Heizung", "Without heating"],
+  mpcAir: ["Mit Plan und Lüftung", "With plan and airing"],
+  mpcPreview: ["Terminvorschau", "Event preview"],
+  mpcEdit: ["Einzelnen Termin prüfen", "Try a one-off event"],
+  mpcFrom: ["Beginn", "Start"],
+  mpcUntil: ["Ende", "End"],
+  mpcGrace: ["Nominalfrist ab Beginn (min)", "Time to reach nominal target (min)"],
+  mpcRun: ["Vorschau berechnen", "Calculate preview"],
+  mpcPending: ["Vorschau wird berechnet …", "Calculating preview …"],
+  mpcReset: ["Zurück zum Wochenplan", "Back to weekly plan"],
+  mpcClockError: ["Diese Ortszeit fehlt oder ist doppeldeutig. Bitte eine andere Uhrzeit wählen.",
+    "This local time is skipped or occurs twice. Choose another time."],
+  mpcRangeError: ["Beginn und Ende müssen in dieser Reihenfolge in den nächsten 48 Stunden liegen.",
+    "Choose a start and a later end within the next 48 hours."],
+  mpcTooWarm: ["Maximum voraussichtlich zu niedrig. Ohne weiteres Heizen", "Maximum likely too low. Without more heating"],
+  mpcTooCold: ["Minimum im berechneten Plan verfehlt", "Minimum missed in this plan"],
+  mpcPreheat: ["Vorheizen für das Morgenminimum", "Preheating for the morning minimum"],
+  mpcBandError: ["Das Nominalziel muss zwischen Minimum und Maximum liegen.",
+    "The nominal target must be between minimum and maximum."],
+  mpcGraceError: ["Die Nominalfrist muss vor dem Terminende ablaufen.", "The nominal deadline must be before the event ends."],
+  mpcReserve: ["Lüftungsreserve · nächste 3 Stunden", "Ventilation reserve · next 3 hours"],
+  mpcExchange: ["Verlust bei Öffnung", "Loss if opened"],
+  mpcExpected: ["Erwarteter Wärmeverlust", "Expected heat loss"],
+  mpcNoOpening: ["Fenster bleibt zu", "Windows stay closed"],
+  mpcCO2Time: ["CO₂-Richtwert 1.500 ppm", "CO₂ guide level 1,500 ppm"],
+  mpcLearned: ["Lüftungsreaktion aus Recorder-Daten", "Airing response learned from Recorder"],
+  mpcObserved: ["Vereinfachte Erholung ohne bekannte Speichermasse", "Simplified recovery with unknown thermal mass"],
+  mpcShift: ["Heizimpuls vorgezogen", "Heating pulse advanced"],
+  mpcStorageNote: ["Alternativen für dieselbe Lüftung. Der Wärmeverlust ist eine Schätzung, kein zusätzlicher Heizbefehl.",
+    "Alternatives for the same airing. Heat loss is an estimate, not an extra heating command."],
+  mpcOrdinary: ["Ohne kurzfristige Lüftung", "Without near-term airing"],
+  mpcWithAir: ["Mit erwarteter Lüftung", "With expected airing"],
+  mpcLimits: ["Abweichungen vom Zielband", "Deviations from targets"],
+  mpcNominalError: ["Quadratische Nominalabweichung", "Squared nominal deviation"],
+  mpcFailed: ["Keine Vorschau verfügbar. Bitte Eingaben prüfen und erneut versuchen.",
+    "Preview unavailable. Check your entries and try again."],
   planNote: ["Vorläufige Modellschätzung ohne aktiven Heizbefehl.", "Provisional model estimate. No active heating command."],
   planBlocked: ["Heizplan derzeit gesperrt.", "Heating plan currently blocked."],
   planAnchor: ["Modellstart", "Model start"],
@@ -533,6 +591,10 @@ const strings = {
   loadError: ["Prognosen konnten nicht geladen werden.", "Forecasts could not be loaded."],
   profile: ["Lokales Modellprofil (JSON)", "Local model profile (JSON)"],
   save: ["Profil speichern", "Save profile"],
+  programLoss: [
+    "Beim Speichern können Wochenpläne, Sonderprogramme und laufende Änderungen für betroffene Zonen verloren gehen. Profil wirklich speichern?",
+    "Saving may delete weekly schedules, special programs and active overrides for affected zones. Save this profile?",
+  ],
   saved: ["Profil gespeichert.", "Profile saved."],
 };
 
@@ -602,7 +664,7 @@ const css = `
   .time time { color:var(--primary-text-color); }
   .note { margin:8px 0 0; }
   .prior { margin-top:10px; padding-top:7px; border-top:1px solid var(--divider-color, #b9c3cf); }
-  .curve {
+  .curve, .mpc {
     --curve-measured:var(--primary-color, #077982);
     --curve-future:var(--primary-text-color, #1d2732);
     --curve-scenario:#8040aa;
@@ -615,7 +677,49 @@ const css = `
     padding:clamp(10px, 2.5vw, 18px); margin-block:12px;
     border:1px solid var(--curve-grid); border-radius:12px;
   }
-  :host([dark]) .curve { --curve-new:#bac6bd; --curve-old:#509aff; --curve-scenario:#d8a6ff; --curve-halo:var(--card-background-color, #202020); }
+  :host([dark]) :is(.curve, .mpc) { --curve-new:#bac6bd; --curve-old:#509aff; --curve-scenario:#d8a6ff; --curve-halo:var(--card-background-color, #202020); }
+  .mpc { overflow-wrap:anywhere; font-variant-numeric:tabular-nums; container-type:inline-size; }
+  .mpc h3, .mpc p { margin:0; }
+  .mpc header, .mpc-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+  .mpc header { justify-content:space-between; margin-block-end:6px; }
+  .mpc .mpc-status { margin-top:6px; font-size:.875rem; color:inherit; }
+  .mpc .mpc-warning { color:var(--error-color, #aa3d19); }
+  .mpc .metrics { grid-template-columns:repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap:12px; margin-block:16px; }
+  .mpc summary { font-weight:600; padding-block:12px; }
+  .mpc form { display:grid; gap:10px; }
+  .mpc-fields { display:grid; gap:10px; grid-template-columns:repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+  .mpc-dates { grid-template-columns:repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .mpc label { display:flex; flex-direction:column; justify-content:space-between; gap:4px; font-size:.85rem; }
+  .mpc input:not([type=range]) {
+    width:100%; min-width:0; box-sizing:border-box; border:1px solid var(--curve-grid); border-radius:6px;
+    background:var(--curve-halo); color:inherit; padding:6px; font:inherit; font-size:1rem;
+  }
+  :host([dark]) .mpc input { color-scheme:dark; }
+  .mpc :is(button,input) { min-height:44px; }
+  .mpc :is(button,input,summary):focus-visible { outline:2px solid var(--curve-measured); outline-offset:2px; }
+  .mpc :is(button:enabled,summary):hover { text-decoration:underline; }
+  .mpc-reset { background:transparent; color:inherit; border:1px solid var(--curve-grid); }
+  .mpc-pulses { list-style:none; margin:0; padding:0; }
+  .mpc-pulses li { padding-block:10px; border-top:1px solid var(--curve-grid); font-size:.875rem; }
+  .mpc-pulses .metrics { margin:6px 0 0; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  @container (min-width:36rem) {
+    .mpc-pulses .metrics { grid-template-columns:1.5fr 1.5fr 1fr 1fr 1.2fr; }
+  }
+  .mpc-band { fill:var(--curve-measured); fill-opacity:.12; }
+  .curve-key.mpc-band { height:10px; border:0; background:var(--curve-measured); opacity:.25; }
+  .mpc .curve-dry-line, .mpc .curve-dry-dot { stroke:var(--curve-future); }
+  .curve-key.mpc-dry { border-color:var(--curve-future); }
+  .mpc .curve-future-line { stroke-width:1.5; }
+  .mpc .curve-scenario-line { stroke-dasharray:3 4; }
+  .mpc .scenario-line { border-top-style:dotted; }
+  .mpc .curve-event-heating { opacity:.65; }
+  .mpc .curve-selected { margin:0; }
+  .mpc .curve-x-axis { height:2rem; }
+  .mpc .curve-x-axis span { white-space:pre; text-align:center; }
+  .mpc .curve-slider { grid-column:2; }
+  .mpc .mpc-maximum { stroke-dasharray:6 3; }
+  .mpc .curve-key.maximum { border-top:2px dashed var(--curve-measured); }
+  .mpc .mpc-pulses { margin-top:10px; }
   .curve-heading, .curve-ranges, .curve-legend {
     display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px;
   }
@@ -779,6 +883,33 @@ function timestamp(format, value) {
 
 const hourMs = 3_600_000;
 
+function usableSchedule(plan, id) {
+  return ["ok", "limited", "infeasible"].includes(plan?.status) && !!plan.revision &&
+    Number.isFinite(Date.parse(plan.as_of)) && !!plan.zones?.[id] && !plan.zones[id].blocked;
+}
+
+// datetime-local has no offset. Resolve the wall time in HA's zone, rejecting
+// both skipped times and ambiguous times at daylight-saving transitions.
+function scheduleClock(timeZone) {
+  const clock = new Intl.DateTimeFormat("en-GB", {timeZone, year: "numeric", month: "2-digit",
+    day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"});
+  const local = time => {
+    const p = Object.fromEntries(clock.formatToParts(time).map(({type, value}) => [type, value]));
+    return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+  };
+  const resolve = value => {
+    const wall = Date.parse(value + "Z");
+    if (!Number.isFinite(wall)) return null;
+    const matches = new Set();
+    for (const sample of [wall - 24 * hourMs, wall, wall + 24 * hourMs]) {
+      const utc = wall - (Date.parse(local(sample) + "Z") - sample);
+      if (local(utc) === value) matches.add(utc);
+    }
+    return matches.size === 1 ? [...matches][0] : null;
+  };
+  return {local, resolve, name: clock.resolvedOptions().timeZone};
+}
+
 function svgNode(tag, attributes = {}) {
   const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
@@ -844,6 +975,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     this.zonePicker.append(this.zoneLabel, this.zoneSelect);
     this.zoneSelect.addEventListener("change", () => {
       this.zoneId = this.zoneSelect.value;
+      this.eventPreview = null;
       this.hiddenCurves.clear();
       this.render();
     });
@@ -864,7 +996,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
   }
 
   setConfig(config) {
-    this.pilot = config.pilot === true;
+    this.configPilot = config.pilot === true;
     this.configure = config.configure === true;
     this.settings.hidden = !this.configure;
     this.render();
@@ -895,6 +1027,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
 
   resetSession({keepZone = false} = {}) {
     this.session++;
+    this.eventPreview = null;
     if (!keepZone) this.zoneId = null;
     this.curveSelection = null;
     if (!keepZone) this.curveHours = null;
@@ -905,6 +1038,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     this.button.disabled = false;
     this.settings.open = false;
     this.input.value = "";
+    this.editorProfile = null;
     this.message.textContent = "";
     this.render();
   }
@@ -913,6 +1047,10 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
   languageFor(hass) { return hass?.locale?.language ?? hass?.language ?? "en"; }
 
   language() { return this.languageFor(this._hass); }
+
+  get pilot() {
+    return this.result?.mode ? this.result.mode === "PILOT" : this.configPilot;
+  }
 
   t(key) {
     if (this.pilot && (key === "shadowNote" || key === "planNote")) key = "pilotNote";
@@ -941,15 +1079,24 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
   }
 
   async save() {
-    if (!this._hass || !this.result || this.saving) return;
+    if (!this._hass || !this.result || this.saving || this.pilot || !this.configure) return;
     const session = ++this.session;
+    this.eventPreview = null;
     this.saving = true;
     this.button.disabled = true;
     try {
       const profile = JSON.parse(this.input.value);
-      const result = await this._hass.callWS({type: "thermotwin/room_forecast", profile});
+      const expected = this.editorProfile;
+      const destructive = expected && (profile === null || profile.schema_version !== expected.schema_version ||
+        Object.keys(expected.zones ?? {}).some(key => !Object.hasOwn(profile.zones ?? {}, key)));
+      if (destructive && !window.confirm(this.t("programLoss"))) return;
+      const result = await this._hass.callWS({
+        type: "thermotwin/room_forecast", profile, expected_profile: expected,
+        ...(destructive ? {confirm_program_loss: true} : {}),
+      });
       if (!this.isConnected || this.session !== session) return;
       this.result = result;
+      this.loadEditor();
       this.readError = null;
       this.message.textContent = this.t("saved");
       this.render();
@@ -970,8 +1117,16 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     }
   }
 
+  loadEditor() {
+    this.editorProfile = structuredClone(this.result.profile ?? null);
+    this.input.value = JSON.stringify(this.editorProfile, null, 2);
+  }
+
   updateZonePicker() {
     const zones = new Map(Object.entries(this.result?.current ?? {}).map(([id, state]) => [id, state.name ?? id]));
+    for (const id of Object.keys(this.result?.mpc?.zones ?? {})) {
+      if (!zones.has(id)) zones.set(id, this.result?.profile?.zones?.[id]?.name ?? id);
+    }
     for (const point of this.result?.rows ?? []) {
       if (!zones.has(point.zone)) zones.set(point.zone, point.name ?? point.zone);
     }
@@ -996,22 +1151,30 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
   }
 
   render() {
+    clearTimeout(this.previewExpiry);
     this.heading.textContent = this.t("title");
     this.updateZonePicker();
     this.summary.textContent = this.t("profile");
     this.input.setAttribute("aria-label", this.t("profile"));
     this.button.textContent = this.t("save");
-    this.settings.hidden = !this.configure || !this.result;
-    if (this.result && !this.settings.open) this.input.value = JSON.stringify(this.result.profile, null, 2);
+    this.settings.hidden = !this.configure || !this.result || this.pilot;
+    if (this.pilot) this.settings.open = false;
+    if (this.result && !this.settings.open && !this.settings.hidden) this.loadEditor();
     const open = new Set([...this.content.querySelectorAll("details[open]")].map(element => element.dataset.detail));
     const focus = this.shadowRoot.activeElement?.closest("details[data-detail]")?.dataset.detail;
     const curveFocus = this.shadowRoot.activeElement?.dataset.curveFocus;
+    const eventFocus = this.shadowRoot.activeElement?.dataset.eventFocus;
     this.curveObserver?.disconnect();
     this.content.replaceChildren();
     if (!this.result || this.readError) {
       if (this.readError) this.content.append(node("p", this.t(this.readError)));
       else if (this.readSession === this.session) this.content.append(node("p", this.t("loading")));
       return;
+    }
+    if (this.pilot) {
+      this.content.append(styled("strong", "pilot-mode", this.t("pilotNote")));
+    } else if (this.result.mode === "OBSERVE") {
+      this.content.append(styled("strong", "observe-mode", "OBSERVE"));
     }
     const format = formats(this.language(), this._hass?.config?.time_zone);
     const storage = this.result.storage;
@@ -1046,6 +1209,21 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       }
       this.content.append(details(this.t("shadowDiagnostics"), "shadow-diagnostics", entries));
     }
+    const weekly = this.result.mpc;
+    const state = this.eventPreview;
+    if (state) {
+      const end = Date.parse((state.pending || state.applied)?.end);
+      if (state.id !== this.zoneSelect.value || state.timeZone !== this._hass.config?.time_zone ||
+          !usableSchedule(weekly, state.id) || state.revision !== weekly.revision ||
+          end <= Math.max(Date.now(), Date.parse(weekly.as_of)) ||
+          Date.parse(state.result?.mpc.as_of) < Date.parse(weekly.as_of)) {
+        this.eventPreview = null;
+      } else if (Number.isFinite(end)) {
+        // Expire even if the next automatic refresh or preview request stalls.
+        this.previewExpiry = setTimeout(() => this.render(), Math.max(0, end - Date.now()));
+      }
+    }
+    if (Object.hasOwn(this.result, "mpc")) this.content.append(this.renderSchedule(this.zoneSelect.value, format));
     for (const variant of ["stable", "rolling", "joint"]) {
       const key = `shadow_${variant}`;
       if (Object.hasOwn(this.result, key)) {
@@ -1069,6 +1247,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     if (curveFocus) {
       this.content.querySelector(`[data-curve-focus="${curveFocus}"]`)?.focus({preventScroll: true});
     }
+    if (eventFocus) this.content.querySelector(`[data-event-focus="${eventFocus}"]`)?.focus({preventScroll: true});
   }
 
   labeledFacts(entries, className) {
@@ -1261,6 +1440,45 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     return panel;
   }
 
+  curveStage(values, start, issue, end, format, events = [], ticks = null) {
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    const step = Math.max(0.5, Math.ceil((high - low) / 2) / 2);
+    const floor = Math.max(Math.floor((low - step * 0.4) / step), Math.ceil(high / step) - 5) * step;
+    const ceiling = floor + 5 * step;
+    const x = time => (time - start) / (end - start) * 1000;
+    const y = value => (ceiling - value) / (ceiling - floor) * 240;
+    const stage = styled("div", "curve-stage");
+    stage.setAttribute("aria-hidden", "true");
+    const valueAxis = styled("div", "curve-y-axis");
+    const timeAxis = styled("div", "curve-x-axis");
+    const surface = styled("div", "curve-plot");
+    const plot = svgNode("svg", {viewBox: "0 0 1000 240", preserveAspectRatio: "none", focusable: "false"});
+    for (const {from, to, kind} of events) {
+      plot.append(svgNode("rect", {x: x(from), y: 0, width: x(to) - x(from), height: 240, class: `curve-event-${kind}`}));
+    }
+    for (let index = 0; index <= 5; index++) {
+      const value = floor + step * index;
+      const position = y(value);
+      const label = node("span", format.number(value, "°C"));
+      label.style.top = `${position / 2.4}%`;
+      valueAxis.append(label);
+      plot.append(svgNode("line", {x1: 0, x2: 1000, y1: position, y2: position, class: "curve-grid-line"}));
+    }
+    const timeZone = this._hass?.config?.time_zone;
+    const clock = new Intl.DateTimeFormat(this.language(), {hour: "2-digit", minute: "2-digit", timeZone});
+    const date = new Intl.DateTimeFormat(this.language(), {day: "2-digit", month: "2-digit", timeZone});
+    for (const time of ticks ?? [start, issue, end]) {
+      const label = node("span", (ticks ? date.format(time) + "\n" : "") + clock.format(time));
+      label.style.left = `${x(time) / 10}%`;
+      timeAxis.append(label);
+    }
+    const vertical = (at, className) => svgNode("line", {x1: at, x2: at, y1: 0, y2: 240, class: className});
+    plot.append(vertical(x(issue), "curve-now-line"));
+    stage.append(valueAxis, surface, timeAxis);
+    return {x, y, stage, surface, plot, vertical};
+  }
+
   renderTemperatureCurve(id, {timeline, measurement_key: measurementKey}, archive, format) {
     const {as_of: asOf, phase, method, airing} = timeline;
     const issue = Date.parse(asOf);
@@ -1366,39 +1584,7 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       if (scenarioPanel) section.append(scenarioPanel);
       return section;
     }
-    const low = Math.min(...values);
-    const high = Math.max(...values);
-    const step = Math.max(0.5, Math.ceil((high - low) / 2) / 2);
-    const floor = Math.max(Math.floor((low - step * 0.4) / step), Math.ceil(high / step) - 5) * step;
-    const ceiling = floor + 5 * step;
-    const x = time => (time - start) / (end - start) * 1000;
-    const y = value => (ceiling - value) / (ceiling - floor) * 240;
-    const stage = styled("div", "curve-stage");
-    stage.setAttribute("aria-hidden", "true");
-    const valueAxis = styled("div", "curve-y-axis");
-    const timeAxis = styled("div", "curve-x-axis");
-    const surface = styled("div", "curve-plot");
-    const plot = svgNode("svg", {viewBox: "0 0 1000 240", preserveAspectRatio: "none", focusable: "false"});
-    for (const {from, to, kind} of events) {
-      plot.append(svgNode("rect", {x: x(from), y: 0, width: x(to) - x(from), height: 240, class: `curve-event-${kind}`}));
-    }
-    for (let index = 0; index <= 5; index++) {
-      const value = floor + step * index;
-      const position = y(value);
-      const label = node("span", format.number(value, "°C"));
-      label.style.top = `${position / 2.4}%`;
-      valueAxis.append(label);
-      plot.append(svgNode("line", {x1: 0, x2: 1000, y1: position, y2: position, class: "curve-grid-line"}));
-    }
-    const clock = new Intl.DateTimeFormat(this.language(), {hour: "2-digit", minute: "2-digit",
-      timeZone: this._hass?.config?.time_zone});
-    for (const time of [start, issue, end]) {
-      const label = node("span", clock.format(time));
-      label.style.left = `${x(time) / 10}%`;
-      timeAxis.append(label);
-    }
-    const vertical = (at, className) => svgNode("line", {x1: at, x2: at, y1: 0, y2: 240, class: className});
-    plot.append(vertical(x(issue), "curve-now-line"));
+    const {x, y, stage, surface, plot, vertical} = this.curveStage(values, start, issue, end, format, events);
     curveLine(plot, measured, "measure", x, y);
     if (showScenario) curveLine(plot, scenario, "scenario", x, y);
     if (showForecast) curveLine(plot, forecast, "future", x, y);
@@ -1454,7 +1640,6 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       });
       this.curveObserver.observe(surface);
     }
-    stage.append(valueAxis, surface, timeAxis);
     section.append(stage);
 
     const selections = new Map([[issue, {}]]);
@@ -1577,6 +1762,338 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       if (point.quality?.includes("reduced")) box.append(styled("p", "note curve-note", this.t("reduced")));
       container.append(box);
     }
+  }
+
+  renderSchedule(id, format) {
+    const section = styled("section", "mpc");
+    const state = this.eventPreview ??= {id, timeZone: this._hass.config?.time_zone, revision: this.result.mpc?.revision};
+    const report = state.result ?? this.result;
+    const plan = report.mpc;
+    const zone = plan?.zones?.[id];
+    const issue = Date.parse(plan?.as_of);
+    const header = node("header");
+    const name = this.result.current?.[id]?.name ?? this.result.profile?.zones?.[id]?.name ?? id;
+    const title = [this.t("mpcTitle"), name].filter(Boolean).join(" · ");
+    section.setAttribute("aria-label", title);
+    header.append(node("h3", title), node("strong", this.t(state.result ? "mpcPreview" : "weeklySource")));
+    if (state.result || state.pending) {
+      const reset = styled("button", "mpc-reset", this.t("mpcReset"));
+      reset.type = "button";
+      reset.addEventListener("click", () => {
+        this.eventPreview = null;
+        this.render();
+        this.content.querySelector(".mpc summary")?.focus({preventScroll: true});
+      });
+      header.append(reset);
+    }
+    section.append(header, styled("p", "note", this.t("mpcInfo")));
+    if (state.result) {
+      const event = state.applied;
+      const range = styled("p", "mpc-status");
+      range.append(timestamp(format.date, event.start), " – ", timestamp(format.date, event.end),
+        " · ", [event.minimum_c, event.nominal_c, event.maximum_c].map(format.temperature).join(" / "),
+        " · ", this.t("planNominalDue"), " ",
+        timestamp(format.date, new Date(Date.parse(event.start) + event.grace_minutes * 60000).toISOString()));
+      section.append(range);
+    }
+    const status = plan?.status;
+    const blocked = !zone || zone.blocked || !Number.isFinite(issue) ||
+      !["ok", "limited", "infeasible", "stale"].includes(status);
+    const message = styled("p", status === "ok" && !blocked ? "mpc-status" : "mpc-status mpc-warning",
+      this.t(status === "stale" ? "mpc_stale" : blocked ? "mpcBlocked" : "mpc_" + status));
+    message.setAttribute("role", "status");
+    if (Number.isFinite(issue)) message.append(" · ", timestamp(format.local, plan.as_of));
+    section.append(message);
+    const weekly = this.result.mpc;
+    if (usableSchedule(weekly, id)) {
+      section.append(this.renderEventForm(state, Date.parse(weekly.as_of)));
+    }
+    if (blocked || status === "stale") return section;
+
+    const warning = (key, point, value, limit) => {
+      const note = styled("p", "mpc-warning mpc-conflict");
+      note.setAttribute("role", "status");
+      note.append(timestamp(format.date, point[0]), " · ", this.t(key), " · ",
+        format.temperature(value), " / ", format.temperature(limit));
+      section.append(note);
+    };
+    const bands = zone.points ?? [];
+    const warm = bands.find(p => Number.isFinite(p[1]) && Number.isFinite(p[6]) && p[1] > p[6]);
+    const cold = bands.find(p => Number.isFinite(p[3]) && Number.isFinite(p[4]) && p[3] < p[4]);
+    if (warm) warning("mpcTooWarm", warm, warm[1], warm[6]);
+    if (cold) warning("mpcTooCold", cold, cold[3], cold[4]);
+    const pulses = [...(zone.pulses ?? [])].sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+    for (const [from, until] of zone.preheat_intervals ?? []) {
+      const first = pulses.find(p => Date.parse(p.start) >= Date.parse(from) && Date.parse(p.start) < Date.parse(until));
+      if (!first) continue;
+      const note = styled("p", "mpc-status mpc-preheat");
+      note.append(this.t("mpcPreheat"), " · ", timestamp(format.date, first.start), " → ", timestamp(format.date, until));
+      section.append(note);
+    }
+    const time = iso => {
+      const label = timestamp(format.date, iso);
+      if (Date.parse(iso) > issue + 3 * hourMs) label.prepend(this.t("mpcAbout"), " ");
+      return label;
+    };
+    const peak = node("span", format.temperature(zone.peak_c));
+    if (zone.peak_at) peak.append(" · ", time(zone.peak_at));
+    let until = Date.parse(pulses[0]?.end);
+    let next;
+    for (const pulse of pulses.slice(1)) {
+      if (Date.parse(pulse.start) > until) {
+        next = pulse.start;
+        break;
+      }
+      until = Math.max(until, Date.parse(pulse.end));
+    }
+    section.append(this.labeledFacts([
+      ["mpcStart", time(zone.earliest)], ["mpcLatest", time(zone.latest)],
+      ["mpcOff", format.temperature(pulses[0]?.off_c)], ["mpcPeak", peak], ["mpcNext", time(next)],
+    ], "metrics"));
+    const reserve = zone.ventilation_reserve;
+    if (reserve?.alternatives?.length) {
+      const box = styled("details", "mpc-air");
+      const summary = node("summary", this.t("mpcReserve") + " · " + format.number(reserve.expected_wh, "Wh"));
+      box.append(summary, this.labeledFacts([
+        ["co2", format.number(reserve.ppm, "ppm")],
+        ["mpcCO2Time", reserve.threshold_at ? time(reserve.threshold_at) : "—"],
+        ["mpcExchange", format.number(reserve.loss_wh, "Wh")],
+        ["mpcExpected", format.number(reserve.expected_wh, "Wh")],
+        ["mpcNoOpening", format.percent(reserve.no_opening)],
+      ]));
+      if (reserve.response_source === "history") box.append(node("p", this.t("mpcLearned")));
+      if (reserve.observed_only) box.append(node("p", this.t("mpcObserved")));
+      const shift = zone.reserve_shift;
+      if (shift) box.append(node("p", this.t("mpcShift") + " · " + time(shift.original_start)
+        + " → " + time(shift.start) + " · " + format.number(shift.duration, "min")));
+      for (const choice of reserve.alternatives) {
+        const row = node("p");
+        row.append(time(choice.start), " – ", time(choice.close), " · ", format.percent(choice.probability));
+        box.append(row);
+      }
+      box.append(styled("p", "note", this.t("mpcStorageNote")));
+      section.append(box);
+    }
+    this.renderScheduleCurve(section, zone, report.current?.[id]?.timeline, pulses, issue, format);
+    section.append(node("h4", this.t("mpcLimits")));
+    if (zone.ordinary_comfort) {
+      section.append(node("p", this.t("mpcOrdinary")), this.labeledFacts([
+        ["planMinGap", format.positiveAmount(zone.ordinary_comfort.min_gap_kh, "K·h")],
+        ["mpcNominalError", format.positiveAmount(zone.ordinary_comfort.nominal_error_k2h, "K²·h")],
+      ]), node("p", this.t("mpcWithAir")));
+    }
+    section.append(this.labeledFacts([
+      ["planMinGap", format.positiveAmount(zone.min_gap_kh, "K·h")],
+      ["mpcNominalError", format.positiveAmount(zone.nominal_error_k2h, "K²·h")],
+      ["planMaxExcess", format.magnitude(zone.max_excess_k, "K")],
+    ]), node("h4", this.t("planIntervals")));
+    if (!pulses.length) {
+      section.append(node("p", this.t("planEmpty")));
+      return section;
+    }
+    const list = styled("ol", "mpc-pulses");
+    for (const pulse of pulses) {
+      const row = node("li");
+      const duration = (Date.parse(pulse.end) - Date.parse(pulse.start)) / 60000;
+      const prefix = Date.parse(pulse.end) > issue + 3 * hourMs ? this.t("mpcAbout") + " " : "";
+      const heat = node("div", format.positiveAmount(pulse.wh, "Wh"));
+      if (pulse.estimated_spread && Number.isFinite(pulse.wh)) heat.append(styled("div", "note", this.t("mpcReference")));
+      row.append(node("strong", pulse.group), this.labeledFacts([
+        ["mpcFrom", time(pulse.start)], ["mpcUntil", time(pulse.end)],
+        ["mpcDuration", prefix + format.number(duration, "min")],
+        ["mpcHeat", heat], ["mpcOff", format.temperature(pulse.off_c)],
+      ], "metrics"));
+      list.append(row);
+    }
+    section.append(styled("p", "note", this.t("mpcUncertainty")), list);
+    return section;
+  }
+
+  renderScheduleCurve(section, zone, timeline, pulses, issue, format) {
+    const points = (zone.points ?? []).map(([iso, ...values]) => [Date.parse(iso), ...values])
+      .filter(([time]) => time >= issue).sort(([a], [b]) => a - b);
+    const end = points.at(-1)?.[0];
+    if (!(end > issue)) return;
+    const measured = curveSeries(timeline?.measured, issue - 6 * hourMs, issue);
+    const start = measured[0]?.[0] ?? issue;
+    const values = points.flatMap(row => row.slice(1)).concat(measured.map(row => row[1])).filter(Number.isFinite);
+    if (!values.length) return;
+    const ticks = [start, (start + end) / 2, end];
+    const {x, y, stage, plot, surface, vertical} = this.curveStage(values, start, issue, end, format, [], ticks);
+    const legend = styled("ul", "curve-legend");
+    const key = (kind, label) => {
+      const item = node("li");
+      item.append(styled("span", "curve-key " + kind), this.t(label));
+      legend.append(item);
+    };
+    if (measured.some(([, value]) => Number.isFinite(value))) {
+      key("measured", "curveMeasured");
+      curveLine(plot, measured, "measure", x, y);
+    }
+    // Targets change in steps. Never interpolate across missing bounds.
+    for (let i = 0; i + 1 < points.length; i++) {
+      const [time, , , , low, nominal, high] = points[i];
+      const right = x(points[i + 1][0]);
+      if (Number.isFinite(low) && Number.isFinite(high) && low <= high) {
+        plot.append(svgNode("rect", {class: "mpc-band", x: x(time), y: y(high), width: right - x(time),
+          height: y(low) - y(high)}));
+      } else if (Number.isFinite(low)) {
+        plot.append(svgNode("line", {class: "curve-measure-line mpc-minimum", opacity: .7,
+          x1: x(time), x2: right, y1: y(low), y2: y(low)}));
+      } else if (Number.isFinite(high)) {
+        plot.append(svgNode("line", {class: "curve-measure-line mpc-maximum", opacity: .7,
+          x1: x(time), x2: right, y1: y(high), y2: y(high)}));
+      }
+      if (Number.isFinite(nominal)) plot.append(svgNode("line", {class: "curve-measure-line", opacity: .6,
+        x1: x(time), x2: right, y1: y(nominal), y2: y(nominal), "stroke-dasharray": "2 4"}));
+    }
+    if (plot.querySelector(".mpc-band")) key("mpc-band", "mpcBand");
+    if (plot.querySelector(".mpc-minimum")) key("maximum", "planMinimum");
+    if (plot.querySelector(".mpc-maximum")) key("maximum", "planMaximum");
+    for (const [index, kind, style, label] of [[1, "future", "forecast-line", "mpcBase"],
+      [2, "dry", "mpc-dry", "planDry"], [3, "scenario", "scenario-line", "mpcAir"]]) {
+      const line = points.map(row => [row[0], Number.isFinite(row[index]) ? row[index] : null]);
+      if (!line.some(([, value]) => value !== null)) continue;
+      key(style, label);
+      curveLine(plot, line, kind, x, y);
+    }
+    for (const pulse of pulses) {
+      const from = Math.max(start, Date.parse(pulse.start));
+      const to = Math.min(end, Date.parse(pulse.end));
+      if (to > from) plot.append(svgNode("rect", {class: "curve-event-heating", x: x(from), y: 228,
+        height: 12, width: x(to) - x(from)}));
+    }
+    if (pulses.length) key("heating", "planIntervals");
+    const guide = vertical(x(issue), "curve-guide");
+    plot.append(guide);
+    surface.append(plot);
+    const input = styled("input", "curve-slider");
+    input.type = "range";
+    input.min = "0";
+    const samples = [...measured.filter(([time]) => time < issue), ...points];
+    input.max = String(end - start);
+    input.step = "any";
+    input.dataset.eventFocus = "time";
+    input.setAttribute("aria-label", this.t("curveTime"));
+    const detail = styled("div", "curve-selected");
+    let active;
+    const display = index => {
+      active = index;
+      const [time, base, dry, air, low, nominal, high] = samples[index];
+      this.eventPreview.selected = time;
+      input.value = String(time - start);
+      guide.setAttribute("x1", x(time));
+      guide.setAttribute("x2", x(time));
+      const items = time < issue ? [["curveMeasuredPoint", format.temperature(base)]] :
+        [["mpcBase", format.temperature(base)], ["planDry", format.temperature(dry)],
+        ["mpcAir", format.temperature(air)], ["mpcBand", [low, nominal, high].map(format.temperature).join(" / ")]];
+      detail.replaceChildren(timestamp(format.local, new Date(time).toISOString()), this.labeledFacts(items));
+      input.setAttribute("aria-valuetext", [format.local.format(time), ...items.map(([name, value]) =>
+        this.t(name) + " " + value)].join(" · "));
+    };
+    const pick = time => display(samples.reduce((best, row, index) =>
+      Math.abs(time - row[0]) < Math.abs(time - samples[best][0]) ? index : best, 0));
+    pick(this.eventPreview.selected ?? issue);
+    input.addEventListener("input", () => pick(start + input.valueAsNumber));
+    // Samples are denser near the present. Pointer position follows elapsed
+    // time, while arrow keys visit each individual sample exactly once.
+    input.addEventListener("keydown", event => {
+      const step = {ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1}[event.key];
+      if (!step) return;
+      event.preventDefault();
+      display(Math.max(0, Math.min(samples.length - 1, active + step)));
+    });
+    surface.addEventListener("click", event => {
+      const rect = surface.getBoundingClientRect();
+      pick(start + (event.clientX - rect.left) / rect.width * (end - start));
+    });
+    stage.removeAttribute("aria-hidden");
+    for (const child of stage.children) child.setAttribute("aria-hidden", "true");
+    stage.append(input);
+    section.append(legend, stage, detail);
+  }
+
+  renderEventForm(state, issue) {
+    const clock = scheduleClock(state.timeZone);
+    const form = node("form");
+    const editor = details(this.t("mpcEdit"), JSON.stringify(["event", state.id]), form);
+    const uniqueHour = time => clock.resolve(clock.local(time)) === null ? time + hourMs : time;
+    const first = uniqueHour(issue + hourMs);
+    const draft = state.draft ??= {
+      start: clock.local(first), end: clock.local(uniqueHour(first + 2 * hourMs)),
+      minimum_c: "19.5", nominal_c: "20", maximum_c: "20.5", grace_minutes: "30",
+    };
+    const dates = styled("div", "mpc-fields mpc-dates");
+    const values = styled("div", "mpc-fields");
+    const field = (name, label, type, min, max, step) => {
+      const input = node("input");
+      Object.assign(input, {name, type, required: name !== "maximum_c", disabled: !!state.pending, value: draft[name]});
+      if (type === "number") Object.assign(input, {min, max, step});
+      input.dataset.eventFocus = name;
+      input.addEventListener("input", () => { draft[name] = input.value; });
+      const wrapper = node("label", this.t(label) + (name.endsWith("_c") ? " (°C)" : ""));
+      wrapper.append(input);
+      (type === "number" ? values : dates).append(wrapper);
+    };
+    field("start", "mpcFrom", "datetime-local");
+    field("end", "mpcUntil", "datetime-local");
+    field("minimum_c", "planMinimum", "number", 5, 35, "any");
+    field("nominal_c", "planNominal", "number", 5, 35, "any");
+    field("maximum_c", "planMaximum", "number", 5, 35, "any");
+    field("grace_minutes", "mpcGrace", "number", 0, 1380, 1);
+    const run = node("button", this.t(state.pending ? "mpcPending" : "mpcRun"));
+    run.type = "submit";
+    run.dataset.eventFocus = "run";
+    run.disabled = !!state.pending;
+    const error = styled("p", "mpc-warning", this.t(state.error));
+    error.setAttribute("role", "alert");
+    const actions = styled("div", "mpc-actions");
+    actions.append(run, error);
+    form.append(styled("p", "note", clock.name + " · 48 h"), dates, values, actions);
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (state.pending || state !== this.eventPreview || this.saving) return;
+      const start = clock.resolve(draft.start);
+      const end = clock.resolve(draft.end);
+      const minimum = Number(draft.minimum_c), nominal = Number(draft.nominal_c), maximum = draft.maximum_c === "" ? null : Number(draft.maximum_c);
+      const grace = Number(draft.grace_minutes);
+      if (start === null || end === null) state.error = "mpcClockError";
+      else if (start <= Math.max(issue, Date.now()) || end <= start || end > issue + 48 * hourMs) state.error = "mpcRangeError";
+      else if (minimum > nominal || (maximum !== null && nominal > maximum)) state.error = "mpcBandError";
+      else if (grace * 60000 >= end - start) state.error = "mpcGraceError";
+      else state.error = null;
+      if (state.error) {
+        error.textContent = this.t(state.error);
+        return;
+      }
+      const preview = {zone: state.id, start: new Date(start).toISOString(), end: new Date(end).toISOString(),
+        minimum_c: minimum, nominal_c: nominal, maximum_c: maximum, grace_minutes: grace};
+      state.pending = preview;
+      state.result = state.applied = null;
+      this.render();
+      try {
+        const report = await this._hass.callWS({type: "thermotwin/room_forecast", preview});
+        if (state !== this.eventPreview) return;
+        const plan = report?.mpc;
+        const weekly = this.result.mpc;
+        if (usableSchedule(plan, state.id) && plan.preview === true && plan.revision === state.revision &&
+            plan.revision === weekly?.revision && Date.parse(plan.as_of) >= Date.parse(weekly.as_of) &&
+            Math.max(Date.parse(plan.as_of), Date.now()) < end) {
+          state.result = report;
+          state.applied = preview;
+        } else state.error = "mpcFailed";
+      } catch (failure) {
+        if (state !== this.eventPreview) return;
+        if (["unauthorized", "observe_only", "not_loaded"].includes(failure?.code)) {
+          this.resetSession();
+          this.readError = "unavailable";
+        } else state.error = "mpcFailed";
+      }
+      state.pending = null;
+      this.render();
+      this.content.querySelector(state.error ? ".mpc button[type=submit]" : ".mpc-reset")?.focus({preventScroll: true});
+    });
+    return editor;
   }
 
   renderShadow(id, shadow, format) {

@@ -59,7 +59,7 @@ MUTATIONS = (
     Mutation(
         name="passivity",
         module="observe_live.py",
-        original='"physical_control_enabled": False,',
+        original='"physical_control_enabled": self.pilot_mode,',
         replacement='"physical_control_enabled": True,',
         test_id="TEST-00069",
         test_path="tests/test_m1_ha.py",

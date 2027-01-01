@@ -5,6 +5,7 @@ from math import ceil, expm1, isfinite, log
 from zoneinfo import ZoneInfo
 
 from . import room_timeline
+from .comfort import comfort_ceiling
 from .observe_quality import utc_text
 from .room_shadow import HORIZONS, response_hours
 
@@ -73,7 +74,7 @@ def _select(base, bands, losses, slots, groups, timeline=None):
     headroom as all contributions are nonnegative.
     """
     dry = base.copy()
-    ceiling = [max(b["maximum_c"], v) for (b, _), v in zip(bands, base)]
+    ceiling = [max(comfort_ceiling(b["maximum_c"]), v) for (b, _), v in zip(bands, base)]
     weights_by_slot = _WEIGHTS
     order = range(24)
     if timeline:
@@ -151,7 +152,7 @@ def heat_plan(*, schedule, baseline, groups, hour, now, ventilation, hourly=None
             maximum_c=band["maximum_c"], nominal_due=due, baseline_c=base[i], dry_c=dry[i],
             vented_c=low if loss is not None else None, min_gap_k=max(0, band["minimum_c"] - low),
             nominal_gap_k=max(0, band["nominal_c"] - low) if due else 0,
-            max_excess_k=max(0, dry[i] - band["maximum_c"]),
+            max_excess_k=max(0, dry[i] - comfort_ceiling(band["maximum_c"])),
         ))
     return dict(anchor=utc_text(hour), timezone=schedule["timezone"], ventilation=status,
                 opening_at=utc_text(start) if start else None, loss_wh=ventilation.get("loss_wh"),

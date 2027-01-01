@@ -101,7 +101,7 @@ def register(hass: HomeAssistant) -> None:
             vol.Optional("zone"): str, vol.Optional("confirmed"): bool, vol.Optional("duration_s"): int,
         },
         "installation": {
-            vol.Required("action"): vol.In(["get", "suggest", "enroll", "start", "pause", "resume", "discard", "apply", "revert", "stop_learning", "rehearse"]),
+            vol.Required("action"): vol.In(["get", "suggest", "enroll", "start", "pause", "resume", "discard", "apply", "revert", "stop_learning", "relearn_air", "relearn_physics", "rehearse"]),
             vol.Optional("revision"): int, vol.Optional("payload", default={}): dict,
         },
         "comfort": {vol.Required("action"): vol.In(["get", "save", "start", "stop", "override"]),
@@ -115,7 +115,10 @@ def register(hass: HomeAssistant) -> None:
         "model": {vol.Required("action"): str, vol.Optional("revision", default=0): int,
                   vol.Optional("payload", default={}): dict},
         "observe": {},
-        "room_forecast": {vol.Optional("profile"): vol.Any(dict, None)},
+        "room_forecast": {
+            vol.Optional("profile"): vol.Any(dict, None), vol.Optional("preview"): dict,
+            vol.Optional("expected_profile"): vol.Any(dict, None), vol.Optional("confirm_program_loss"): bool,
+        },
         "observe_bind": {vol.Required("binding"): dict},
         "observe_meter": {vol.Required("reading"): dict},
         "controller": {
@@ -207,7 +210,19 @@ async def handle_message(hass, connection, msg: dict) -> None:
             if not isinstance(runtime, LiveObserver):
                 connection.send_error(msg["id"], "observe_only", "Room forecasts require OBSERVE mode")
                 return
-            result = await runtime.async_room_forecast(change="profile" in msg, profile=msg.get("profile"))
+            if ("profile" in msg) != ("expected_profile" in msg) or (
+                "confirm_program_loss" in msg and "profile" not in msg
+            ):
+                raise ValueError("Profile edits require the originally loaded profile")
+            if "preview" in msg:
+                if "profile" in msg or runtime.pilot_mode:
+                    raise ValueError("Isolated previews require passive OBSERVE")
+                result = await runtime.async_room_forecast(preview=msg["preview"])
+            else:
+                result = await runtime.async_room_forecast(
+                    change="profile" in msg, profile=msg.get("profile"), expected_profile=msg.get("expected_profile"),
+                    confirm_program_loss=msg.get("confirm_program_loss", False),
+                )
             if not user.is_admin:
                 raise Unauthorized
             connection.send_result(msg["id"], result)

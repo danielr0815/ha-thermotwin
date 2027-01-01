@@ -68,6 +68,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: SimulationConfigEntry) -
             if entry.data.get(MODE) == MODE_PILOT:
                 from . import pilot_live
                 await pilot_live.setup(observer, entry)
+            else:
+                @callback
+                def start_physics(_hass):
+                    observer.installation.physics.schedule()
+
+                entry.async_on_unload(async_at_started(hass, start_physics))
         except BaseException:
             await hass.config_entries.async_unload_platforms(entry, OBSERVE_PLATFORMS)
             raise

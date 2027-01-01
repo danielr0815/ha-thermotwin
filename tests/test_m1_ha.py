@@ -585,12 +585,17 @@ class HeatingEditorTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([a["entity_id"] for a in binding["aliases"]], [entity, temporary_id])
 
     async def test_observe_conflicting_meter_anchors_require_explicit_selection(self):
+        from datetime import UTC, datetime, timedelta
+
+        # The restart applies raw retention. Keep all samples within it,
+        # including the identical instant used to resolve the conflict.
+        first = datetime.now(UTC).date() - timedelta(days=4)
         base = dict(meter_id="M", measurement_boundary="dwelling_import", display_resolution=0.1)
 
         def reading(day, value, action="reading"):
             return dict(
                 base,
-                timestamp=f"2026-01-{day:02d}T00:00:00Z",
+                timestamp=f"{first + timedelta(days=day - 1)}T00:00:00Z",
                 cumulative_energy_kwh=value,
                 action=action,
             )

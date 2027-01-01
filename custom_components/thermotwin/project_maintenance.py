@@ -34,18 +34,23 @@ def _sqlite_prune(path, tables, cutoff, *, discard_unknown_timestamps=False):
             db.execute(f"DELETE FROM {table} WHERE {comparison}", (cutoff,))
 
 
+def maintain_wall(directory, policy, now):
+    """Expire only real-time project journals, never Recorder or virtual history."""
+    wall_cutoff = utc_text(now - timedelta(days=policy.raw_days))
+    observe = directory / "observe.sqlite3"
+    if ensure_regular(observe):
+        ObserveStore(observe).prune(now, raw_days=policy.raw_days, quality_days=policy.quality_days)
+    for name, tables in _WALL_TABLES.items():
+        _sqlite_prune(directory / name, tables, wall_cutoff,
+                      discard_unknown_timestamps=name == "forecasts.sqlite3")
+
+
 def maintain(project, model_now, *, now=None):
     """Prune outside the actuator lock, using one transaction per project database."""
     now = datetime.now(timezone.utc) if now is None else now
     policy = project.policy()
-    wall_cutoff = utc_text(now - timedelta(days=policy.raw_days))
+    maintain_wall(project.observations, policy, now)
     virtual_cutoff = utc_text(model_now - timedelta(days=policy.raw_days))
-    observe = project.observations / "observe.sqlite3"
-    if ensure_regular(observe):
-        ObserveStore(observe).prune(now, raw_days=policy.raw_days, quality_days=policy.quality_days)
-    for name, tables in _WALL_TABLES.items():
-        _sqlite_prune(project.observations / name, tables, wall_cutoff,
-                      discard_unknown_timestamps=name == "forecasts.sqlite3")
     for name, tables in _VIRTUAL_TABLES.items():
         _sqlite_prune(project.observations / name, tables, virtual_cutoff)
     if ensure_regular(project.learning):

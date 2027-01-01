@@ -243,4 +243,17 @@ def plan_rows(profile, report, calculated_at, open_contacts, entity_ids, *, erro
             blockers = _blockers(diagnostics, entity_ids, key, include_zones=key == "joint") if plan is None else []
             rows.update(_plan_rows(key, f"ThermoTwin SHADOW {key} plan", plan,
                                    blockers, sorted(paused), error=error))
+    if mpc := report.get("mpc"):
+        for key, zone in mpc["zones"].items():
+            title = profile["zones"][key]["name"]
+            attrs = {k: zone[k] for k in ("blocked", "peak_at", "peak_c", "min_gap_kh",
+                                            "max_excess_k", "nominal_error_k2h")}
+            attrs.update(as_of=mpc["as_of"], revision=mpc["revision"], first=next(iter(zone["pulses"]), None),
+                         pulses=len(zone["pulses"]), complete=mpc["complete"],
+                         optimized_minutes=mpc["optimized_minutes"], refresh_reason=mpc["refresh_reason"],
+                         unfinished_minutes=mpc["unfinished"],
+                         trajectory=[point[:4] for point in zone["points"]
+                                     if (datetime.fromisoformat(point[0]) - datetime.fromisoformat(mpc["origin"]))
+                                     .total_seconds() in (900, 1800, 3600, 10800, 21600, 43200, 86400, 172800)])
+            rows[f"mpc_{key}"] = DiagnosticRow(f"ThermoTwin SHADOW {title} MPC", mpc["status"], attrs)
     return rows

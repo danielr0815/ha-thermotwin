@@ -108,6 +108,20 @@ def test_report_uses_only_active_band_without_mutating_forecasts_or_profile(jour
     assert store.room_forecast_profile() == raw and store.comfort_state() is None
     assert result["shadow_stable"] is not None
 
+    import json
+    unbounded = _state(_preset(maximum_offset_k=None))
+    config = deepcopy(unbounded["config"])
+    for point in config["zones"][ZONE]["points"]:
+        point["maximum_offset_k"] = None
+    saved = comfort.change(unbounded, "save", config, NOW)
+    restored = comfort.validate(json.loads(json.dumps(saved, allow_nan=False)))
+    for candidate in (restored, _start(restored), _start(restored, NOW, "quiet")):
+        report = room_forecast.report(store, NOW + MIN, comfort_state=candidate)
+        assert report["shadow_stable"] is not None
+        assert all(r["maximum_c"] is None and r["max_excess_k"] == 0
+                   for r in report["current"][ZONE]["shadow_plan"]["rows"])
+        json.dumps(report, allow_nan=False)
+
 
 def test_ha_program_switch_restores_expires_and_never_relays(tmp_path, monkeypatch):
     clock = datetime.now(UTC)

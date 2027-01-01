@@ -37,17 +37,25 @@ def instant(value):
     return dt.astimezone(UTC)
 
 
-def _offsets(item):
+def comfort_ceiling(value):
+    """Only for numeric comparisons. Keep absent comfort maxima null on the wire."""
+    return float("inf") if value is None else value
+
+
+def _offsets(item, *, optional=False):
     for key in OFFSETS:
+        if optional and key == "maximum_offset_k" and item[key] is None:
+            continue
         _require(type(item[key]) in (int, float) and 0 <= item[key] <= 30)
 
 
 def _band(item, shift=0):
-    _offsets(item)
+    _offsets(item, optional=True)
     _require(type(item["nominal_c"]) in (int, float))
     nominal = item["nominal_c"] + shift
-    low, high = nominal - item["minimum_offset_k"], nominal + item["maximum_offset_k"]
-    _require(5 <= low <= nominal <= high <= 35)
+    low = nominal - item["minimum_offset_k"]
+    high = None if item["maximum_offset_k"] is None else nominal + item["maximum_offset_k"]
+    _require(5 <= low <= nominal <= 35 and (high is None or nominal <= high <= 35))
     return dict(minimum_c=low, nominal_c=nominal, maximum_c=high)
 
 
@@ -68,8 +76,11 @@ def _validate_program(item, points):
 
 
 def _weekly(points):
+    # The civil clock only needs identity and time. Resolve the nullable
+    # upper bound from the original point in WeeklyPeriods.at.
     return _program(dict(id="weekly", name="Weekly", points=[
-        {k: v for k, v in p.items() if k != "grace_minutes"} for p in points
+        {k: (0 if k == "maximum_offset_k" and v is None else v)
+         for k, v in p.items() if k != "grace_minutes"} for p in points
     ]), 2)
 
 
@@ -144,7 +155,7 @@ def initial(profile, fallback_tz, saved=None):
         points = [
             dict(id=f"daily_{p['hour']}", weekdays=list(range(1, 8)), local_time=f"{p['hour']:02}:00",
                  nominal_c=p["nominal_c"], minimum_offset_k=p["nominal_c"] - p["minimum_c"],
-                 maximum_offset_k=p["maximum_c"] - p["nominal_c"], grace_minutes=60 * p["grace_hours"])
+                 maximum_offset_k=None if p["maximum_c"] is None else p["maximum_c"] - p["nominal_c"], grace_minutes=60 * p["grace_hours"])
             for p in (schedule or {}).get("periods", ())
         ]
         config["zones"][key] = dict(points=points, presets=[])

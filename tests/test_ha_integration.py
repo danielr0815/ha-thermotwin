@@ -134,12 +134,75 @@ class HeatingSimulationHATest(unittest.IsolatedAsyncioTestCase):
         connection.user.is_admin = True
         await handle_message(self.hass, connection, message)
         connection.send_result.assert_called_once_with(1, {
-            "configured": False, "profile": None, "rows": [],
+            "configured": False, "profile": None, "rows": [], "mode": "OBSERVE",
             "storage": {"recorder_signals": 0, "journal_signals": 0},
         })
         with patch.object(type(self.hass.services), "async_call") as service:
             await entry.runtime_data._room_forecast_hour(datetime.now().astimezone())
             service.assert_not_called()
+
+    async def test_observe_report_sampling_and_profile_edit_guard(self) -> None:
+        from asyncio import gather
+        from copy import deepcopy
+        from unittest.mock import Mock
+        from custom_components.thermotwin.panel import handle_message
+        from custom_components.thermotwin.room_forecast import required_entities, validate_profile
+
+        await self.hass.config_entries.async_remove(self.entry_id)
+        flow = self.hass.config_entries.flow
+        step = await flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+        entry = (await flow.async_configure(step["flow_id"], {"mode": "observe"}))["result"]
+        await self.hass.async_block_till_done()
+        observer = entry.runtime_data
+        profile = json.loads((COMPONENTS.parent / "examples/room_forecast_v2.json").read_text())
+        for entity, kind in required_entities(validate_profile(profile)).items():
+            self.hass.states.async_set(entity, "off")
+            await observer.async_bind({"entity_id": entity, "kind": kind, "max_age_seconds": 600})
+        original = (await observer.async_room_forecast(change=True, profile=profile, expected_profile=None))["profile"]
+        await self.hass.async_block_till_done(wait_background_tasks=True)
+        observer._diagnostic_profile = original
+        observer._mpc = cached = {"status": "ok"}
+        generation = observer._mpc_generation
+        window = original["zones"]["example_zone"]["windows"][0]
+        with patch.object(observer, "_sample", wraps=observer._sample) as sample, patch.object(
+            observer, "_schedule_shadow_diagnostics"
+        ) as schedule:
+            self.hass.states.async_set(window, "off")
+            await self.hass.async_block_till_done()
+            self.assertIsNotNone(sample.call_args.kwargs["reported_at"])
+            self.assertIs(observer._mpc, cached)
+            self.assertEqual(observer._mpc_generation, generation)
+            schedule.assert_not_called()
+            self.hass.states.async_set(window, "on")
+            await self.hass.async_block_till_done()
+            self.assertIsNone(observer._mpc)
+            self.assertEqual(observer._mpc_generation, generation + 1)
+            schedule.assert_called_once()
+
+        async def edit(name):
+            updated = deepcopy(original)
+            updated["zones"]["example_zone"]["name"] = name
+            return await observer.async_room_forecast(change=True, profile=updated, expected_profile=original)
+
+        # Both editors start with the same profile. Only the first may commit.
+        first, stale = await gather(edit("Office"), edit("Hall"), return_exceptions=True)
+        self.assertEqual(first["profile"]["zones"]["example_zone"]["name"], "Office")
+        self.assertIsInstance(stale, ValueError)
+        self.assertIn("Profile changed", str(stale))
+        current = first["profile"]
+        message = {"id": 1, "type": "thermotwin/room_forecast", "profile": None}
+        connection = Mock()
+        connection.user.is_admin = True
+        for fields in ({}, {"expected_profile": original, "confirm_program_loss": True},
+                       {"expected_profile": current}, {"expected_profile": current, "profile": {"schema_version": 1}},
+                       {"expected_profile": current, "profile": dict(current, zones={})}):
+            connection.reset_mock()
+            await handle_message(self.hass, connection, message | fields)
+            self.assertEqual(connection.send_error.call_args.args[1], "invalid_input")
+            connection.send_result.assert_not_called()
+        self.assertEqual((await observer.async_room_forecast())["profile"], current)
+        await handle_message(self.hass, connection, message | dict(expected_profile=current, confirm_program_loss=True))
+        self.assertIsNone(connection.send_result.call_args.args[1]["profile"])
 
     async def test_observe_v2_profile_reload_has_no_service_calls(self) -> None:
         from custom_components.thermotwin.room_forecast import required_entities, validate_profile

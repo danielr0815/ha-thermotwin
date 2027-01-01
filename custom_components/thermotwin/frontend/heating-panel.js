@@ -200,6 +200,8 @@ const styles = `
   .comfort details .hint { margin-top: 6px; }
   .comfort .comfort-grace { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
   .comfort .comfort-switch { user-select: all; font-weight: 500; }
+  .comfort .comfort-conflict:not(:empty) { border-inline-start: 3px solid var(--warning-color, #e0a540);
+    padding: 6px 12px; line-height: 1.5; font-size: .92rem; white-space: pre-line; }
   .comfort .comfort-note { font-size: .86rem; color: var(--panel-muted); }
   @media (max-width: 440px) {
     .comfort { max-height: calc(100dvh - 12px); }
@@ -248,8 +250,13 @@ const words = {
   comfortDefaults: ["Vorgaben für neue Schaltpunkte", "Defaults for new switch points"],
   comfortDefaultsHint: ["Gilt für alle Zonen. Bereits angelegte Punkte bleiben unverändert.",
     "Applies to all zones. Existing points stay unchanged."],
-  comfortBandHint: ["Der Nominalwert verschiebt beide Grenzen. Min. und Max. ändern den jeweiligen Abstand.",
-    "Changing nominal moves both limits. Edit min or max to adjust its offset."],
+  comfortConflict: ["Hinweis zur Temperaturvorgabe", "Temperature schedule warning"],
+  comfortDrop: ["Das Maximum liegt unter dem vorherigen Nominalwert. Der Boden kann noch Wärme abgeben.",
+    "The maximum is below the previous nominal temperature. The floor may still release heat."],
+  comfortRise: ["Das Minimum liegt über dem vorherigen Maximum. Rechtzeitiges Vorheizen kann die vorherige Grenze überschreiten.",
+    "The minimum exceeds the previous maximum. Preheating in time may exceed the earlier limit."],
+  comfortBandHint: ["Der Nominalwert verschiebt gesetzte Grenzen. Max. leer lassen für keine Komfortobergrenze.",
+    "Changing nominal moves set limits. Leave max blank for no comfort ceiling."],
   comfortBandError: ["Prüfe Min. ≤ Nominal ≤ Max. Alle Werte müssen zwischen 5 und 35 °C liegen.",
     "Check min ≤ nominal ≤ max. All temperatures must be between 5 and 35 °C."],
   comfortOffsetsError: ["Die Abstände müssen zwischen 0 und 30 K liegen.", "Offsets must be between 0 and 30 K."],
@@ -833,7 +840,7 @@ function readObject(text) {
 }
 
 function absoluteBand({nominal_c: nominal, minimum_offset_k: lower, maximum_offset_k: upper}) {
-  return [nominal - lower, nominal, nominal + upper];
+  return [nominal - lower, nominal, upper === null ? null : nominal + upper];
 }
 
 function firstPoint() {
@@ -1505,6 +1512,9 @@ class ThermoTwinPanel extends HTMLElement {
   }
 
   formatBand(band) {
+    if (band[2] === null && allFinite(band.slice(0, 2))) {
+      return band.slice(0, 2).map(value => this.formatNumber(value)).join(" / ") + " / — °C";
+    }
     return allFinite(band) ? band.map(value => this.formatNumber(value)).join(" / ") + " °C" : "—";
   }
 
@@ -3628,9 +3638,11 @@ const minuteOfDay = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3)
 const clockTime = minute => [Math.floor(minute / 60), minute % 60].map(n => String(n).padStart(2, "0")).join(":");
 const roundedTemperature = value => Math.round(value * 1e8) / 1e8;
 const validComfortBand = (item, delta = 0) => {
-  const values = absoluteBand(item).map(value => roundedTemperature(value + delta));
+  if (![item.nominal_c, item.minimum_offset_k].every(Number.isFinite)
+      || !(item.maximum_offset_k === null || Number.isFinite(item.maximum_offset_k))) return false;
+  const values = absoluteBand(item).map(value => roundedTemperature((value ?? item.nominal_c) + delta));
   return allFinite(values) && values[0] >= 5 && values[2] <= 35 &&
-    item.minimum_offset_k >= 0 && item.maximum_offset_k >= 0;
+    item.minimum_offset_k >= 0 && (item.maximum_offset_k === null || item.maximum_offset_k >= 0);
 };
 
 // A dialog owns its draft independently of the virtual plant editor and the OBSERVE poll.
@@ -3796,7 +3808,8 @@ class ComfortDialog {
     if (!this.startButton) return;
     const saved = byId(this.state.config.zones[this.zone].presets, this.presetId);
     const active = this.state.zones[this.zone].active?.preset === this.presetId;
-    const changed = !sameData(saved, byId(this.draft.zones[this.zone].presets, this.presetId));
+    const draft = byId(this.draft.zones[this.zone].presets, this.presetId);
+    const changed = !draft || !validComfortBand(draft) || !sameData(saved, draft);
     this.startButton.disabled = this.stale || changed || active;
     this.startButton.textContent = this.t(active ? "active" : changed ? "comfortSaveFirst" : "comfortStart");
   }
@@ -3890,8 +3903,11 @@ class ComfortDialog {
       item.minimum_offset_k = roundedTemperature(item.nominal_c - numeric(raw));
     }, {type: "number", min: 5, max: 35, step: "any"});
     const upper = this.field("comfortMax", "", raw => {
-      item.maximum_offset_k = roundedTemperature(numeric(raw) - item.nominal_c);
+      // Number inputs also expose an empty value for incomplete text such as "1e".
+      item.maximum_offset_k = upper.querySelector("input").validity.badInput ? NaN
+        : raw === "" ? null : roundedTemperature(numeric(raw) - item.nominal_c);
     }, {type: "number", min: 5, max: 35, step: "any"});
+    upper.querySelector("input").placeholder = "Optional";
     const updateLimits = () => {
       const [min, , max] = absoluteBand(item);
       lower.querySelector("input").value = Number.isFinite(min) ? roundedTemperature(min) : "";
@@ -3904,6 +3920,7 @@ class ComfortDialog {
     }, {type: "number", min: 5, max: 35, step: "any"});
     nominal.classList.add("nominal");
     fields.append(lower, nominal, upper);
+    fields.addEventListener("input", () => this.updateWarnings?.());
     updateLimits();
     return fields;
   }
@@ -3920,6 +3937,30 @@ class ComfortDialog {
         };
         return button;
       }));
+  }
+
+  scheduleWarnings(points) {
+    const box = node("div", {class: "comfort-conflict", role: "status"});
+    this.updateWarnings = () => {
+      const week = points.flatMap(p => p.weekdays.map(day => ({
+        at: (day - 1) * 1440 + minuteOfDay(p.local_time), day, p,
+      }))).filter(x => Number.isFinite(x.at)).sort((a, b) => a.at - b.at);
+      const notes = new Set();
+      const temp = x => this.panel.formatNumber(x, " °C");
+      week.forEach(({p, day}, i) => {
+        const previous = week[(i + week.length - 1) % week.length];
+        if (day !== this.day && previous.day !== this.day) return;
+        const [low, nominal, high] = absoluteBand(p);
+        const [, lastNominal, lastHigh] = absoluteBand(previous.p);
+        if (![low, nominal, lastNominal].every(Number.isFinite) || low > nominal || (high !== null && high < nominal)) return;
+        const when = weekdays[day-1][this.panel.languageIndex] + " " + p.local_time;
+        if (Number.isFinite(high) && high < lastNominal) notes.add(when + " · " + temp(high) + " < " + temp(lastNominal) + ". " + this.t("comfortDrop"));
+        if (Number.isFinite(lastHigh) && low > lastHigh) notes.add(when + " · " + temp(low) + " > " + temp(lastHigh) + ". " + this.t("comfortRise"));
+      });
+      box.textContent = notes.size ? [this.t("comfortConflict"), ...notes].join("\n") : "";
+    };
+    this.updateWarnings();
+    return box;
   }
 
   week(points) {
@@ -3973,6 +4014,7 @@ class ComfortDialog {
       const updateLabels = () => {
         dayPoints.forEach((p, index) => { choose.querySelector("select").options[index].textContent = optionLabel(p); });
         redraw();
+        this.updateWarnings?.();
       };
       const time = this.field("comfortTime", point.local_time, raw => {
         point.local_time = raw;
@@ -3995,7 +4037,7 @@ class ComfortDialog {
             if (point.weekdays.includes(day) && point.weekdays.length === 1) return;
             point.weekdays = days.filter(n => n === day ? !point.weekdays.includes(n) : point.weekdays.includes(n));
             if (!point.weekdays.includes(this.day)) this.day = point.weekdays[0];
-          })), this.band(point, updateLabels), this.panel.hint("comfortBandHint"));
+          })), this.band(point, updateLabels), this.scheduleWarnings(points), this.panel.hint("comfortBandHint"));
     }
     const defaults = this.draft.defaults;
     const settings = node("details", {}, node("summary", {}, this.t("comfortDefaults")),
@@ -4170,7 +4212,7 @@ class ComfortDialog {
       const end = this.panel.isoInZone(Date.parse(this.state.now) + 3600000, this.state.timezone).slice(0, 16);
       this.manual.set(this.zone, {end, nominal_c: band?.nominal_c ?? 20,
         minimum_offset_k: band ? roundedTemperature(band.nominal_c - band.minimum_c) : 1,
-        maximum_offset_k: band ? roundedTemperature(band.maximum_c - band.nominal_c) : 2});
+        maximum_offset_k: !band ? 2 : band.maximum_c === null ? null : roundedTemperature(band.maximum_c - band.nominal_c)});
     }
     const change = this.manual.get(this.zone);
     this.body.append(this.band(change), this.panel.hint("comfortBandHint"),

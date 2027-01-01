@@ -43,6 +43,7 @@ from .recorder_history import RecorderHistory
 from .room_habits_live import Habits
 
 _LOGGER = logging.getLogger(__name__)
+_UNSET = object()
 KINDS = {
     "co2", "power",
     "room_temperature",
@@ -82,6 +83,7 @@ class LiveObserver:
         self.pilot_mode = False
         self.observe_only = observe_only
         self.entry_id = entry_id
+        self._next_retention = None
         self._retention = getattr(project, "policy", None)
         self.directory = (
             project.observations if project else Path(hass.config.path(".storage", f"{DOMAIN}_observe_{entry_id}"))
@@ -112,6 +114,10 @@ class LiveObserver:
         self._shadow_diagnostic_task = None
         self._shadow_diagnostic_running = False
         self._shadow_diagnostic_paused = False
+        self._mpc = None
+        self._night_caps = {}
+        self._mpc_generation = 0
+        self._shadow_ticks = 0
         self._diagnostic_profile = None
         self._diagnostic_previous_stable = None
 
@@ -122,6 +128,7 @@ class LiveObserver:
         self.store = ObserveStore(self.directory / "observe.sqlite3", retention=self._retention)
         if self.observe_only:
             self.store.initialize_room_forecasts()
+            self._night_caps = self.store.night_caps()
         self.report_store = LiveReportStore(self.store, self._live_buffer) if self._live_buffer else self.store
         return self.store.mappings()
 
@@ -286,6 +293,19 @@ class LiveObserver:
                 if self.recorder_history is not None:
                     await self._check_recorder_storage(now)
                     await self._reconcile_room_forecasts(now)
+                if self.observe_only and self._retention and (not self._next_retention or now >= self._next_retention):
+                    try:
+                        await project_job(self.hass, self._maintain_journals, now)
+                    except Exception:
+                        self._next_retention = now + timedelta(hours=1)
+                        _LOGGER.exception("Live journal maintenance failed")
+                    else:
+                        self._next_retention = now + timedelta(days=1)
+
+    def _maintain_journals(self, now):
+        from .project_maintenance import maintain_wall
+
+        maintain_wall(self.directory, self._retention(), now)
 
     @callback
     def _start_recorder_warmup(self, hass):
@@ -338,7 +358,7 @@ class LiveObserver:
             _LOGGER.debug("Could not verify Recorder for passive live storage")
         self._sync_recorder_routes(allow_enable=True)
 
-    async def _room_forecast_history(self, cutoff, *, exact=False, profile=None, wait_pending=False):
+    async def _room_forecast_history(self, cutoff, *, exact=False, profile=None, wait_pending=False, isolated=False):
         try:
             if profile is None:
                 profile = await project_job(self.hass, self.store.room_forecast_profile)
@@ -346,6 +366,8 @@ class LiveObserver:
                 profile, self.bindings, cutoff, exact=exact, wait_pending=wait_pending,
             )
         except Exception:
+            if isolated:
+                raise ValueError("Recorder unavailable for isolated preview") from None
             self._previous_stable = None
             self._diagnostic_previous_stable = None
             self.recorder_history.invalidate_snapshot()
@@ -357,9 +379,16 @@ class LiveObserver:
         if self.closed or self.stop_at:
             return
         self.cancel_observers.append(async_track_time_interval(
-            hass, self._schedule_shadow_diagnostics, SHADOW_DIAGNOSTIC_INTERVAL,
+            hass, self._shadow_tick, timedelta(minutes=1),
         ))
         self._schedule_shadow_diagnostics()
+
+    @callback
+    def _shadow_tick(self, scheduled):
+        self._shadow_ticks = (self._shadow_ticks + 1) % 5
+        profile = self._diagnostic_profile or {}
+        if not self._shadow_ticks or not self.pilot_mode and "stability" in profile.get("shadow_joint", {}):
+            self._schedule_shadow_diagnostics(scheduled)
 
     @callback
     def _schedule_shadow_diagnostics(self, _scheduled=None):
@@ -392,8 +421,19 @@ class LiveObserver:
         finally:
             self._shadow_diagnostic_running = False
 
+    def _mpc_options(self, profile, preview=None):
+        if self.pilot_mode or not _has_shadow_profile(profile) or "stability" not in profile.get("shadow_joint", {}):
+            return {}
+        entry = self.hass.config_entries and self.hass.config_entries.async_get_entry(self.entry_id)
+        stored = entry.data.get("pilot_manual_zones", []) if entry else []
+        manual = (tuple(stored) if isinstance(stored, list) and all(isinstance(k, str) for k in stored)
+                  else tuple(profile["zones"]))
+        return {"include_timeline": True, "mpc_context": dict(previous=self._mpc, manual=manual, preview=preview,
+                                                               night_caps=self._night_caps)}
+
     async def _calculate_shadow_diagnostics(self):
         now = datetime.now(timezone.utc)
+        generation = self._mpc_generation
         profile = self._diagnostic_profile
         report, failed = {}, False
         bindings = [binding for binding in self.bindings.values() if binding["enabled"]]
@@ -402,27 +442,48 @@ class LiveObserver:
         signal_rows = self.shadow_diagnostics.signal_rows(bindings, states, now)
         try:
             profile = await project_job(self.hass, self.store.room_forecast_profile)
-            self.habits.schedule(profile, now)
+            habits = self.habits.schedule(profile, now)
             if not _has_shadow_profile(profile):
+                self._mpc = None
                 if not self._shadow_diagnostic_paused:
                     self.shadow_diagnostics.async_publish({})
                 self._diagnostic_profile = self._diagnostic_previous_stable = None
                 return
             if profile != self._diagnostic_profile:
                 self._diagnostic_previous_stable = None
+                self._mpc = None
             self._diagnostic_profile = profile
+            options = self._mpc_options(profile)
+            if options and habits:
+                options["habits"] = (profile, *habits)
             await self.async_flush(end=now)
             history = await self._room_forecast_history(now, profile=profile)
             report = await project_job(
                 self.hass, partial(
                     room_forecast.report, history=history, weather_archive=self.forecasts,
                     previous_stable=self._diagnostic_previous_stable, diagnostic_profile=profile,
-                    **self.comfort.options(),
+                    **self.comfort.options(), **options,
                 ), self.report_store, now,
             )
+            if generation != self._mpc_generation:
+                self.hass.loop.call_soon(self._schedule_shadow_diagnostics)
+                return
+            candidate = report.get("mpc")
+            if candidate and candidate.get("minute_verified") and not candidate.get("preview"):
+                # A contact event discards pulses, never the agreed cap. Persist
+                # only changed ceilings, independently of the volatile plan.
+                caps = candidate.get("night_caps", {})
+                if caps != self._night_caps:
+                    await project_job(self.hass, self.store.save_night_caps, caps)
+                    self._night_caps = caps
+                    if generation != self._mpc_generation:
+                        self.hass.loop.call_soon(self._schedule_shadow_diagnostics)
+                        return
+            self._mpc = candidate
             self._diagnostic_previous_stable = report.get("shadow_stable")
         except Exception:
             self._diagnostic_previous_stable = None
+            self._mpc = None
             failed = True
             _LOGGER.exception("Could not calculate passive SHADOW diagnostics")
         if self._shadow_diagnostic_paused or not _has_shadow_profile(profile):
@@ -501,14 +562,33 @@ class LiveObserver:
         except Exception as error:
             _LOGGER.warning("Deferred ThermoTwin model comparison (%s)", type(error).__name__)
 
-    async def async_room_forecast(self, *, change=False, profile=None, rehearsal=None):
+    async def async_room_forecast(self, *, change=False, profile=None, rehearsal=None, preview=None,
+                                  expected_profile=_UNSET, confirm_program_loss=False):
+        if preview is not None and (change or rehearsal is not None or self.pilot_mode):
+            raise ValueError("Preview cannot change a profile or rehearse a pilot")
         async with self.lock:
             if rehearsal is not None and rehearsal["assignment"] != self.installation.assignment():
                 raise ValueError("Installation changed. Review the current assignments.")
             if not self.observe_only or self.closed or self.stop_at:
                 raise ValueError("Room forecasts are available only in the active OBSERVE mode")
+            if change and self.pilot_mode:
+                raise ValueError("Switch to OBSERVE to change the profile")
+            if change and expected_profile is not _UNSET:
+                # Match exactly the editable projection returned by room_forecast.report.
+                # A periodic refresh must not silently rebase an open editor.
+                stored = await project_job(self.hass, self.store.room_forecast_profile)
+                public = ({"schema_version": 1, **{k: v for k, v in stored.items() if k != "signal_ids"}}
+                          if stored else None)
+                if expected_profile != public:
+                    raise ValueError("Profile changed. Reload the current profile before editing.")
+                if public and (profile is None or profile.get("schema_version") != public["schema_version"]
+                               or not isinstance(profile.get("zones"), dict)
+                               or not public["zones"].keys() <= profile["zones"].keys()):
+                    if confirm_program_loss is not True:
+                        raise ValueError("Confirm the possible loss of heating programs")
             try:
                 if change:
+                    self._mpc = None
                     self._previous_stable = None
                     normalized = room_forecast.validate_profile(profile) if profile is not None else None
                     try:
@@ -520,12 +600,25 @@ class LiveObserver:
                         await self.comfort.async_load()
                         await self.installation.async_refresh_profile()
                         self.installation.starter.schedule()
+                    if not self.pilot_mode:
+                        self._schedule_shadow_diagnostics()
                 now = datetime.now(timezone.utc)
+                generation = self._mpc_generation
                 await self.async_flush(end=now)
                 active = await project_job(self.hass, self.store.room_forecast_profile)
-                history = await self._room_forecast_history(now, profile=active)
+                if preview is None:
+                    history = await self._room_forecast_history(now, profile=active)
+                else:
+                    history = await self._room_forecast_history(now, profile=active, isolated=True)
                 options = {"history": history, "weather_archive": self.forecasts, "include_timeline": True,
                            **self.comfort.options()}
+                if preview is not None:
+                    from .room_adaptive import validate_preview
+
+                    validate_preview(preview, active, now)
+                    options.update(self._mpc_options(active, preview))
+                    if "mpc_context" not in options:
+                        raise ValueError("Missing stable SHADOW profile")
                 if rehearsal is None and (habits := self.habits.schedule(active, now)):
                     options["habits"] = (active, *habits)
                 if self.installation.starter.models:
@@ -537,6 +630,7 @@ class LiveObserver:
                 report = await project_job(
                     self.hass, partial(room_forecast.report, **options), self.report_store, now,
                 )
+                report["mode"] = "PILOT" if self.pilot_mode else "OBSERVE"
                 if (report.get("profile") or {}).get("schema_version") == 2:
                     report["recorder_status"] = self.recorder_history.status
                 if rehearsal is not None:
@@ -546,6 +640,19 @@ class LiveObserver:
                     return await project_job(self.hass, partial(
                         room_pilot.preview, report, rehearsal["zones"], rehearsal["limits"], now=now,
                         evidence=evidence))
+                if preview is not None:
+                    if generation != self._mpc_generation:
+                        raise ValueError("SHADOW inputs changed during preview")
+                    return report
+                if not self.pilot_mode and self._mpc and active == self._diagnostic_profile:
+                    stored = self._mpc
+                    stable = report.get("shadow_stable")
+                    if not stable or stored.get("revision") != stable["stability"]["revision"]:
+                        report["mpc"] = dict(status="blocked", zones={}, as_of=utc_text(now))
+                    elif now - datetime.fromisoformat(stored["as_of"]) > 2 * SHADOW_DIAGNOSTIC_INTERVAL:
+                        report["mpc"] = stored | dict(status="stale", complete=False)
+                    else:
+                        report["mpc"] = stored
                 self._sync_recorder_routes()
                 active = {key for key in self.since if self.bindings[key]["kind"] != "weather_forecast"}
                 recorder_signals = len(active & self._recorder_signals)
@@ -555,7 +662,7 @@ class LiveObserver:
                 # The client receives its own object. Only this process holds the remembered plan.
                 self._previous_stable = deepcopy(report.get("shadow_stable"))
             except BaseException:
-                if rehearsal is None:
+                if rehearsal is None and preview is None:
                     self._previous_stable = None
                 raise
             return report
@@ -687,7 +794,7 @@ class LiveObserver:
             return
 
         @callback
-        def changed(event):
+        def sample(event):
             self._sample(
                 binding,
                 event.data["new_state"],
@@ -696,10 +803,21 @@ class LiveObserver:
                 reported_at=event.data.get("last_reported"),
             )
 
+        @callback
+        def changed(event):
+            old, new = event.data.get("old_state"), event.data.get("new_state")
+            if (self.observe_only and not self.pilot_mode and self._diagnostic_profile
+                    and binding["kind"] in room_forecast.STEP_KINDS
+                    and getattr(old, "state", None) != getattr(new, "state", None)):
+                self._mpc_generation += 1
+                self._mpc = None
+                self._schedule_shadow_diagnostics()
+            sample(event)
+
         unsub.extend(
             (
                 async_track_state_change_event(self.hass, entity, changed),
-                async_track_state_report_event(self.hass, entity, changed),
+                async_track_state_report_event(self.hass, entity, sample),
             )
         )
         self._sample(binding, self.hass.states.get(entity), start, boundary=True)
@@ -886,7 +1004,7 @@ class LiveObserver:
                         )["bindings"]
                     )
                 return {
-                    "mode": "OBSERVE",
+                    "mode": "PILOT" if self.pilot_mode else "OBSERVE",
                     "start": utc_text(start),
                     "end": utc_text(end),
                     "bindings": bindings,
@@ -901,7 +1019,7 @@ class LiveObserver:
                             if b["kind"] == "weather_forecast" and b["enabled"]
                         ],
                     ),
-                    "physical_control_enabled": False,
+                    "physical_control_enabled": self.pilot_mode,
                 }
 
             return await self.hass.async_add_executor_job(read)

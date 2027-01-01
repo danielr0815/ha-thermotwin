@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import zlib
 from collections.abc import Iterable, Iterator
@@ -71,6 +72,9 @@ CREATE TABLE IF NOT EXISTS room_training_blocks (
     start TEXT PRIMARY KEY NOT NULL, data TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS room_comfort (
+    singleton INTEGER PRIMARY KEY CHECK(singleton=1), data TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS room_night_caps (
     singleton INTEGER PRIMARY KEY CHECK(singleton=1), data TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS room_forecast_config (
@@ -313,6 +317,30 @@ class ObserveStore:
                 db.execute("ALTER TABLE room_forecast_ledger ADD COLUMN actual_opened INTEGER")
             if "reconcile_after" not in columns:
                 db.execute("ALTER TABLE room_forecast_ledger ADD COLUMN reconcile_after TEXT")
+
+    @staticmethod
+    def _checked_night_caps(caps):
+        if not isinstance(caps, dict) or len(caps) > 16:
+            raise ValueError("Invalid SHADOW night zones")
+        for zone, entries in caps.items():
+            if (not isinstance(zone, str) or not re.fullmatch(r"[a-z0-9_]{1,48}", zone)
+                    or not isinstance(entries, dict) or len(entries) > 11):
+                raise ValueError("Invalid SHADOW night entries")
+            for stamp, value in entries.items():
+                if (not isinstance(stamp, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:00Z", stamp)
+                        or type(value) not in (int, float) or not 5 <= value <= 35):
+                    raise ValueError("Invalid SHADOW night limit")
+                datetime.fromisoformat(stamp)
+        return caps
+
+    def night_caps(self):
+        with self._connection() as db:
+            row = db.execute("SELECT data FROM room_night_caps WHERE singleton=1").fetchone()
+            return self._checked_night_caps(json.loads(row["data"])) if row else {}
+
+    def save_night_caps(self, caps):
+        with self._connection(write=True) as db:
+            db.execute("INSERT OR REPLACE INTO room_night_caps VALUES (1, ?)", (_json(self._checked_night_caps(caps)),))
 
     def comfort_state(self):
         with self._connection() as db:

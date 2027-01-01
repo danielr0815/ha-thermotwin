@@ -37,7 +37,7 @@ export class InstallationDialog {
   }
 
   get reading() {
-    return !this.draft && (this.state?.busy || (this.state?.status === "idle" && this.state.starter?.status === "reading"));
+    return !this.trial && !this.draft && (this.state?.busy || this.state?.air_learning?.busy || this.state?.physics?.busy || (this.state?.status === "idle" && this.state.starter?.status === "reading"));
   }
 
   async request(action, payload = {}, quick = false) {
@@ -545,10 +545,52 @@ export class InstallationDialog {
       }
       if (s.can_scan && !s.busy && ["idle", "checked", "applied"].includes(s.status)) {
         const trial = this.button(t("Trockenprobe", "Dry run"), () => {
+          clearTimeout(this.timer);
           this.trial = {zones: new Set(), limits: {}};
           this.render();
         });
         body.append(node("div", {class: "comfort-row"}, t("Gemeinsamen Heizplan prüfen", "Check the joint heating plan"), trial));
+      }
+      if (s.physics) {
+        const {busy, failed, processed, total, result} = s.physics;
+        const row = node("div", {class: "comfort-row"}, t("Raumphysik · Vergleich", "Room physics · comparison"));
+        if (busy) row.append(" · ", String(processed), " / ", String(total), " h");
+        else if (!s.busy) row.append(this.button(t("Neu bestimmen", "Recalculate"), () => this.request("relearn_physics")));
+        body.append(row);
+        if (failed) body.append(node("p", {role: "alert"}, t("Letzter Versuch fehlgeschlagen", "Latest attempt failed")));
+        if (result) {
+          body.append(node("p", {}, this.date(result.through), " · ", t("Aktives Profil unverändert", "Active profile unchanged")));
+          const fmt = n => Number.isFinite(n) ? n.toFixed(3) : "–";
+          for (const [key, zone] of Object.entries(result.zones)) {
+            const p = zone.params;
+            const label = zone.comparison === "selected" ? t("Vorteil", "Improvement")
+              : zone.comparison === "insufficient" ? t("Zu wenig Nachweise", "Insufficient evidence")
+              : t("Kein gesicherter Vorteil", "No confirmed improvement");
+            const detail = node("details", {}, node("summary", {}, s.assignments.zones[key].name, " · ", label));
+            detail.append(node("p", {}, String(zone.heating_days), t(" Heiztage im Training", " heating days in training")));
+            if (p) {
+              detail.append(node("p", {}, t("Hydraulisch geschätzte Effektivwerte · Kapazität ", "Hydraulic estimates · effective capacity "), fmt(p.effective_capacity_wh_m2_k),
+                " Wh/(m² K) · ", t("Leitwert ", "Conductance "), fmt(p.effective_conductance_w_m2_k),
+                " W/(m² K) · ", t("Verzögerung ", "Delay "), fmt(p.delay_tau_h), " h",
+                zone.evidence.delay_identified ? "" : t(" (Annahme)", " (assumed)")));
+              detail.append(node("p", {}, t("Mittlerer absoluter Fehler · Bestand / Vergleich", "Mean absolute error · current / candidate")));
+              for (const [h, m] of Object.entries(zone.metrics)) {
+                detail.append(node("div", {}, h + " h · " + fmt(m.previous_mae_k) + " / " + fmt(m.mae_k) + " K · n=" + m.test));
+              }
+            }
+            body.append(detail);
+          }
+        }
+      }
+      if (s.air_learning) {
+        const air = s.air_learning;
+        const row = node("div", {class: "comfort-row"}, t("Lüftungsmodell", "Airing model"));
+        if (air.through) row.append(" · ", this.date(air.through), " · ", String(air.zones), t(" Zonen", " zones"));
+        if (air.failed) row.append(t(" · Auswertung fehlgeschlagen", " · Survey failed"));
+        if (air.busy) row.append(t(" · Auswertung läuft …", " · Analysing…"));
+        else if (!s.busy) row.append(this.button(t("Aus Recorder neu lernen", "Relearn from Recorder"),
+          () => this.request("relearn_air")));
+        body.append(row);
       }
       if (s.learning) {
         const last = s.learning.history.at(-1);
@@ -655,7 +697,7 @@ export class InstallationDialog {
 
   rehearsal() {
     const {node, t, body, actions, trial, state} = this;
-    const back = () => { this.trial = null; this.render(); };
+    const back = () => { this.trial = null; this.render(); if (this.reading) this.request("get"); };
     actions.append(this.button(t("Zurück", "Back"), back));
     body.append(node("h3", {}, t("Trockenprobe für die erste Stunde", "First-hour dry run")),
       node("p", {class: "hint"}, t("Nur virtuelle Ausgänge. Die eingegebenen Grenzen gelten für diese Probe und erteilen keine Anlagenfreigabe.",

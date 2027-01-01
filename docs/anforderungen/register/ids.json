@@ -933,6 +933,9 @@
   "REQ-PLN-0041": {
     "initial": "Passiver Raumtemperaturverlauf"
   },
+  "REQ-PLN-0042": {
+    "initial": "Adaptiver passiver Heizfahrplan"
+  },
   "REQ-PLN-0100": {
     "initial": "Kriterien für automatische Modellübernahme"
   },
@@ -3775,6 +3778,180 @@
   },
   "TEST-00891": {
     "initial": "tests/test_room_habits.py::test_long_opening_relaxes_without_double_counting_or_heat_creation"
+  },
+  "TEST-00892": {
+    "initial": "tests/test_room_mpc.py::test_grid_events_and_time_weighted_error"
+  },
+  "TEST-00893": {
+    "initial": "tests/test_room_mpc.py::test_stroke_reversal_shared_pump_and_fixed_stage_energy"
+  },
+  "TEST-00894": {
+    "initial": "tests/test_room_mpc.py::test_hydraulic_limits_locks_dwell_and_unknown_energy"
+  },
+  "TEST-00895": {
+    "initial": "tests/test_room_mpc.py::test_continuous_response_peak_and_terminal_afterheat"
+  },
+  "TEST-00896": {
+    "initial": "tests/test_room_mpc.py::test_dry_ceiling_for_coupled_room_and_minute_recheck"
+  },
+  "TEST-00897": {
+    "initial": "tests/test_room_mpc.py::test_search_replays_previous_refines_and_preserves_input"
+  },
+  "TEST-00898": {
+    "initial": "tests/test_room_mpc.py::test_budget_initial_dwell_and_infeasible_lock"
+  },
+  "TEST-00899": {
+    "initial": "tests/test_room_mpc.py::test_priority_and_reference_modes"
+  },
+  "TEST-00900": {
+    "initial": "tests/test_room_adaptive.py::test_preview_exact_minute_deadline_and_restored_limit"
+  },
+  "TEST-00901": {
+    "initial": "tests/test_room_adaptive.py::test_following_maximum_vetoes_terminal_pulse"
+  },
+  "TEST-00902": {
+    "initial": "tests/test_room_adaptive.py::test_manual_shared_branch_and_measured_recovery_boundary"
+  },
+  "TEST-00903": {
+    "initial": "tests/test_room_adaptive.py::test_airing_optional_data_and_recovery_past_last_knot"
+  },
+  "TEST-00904": {
+    "initial": "tests/test_room_adaptive.py::test_staggered_due_times_and_input_changes"
+  },
+  "TEST-00905": {
+    "initial": "tests/test_room_adaptive.py::test_minute_search_keeps_far_heat_and_checks_full_tail"
+  },
+  "TEST-00906": {
+    "initial": "tests/test_room_mpc.py::test_compaction_replays_joint_strokes_and_preserves_each_zone"
+  },
+  "TEST-00907": {
+    "initial": "tests/test_room_mpc.py::test_compaction_retimes_only_known_energy_inside_open_horizon"
+  },
+  "TEST-00908": {
+    "initial": "tests/test_room_mpc.py::test_synchronous_compaction_avoids_short_shared_pump_pause"
+  },
+  "TEST-00909": {
+    "initial": "tests/test_room_adaptive.py::test_night_setback_profile_and_spring_clock"
+  },
+  "TEST-00910": {
+    "initial": "tests/test_room_adaptive.py::test_night_setback_only_decaying_heat_with_joint_budget"
+  },
+  "TEST-00911": {
+    "initial": "tests/test_room_adaptive.py::test_night_cap_survives_plan_invalidation_and_restart"
+  },
+  "TEST-00912": {
+    "initial": "tests/test_shadow_diagnostics.py::test_night_reference_is_independent_of_cached_plan"
+  },
+  "TEST-00913": {
+    "initial": "tests/test_p0_backup.py::test_night_limits_validate_before_export_and_restore_old_schema"
+  },
+  "TEST-00914": {
+    "initial": "tests/test_room_adaptive.py::test_preheat_latest_minute_accounts_for_hydraulic_limit"
+  },
+  "TEST-00915": {
+    "initial": "tests/test_room_adaptive.py::test_preheat_never_excuses_earlier_heat_or_a_different_night"
+  },
+  "TEST-00916": {
+    "initial": "tests/test_room_adaptive.py::test_morning_preheat_preserves_prior_residual_and_own_closing_stroke"
+  },
+  "TEST-00917": {
+    "initial": "tests/test_room_adaptive.py::test_morning_flow_limit_prefers_two_smaller_groups"
+  },
+  "TEST-00918": {
+    "initial": "tests/test_room_mpc.py::test_followup_pulse_preserves_first_minimum_and_next_night"
+  },
+  "TEST-00919": {
+    "initial": "tests/test_room_mpc.py::test_deadline_after_previous_transition_respects_later_cap"
+  },
+  "TEST-00920": {
+    "initial": "tests/test_room_mpc.py::test_same_heat_earlier_reduces_late_residual"
+  },
+  "TEST-00921": {
+    "initial": "tests/test_room_mpc.py::test_already_met_future_minimum_does_not_delay_current_heating"
+  },
+  "TEST-00922": {
+    "initial": "tests/test_room_adaptive.py::test_next_setback_advances_and_shortens_preheat"
+  },
+  "TEST-00923": {
+    "initial": "tests/test_room_adaptive.py::test_second_morning_uses_following_setback_beyond_horizon"
+  },
+  "TEST-00924": {
+    "initial": "tests/test_room_mpc_air.py::test_energy_conservation_and_rebound"
+  },
+  "TEST-00925": {
+    "initial": "tests/test_room_mpc_air.py::test_live_co2_timing_probabilities_and_zero_heat"
+  },
+  "TEST-00926": {
+    "initial": "tests/test_room_mpc_air.py::test_disjoint_manual_alternatives_and_future_slots"
+  },
+  "TEST-00927": {
+    "initial": "tests/test_room_mpc_air.py::test_reserve_cannot_credit_heat_after_window_lock_or_break_dry_cap"
+  },
+  "TEST-00928": {
+    "initial": "tests/test_room_mpc_air.py::test_co2_replanning_keeps_lock_and_long_refresh_priority"
+  },
+  "TEST-00929": {
+    "initial": "tests/test_room_mpc_air.py::test_real_adapter_recomputes_without_fictitious_debt_or_profile_mutation"
+  },
+  "TEST-00930": {
+    "initial": "tests/test_room_mpc_air.py::test_preheating_compares_stored_heat_before_uncertain_opening"
+  },
+  "TEST-00931": {
+    "initial": "tests/test_room_mpc_air.py::test_recovery_weights_once_and_replan_discards_cancelled_extraction"
+  },
+  "TEST-00932": {
+    "initial": "tests/test_room_adaptive.py::test_evening_preheat_preserves_existing_minimum_during_cooling"
+  },
+  "TEST-00933": {
+    "initial": "tests/test_room_mpc_air.py::test_retime_existing_pulse_only_with_stored_heat_benefit"
+  },
+  "TEST-00934": {
+    "initial": "tests/test_room_mpc_air.py::test_retiming_never_buys_a_reserve_or_moves_fixed_suffix"
+  },
+  "TEST-00935": {
+    "initial": "tests/test_room_mpc_air.py::test_replay_learns_air_response_without_site_physics"
+  },
+  "TEST-00936": {
+    "initial": "tests/test_room_mpc_air.py::test_suppressed_loss_cannot_reappear_through_background_history"
+  },
+  "TEST-00937": {
+    "initial": "tests/test_room_physics_fit.py::test_identifies_effective_rc_and_delayed_heat_and_pairs_errors"
+  },
+  "TEST-00938": {
+    "initial": "tests/test_room_physics_fit.py::test_future_temperatures_never_enter_a_scenario_and_test_does_not_change_fit"
+  },
+  "TEST-00939": {
+    "initial": "tests/test_room_physics_fit.py::test_unknown_active_shared_valve_is_not_an_off_command_or_nominal_heat"
+  },
+  "TEST-00940": {
+    "initial": "tests/test_room_physics_fit.py::test_scenario_conserves_delayed_pulse_and_rejects_bad_inputs"
+  },
+  "TEST-00941": {
+    "initial": "tests/test_room_physics_fit.py::test_empty_unexcited_flat_or_incomplete_histories_and_cancellation"
+  },
+  "TEST-00942": {
+    "initial": "tests/test_room_physics_fit.py::test_incumbent_is_scored_on_the_same_scenarios_for_every_metric_and_horizon"
+  },
+  "TEST-00943": {
+    "initial": "tests/test_room_physics_fit.py::test_open_windows_exclude_both_transitions_and_gaps_can_exhaust_selection"
+  },
+  "TEST-00944": {
+    "initial": "tests/test_room_physics_fit.py::test_prior_cannot_invent_heat_response_or_hide_reversed_cooling"
+  },
+  "TEST-00945": {
+    "initial": "tests/test_room_physics_live.py::test_passive_fit_rebuild_and_scope"
+  },
+  "TEST-00946": {
+    "initial": "tests/test_room_physics_live.py::test_survey_close_source_change_and_empty_history"
+  },
+  "TEST-00947": {
+    "initial": "tests/test_room_physics_live.py::test_live_retention_uses_wall_time_and_retries"
+  },
+  "TEST-00948": {
+    "initial": "tests/test_ha_integration.py::HeatingSimulationHATest.test_observe_report_sampling_and_profile_edit_guard"
+  },
+  "TEST-00949": {
+    "initial": "tests/test_heating_panel.mjs::Forecast editor confirms program loss and keeps the original profile during refresh"
   },
   "TIM-01": {
     "initial": "Zeitzone und UTC-Zeitpunkte"

@@ -89,6 +89,7 @@ class Habits:
         self.examples = {}
         self.model = {}
         self.stopped = False
+        self.failed = False
 
     def _identity(self, profile, now):
         scope = self.reader.scope(
@@ -99,7 +100,7 @@ class Habits:
         )
         return scope, self.observer.hass.config.time_zone
 
-    def schedule(self, profile, now):
+    def schedule(self, profile, now, *, rebuild=False):
         if self.stopped or not profile or profile.get("schema_version") != 2 or profile.get("starter"):
             return None
         try:
@@ -111,9 +112,10 @@ class Habits:
         if not same:
             self.model, self.examples, self.through = {}, {}, None
             self.scope, self.zone, self.profile = scope, zone, profile
-        if (self.task is None or self.task.done()) and (not self.through or cutoff > self.through):
+        if (self.task is None or self.task.done()) and (rebuild or not self.through or cutoff > self.through):
+            self.failed = False
             self.task = self.observer.hass.async_create_background_task(
-                self._refresh(profile, scope, zone, cutoff), "ThermoTwin passive airing history"
+                self._refresh(profile, scope, zone, cutoff, rebuild), "ThermoTwin passive airing history"
             )
         return (self.model, zone) if self.model else None
 
@@ -123,14 +125,14 @@ class Habits:
             self.task.cancel()
             await asyncio.gather(self.task, return_exceptions=True)
 
-    async def _refresh(self, profile, scope, zone, cutoff):
+    async def _refresh(self, profile, scope, zone, cutoff, rebuild=False):
         hass = self.observer.hass
         try:
             recorder = hass.data[DATA_INSTANCE]
             earliest = await recorder.async_add_executor_job(_block, recorder, scope, None, cutoff)
             earliest = earliest.replace(minute=0, second=0, microsecond=0) if earliest != cutoff else cutoff
-            cursor = max(earliest, self.through - 6 * HOUR) if self.through else earliest
-            examples = self.examples
+            cursor = max(earliest, self.through - 6 * HOUR) if self.through and not rebuild else earliest
+            examples = {} if rebuild else self.examples
             while cursor < cutoff:
                 if self.stopped or self.profile != profile or (scope, zone) != self._identity(profile, cutoff):
                     return
@@ -156,4 +158,5 @@ class Habits:
             ):
                 self.examples, self.model, self.through = examples, model, cutoff
         except Exception as error:
+            self.failed = True
             _LOGGER.warning("Passive window learning deferred (%s)", type(error).__name__)

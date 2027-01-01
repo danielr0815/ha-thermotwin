@@ -24,6 +24,7 @@ def _scheduled_profile(**changes):
 def test_shadow_schedule_normalizes_and_preserves_a_daily_comfort_band():
     for raw in (
         _scheduled_profile(),
+        _scheduled_profile(periods=[_period(21, maximum_c=None)]),
         _scheduled_profile(timezone="Etc/GMT+2", periods=[_period(17, grace_hours=23, minimum_c=5, maximum_c=35)]),
         _scheduled_profile(timezone="UTC", periods=[_period(h, minimum_c=22, maximum_c=22) for h in range(24)]),
     ):

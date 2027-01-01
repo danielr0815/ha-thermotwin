@@ -155,6 +155,17 @@ def test_recorder_survey_incremental_tail_and_scope_change(survey):
         await reader.task
         assert reader.through == START + 120 * MIN and reader.model["study"]["events"] == events
 
+        # Force full replay in the same hour. Publish only after completion.
+        original = reader.model
+        previous = reader.task
+        assert reader.schedule(rig.profile, START + 125 * MIN, rebuild=True)
+        assert reader.task is not previous and reader.model is original
+        fresh = reader.task
+        reader.schedule(rig.profile, START + 125 * MIN, rebuild=True)
+        assert reader.task is fresh
+        await fresh
+        assert reader.model is not original and reader.model == original
+
         # Identity changes during the last storage await must win.
         def switch_scope():
             rig.bindings[WINDOW]["enabled"] = False

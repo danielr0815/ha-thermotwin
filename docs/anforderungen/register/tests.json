@@ -7227,9 +7227,10 @@
     "id": "TEST-00530",
     "path": "tests/test_shadow_schedule.py",
     "symbol": "test_shadow_schedule_normalizes_and_preserves_a_daily_comfort_band",
-    "expect": "Ein täglich wiederholtes Komfortband, einschließlich einer einzelnen ganztägigen Periode, ist verlustfrei und ohne zusätzliche Signalbindungen konfigurierbar.",
+    "expect": "Ein täglich wiederholtes Komfortband, einschließlich einer einzelnen ganztägigen Periode, ist verlustfrei und ohne zusätzliche Signalbindungen konfigurierbar. Ein leeres Maximum bleibt erhalten.",
     "requirements": [
-      "REQ-PLN-0006"
+      "REQ-PLN-0006",
+      "REQ-PLN-0042"
     ],
     "kind": "direkt",
     "related": [
@@ -7913,7 +7914,7 @@
     "id": "TEST-00580",
     "path": "tests/test_heating_panel.mjs",
     "symbol": "OBSERVE compares the passive stabilised and rolling plans in German at 320 pixels",
-    "expect": "Die deutsche Karte zeigt bei 320 px die mit der Tastatur getrennt aufklappbare stabilisierte Neuplanung vor der freien fortlaufenden Neuplanung. Sie kennzeichnet das gemeinsame Öffnungs- und Schließverhalten als Annahme, zeigt Modellzeiten für Pumpe und Ventile, die Temperaturtoleranz, den früheren Vorschlag für denselben Viertelstundenblock und seine Änderung. Sie kennzeichnet aufgrund vorrangiger Grenzen vorzeitig unterbrochene Pumpen- und Ventilanforderungen, stellt Pumpenlaufzeit und modellierte Pumpen- und Ventilgruppenlaufblöcke beider Varianten dar und zeigt die modellierte effektive Öffnungszeit aller eigenen Ventile je Zone bei laufender Pumpe. Sie zeigt die Zwischenzeit bis zum nächsten vollen Viertelstundenblock und erklärt, dass deren Wärme, Ventilhübe und Laufzeiten bei unveränderten beobachteten Befehlen modelliert werden. Planintervalle und ausgewiesene Pumpenminuten beginnen mit dem ersten Block. Durchfluss und Volumen sind Befehlsrichtwerte ohne Ventilhub. Die Wärme- und Grenzprüfung berücksichtigt schließende Ventile. Die Ansicht zeigt keine Bedienelemente für Heizbefehle und löst beim Aufklappen keine WebSocket-Nachricht aus. Geöffnete Abschnitte bleiben bei erneuter Darstellung unabhängig geöffnet. Die Erholungsfrist zeigt offene und bestätigt geschlossene Fenster getrennt. Bei eingeschalteter Rücklaufauswertung zeigt sie Minimum, Wiederanstieg, Luftabstand, Spreizung, Dauer, geschätzte Wärme und signierte Referenzdifferenz. Bei aktivierter Speicherschätzung erscheinen Startzeit, Rohabstand, geschätzte Wärme, Vorwärme und vorzeichenrichtige Restdifferenz. Fehlende Schätzungen erscheinen ohne Ersatzwerte. Die Karte unterscheidet festen und vorläufig gelernten Kaltwert, Anzahl, Zeitpunkt und gegebenenfalls die Teilmenge mit kurzen belegten Signalausfällen. Die deutsche Karte unterscheidet Widerspruch und Lücke, zeigt Minuten und Abwesenheit an. Die deutsche Karte zeigt beteiligte Zonen, Überschneidung, Schließzeit, Restabsenkung und beide Korrekturen nur mit Ereignis.",
+    "expect": "Die deutsche Karte zeigt bei 320 px die mit der Tastatur getrennt aufklappbare stabilisierte Neuplanung vor der freien fortlaufenden Neuplanung. Sie kennzeichnet das gemeinsame Öffnungs- und Schließverhalten als Annahme, zeigt Modellzeiten für Pumpe und Ventile, die Temperaturtoleranz, den früheren Vorschlag für denselben Viertelstundenblock und seine Änderung. Sie kennzeichnet aufgrund vorrangiger Grenzen vorzeitig unterbrochene Pumpen- und Ventilanforderungen, stellt Pumpenlaufzeit und modellierte Pumpen- und Ventilgruppenlaufblöcke beider Varianten dar und zeigt die modellierte effektive Öffnungszeit aller eigenen Ventile je Zone bei laufender Pumpe. Sie zeigt die Zwischenzeit bis zum nächsten vollen Viertelstundenblock und erklärt, dass deren Wärme, Ventilhübe und Laufzeiten bei unveränderten beobachteten Befehlen modelliert werden. Planintervalle und ausgewiesene Pumpenminuten beginnen mit dem ersten Block. Durchfluss und Volumen sind Befehlsrichtwerte ohne Ventilhub. Die Wärme- und Grenzprüfung berücksichtigt schließende Ventile. Die Ansicht zeigt keine Bedienelemente für Heizbefehle und löst beim Aufklappen keine WebSocket-Nachricht aus. Geöffnete Abschnitte bleiben bei erneuter Darstellung unabhängig geöffnet. Die Erholungsfrist zeigt offene und bestätigt geschlossene Fenster getrennt. Bei eingeschalteter Rücklaufauswertung zeigt sie Minimum, Wiederanstieg, Luftabstand, Spreizung, Dauer, geschätzte Wärme und signierte Referenzdifferenz. Bei aktivierter Speicherschätzung erscheinen Startzeit, Rohabstand, geschätzte Wärme, Vorwärme und vorzeichenrichtige Restdifferenz. Fehlende Schätzungen erscheinen ohne Ersatzwerte. Die Karte unterscheidet festen und vorläufig gelernten Kaltwert, Anzahl, Zeitpunkt und gegebenenfalls die Teilmenge mit kurzen belegten Signalausfällen. Die deutsche Karte unterscheidet Widerspruch und Lücke, zeigt Minuten und Abwesenheit an. Die deutsche Karte zeigt beteiligte Zonen, Überschneidung, Schließzeit, Restabsenkung und beide Korrekturen nur mit Ereignis. Der schmale Fahrplan zeigt Termine und Grenzabweichungen. Der Einzeltermin bleibt eine Vorschau. Der Fahrplan weist auf prognostizierte Konflikte mit Temperaturvorgaben hin. Die Lüftungsreserve zeigt bedingten und gewichteten Verlust sowie die Wahrscheinlichkeit geschlossener Fenster. Der Zeitverlauf zeigt alleinstehende Mindestgrenzen.",
     "requirements": [
       "REQ-PLN-0009",
       "REQ-PLN-0010",
@@ -7921,7 +7922,8 @@
       "REQ-PLN-0017",
       "REQ-PLN-0018",
       "REQ-PLN-0019",
-      "REQ-PLN-0020"
+      "REQ-PLN-0020",
+      "REQ-PLN-0042"
     ],
     "kind": "direkt",
     "related": [
@@ -7932,10 +7934,11 @@
     "id": "TEST-00581",
     "path": "tests/test_heating_panel.mjs",
     "symbol": "OBSERVE distinguishes absent, blocked and available stabilised plans in English at 320 pixels",
-    "expect": "Die englische Karte unterscheidet bei 320 px das fehlende Ergebnis von der expliziten Sperre und vom verfügbaren Vergleich. Bei verfügbarem Vorschlag ohne frühere Vergleichsbasis kennzeichnet sie das Fehlen des vorherigen Vorschlags für denselben Viertelstundenblock. Sie zeigt die Temperaturtoleranz und effektive Öffnungszeit mit englischer Zahlenformatierung. Der Vergleich bleibt als flüchtig, rein passiv und hydraulisch geschätzt gekennzeichnet. Die Zwischenzeit und ihre Modellannahmen erscheinen bei positiver Dauer, bei null Minuten entfallen beide. Die Durchfluss- und Volumenangaben beruhen auf Befehlen ohne Ventilhub, die Wärme- und Grenzprüfung berücksichtigt schließende Ventile. Bei erfüllter Mindestlaufzeit erscheint kein Unterbrechungshinweis. Bei einer erwarteten Lüftung bleibt der Zeitpunkt eine Schätzung. Fehlende Grundlagen erzeugen keine Frist.",
+    "expect": "Die englische Karte unterscheidet bei 320 px das fehlende Ergebnis von der expliziten Sperre und vom verfügbaren Vergleich. Bei verfügbarem Vorschlag ohne frühere Vergleichsbasis kennzeichnet sie das Fehlen des vorherigen Vorschlags für denselben Viertelstundenblock. Sie zeigt die Temperaturtoleranz und effektive Öffnungszeit mit englischer Zahlenformatierung. Der Vergleich bleibt als flüchtig, rein passiv und hydraulisch geschätzt gekennzeichnet. Die Zwischenzeit und ihre Modellannahmen erscheinen bei positiver Dauer, bei null Minuten entfallen beide. Die Durchfluss- und Volumenangaben beruhen auf Befehlen ohne Ventilhub, die Wärme- und Grenzprüfung berücksichtigt schließende Ventile. Bei erfüllter Mindestlaufzeit erscheint kein Unterbrechungshinweis. Bei einer erwarteten Lüftung bleibt der Zeitpunkt eine Schätzung. Fehlende Grundlagen erzeugen keine Frist. Die englische Ansicht unterscheidet Zustände des adaptiven Fahrplans.",
     "requirements": [
       "REQ-PLN-0009",
-      "REQ-PLN-0010"
+      "REQ-PLN-0010",
+      "REQ-PLN-0042"
     ],
     "kind": "direkt",
     "related": [
@@ -8670,13 +8673,14 @@
     "id": "TEST-00637",
     "path": "tests/test_shadow_diagnostics.py",
     "symbol": "test_background_diagnostics_run_each_configured_plan_and_show_window_pause",
-    "expect": "Der Hintergrundlauf berechnet alle vier konfigurierten Planvarianten und weist die aktuelle Fensterpause mit Entität aus. Der Lauf erzeugt weder Prognoseausgaben noch Stellbefehle.",
+    "expect": "Der Hintergrundlauf berechnet alle vier konfigurierten Planvarianten und weist die aktuelle Fensterpause mit Entität aus. Der Lauf erzeugt weder Prognoseausgaben noch Stellbefehle. Die MPC-Diagnose enthält acht Prognosestützstellen einer minutengeprüften Folge.",
     "related": [
       "TEST-00638"
     ],
     "requirements": [
       "REQ-PLN-0015",
-      "REQ-SAFE-0001"
+      "REQ-SAFE-0001",
+      "REQ-PLN-0042"
     ],
     "kind": "direkt"
   },
@@ -9682,10 +9686,11 @@
     "id": "TEST-00725",
     "path": "tests/test_comfort.py",
     "symbol": "test_report_uses_only_active_band_without_mutating_forecasts_or_profile",
-    "expect": "Der SHADOW-Bericht berücksichtigt die Ausnahme genau bis zum Ende und erhält ursprüngliche Profile und Vorgaben.",
+    "expect": "Der SHADOW-Bericht berücksichtigt die Ausnahme genau bis zum Ende und erhält ursprüngliche Profile und Vorgaben. Wochenpunkte und Programme ohne Maximum bleiben nach JSON-Rundlauf gültig.",
     "requirements": [
       "REQ-PLN-0022",
-      "REQ-PLN-0023"
+      "REQ-PLN-0023",
+      "REQ-PLN-0042"
     ],
     "kind": "direkt",
     "related": [
@@ -9789,9 +9794,10 @@
     "id": "TEST-00732",
     "path": "tests/test_heating_panel.mjs",
     "symbol": "OBSERVE comfort schedule edits absolute limits, moves boundaries, repeats points and copies defaults",
-    "expect": "Der Browser verschiebt Grenzen, wiederholt Schaltpunkte und wahrt bestehende Abstände bei geänderten Vorgaben.",
+    "expect": "Der Browser verschiebt Grenzen, wiederholt Schaltpunkte und wahrt bestehende Abstände bei geänderten Vorgaben. Der Editor warnt bei unplausiblen Temperaturwechseln. Leer entfernt die Obergrenze. Unvollständige Zahlen verhindern das Speichern.",
     "requirements": [
-      "REQ-PLN-0022"
+      "REQ-PLN-0022",
+      "REQ-PLN-0042"
     ],
     "kind": "direkt",
     "related": [
@@ -11551,10 +11557,11 @@
     "id": "TEST-00855",
     "path": "tests/test_pilot_live.py",
     "symbol": "test_planned_pulse_respects_site_ceiling_and_residual_heat",
-    "expect": "Eine strengere örtliche Temperaturgrenze und gespeicherte Wärme können einen sonst zulässigen Impuls vollständig verhindern.",
+    "expect": "Eine strengere örtliche Temperaturgrenze und gespeicherte Wärme können einen sonst zulässigen Impuls vollständig verhindern. Das Anlagenlimit bleibt auch ohne Komfortmaximum wirksam.",
     "requirements": [
       "REQ-PLN-0034",
-      "REQ-PLN-0036"
+      "REQ-PLN-0036",
+      "REQ-PLN-0042"
     ],
     "kind": "direkt",
     "related": [
@@ -11992,7 +11999,7 @@
     "id": "TEST-00886",
     "path": "tests/test_room_habits.py",
     "symbol": "test_recorder_survey_incremental_tail_and_scope_change",
-    "expect": "Der Nur-Lese-Abruf übernimmt einen vollständigen Vorgang genau einmal, aktualisiert den jüngsten Abschnitt und verwirft den Modellstand bei Sensorwechsel.",
+    "expect": "Der Recorder-Scan lernt inkrementell oder auf Anforderung vollständig. Nur ein Leser läuft, bis zum atomaren Austausch bleibt der bisherige Stand bestehen. Ein Sensorwechsel verwirft den Modellstand.",
     "requirements": [
       "REQ-PLN-0041"
     ],
@@ -12057,5 +12064,743 @@
     "related": [
       "TEST-00885"
     ]
+  },
+  {
+    "id": "TEST-00892",
+    "path": "tests/test_room_mpc.py",
+    "symbol": "test_grid_events_and_time_weighted_error",
+    "expect": "Das 48-Stunden-Grundraster enthält 174 Intervalle. Zusätzliche Knoten ändern die zeitgewichtete Fehlerfläche nicht.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00893",
+    "path": "tests/test_room_mpc.py",
+    "symbol": "test_stroke_reversal_shared_pump_and_fixed_stage_energy",
+    "expect": "Gemeinsame Pumpenlaufzeit und Ventilhub einschließlich Umkehr ergeben die integrierte Wärme der festen Druckstufe.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00894",
+    "path": "tests/test_room_mpc.py",
+    "symbol": "test_hydraulic_limits_locks_dwell_and_unknown_energy",
+    "expect": "Hydraulische Sperren, Mindestlaufzeit und Pausen schließen unzulässige Kombinationen aus. Unbekannte Wärmemengen bleiben unbekannt.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00895",
+    "path": "tests/test_room_mpc.py",
+    "symbol": "test_continuous_response_peak_and_terminal_afterheat",
+    "expect": "Analytische Nachwärmespitze und minutengenaue Referenz stimmen überein. Das Horizontende beseitigt die Restwärme nicht.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00896",
+    "path": "tests/test_room_mpc.py",
+    "symbol": "test_dry_ceiling_for_coupled_room_and_minute_recheck",
+    "expect": "Eine durchlaufende Leitung darf das Komfortmaximum im Nachbarraum überschreiten. Die Überschreitung wird ausgewiesen und zusätzliche direkte Wärme dort verworfen. Das Ergebnis wird minütlich nachgerechnet.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00897",
+    "path": "tests/test_room_mpc.py",
+    "symbol": "test_search_replays_previous_refines_and_preserves_input",
+    "expect": "Die Suche bewertet den Vorgänger erneut und verändert seine Daten nicht. Der Komfortfehler steigt gegenüber dem zulässigen Startplan nicht.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00898",
+    "path": "tests/test_room_mpc.py",
+    "symbol": "test_budget_initial_dwell_and_infeasible_lock",
+    "expect": "Ein erschöpftes Budget bleibt sichtbar. Ein Konflikt von Sperre und Restlaufzeit liefert keinen zulässigen Impuls.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00904",
+      "TEST-00905"
+    ]
+  },
+  {
+    "id": "TEST-00899",
+    "path": "tests/test_room_mpc.py",
+    "symbol": "test_priority_and_reference_modes",
+    "expect": "Die Rangfolge trennt Obergrenze, Mindestdefizit, Nominalfehler, Energie und Startzeit. Alle drei Raster ergeben denselben stationären Fehler.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00900",
+    "path": "tests/test_room_adaptive.py",
+    "symbol": "test_preview_exact_minute_deadline_and_restored_limit",
+    "expect": "Ein Einzeltermin beginnt minutengenau, setzt den Nominalwert erst nach Frist und endet ohne Änderung der Quelle. Ungültige Eingaben werden verworfen. Nach einer Vorschau ohne Maximum gilt wieder die Folgegrenze.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00901",
+    "path": "tests/test_room_adaptive.py",
+    "symbol": "test_following_maximum_vetoes_terminal_pulse",
+    "expect": "Nachwärme eines späten Impulses verletzt die nächste Obergrenze und wird trotz zulässiger Temperaturen innerhalb der 48 Stunden erkannt.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00902",
+    "path": "tests/test_room_adaptive.py",
+    "symbol": "test_manual_shared_branch_and_measured_recovery_boundary",
+    "expect": "Ein mitversorgter manueller Raum sperrt den gemeinsamen Ventilzweig. Die Erholung endet nach der verbleibenden Frist.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00903",
+    "path": "tests/test_room_adaptive.py",
+    "symbol": "test_airing_optional_data_and_recovery_past_last_knot",
+    "expect": "Fehlende oder negative Verlustdaten erzeugen keine Erwärmung. Das Defizit klingt auch nach dem letzten Kurvenpunkt ab.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00904",
+    "path": "tests/test_room_adaptive.py",
+    "symbol": "test_staggered_due_times_and_input_changes",
+    "expect": "Die sechs Fälligkeiten erweitern die Suche. Sperren, Wetteränderungen und abgelaufene Vorpläne erzwingen eine Gesamtprüfung. Eine Raumabweichung erweitert die Suche auf mindestens drei Stunden.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00898"
+    ]
+  },
+  {
+    "id": "TEST-00905",
+    "path": "tests/test_room_adaptive.py",
+    "symbol": "test_minute_search_keeps_far_heat_and_checks_full_tail",
+    "expect": "Die Nahsuche erhält ferne Impulse, prüft 48 Stunden, verwirft gesperrte Folgen und überspringt eine nutzlose Suche im eingeschwungenen Zustand.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00898",
+      "TEST-00906",
+      "TEST-00907",
+      "TEST-00909",
+      "TEST-00910",
+      "TEST-00911",
+      "TEST-00912"
+    ]
+  },
+  {
+    "id": "TEST-00906",
+    "path": "tests/test_room_mpc.py",
+    "symbol": "test_compaction_replays_joint_strokes_and_preserves_each_zone",
+    "expect": "Zusammenlegen reduziert Wärme und Schaltungen im Referenzfall. Eine Verschlechterung im durchquerten Raum verhindert die Übernahme.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00905",
+      "TEST-00908"
+    ]
+  },
+  {
+    "id": "TEST-00907",
+    "path": "tests/test_room_mpc.py",
+    "symbol": "test_compaction_retimes_only_known_energy_inside_open_horizon",
+    "expect": "Gemeinsames Verschieben und Kürzen spart bei bekannter Energie. Unbekannter Durchfluss und festgeschriebene Fernimpulse bleiben geschützt.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00905"
+    ]
+  },
+  {
+    "id": "TEST-00908",
+    "path": "tests/test_room_mpc.py",
+    "symbol": "test_synchronous_compaction_avoids_short_shared_pump_pause",
+    "expect": "Fünf synchron getaktete Ventile lassen sich gemeinsam mit weniger Wärme und Schaltungen zusammenlegen. Die isolierte Änderung verletzt die Pumpenpause.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00906"
+    ]
+  },
+  {
+    "id": "TEST-00909",
+    "path": "tests/test_room_adaptive.py",
+    "symbol": "test_night_setback_profile_and_spring_clock",
+    "expect": "Validiert Opt-in, Grenzen und sieben bzw. neun reale Stunden bei Zeitumstellung. Eine Nacht ohne Komfortmaximum erzeugt keine Restwärmegrenze.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00905"
+    ]
+  },
+  {
+    "id": "TEST-00910",
+    "path": "tests/test_room_adaptive.py",
+    "symbol": "test_night_setback_only_decaying_heat_with_joint_budget",
+    "expect": "Nur abklingende Restwärme passt in das gemeinsame Nachtbudget. Folgeimpulse, Tagesgrenze und Nachlauf bleiben geprüft.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00905",
+      "TEST-00914",
+      "TEST-00915",
+      "TEST-00916",
+      "TEST-00917"
+    ]
+  },
+  {
+    "id": "TEST-00911",
+    "path": "tests/test_room_adaptive.py",
+    "symbol": "test_night_cap_survives_plan_invalidation_and_restart",
+    "expect": "Ein gespeicherter Nachtwert bleibt nach erneutem Öffnen der Datenbank trotz gestiegener Basis erhalten.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00905",
+      "TEST-00913"
+    ]
+  },
+  {
+    "id": "TEST-00912",
+    "path": "tests/test_shadow_diagnostics.py",
+    "symbol": "test_night_reference_is_independent_of_cached_plan",
+    "expect": "HA-Hintergrundberechnung hält die Obergrenzen auch nach Verwerfen des flüchtigen Plans.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00905"
+    ]
+  },
+  {
+    "id": "TEST-00913",
+    "path": "tests/test_p0_backup.py",
+    "symbol": "test_night_limits_validate_before_export_and_restore_old_schema",
+    "expect": "Gültige Nachtgrenzen überstehen die Wiederherstellung. Altbestände ohne Nachtgrenzen bleiben nutzbar. Defekte Einträge verhindern den Export.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00911"
+    ]
+  },
+  {
+    "id": "TEST-00914",
+    "path": "tests/test_room_adaptive.py",
+    "symbol": "test_preheat_latest_minute_accounts_for_hydraulic_limit",
+    "expect": "Der späteste Beginn berücksichtigt die gleichzeitig nutzbaren Heizkreise. Identische Bedingungen liefern denselben Beginn vor und nach Mittag sowie über Mitternacht.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00910",
+      "TEST-00918",
+      "TEST-00919",
+      "TEST-00920",
+      "TEST-00921",
+      "TEST-00922",
+      "TEST-00932"
+    ]
+  },
+  {
+    "id": "TEST-00915",
+    "path": "tests/test_room_adaptive.py",
+    "symbol": "test_preheat_never_excuses_earlier_heat_or_a_different_night",
+    "expect": "Vorheizen erlaubt weder frühere Überschreitungen noch eine Ausnahme in einer anderen Nacht.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00910"
+    ]
+  },
+  {
+    "id": "TEST-00916",
+    "path": "tests/test_room_adaptive.py",
+    "symbol": "test_morning_preheat_preserves_prior_residual_and_own_closing_stroke",
+    "expect": "Die Prüfung trennt zulässige Restwärme und den Schließhub des Vorheizimpulses.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00910"
+    ]
+  },
+  {
+    "id": "TEST-00917",
+    "path": "tests/test_room_adaptive.py",
+    "symbol": "test_morning_flow_limit_prefers_two_smaller_groups",
+    "expect": "Bei begrenztem Durchfluss wird die stärkere Kombination zweier kleiner Gruppen verwendet.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00910"
+    ]
+  },
+  {
+    "id": "TEST-00918",
+    "path": "tests/test_room_mpc.py",
+    "symbol": "test_followup_pulse_preserves_first_minimum_and_next_night",
+    "expect": "Der Folgeimpuls hält die Pause ein, erreicht das zweite Minimum und lässt das erste Ziel und die nächste Nachtgrenze intakt.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00914",
+      "TEST-00924",
+      "TEST-00925",
+      "TEST-00926",
+      "TEST-00927",
+      "TEST-00928",
+      "TEST-00929",
+      "TEST-00930",
+      "TEST-00931"
+    ]
+  },
+  {
+    "id": "TEST-00919",
+    "path": "tests/test_room_mpc.py",
+    "symbol": "test_deadline_after_previous_transition_respects_later_cap",
+    "expect": "Eine spätere Zielminute wird auch ohne Vorheizfenster bewertet. Die spätere Obergrenze verkürzt die Zufuhr und der Fehlbetrag bleibt sichtbar.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00914"
+    ]
+  },
+  {
+    "id": "TEST-00920",
+    "path": "tests/test_room_mpc.py",
+    "symbol": "test_same_heat_earlier_reduces_late_residual",
+    "expect": "Eine gleich lange frühere Anforderung liefert im Test morgens mehr und am späten Abend weniger zusätzliche Wärme bei gleicher Energie.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00914"
+    ]
+  },
+  {
+    "id": "TEST-00921",
+    "path": "tests/test_room_mpc.py",
+    "symbol": "test_already_met_future_minimum_does_not_delay_current_heating",
+    "expect": "Ein später bereits gedecktes Minimum verdrängt keinen akut erforderlichen Heizimpuls.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00914"
+    ]
+  },
+  {
+    "id": "TEST-00922",
+    "path": "tests/test_room_adaptive.py",
+    "symbol": "test_next_setback_advances_and_shortens_preheat",
+    "expect": "Die folgende Nachtgrenze führt zu einem früheren, kürzeren Impuls. Das Minimum und die nachfolgende Restwärmegrenze werden eingehalten.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00914",
+      "TEST-00923"
+    ]
+  },
+  {
+    "id": "TEST-00923",
+    "path": "tests/test_room_adaptive.py",
+    "symbol": "test_second_morning_uses_following_setback_beyond_horizon",
+    "expect": "Für das zweite Morgenziel wird die anschließende Nachtgrenze im Nachlauf über 48 Stunden hinaus berücksichtigt.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00922"
+    ]
+  },
+  {
+    "id": "TEST-00924",
+    "path": "tests/test_room_mpc_air.py",
+    "symbol": "test_energy_conservation_and_rebound",
+    "expect": "Ohne Hüllverluste bleibt die entnommene Energie auch bei Erwärmung der Luft erhalten.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00918"
+    ]
+  },
+  {
+    "id": "TEST-00925",
+    "path": "tests/test_room_mpc_air.py",
+    "symbol": "test_live_co2_timing_probabilities_and_zero_heat",
+    "expect": "CO₂-Anstieg und Richtwert verändern den Zeitkorridor. Nullwerte, Abwesenheit und offene Kontakte werden respektiert.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00918"
+    ]
+  },
+  {
+    "id": "TEST-00926",
+    "path": "tests/test_room_mpc_air.py",
+    "symbol": "test_disjoint_manual_alternatives_and_future_slots",
+    "expect": "Zeitvarianten teilen sich eine Entnahme. Nur frühere Trainingsdaten liefern weitere Öffnungen.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00918"
+    ]
+  },
+  {
+    "id": "TEST-00927",
+    "path": "tests/test_room_mpc_air.py",
+    "symbol": "test_reserve_cannot_credit_heat_after_window_lock_or_break_dry_cap",
+    "expect": "Nach Öffnung gelieferte Wärme wird nicht angerechnet. Das trockene Maximum bleibt wirksam.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00918"
+    ]
+  },
+  {
+    "id": "TEST-00928",
+    "path": "tests/test_room_mpc_air.py",
+    "symbol": "test_co2_replanning_keeps_lock_and_long_refresh_priority",
+    "expect": "Geänderte Lüftungsprognosen erweitern die Suche ohne Sperren oder längere Stufen zu verdrängen.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00918"
+    ]
+  },
+  {
+    "id": "TEST-00929",
+    "path": "tests/test_room_mpc_air.py",
+    "symbol": "test_real_adapter_recomputes_without_fictitious_debt_or_profile_mutation",
+    "expect": "Frische Sensordaten ersetzen die erwartete Entnahme. Profil und manuelle Sperren bleiben erhalten.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00918"
+    ]
+  },
+  {
+    "id": "TEST-00930",
+    "path": "tests/test_room_mpc_air.py",
+    "symbol": "test_preheating_compares_stored_heat_before_uncertain_opening",
+    "expect": "Ohne regulären Bedarf bleibt das Lüftungsdefizit sichtbar. Eine mögliche Öffnung allein löst keinen zusätzlichen Impuls aus.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00918",
+      "TEST-00933",
+      "TEST-00934",
+      "TEST-00935",
+      "TEST-00936"
+    ]
+  },
+  {
+    "id": "TEST-00931",
+    "path": "tests/test_room_mpc_air.py",
+    "symbol": "test_recovery_weights_once_and_replan_discards_cancelled_extraction",
+    "expect": "Die Öffnungswahrscheinlichkeit geht nur einmal in die erwartete Reserve ein. Bei Null entfällt die Entnahme.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00918"
+    ]
+  },
+  {
+    "id": "TEST-00932",
+    "path": "tests/test_room_adaptive.py",
+    "symbol": "test_evening_preheat_preserves_existing_minimum_during_cooling",
+    "expect": "Ein fallender Raum benötigt einen Halteimpuls vor dem späteren Vorheiztermin. Beide Mindestwerte bleiben erreichbar.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00914"
+    ]
+  },
+  {
+    "id": "TEST-00933",
+    "path": "tests/test_room_mpc_air.py",
+    "symbol": "test_retime_existing_pulse_only_with_stored_heat_benefit",
+    "expect": "Bei steigender CO₂-Kurve sinkt das Wiedererwärmungsdefizit durch einen früheren Start bei gleicher Pulsdauer, Energie und Schaltzahl ohne höheren Nominalfehler. Fehlende oder niedrige Werte lösen keine Verschiebung aus.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00930"
+    ]
+  },
+  {
+    "id": "TEST-00934",
+    "path": "tests/test_room_mpc_air.py",
+    "symbol": "test_retiming_never_buys_a_reserve_or_moves_fixed_suffix",
+    "expect": "Kein Zusatzimpuls bei leerem Fahrplan. Laufende und im festen Fernplan liegende Impulse bleiben unverändert.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00930"
+    ]
+  },
+  {
+    "id": "TEST-00935",
+    "path": "tests/test_room_mpc_air.py",
+    "symbol": "test_replay_learns_air_response_without_site_physics",
+    "expect": "Aus abgeschlossenen Recorder-Episoden entsteht ohne Speicherprofil eine reduzierte Reaktion. Fehlende Speichermasse bleibt unbekannt. Spätere Modelle sind gesperrt.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00930"
+    ]
+  },
+  {
+    "id": "TEST-00936",
+    "path": "tests/test_room_mpc_air.py",
+    "symbol": "test_suppressed_loss_cannot_reappear_through_background_history",
+    "expect": "Bei Urlaub oder ausbleibendem Wärmeverlust bleibt auch die Grundplanung ohne Lüftungsverlust.",
+    "requirements": [
+      "REQ-PLN-0042"
+    ],
+    "kind": "direkt",
+    "related": [
+      "TEST-00930"
+    ]
+  },
+  {
+    "id": "TEST-00937",
+    "path": "tests/test_room_physics_fit.py",
+    "symbol": "test_identifies_effective_rc_and_delayed_heat_and_pairs_errors",
+    "expect": "Die bekannte Speicherverzögerung und Raumzeitkonstante werden aus getrennten Stunden bestimmt und am gleichen Bestand geprüft.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00938",
+    "path": "tests/test_room_physics_fit.py",
+    "symbol": "test_future_temperatures_never_enter_a_scenario_and_test_does_not_change_fit",
+    "expect": "Spätere Messungen ändern weder Parameter noch vorher ausgegebene Szenarien.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00939",
+    "path": "tests/test_room_physics_fit.py",
+    "symbol": "test_unknown_active_shared_valve_is_not_an_off_command_or_nominal_heat",
+    "expect": "Eine aktive gemeinsame Ventilgruppe mit unbekanntem Teilstrom sperrt die Wärmeschätzung.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00940",
+    "path": "tests/test_room_physics_fit.py",
+    "symbol": "test_scenario_conserves_delayed_pulse_and_rejects_bad_inputs",
+    "expect": "Ein verzögerter Puls erhält seinen Wärmeinhalt. Ungültige Eingaben werden verworfen.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00941",
+    "path": "tests/test_room_physics_fit.py",
+    "symbol": "test_empty_unexcited_flat_or_incomplete_histories_and_cancellation",
+    "expect": "Leere oder konstante Messreihen liefern keine Freigabe und ein Abbruch stoppt die Anpassung.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00942",
+    "path": "tests/test_room_physics_fit.py",
+    "symbol": "test_incumbent_is_scored_on_the_same_scenarios_for_every_metric_and_horizon",
+    "expect": "Der Vergleich mit einem vorhandenen Parametersatz nutzt die gleichen Zielstunden und Horizonte.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00943",
+    "path": "tests/test_room_physics_fit.py",
+    "symbol": "test_open_windows_exclude_both_transitions_and_gaps_can_exhaust_selection",
+    "expect": "Offene Fenster sperren beide Übergänge. Lücken können die Modellauswahl verhindern.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00944",
+    "path": "tests/test_room_physics_fit.py",
+    "symbol": "test_prior_cannot_invent_heat_response_or_hide_reversed_cooling",
+    "expect": "Eine Vorannahme kann eine fehlende Heizwirkung oder eine umgekehrte Verlustwirkung nicht legitimieren.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00945",
+    "path": "tests/test_room_physics_live.py",
+    "symbol": "test_passive_fit_rebuild_and_scope",
+    "expect": "Der gestaffelte Scan erhält das aktive Profil, verhindert parallele Läufe und verbirgt fremde Ergebnisse nach einem Profilwechsel.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00946",
+    "path": "tests/test_room_physics_live.py",
+    "symbol": "test_survey_close_source_change_and_empty_history",
+    "expect": "Schließen und Quellenwechsel verhindern den Austausch. Leere Historie liefert keine belastbare Schätzung.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00947",
+    "path": "tests/test_room_physics_live.py",
+    "symbol": "test_live_retention_uses_wall_time_and_retries",
+    "expect": "Die tägliche Wartung realer Journale wiederholt Fehler nach einer Stunde und stoppt mit dem Beobachter.",
+    "requirements": [
+      "NFR-03"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00948",
+    "path": "tests/test_ha_integration.py",
+    "symbol": "HeatingSimulationHATest.test_observe_report_sampling_and_profile_edit_guard",
+    "expect": "Identische Meldungen erhalten den Fahrplan. Veraltete Profiländerungen und unbestätigter Programmverlust sind gesperrt.",
+    "requirements": [
+      "REQ-PLN-0022"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00949",
+    "path": "tests/test_heating_panel.mjs",
+    "symbol": "Forecast editor confirms program loss and keeps the original profile during refresh",
+    "expect": "Der Editor behält die ursprüngliche Profilbasis und bestätigt das Entfernen von Programmen ausdrücklich.",
+    "requirements": [
+      "REQ-PLN-0022"
+    ],
+    "kind": "direkt",
+    "related": []
   }
 ]

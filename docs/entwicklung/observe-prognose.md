@@ -663,7 +663,7 @@ Der Verlauf enthält lokale Entitätsnamen und Zeitpunkte. Exporte können Rück
 
 ### Den Verlauf lesen
 
-Der Hintergrundlauf prüft alle fünf Minuten. **ThermoTwin SHADOW last run** markiert die Berechnung. Ein unveränderter Planstatus kann über mehrere erfolgreiche Prüfungen bestehen bleiben. Fehlen erwartete Durchläufe, die Lücke gesondert markieren. Kurze Sperren zwischen zwei Prüfungen können unentdeckt bleiben.
+Der Hintergrundlauf prüft alle fünf Minuten, mit adaptivem SHADOW-Fahrplan jede Minute. **ThermoTwin SHADOW last run** markiert die Berechnung. Ein unveränderter Planstatus kann über mehrere erfolgreiche Prüfungen bestehen bleiben. Fehlen erwartete Durchläufe, die Lücke gesondert markieren. Kurze Sperren zwischen zwei Prüfungen können unentdeckt bleiben.
 
 | Zustand des Plans | Bedeutung |
 | --- | --- |
@@ -793,7 +793,7 @@ Die optionale Antwort unter `current[zone].timeline.airing` enthält den
 Status, bedingte Kurve, Zeitfenster, Wahrscheinlichkeiten, beteiligte Zonen,
 Dauer, Erholungszeit bis 90 Prozent und verfügbare Wärmemengen. Die Hauptkurve
 bleibt unter `timeline.forecast`. Beide sind flüchtige Schätzungen der Anzeige.
-Archivierte Stundenmittel, Komfortvorgaben, SHADOW und reale Ausgänge bleiben
+Archivierte Stundenmittel, Komfortvorgaben, die Viertelstundenplanung und reale Ausgänge bleiben
 unverändert. Für reproduzierbare Vergleiche müssen die historischen Rohdaten
 weiterhin im Recorder verfügbar sein.
 
@@ -848,3 +848,346 @@ Bei bereits geöffnetem Fenster zählt nur der verbleibende Anteil. Daraus
 wird kein Luftwechsel abgeleitet. Ohne aktuelle Außentemperatur oder ohne
 thermische Grundlage bleibt die Linie aus. Für lange Öffnungen bleiben
 drei vergleichbare gemessene Abkühlungen erforderlich.
+
+## Adaptiver SHADOW-Fahrplan
+
+Bei einem rollenden Profil mit Stabilisierung prüft OBSERVE jede Minute und
+bei Kontakt- oder Befehlsänderungen einen gemeinsamen Fahrplan. In der Prognosekarte die Zone auswählen und den **SHADOW-Fahrplan**
+öffnen. In der Einzelvorschau Beginn und Ende in der Home-Assistant-Zeitzone,
+Minimum, Nominalwert, Maximum und Frist in Minuten eingeben. Ein Zieltermin
+ersetzt das Wochenband nur für diese Vorschau. Danach gilt wieder das dann
+aktuelle Programm. Der Termin muss innerhalb der nächsten 48 Stunden liegen.
+Die Vorschau speichert kein Programm und erzeugt keine Aktoraufträge.
+
+Das Komfortmaximum gilt für die eigenen Heizkreise einer Zone. Eine durch
+diese Zone führende Leitung eines anderen Raums darf weiter Wärme abgeben.
+Diese Wärme verkleinert die Reserve für eigene Impulse. Ein über dem Band
+liegender Verlauf bleibt sichtbar, auch wenn die eigene Zone überhaupt nicht
+heizt. Die Restlaufzeit eines bereits eingeschalteten Ventils und sein
+Schließhub sind dabei keine frei abwählbare Wärme. Kontakt- und manuelle
+Sperren sowie hydraulische Grenzen werden separat geprüft.
+
+Der Rechenkern wertet ab der nächsten vollen Minute 48 Stunden aus. Bis
+Stunde 1, 3, 6, 12, 24 und 48 gelten nacheinander 1, 5, 10, 15, 30 und
+60 Minuten. Die Basiskurve interpoliert die korrigierten Stundenmittel ab dem
+Messwert. Der zweite Tag verwendet die letzte verfügbare thermische
+Grundprognose mit fortgeführter Nachwärme. Ein lineares Ventilmodell und
+die analytische Antwort der beiden Wärmespeicher erhalten den zeitlichen
+Verlauf an Rastergrenzen. Der Schätzwert für durchlaufende Zweige skaliert
+den Zonenbeitrag mit Rohrlängenanteil und umgekehrtem Flächenverhältnis.
+Das ist eine Näherung für vergleichbare Böden. Für die Wärmemenge gilt
+die feste Druckstufe mit gemessener aktiver Spreizung oder der thermischen
+Referenz von 12 K. Bei fehlendem Durchfluss eines Zweigs bleibt die Summe
+unbekannt. Das ist keine Messung der verbrauchten Energie.
+
+Die Lüftungskurve verwendet in den ersten drei Stunden den erwarteten
+Zusatzverlust aus dem bedingten Szenario einschließlich gemeinsamer Öffnungen.
+Bis Stunde sechs werden weitere Öffnungen in Viertelstunden gewichtet,
+danach stündlich mit gelernten Tageszeiten und Unterscheidung zwischen
+Werktag und Wochenende. Das trockene Maximum gilt auch bei ausbleibender
+Lüftung. Nach einer beobachteten Schließung zählt die verbleibende Zeit
+der konfigurierten Erholungsfrist, als Standard 60 Minuten.
+
+Die begrenzte Suche prüft zuerst den fortgeschriebenen Vorgänger und
+zusätzliche Impulse, danach Änderungen einzelner Flanken. Jeder übernommene
+Kandidat wird auf Minutenbasis und an Zwischenextrema nachgerechnet.
+Die Prüfung der Restwärme hält die letzte Basistemperatur fest und beachtet
+die folgenden acht Tage der Wochenvorgaben. Frühester und spätester Beginn
+sind die getesteten ersten direkten Starts mit demselben Mindestdefizit
+und Nominalfehler wie die gewählte Lösung. Sie können zusammenfallen.
+Eine abgeschlossene Suche besagt weder globale Optimalität noch erreichbaren
+Komfort. Defizit in K·h, Nominalfehler in K²·h und Überschreitung in K
+getrennt prüfen.
+
+Nach fünf Sekunden Suchbudget bleibt der beste nachgeprüfte Zwischenstand
+vorläufig. Ein gültiger Vorplan kann nach erneuter Prüfung erhalten bleiben.
+Ein über zehn Minuten alter Stand gilt als veraltet. Die Hintergrunddiagnose
+liefert je Zone einen MPC-Sensor mit Ausgabezeit, Profilrevision, erstem
+Impuls, Fehlermaßen sowie acht Stützstellen zwischen 15 Minuten und 48 Stunden.
+Die Speicherung setzt voraus, dass der HA-Recorder diese Sensoren aufnimmt.
+Die Einzelvorschau schreibt keine solchen Daten. Die Berechnung läuft lokal
+im Executor. Eine Auslagerung an den optionalen Rechendienst ist für diesen
+Fahrplan noch nicht angebunden.
+
+### Gestaffelte Neuplanung
+
+| Suchbereich ab der nächsten vollen Minute | Normaler Abstand |
+|---|---|
+| 1 Stunde | 1 Minute |
+| 3 Stunden | 5 Minuten |
+| 6 Stunden | 15 Minuten |
+| 12 Stunden | 30 Minuten |
+| 24 Stunden | 60 Minuten |
+| 48 Stunden | 180 Minuten |
+
+Der größte fällige Suchbereich umfasst alle kürzeren Bereiche. Die Zeiten
+späterer Impulse bleiben absolut erhalten. Bei einem Impuls über die Grenze
+hinaus darf sich der Beginn ändern, solange die Anforderung ab der Grenze
+unverändert bleibt. Die physikalische Prüfung läuft immer bis Stunde 48 und
+prüft die Nachwärme darüber hinaus. Gemessene Befehle und Laufzeiten haben
+Vorrang vor früheren Vorschlägen. Bei einem verpassten Start kann der
+Rechenkern die Mindestdauer neu ansetzen oder den Vorschlag streichen.
+Beide Varianten müssen dieselbe vollständige Prüfung bestehen.
+
+Eine Profiländerung, ein Kontaktwechsel, eine geänderte Pumpen- oder
+Ventilanforderung und eine Einzelvorschau lösen eine Gesamtsuche aus.
+Bei der Minutenprüfung gilt dies auch für einen unbrauchbaren Vorplan
+und Änderungen der wetterbedingten Korrektur für Stunde 24 über der
+eingestellten Umschalttoleranz. Weicht die gemessene Raumtemperatur über
+diese Toleranz hinaus ab, wird mindestens der nächste Drei-Stunden-Abschnitt
+neu geplant. Eine bereits fällige größere Suche bleibt fällig. Im Ruhezustand
+ohne nahen Impuls genügt die Prüfung, wenn zusätzliche Wärme den Komfort
+über den gesamten Horizont nicht verbessern kann.
+
+Am MPC-Sensor zeigt `optimized_minutes` den tatsächlich bearbeiteten
+Suchbereich. Null bedeutet reine Prüfung. `refresh_reason` nennt den
+Anlass, `unfinished_minutes` den noch offenen Suchbereich. Ein begrenzter
+Fernlauf wird spätestens bei der nächsten fälligen Sechsstundensuche nach 15 Minuten wieder aufgenommen.
+Die fünf Sekunden begrenzen die Kandidatensuche. Die Zeit für
+Messdatenabruf, Modellvorbereitung und Pflichtprüfung kommt hinzu.
+
+### Heizimpulse zusammenlegen
+
+Im verbleibenden Suchbudget prüft SHADOW, ob zwei aufeinanderfolgende
+Impulse desselben Ventils zu einem kürzeren Lauf zusammengefasst werden
+können. Bei identischen Ein- und Ausschaltzeiten mehrerer Gruppen prüft
+es zusätzlich deren gemeinsame Änderung. Eine Einzeländerung könnte die
+Mindestpause der Pumpe unterschreiten. Auch einzelne Impulse lassen sich
+gleichzeitig verschieben und kürzen.
+
+Der Vergleich bezieht sich auf den bereits geprüften Plan desselben
+Rechenlaufs. In jeder Zone dürfen Mindestdefizit (K·h), quadratischer
+Nominalfehler (K²·h) und größte Überschreitung (K) jeweils höchstens
+gleich bleiben. Anlagenweit müssen Wärme in Wh und Anzahl aller Pumpen-
+und Ventilwechsel mindestens gleich gut sein, mindestens eine der beiden
+Größen muss sich verbessern. Bei unbekannter Wärme entfällt dieser Schritt.
+Es gelten die bisherige Rangfolge, die hydraulische Prüfung, das feste
+Ende der Nahsuche und die minutengenaue Nachprüfung mit Nachwärme.
+Die Prüfung gilt für die Modellprognose des jeweiligen Schritts. Spätere
+Messungen und Neuplanungen können zu anderen Ergebnissen führen.
+
+### Nachtabsenkung mit begrenzter Restwärme
+
+Die Absenkung ist im adaptiven SHADOW-Fahrplan je Zone optional. Ohne
+`night_setback` gilt das Maximum wie bisher. Beispiel für ein privates
+Profil unter `zones.<zone>.shadow.night_setback` mit fiktiven Prüfwerten
+
+```json
+{
+  "start_hour": 23,
+  "end_hour": 7,
+  "maximum_c": 18,
+  "ceiling_c": 18.4,
+  "residual_k": 0.1
+}
+```
+
+Der lokale Zeitplan muss zum Start auf genau dieses Maximum sinken, es
+durchgehend halten und am Ende wieder anheben. Sommerzeitwechsel ändern
+die tatsächliche Dauer. Abweichende Bänder und Einzelvorschauen bleiben
+streng. Jede Regel gilt nur für die passive Planung. Pilotbetrieb,
+technische Grenzen und manuelle Sperren bleiben unverändert.
+
+Der Planer prüft die trockene Temperatur ohne unterstellte Lüftung. Nur
+wenn der gemeinsame Beitrag aller optionalen eigenen Impulse beim
+Nachtbeginn bereits abklingt und während der Nacht kein weiterer eigener
+Wärmeeintrag geplant ist, darf dieser Beitrag die reguläre Grenze
+überschreiten. Ein neuer direkter Impuls innerhalb der Nacht erfordert
+die strenge Prüfung. Das reguläre Band und dessen Überschreitung bleiben
+in der Auswertung sichtbar. Bereits vorhandene Wärme und durchlaufende
+Leitungen bleiben Teil der Prognose.
+
+Die gemeinsame Grenze der Nacht ergibt sich aus dem größeren Wert von
+regulärem Maximum und niedrigster trockener Basis der Nacht, zuzüglich
+`residual_k`. Sie liegt höchstens bei `ceiling_c` und dem vorherigen
+Tagesmaximum. Spätere Planungen können sie nur absenken. Der lokal
+gespeicherte Eintrag `room_night_caps` enthält je Zone und UTC-Nachtbeginn
+nur diese Obergrenze. Ein Sensorereignis, ein verworfener Plan oder ein
+Neustart geben den Spielraum nicht erneut frei. Beim nächsten gültigen
+Plan werden entfallene Nächte entfernt. Ein altes Backup ohne diese
+Tabelle wird beim Wiederherstellen ergänzt.
+
+### Vorheizen bei jeder Erhöhung des Minimums
+
+Mit `morning_preheat: true` im Objekt `night_setback` gilt eine gezielte
+Ausnahme für die Vorbereitung eines steigenden Morgenminimums. Ohne diese
+Option bleibt die oben beschriebene Prüfung bestehen. Nachtbeginn und Ende
+müssen zum Wochenprogramm passen. Bei einer Neuplanung mitten in der Nacht
+wird der Beginn anhand der lokalen Programmzeit rekonstruiert.
+
+Für jede Erhöhung des Minimums, auch am Abend oder über Mitternacht,
+bestimmt der Planer rückwärts den rechnerisch spätesten Start. Dazu prüft
+er die Temperatur ohne neue Heizung, Lüftungsverluste, Öffnungshub und die
+unter den Durchfluss- und Gruppengrenzen verfügbare Wärmeantwort. Ein
+späteres, höheres Minimum kann einen früheren Start erfordern. Der Planer
+prüft zuerst die Termine und den laufenden Mindestbedarf samt Lüftungsreserve, vermeidet dann verfrühte Zufuhr
+und minimiert den Überschuss zum Termin vor dem übrigen Komfortfehler.
+Das Suchbudget und die gemeinsame Pumpe begrenzen die erreichbare Lösung.
+
+Nur für eigene Vorheizimpulse gilt in diesem Fenster das folgende
+Morgenmaximum. Bei knapper gemeinsamer Hydraulik können Zonen zeitlich
+versetzt früher beginnen. Die Prüfung ohne diese Impulse bleibt bestehen,
+damit frühere Wärmeeinträge keine zusätzliche Freigabe erhalten.
+Die Grenzüberschreitung gegenüber dem Nachtprogramm bleibt messbar.
+
+Der Wocheneditor weist auf Sprünge gegenüber dem vorigen Programmpunkt hin,
+auch über den Wochenwechsel. Ein Maximum unter dem vorigen Nominalwert kann
+wegen der Trägheit schwer einzuhalten sein. Ein Minimum über dem vorigen
+Maximum kann Vorheizen erfordern. Diese Hinweise erlauben das Speichern.
+Innerhalb eines Punkts gilt weiterhin Minimum ≤ Nominalwert ≤ Maximum.
+Der SHADOW-Fahrplan vergleicht die Grenzen an allen Stützstellen
+zusätzlich mit der berechneten Temperatur. Eine Prognose ist keine Garantie.
+
+### Folgeimpulse bei steigenden Mindestwerten
+
+Jeder Anstieg des Minimums ist ein eigener Zieltermin. Er bleibt auch nach
+dem Ende der Nacht relevant. Die Prüfung umfasst den Übergang von einer
+ausgesetzten Mindestgrenze zu einer wieder geltenden Vorgabe. Bei einem
+einzelnen Zieltermin gelten die Grenzen aus der Vorschau. Die Ausnahme
+vom Nachtmaximum bleibt an das ausdrücklich aktivierte Vorheizen gebunden.
+
+Für jeden noch verfehlten Termin prüft SHADOW zusätzliche Startzeiten
+und variiert die Dauer. Ein bereits geplanter Impuls kann ersetzt oder
+nach der Mindestpause durch einen Folgeimpuls ergänzt werden.
+Eine kürzere Wärmezufuhr zu einem früheren Zeitpunkt kann genug Zeit für
+die Wärmeübertragung lassen und zugleich die Restwärme am Abend senken.
+Die Simulation prüft dafür die späteren Obergrenzen einschließlich der
+Nachwärme hinter dem Planungshorizont. Eine bevorstehende Überschreitung
+ist kein Anlass für einen zusätzlichen Heizimpuls.
+
+Die Suche prüft zuerst nahe Termine. Sie tastet pro Beginn mögliche
+Endzeitpunkte durch Intervallhalbierung ab. Die gemeinsame Pumpe und
+konkurrierende Ventile können Lücken im zulässigen Bereich erzeugen.
+Die zusätzliche Suche liefert damit Kandidaten für die gemeinsame
+Optimierung, keinen Beweis für Unerreichbarkeit oder ein globales Optimum.
+
+Die Startschätzung prüft außerdem, ob voller Durchfluss bis zum Termin
+zu viel Wärme für die folgende Nacht hinterlassen würde. Für einen
+vorgegebenen Beginn bestimmt sie die kürzeste voraussichtlich ausreichende
+Zufuhr und prüft deren Beitrag am nächsten passenden Nachtbeginn, auch
+im Nachlauf mit fortgeschriebener trockener Basis. Dadurch kann ein kürzerer Impuls früher beginnen und noch
+vor dem Zieltermin enden. Diese Einzelabschätzung ersetzt weder die
+gemeinsame Minutenprüfung noch den Nachlauf über den Horizont hinaus.
+
+### Vorausschauende Lüftungsreserve im adaptiven SHADOW-Fahrplan
+
+Der adaptive Fahrplan verwendet bei `anticipate_ventilation` und vorhandenem
+`physics`-Profil die Wärmekapazitäten von Boden und Raum, den Leitwert
+zur Außenluft und die zonenspezifischen Parameter unter
+`transfer.room_by_zone`. Die bisherige Viertelstundenplanung und der Pilot
+erhalten keine neue Freigabe. Ohne geeignete Parameter bleibt die bisherige
+Temperaturabschätzung verfügbar.
+
+Bei jeder regulären Neuberechnung wird der aktuelle gültige CO₂-Wert
+zusammen mit dem robusten Trend der letzten 30 Minuten ausgewertet.
+Datenlücken und Fensteröffnungen unterbrechen den Trend. 1.500 ppm sind
+ein Richtwert. Ein fehlender CO₂-Wert bleibt unbekannt. Das gelernte
+Zeitfenster kann weiter verwendet werden. Bei einer geänderten Schwellenzeit
+oder Bedarfsklasse werden mindestens die nächsten sechs Stunden neu gesucht.
+Fällige längere Berechnungen, Wetteränderungen und Sperren behalten Vorrang.
+
+Für die nächsten drei Stunden sind frühere, zentrale und spätere Öffnung
+Alternativen eines Ereignisses. Die heuristische Verteilung 25/50/25
+innerhalb des Öffnungsfalls ist eine Modellannahme. Gleiche Zeitpunkte
+werden zusammengefasst. Wenn beide Schätzungen verfügbar sind, werden
+historische und CO₂-bedingte Öffnungswahrscheinlichkeit gleich gewichtet.
+Auch der mittlere Zeitpunkt kombiniert den zeitlichen Schwerpunkt mit der
+erwarteten Schwellenzeit. Zeitlich überlappende gemeinsame CO₂-Prognosen
+können den gemeinsamen Anfang vorgeben. Jedes Luftvolumen zählt nur einmal.
+Eine Schließung ist erst mit allen geschlossenen Kontakten bestätigt.
+Bei ausbleibender Öffnung wird keine angenommene Entnahme im nächsten
+Plan als gemessene Schuld fortgeschrieben. Ein bestätigtes offenes Fenster
+sperrt die Zone. Für die beobachtete Erholung zählen die Messwerte und
+die konfigurierte Frist. Die erste Prognose wird nicht erneut abgezogen.
+
+Die Wärmeentnahme einer Öffnung in Wh ist 0,336 × Volumen in m³ ×
+effektive Luftwechsel × positive Temperaturdifferenz in K. Der erwartete
+Wert multipliziert das Ergebnis einmal mit der Öffnungswahrscheinlichkeit.
+Ab Stunde drei werden je Viertelstunde die gelernten lokalen Häufigkeiten
+für Tageszeit und Wochentyp ausgewertet. Für die typische Öffnungsdauer
+wird die noch belegte Wahrscheinlichkeit aus weiteren Starts herausgenommen.
+Die Temperaturdifferenz ist eine Linearisierung am verfügbaren Ausgangswert.
+
+[Speicherbilanz](../../custom_components/thermotwin/room_mpc_air.py)
+rechnet in Minutenschritten relativ zum trockenen Verlauf. Der fehlende
+Energieinhalt D in Wh wird um die vermiedenen Hüllverluste vermindert und
+um die Lüftungsentnahme erhöht. Ein zweiter Zustand F in Wh beschreibt
+die noch ungleich verteilte Entnahme. Er klingt zusätzlich mit der
+geschätzten Erholungshalbwertszeit ab. Der langsamere Speicher kühlt um
+(D − F) / C ab, die Luft mit schnellen Oberflächen zusätzlich um F / C_fast.
+C ist die Gesamtkapazität in Wh/K. C_fast wird aus dem beobachteten
+Temperaturabfall geschätzt und auf Luft- bis Gesamtkapazität begrenzt.
+Ohne Außenverluste bleibt die Summe der beiden Energiemengen erhalten.
+Die Erholung der Luft verschiebt Wärme zwischen den Speichern. Diese
+inkrementelle Rechnung ersetzt keine Messung der Estrichtemperatur.
+Beim nächsten Lauf bildet die aktuelle Mess- und Heizvorgeschichte den
+neuen Ausgangspunkt. Es gibt kein zweites persistentes Messjournal.
+
+Für die Reserve prüft der Planer die erwartete Entnahme zu den alternativen
+Erholungsfristen. Die Gewichte der Zeitpunkte sind bedingt auf eine Öffnung
+und summieren sich zu eins. Nur Wärme vor dem möglichen Fensteröffnen zählt
+zur Reserve. Der normale Bedarf enthält die längerfristige Lüftungshäufigkeit
+ab Stunde drei. Die kurzfristige Hypothese beeinflusst erst die zweite Prüfung.
+Bei erwarteter oder erreichter CO₂-Schwelle vergleicht der Planer frühere Starts
+des nächsten geeigneten Impulses je Zone im veränderbaren Horizont. Dafür sind
+bis zu einem Fünftel des Suchbudgets, höchstens 0,6 Sekunden vorgesehen.
+Bei unbekannter Gesamtwärme erfolgt keine Verschiebung. Die Minutenprüfung
+wiederholt Ventilhub, Pumpenlauf und Heizgrenzen im Verbund. Sie vergleicht
+Mindestdefizit, Nominalfehler, Überschreitung und Vorheiztermine je Zone für
+beide Verläufe. Die Karte nennt alten und neuen Beginn. Ein tatsächlich
+früher geöffnetes Fenster kann die ausgeführte Wärmemenge dennoch ändern.
+
+#### Was eine neue Installation selbst lernt
+
+Im vollständigen OBSERVE-Profil startet der erste Abruf die Auswertung der
+verfügbaren Fensterhistorie. Stündlich wird mit sechs Stunden Überlappung
+nachgelernt. Im Einrichtungsdialog startet **Lüftungsmodell → Aus Recorder
+neu lernen** den vollständigen Durchlauf erneut. Der letzte gültige Stand
+bleibt bis zum Austausch sichtbar, solange die Sensorzuordnung gleich bleibt.
+Die Auswertung erfolgt lokal, ohne Sprachmodell. Sie benötigt bestätigte
+Zuordnungen, Fensterkontakte und für die Energiebilanz Raumvolumen, Innen-
+und Außentemperatur sowie einen geeigneten CO₂-Sensor.
+
+Die [Auswertung](../../custom_components/thermotwin/room_habits.py) vergleicht
+zeitliche Muster und thermische Parameter auf späteren Zeitblöcken. Aus der
+ausgewählten Population werden bei verbundenen Messungen an mindestens drei
+verschiedenen UTC-Tagen die Mediane von Dauer, Abkühlrate, effektivem
+Luftwechsel und Erholungshalbwertszeit berechnet. Das ist eine Mindestbasis
+für den vereinfachten Ansatz, kein Nachweis identifizierbarer Bauteilwerte.
+Ohne vollständiges Speicherprofil ergibt sich aus dem Temperaturabfall bei
+gleichmäßiger Entnahme eine wirksame schnelle Kapazität. Die Abweichung
+klingt mit der gemessenen Halbwertszeit ab. Die unbekannte gesamte
+Speichermasse und Restenergie werden nicht ausgewiesen.
+
+Für den adaptiven Fahrplan müssen ein rollendes SHADOW-Profil mit
+Stabilitätsgrenzen, Wochenprogrammen und aktivierter Lüftungsvorschau
+vorliegen. Der normale Installationsscan für Temperaturprognosen und
+Heizgewinne bleibt separat. Eine bestätigte Pumpendruckstufe und ihre
+Kreisdurchflüsse, Ventilzeiten, Leitungswege und Schutzgrenzen sind
+Anlagendaten. Lernläufe ersetzen diese Angaben nicht. Die reduzierte
+Reaktion bestimmt weder den Schichtaufbau noch den Wärmeübergang durch
+jedes Bauteil.
+
+### Optionales Komfortmaximum
+
+Im OBSERVE-Komfortdialog lässt sich **Max.** bei jedem Wochenpunkt, einer
+absoluten Programmvorgabe oder einer befristeten Änderung leeren. Neue Punkte
+erhalten weiterhin die voreingestellten Abstände. Ein gelöschtes Maximum
+bleibt beim Verschieben des Nominalwerts leer. Relative Programme übernehmen
+die Grenzen des Ausgangspunktes. Der Wochenplan speichert dafür ausdrücklich
+`maximum_offset_k: null`. Null Kelvin Abstand bedeutet dagegen eine Grenze
+genau am Nominalwert. Tagesprofil und Terminvorschau akzeptieren ein fehlendes
+oder leeres (`null`) Feld `maximum_c`. Ein ungültiger Zahlenwert ist kein
+Verzicht auf eine Grenze.
+
+Ohne Nachtmaximum entfällt die Restwärmegrenze dieser Nacht. Die Planung
+prüft weiterhin den nächsten begrenzten Zeitraum einschließlich Nachwärme.
+Bei gesetzter Nachtgrenze kann die explizite morgendliche Vorheizausnahme
+die Grenze des Folgepunkts übernehmen, auch wenn dieser kein Komfortmaximum
+hat. Sie setzt einen Anstieg des Minimums zum konfigurierten Nachtende
+voraus. Alle Anstiege des
+Minimums sind unabhängig von der Uhrzeit Zieltermine. Ein höherer Nominalwert
+allein erzeugt keinen neuen Mindesttermin.
+
+Die lokalen technischen Pilotgrenzen gelten separat. Der eigenständige
+Anlagen- und Simulationseditor behält sein bisheriges Pflichtfeld.

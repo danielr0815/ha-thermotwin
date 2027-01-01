@@ -59,17 +59,16 @@ def _schedule(raw, number):
     result = []
     previous = -1
     for period in periods:
-        if _object(period).keys() != {"hour", "minimum_c", "nominal_c", "maximum_c", "grace_hours"}:
+        if _object(period).keys() - {"maximum_c"} != {"hour", "minimum_c", "nominal_c", "grace_hours"}:
             raise ValueError("SHADOW schedule period requires hour, temperature band and grace hours")
         hour, grace = period["hour"], period["grace_hours"]
         if type(hour) is not int or not previous < hour <= 23:
             raise ValueError("SHADOW schedule hours must be unique and ascending from 0 to 23")
         if type(grace) is not int or not 0 <= grace <= 23:
             raise ValueError("SHADOW schedule grace hours must be integers from 0 to 23")
-        minimum, nominal, maximum = (
-            number(period[key], 5, 35) for key in ("minimum_c", "nominal_c", "maximum_c")
-        )
-        if not minimum <= nominal <= maximum:
+        minimum, nominal = (number(period[key], 5, 35) for key in ("minimum_c", "nominal_c"))
+        maximum = None if period.get("maximum_c") is None else number(period["maximum_c"], 5, 35)
+        if minimum > nominal or (maximum is not None and nominal > maximum):
             raise ValueError("SHADOW schedule temperatures must be in increasing order")
         result.append(dict(hour=hour, minimum_c=minimum, nominal_c=nominal, maximum_c=maximum, grace_hours=grace))
         previous = hour
@@ -81,7 +80,7 @@ def _schedule(raw, number):
 
 def _shadow(raw, paths, circuits, number):
     fields = _object(raw).keys()
-    if not {"baseline", "groups"} <= fields <= {"baseline", "groups", "schedule"}:
+    if not {"baseline", "groups"} <= fields <= {"baseline", "groups", "schedule", "night_setback"}:
         raise ValueError("SHADOW requires baseline and groups")
     baseline = _object(raw["baseline"])
     if baseline.keys() != TEMPERATURE_HORIZONS:
@@ -105,6 +104,24 @@ def _shadow(raw, paths, circuits, number):
     result = dict(baseline=_models(baseline, number), groups=groups)
     if "schedule" in raw:
         result["schedule"] = _schedule(raw["schedule"], number)
+    if "night_setback" in raw:
+        policy = raw["night_setback"]
+        if "schedule" not in result or _object(policy).keys() - {"morning_preheat"} != {
+            "start_hour", "end_hour", "maximum_c", "ceiling_c", "residual_k"
+        }:
+            raise ValueError("Invalid SHADOW night setback")
+        start, end = policy["start_hour"], policy["end_hour"]
+        if type(start) is not int or type(end) is not int or not 0 <= end < start <= 23:
+            raise ValueError("Night setback must cross midnight")
+        maximum = number(policy["maximum_c"], 5, 35)
+        ceiling = number(policy["ceiling_c"], maximum, 35)
+        extra = number(policy["residual_k"], 0, 30)
+        if not 0 < extra <= ceiling - maximum + 1e-12:
+            raise ValueError("Residual heat must fit within the absolute ceiling")
+        result["night_setback"] = dict(start_hour=start, end_hour=end, maximum_c=maximum,
+                                       ceiling_c=ceiling, residual_k=extra)
+        if "morning_preheat" in policy:
+            result["night_setback"]["morning_preheat"] = _flag(policy["morning_preheat"])
     return result
 
 

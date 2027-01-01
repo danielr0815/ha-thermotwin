@@ -11,7 +11,7 @@ from functools import lru_cache
 from itertools import pairwise
 from math import fsum
 
-from .comfort import WeeklyPeriods
+from .comfort import WeeklyPeriods, comfort_ceiling
 from .observe_quality import utc_text
 from .room_shadow import instantaneous_response
 
@@ -94,7 +94,7 @@ class Timeline:
             # Air temperature cannot jump at a boundary. Check the preceding
             # limit and the incoming band against the same temperature.
             for i in range(a, b + 1):
-                self.caps[i] = min(self.caps[i], band["maximum_c"])
+                self.caps[i] = min(self.caps[i], comfort_ceiling(band["maximum_c"]))
                 if i < self.count and left < self.stop:
                     goals = self.bands[i]
                     goals["minimum_c"] = max(goals["minimum_c"], band["minimum_c"])
@@ -133,6 +133,6 @@ class Timeline:
                     _area(a, b, (self.times[i + 1] - self.times[i]) / HOUR)
                     for i, (a, b) in enumerate(pairwise(gaps), first)
                 )
-            row["max_excess_k"] = max(0., max(values[first:last + 1]) - band["maximum_c"])
+            row["max_excess_k"] = max(0., max(values[first:last + 1]) - comfort_ceiling(band["maximum_c"]))
             rows.append(row)
         return dict(timeline=rows, timeline_method="interpolated")

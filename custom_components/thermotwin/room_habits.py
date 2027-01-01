@@ -395,7 +395,12 @@ def train(examples, now):
         # Contacts may predate the first trustworthy temperature pairing by
         # months. Keep the validated timing population intact, but retain
         # completed thermal observations for missing parameters separately.
-        result[key] = dict(choice, cutoff=now, short_rate=_recent_cooling(events, now), completed=events)
+        paired = [e for e in choice["events"] if e.rate and e.exchange and e.half]
+        response = None
+        if choice["checked"] and len({e.start.date() for e in paired}) >= 3:
+            response = {field: _typical(paired, field) for field in ("duration", "rate", "exchange", "half")}
+        result[key] = dict(choice, cutoff=now, short_rate=_recent_cooling(events, now),
+                           completed=events, response=response)
     return result
 
 

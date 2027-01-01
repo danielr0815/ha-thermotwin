@@ -235,6 +235,11 @@ test("OBSERVE comfort schedule edits absolute limits, moves boundaries, repeats 
     await captureComfort(page, dialog, "week-desktop");
     const number = name => dialog.getByLabel(name, {exact: true});
     const min = number("Min. (°C)"), nominal = number("Nominal (°C)"), max = number("Max. (°C)");
+    const warning = dialog.locator(".comfort-conflict");
+    assert.match(await warning.textContent(), /22:00.*Maximum liegt unter/);
+    await max.fill("21");
+    await min.fill("20.5");
+    assert.match(await warning.textContent(), /06:00.*Minimum liegt über/);
     await min.fill("19.5");
     await max.fill("23.5");
     await nominal.fill("22");
@@ -259,6 +264,17 @@ test("OBSERVE comfort schedule edits absolute limits, moves boundaries, repeats 
     await dialog.getByRole("button", {name: "Schaltpunkt hinzufügen"}).click();
     assert.equal(await min.inputValue(), "21.5");
     assert.equal(await max.inputValue(), "23.2");
+    const beforeInvalid = await trace();
+    await max.fill("");
+    await max.pressSequentially("1e");
+    assert.ok(await max.evaluate(input => input.validity.badInput));
+    await dialog.getByRole("button", {name: "Speichern", exact: true}).click();
+    await dialog.getByText(/Prüfe Min/).waitFor();
+    assert.deepEqual(await trace(), beforeInvalid);
+    await max.fill("23");
+    await max.fill("");
+    await nominal.fill("21");
+    assert.equal(await max.inputValue(), "");
     await dialog.getByRole("button", {name: "Speichern", exact: true}).click();
     const saved = (await trace()).at(-1);
     assert.equal(saved.revision, 3);
@@ -266,6 +282,7 @@ test("OBSERVE comfort schedule edits absolute limits, moves boundaries, repeats 
     assert.deepEqual(saved.payload.defaults, {minimum_offset_k: 0.5, maximum_offset_k: 1.2});
     const points = saved.payload.zones.dining.points;
     assert.equal(points.length, 5);
+    assert.equal(points.at(-1).maximum_offset_k, null);
     assert.deepEqual(points[0], {id: "morning", local_time: "07:15", weekdays: [1, 2, 3, 4, 5, 6],
       nominal_c: 22, minimum_offset_k: 1.5, maximum_offset_k: 2.5, grace_minutes: 20});
     assert.equal(points[1].minimum_offset_k, 1);
@@ -1868,6 +1885,130 @@ function shadowStableFixture() {
   };
 }
 
+function scheduleFixture() {
+  const as_of = "2026-10-24T22:00:00Z";
+  const at = hours => new Date(Date.parse(as_of) + hours * 3600000).toISOString();
+  const study = {blocked: false, earliest: at(0.25), latest: at(1), peak_c: 20.25, peak_at: at(3),
+    min_gap_kh: 0.02, nominal_error_k2h: 1.3, max_excess_k: 0.04,
+    preheat_intervals: [[at(.75), at(3)]],
+    ventilation_reserve: {ppm: 1430, threshold_at: at(1), expected_wh: 210, loss_wh: 350, no_opening: .4,
+      alternatives: [{start: at(1), close: at(1.25), probability: .6}]},
+    pulses: [
+      {group: "valve_study", start: at(0.5), end: at(1.25), wh: 333, off_c: 19.8},
+      {group: "valve_other", start: at(1), end: at(2), wh: null, off_c: 20},
+      {group: "valve_study", start: at(9), end: at(9.5), wh: 150, off_c: 19.7, estimated_spread: true},
+    ],
+    points: [[as_of, 21.2, 21.2, 19.5, 19, 20, 21], [at(3), 19, 20.25, 18.9, 19, 20, 21],
+      [at(6), 18.5, 19.5, 19, null, null, 21], [at(9), 18, 19.25, 19.1, 19, 20, 21],
+      [at(24), 18, 19.5, 19.1, 19, 20, null], [at(48), 17, 19.55, 19.45, 19, 20, 21]]};
+  return {status: "limited", revision: "program-1", preview: false, as_of, zones: {study, hall: {blocked: true}}};
+}
+
+async function checkSchedulePreview(page, card) {
+  await page.clock.setFixedTime(new Date(scheduleFixture().as_of));
+  const schedule = card.locator(".mpc");
+  await schedule.getByText("SHADOW-Fahrplan · Arbeitszimmer").waitFor();
+  await schedule.getByText(/Rechenbudget erreicht/).waitFor();
+  assert.match(await schedule.locator(".mpc-conflict").first().textContent(), /Maximum voraussichtlich zu niedrig.*21,20 °C/);
+  assert.match(await schedule.locator(".mpc-conflict").last().textContent(), /Minimum.*18,90 °C/);
+  assert.match(await schedule.locator(".mpc-preheat").textContent(), /Vorheizen.*01:00/);
+  const reserve = schedule.locator(".mpc-air");
+  await reserve.locator("summary").click();
+  assert.match(await reserve.textContent(), /Lüftungsreserve.*210 Wh.*350 Wh.*40/);
+  assert.equal(await schedule.locator(".mpc-pulses li").count(), 3);
+  assert.deepEqual(await schedule.locator(".mpc-pulses li").first().locator("dd").allTextContents(),
+    ["25.10., 00:30", "25.10., 01:15", "45 min", "333 Wh", "19,80 °C"]);
+  assert.equal(await schedule.locator(".mpc-pulses li").nth(1).locator("dd").nth(3).textContent(), "—");
+  await schedule.locator(".mpc-pulses li").last().getByText("Referenzspreizung", {exact: true}).waitFor();
+  assert.match(await schedule.getByText("Erneuter Heizbedarf").locator("+ dd").textContent(), /^ca\..*08:00/);
+  assert.equal(await schedule.getByText("Maximum überschritten").locator("+ dd").textContent(), "0,04 K");
+  for (const kind of ["measure", "future", "dry", "scenario"]) {
+    assert.equal(await schedule.locator("path.curve-" + kind + "-line").count(), 1);
+  }
+  assert.equal(await schedule.locator("rect.mpc-band").count(), 3);
+  assert.equal(await schedule.locator(".mpc-maximum").count(), 1);
+  assert.equal(await schedule.locator(".mpc-minimum").count(), 1);
+  assert.equal(await schedule.locator("rect.curve-event-heating").count(), 3);
+  await schedule.getByRole("slider").press("Home");
+  await schedule.locator(".curve-selected").getByText("19,80 °C", {exact: true}).waitFor();
+  await schedule.getByRole("slider").press("ArrowRight");
+  assert.equal(await schedule.getByRole("slider").inputValue(), String(3600000));
+  await schedule.getByRole("slider").press("End");
+  await schedule.locator(".curve-selected").getByText("19,45 °C", {exact: true}).waitFor();
+  await schedule.getByText("Einzelnen Termin prüfen").click();
+  const before = await startInteractionTrace(page);
+  const run = schedule.getByRole("button", {name: "Vorschau berechnen"});
+  const start = schedule.locator('[name="start"]');
+  await start.fill("2026-10-25T02:30");
+  await schedule.locator('[name="end"]').fill("2026-10-25T07:15");
+  await run.click();
+  await schedule.getByText(/doppeldeutig/).waitFor();
+  await start.fill("2026-10-25T03:30");
+  await schedule.locator('[name="minimum_c"]').fill("21");
+  await run.click();
+  await schedule.getByText(/zwischen Minimum und Maximum/).waitFor();
+  await schedule.locator('[name="minimum_c"]').fill("19");
+  await schedule.locator('[name="grace_minutes"]').fill("225");
+  await run.click();
+  await schedule.getByText(/vor dem Terminende/).waitFor();
+  await schedule.locator('[name="grace_minutes"]').fill("45");
+  await card.evaluate(element => element.render());
+  assert.equal(await start.inputValue(), "2026-10-25T03:30");
+  assert.ok(await schedule.evaluate(element => element.scrollWidth <= element.clientWidth));
+  assert.deepEqual(await page.evaluate(() => window.calls), before);
+  await card.evaluate(element => {
+    const original = element._hass.callWS;
+    element._hass.callWS = async request => {
+      const report = await original(request);
+      if (request.preview) {
+        report.mpc.preview = true;
+        report.mpc.status = "ok";
+        report.mpc.zones.study.pulses = [];
+      }
+      return report;
+    };
+  });
+  await run.click();
+  await schedule.getByText("Terminvorschau", {exact: true}).waitFor();
+  await schedule.getByText("Keine Heizintervalle im Modellplan.").waitFor();
+  await schedule.getByText("Maximum überschritten").locator("+ dd").getByText("0,04 K").waitFor();
+  const request = {type: "thermotwin/room_forecast", preview: {zone: "study", start: "2026-10-25T02:30:00.000Z",
+    end: "2026-10-25T06:15:00.000Z", minimum_c: 19, nominal_c: 20, maximum_c: 20.5, grace_minutes: 45}};
+  await schedule.getByText("Zurück zum Wochenplan").click();
+  assert.equal(await schedule.locator(".mpc-pulses li").count(), 3);
+  assert.deepEqual(await page.evaluate(() => window.calls), [...before, request]);
+  if (process.env.THERMOTWIN_UI_REPORT) {
+    await schedule.screenshot({path: process.env.THERMOTWIN_UI_REPORT + "/mpc-mobile.png"});
+    await page.setViewportSize({width: 1152, height: 980});
+    await schedule.screenshot({path: process.env.THERMOTWIN_UI_REPORT + "/mpc-wide.png"});
+  }
+  const active = schedule.getByText("Terminvorschau", {exact: true});
+  const weekly = schedule.getByText("Wochenplan", {exact: true});
+  await run.click();
+  await active.waitFor();
+  await card.evaluate(element => {
+    element.result.mpc.revision = "program-2";
+    element.render();
+  });
+  await weekly.waitFor();
+  assert.equal(await schedule.locator(".mpc-reset").count(), 0);
+  // The stub still returns program-1. A response for another revision must
+  // never replace the weekly schedule, even if it arrives after the refresh.
+  await run.click();
+  await schedule.getByText(/Keine Vorschau verfügbar/).waitFor();
+  assert.equal(await active.count(), 0);
+  await card.evaluate(element => {
+    element.result.mpc.revision = "program-1";
+    element.render();
+  });
+  await run.click();
+  await active.waitFor();
+  await page.clock.setFixedTime(new Date("2026-10-25T02:00:00Z"));
+  await card.evaluate(element => element.render());
+  await weekly.waitFor();
+  assert.equal(await active.count(), 0);
+}
+
 test("OBSERVE compares the passive stabilised and rolling plans in German at 320 pixels", async () => {
   const stablePlan = shadowStableFixture();
   const active = stablePlan.zones.study.active_groups[0];
@@ -1895,8 +2036,9 @@ test("OBSERVE compares the passive stabilised and rolling plans in German at 320
   stablePlan.zones.study.recovery = {status: "observed", deadline, gap_k: 0.12, allowed_kh: 0.38};
   stablePlan.zones.hall.recovery = {status: "open", deadline: null, gap_k: null, allowed_kh: 0};
   const report = {configured: true, profile: {schema_version: 2}, rows: [], shadow_stable: stablePlan,
-    shadow_rolling: shadowRollingFixture(), shadow_joint: null,
-    current: {study: {name: "Arbeitszimmer"}, hall: {name: "Flur"}}};
+    shadow_rolling: shadowRollingFixture(), shadow_joint: null, mpc: scheduleFixture(),
+    current: {study: {name: "Arbeitszimmer", timeline: {measured: [
+      ["2026-10-24T21:00:00Z", 19.8], ["2026-10-24T22:00:00Z", 19.5]]}}, hall: {name: "Flur"}}};
   await withPanel({language: "de", admin: true, forecastResult: report}, async page => {
     await page.setViewportSize({width: 320, height: 900});
     const card = page.locator("thermotwin-room-forecast");
@@ -1991,6 +2133,8 @@ test("OBSERVE compares the passive stabilised and rolling plans in German at 320
     }
     const picker = card.getByRole("combobox", {name: "Zone auswählen"});
     await picker.selectOption({label: "Flur"});
+    await card.locator(".mpc").getByText(/Planung gesperrt/).waitFor();
+    assert.equal(await card.locator(".mpc form, .mpc svg").count(), 0);
     assert.deepEqual(await stable.getByText(effective, {exact: true}).locator("+ dd").allTextContents(), ["0 min"]);
     await hall.getByText("Neue Bewertung nach Fensterschließung", {exact: true}).waitFor();
     assert.equal(await hall.getByText("Ende der modellierten Lüftungsfrist", {exact: true}).count(), 0);
@@ -2018,6 +2162,7 @@ test("OBSERVE compares the passive stabilised and rolling plans in German at 320
     assert.equal(await rolling.getByText(effective, {exact: true}).count(), 0);
     assert.equal(await rolling.getByText(/Zwischenzeit|Wärme- und Grenzprüfung|Lüftungsfrist|Modellfrist/).count(), 0);
     assert.deepEqual(await page.evaluate(() => window.calls), before);
+    await checkSchedulePreview(page, card);
   });
 });
 
@@ -2046,7 +2191,70 @@ test("OBSERVE distinguishes absent, blocked and available stabilised plans in En
       const stable = card.locator(".shadow-stable");
       await card.getByText("Passive rolling heating plan", {exact: true}).waitFor();
       if (!Object.hasOwn(forecastResult, "shadow_stable")) {
+        await page.clock.setFixedTime(new Date(scheduleFixture().as_of));
         assert.equal(await stable.count(), 0);
+        assert.equal(await card.locator(".mpc").count(), 0);
+        await card.evaluate(element => {
+          element.result.mpc = {status: "blocked"};
+          element.render();
+        });
+        const schedule = card.locator(".mpc");
+        await schedule.getByText("Planning is blocked for this zone.").waitFor();
+        assert.equal(await schedule.locator("form, svg").count(), 0);
+        await card.evaluate((element, plan) => {
+          element.result.mpc = {...plan, status: "stale"};
+          element.render();
+        }, scheduleFixture());
+        await schedule.getByText(/calculation is out of date/).waitFor();
+        assert.equal(await schedule.locator("form, svg").count(), 0);
+        await card.evaluate(element => {
+          element.result.mpc.status = "infeasible";
+          element.render();
+        });
+        await schedule.getByText(/No feasible schedule found/).waitFor();
+        await schedule.getByText("Try a one-off event").click();
+        const run = schedule.getByRole("button", {name: "Calculate preview"});
+        await run.waitFor();
+        assert.ok(await schedule.evaluate(element => element.scrollWidth <= element.clientWidth));
+        await startInteractionTrace(page);
+        await card.evaluate(element => {
+          const original = element._hass.callWS;
+          element._hass.callWS = request => {
+            if (!request.preview) return original(request);
+            const response = structuredClone(element.result);
+            response.mpc.preview = true;
+            return new Promise(resolve => {
+              window.completePreview = () => resolve(response);
+            });
+          };
+        });
+        await run.click();
+        await schedule.getByText(/Calculating preview/).waitFor();
+        await card.evaluate(element => {
+          element.result.mpc.as_of = "2026-10-24T22:05:00Z";
+          element.render();
+          window.completePreview();
+        });
+        await schedule.getByText(/Preview unavailable/).waitFor();
+        assert.equal(await schedule.locator(".mpc-reset").count(), 0);
+        await run.click();
+        await schedule.getByText(/Calculating preview/).waitFor();
+        await card.evaluate(element => {
+          element.result.mpc.revision = "program-2";
+          element.render();
+          window.completePreview();
+        });
+        await schedule.getByText("Weekly plan", {exact: true}).waitFor();
+        assert.equal(await schedule.locator(".mpc-reset").count(), 0);
+        await run.click();
+        await schedule.getByText(/Calculating preview/).waitFor();
+        const picker = card.getByRole("combobox", {name: "Select zone"});
+        await picker.selectOption("hall");
+        await card.evaluate(() => window.completePreview());
+        await schedule.getByText("Planning is blocked for this zone.").waitFor();
+        await picker.selectOption("study");
+        await schedule.getByText("Weekly plan", {exact: true}).waitFor();
+        assert.equal(await schedule.locator(".mpc-reset").count(), 0);
         return;
       }
       await stable.getByText("Passive stabilised heating plan", {exact: true}).press("Enter");
@@ -2896,5 +3104,55 @@ test("OBSERVE installation upgrades quick start with fixed identities and applie
     await dialog.getByText("Modell übernommen").waitFor();
     assert.deepEqual(await page.evaluate(() => window.installationCalls.at(-1).payload),
       {confirmed: true, zones: ["custom", "hall"], learn: false});
+  });
+});
+
+test("Forecast editor confirms program loss and keeps the original profile during refresh", async () => {
+  const profile = {schema_version: 2, zones: {office: {}, hall: {}}};
+  const report = {mode: "OBSERVE", configured: true, profile, rows: []};
+  await withPanel({language: "de", admin: true, forecastResult: report}, async page => {
+    await startInteractionTrace(page);
+    const card = page.locator("thermotwin-room-forecast");
+    await card.locator(".observe-mode").waitFor();
+    await card.getByText("Lokales Modellprofil (JSON)", {exact: true}).click();
+    const input = card.getByRole("textbox", {name: "Lokales Modellprofil (JSON)"});
+    const save = card.getByRole("button", {name: "Profil speichern"});
+    const writes = () => page.evaluate(() => window.calls.filter(c => Object.hasOwn(c, "profile")));
+    const removed = {schema_version: 2, zones: {hall: {}}};
+    for (const draft of [null, {...profile, schema_version: 1}, removed]) {
+      await input.fill(JSON.stringify(draft));
+      const pending = page.waitForEvent("dialog");
+      const click = save.click();
+      const dialog = await pending;
+      const message = dialog.message();
+      await dialog.dismiss();
+      await click;
+      assert.match(message, /Wochenpläne.*Sonderprogramme.*verloren/);
+      assert.deepEqual(await writes(), []);
+    }
+    await card.evaluate(async element => {
+      const original = element._hass.callWS;
+      element._hass.callWS = async message => {
+        const response = await original(message);
+        if (!Object.hasOwn(message, "profile")) response.profile.zones.another = {};
+        return response;
+      };
+      await element.refresh();
+    });
+    assert.deepEqual(JSON.parse(await input.inputValue()), removed);
+    page.once("dialog", dialog => dialog.accept());
+    await save.click();
+    await card.getByText("Profil gespeichert.", {exact: true}).waitFor();
+    assert.deepEqual(await writes(), [{type: "thermotwin/room_forecast", profile: removed,
+      expected_profile: profile, confirm_program_loss: true}]);
+    await card.evaluate(async element => {
+      const original = element._hass.callWS;
+      element._hass.callWS = async message => ({...await original(message), mode: "PILOT"});
+      await element.refresh();
+      await element.save();
+    });
+    await card.getByText(/Freigegebene PILOT-Impulse schalten reale Ausgänge/).waitFor();
+    assert.equal(await card.getByText("Lokales Modellprofil (JSON)").isVisible(), false);
+    assert.equal((await writes()).length, 1);
   });
 });

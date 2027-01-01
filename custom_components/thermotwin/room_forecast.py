@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import re
 from datetime import datetime, timedelta, timezone
 from math import isfinite
@@ -1254,7 +1255,8 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
 
 
 def report(store, now, history=None, weather_archive=None, *, previous_stable=None, diagnostic_profile=None,
-           cold_samples=None, comfort_state=None, pilot_limits=None, starter_models=None, include_timeline=False, habits=None):
+           cold_samples=None, comfort_state=None, pilot_limits=None, starter_models=None, include_timeline=False, habits=None,
+           mpc_context=None):
     config = diagnostic_profile if diagnostic_profile is not None else store.room_forecast_profile()
     rows = [] if diagnostic_profile is not None else store.room_forecast_rows(utc_text(now - 48 * HOUR))
     public = ("zone", "name", "horizon", "issued_at", "target_start", "target_end", "predicted", "actual",
@@ -1298,7 +1300,8 @@ def report(store, now, history=None, weather_archive=None, *, previous_stable=No
             shadow_gaps=shadow_gaps, shadow_diagnostics=shadow_diagnostics,
             scoped_diagnostics=diagnostic_profile is not None, starter_models=starter_models, include_timeline=include_timeline, habits=habits,
         )
-        # The optional balance is a display scenario only.
+        # Keep storage parameters isolated from the existing joint and pilot paths.
+        mpc_profile = config
         if "physics" in config:
             config = {k: v for k, v in config.items() if k != "physics"}
         if shadow_gaps:
@@ -1316,6 +1319,17 @@ def report(store, now, history=None, weather_archive=None, *, previous_stable=No
                     config=config, snapshots=snapshots, hour=hour, now=utc(now),
                     reference=result["shadow_rolling"], previous=previous_stable,
                 )
+                if mpc_context is not None and pilot_limits is None:
+                    from . import room_adaptive
+
+                    try:
+                        result["mpc"] = room_adaptive.calculate(mpc_profile, snapshots, hour, utc(now), result,
+                                                                habits, mpc_context)
+                    except Exception:
+                        if mpc_context.get("preview") is not None:
+                            raise
+                        logging.getLogger(__name__).exception("Passive MPC unavailable")
+                        result["mpc"] = dict(status="blocked", complete=False, zones={}, as_of=utc_text(now))
         if "shadow_joint" in config:
             result["shadow_joint"] = None if joint_hour is None else joint_plan(
                 config=config, current=result["current"], hour=joint_hour, now=utc(now),

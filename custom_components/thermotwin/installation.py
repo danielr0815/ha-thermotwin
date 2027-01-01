@@ -44,6 +44,8 @@ class Installation:
         from .starter_learning import StarterLearning
         self._active = None
         self.starter = StarterLearning(self)
+        from .room_physics_live import PhysicsSurvey
+        self.physics = PhysicsSurvey(self) if hasattr(observer, "entry_id") else None
 
     @staticmethod
     def now():
@@ -73,6 +75,8 @@ class Installation:
         """Called outside the hourly forecast lock. Never displace an operator scan."""
         if getattr(self.observer, "pilot_mode", False):
             return
+        if self.physics:
+            self.physics.schedule()
         config = self.state["learning"]
         if (not config or self.closing or self.state["status"] not in {"applied", "checked"}
                 or self.cutoff() < instant(config["next"])):
@@ -102,6 +106,8 @@ class Installation:
         # Never wait for a fit under the observer lock.
         self.closing = True
         self.stop_requested.set()
+        if self.physics:
+            await self.physics.close()
         await self.starter.close()
         async with self.control:
             if self.task and not self.task.done():
@@ -279,6 +285,12 @@ class Installation:
             result["learning"] = {k: config[k] for k in ("next", "history", "evidence")}
         if active and active.get("starter"):
             result.update(can_scan=False, starter=self.starter.view())
+        if self.physics and result["can_scan"]:
+            result["physics"] = self.physics.view()
+        if result["can_scan"] and (reader := getattr(self.observer, "habits", None)):
+            result["air_learning"] = dict(busy=bool(reader.task and not reader.task.done()),
+                                          through=utc_text(reader.through) if reader.through else None,
+                                          zones=len(reader.model), failed=reader.failed)
         if result["can_scan"] or "starter" in result:
             result["assignment"] = self.assignment()
             result["assignments"] = {k: active[k] for k in ("pump", "supply", "outdoor", "fallback_outdoor", "hall", "circuits")}
@@ -467,7 +479,16 @@ class Installation:
             async with self.observer.lock:
                 self._require_active()
                 self._active = await project_job(self.hass, self.store.room_forecast_profile)
-                if action in {"start", "enroll"} and self.state["status"] in {"idle", "applied", "empty"}:
+                if action == "relearn_physics" and not payload:
+                    if not self.physics or not self.physics.schedule(force=True):
+                        raise ValueError("Room comparison unavailable or busy")
+                elif action == "relearn_air" and not payload:
+                    reader = self.observer.habits
+                    before = reader.task
+                    reader.schedule(self._active, datetime.now(UTC), rebuild=True)
+                    if before is reader.task:
+                        raise ValueError("Airing survey unavailable or busy")
+                elif action in {"start", "enroll"} and self.state["status"] in {"idle", "applied", "empty"}:
                     if self.state["learning"]:
                         raise ValueError("Stop scheduled learning before a manual scan")
                     await self._begin(payload, starter=action == "enroll")

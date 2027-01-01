@@ -7,6 +7,7 @@ from math import ceil, fsum
 from zoneinfo import ZoneInfo
 
 from . import room_timeline
+from .comfort import comfort_ceiling
 from .observe_quality import utc_text
 from .room_heat_plan import _band, _opening
 from .room_shadow import response_hours
@@ -79,11 +80,11 @@ def _zone(zone, state, hour, now, *, extra=()):
     model = zone["shadow"]
     schedule = model["schedule"]
     tz = ZoneInfo(schedule["timezone"])
-    tail = [_band(schedule["periods"], (hour + timedelta(hours=h)).astimezone(tz))[0]["maximum_c"]
+    tail = [comfort_ceiling(_band(schedule["periods"], (hour + timedelta(hours=h)).astimezone(tz))[0]["maximum_c"])
             for h in range(25, 49)]
     # Persist the unheated hour-24 reference, never its heated temperature.
     base = [r["baseline_c"] for r in rows] + state.get("tail_baseline", [rows[-1]["baseline_c"]] * 24)
-    caps = [r["maximum_c"] for r in rows] + tail
+    caps = [comfort_ceiling(r["maximum_c"]) for r in rows] + tail
     vent = state["ventilation"]["3"]
     _, start, close, loss = _opening(hour, vent)
     free = {q for q in range(ceil((now - hour) / _QUARTER), 96)

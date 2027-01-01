@@ -12,7 +12,7 @@
 
 ## Installieren und betreiben
 
-ThermoTwin ist eine Community-Integration. Die Mindestversion ist Home Assistant Core 2026.11.3. Die CI prüft jede Freigabe mit der zum Freigabezeitpunkt aktuellen stabilen Core-Version. Für v0.20.0 ist das 2026.12.4.
+ThermoTwin ist eine Community-Integration. Die Mindestversion ist Home Assistant Core 2026.11.3. Die CI prüft jede Freigabe mit der zum Freigabezeitpunkt aktuellen stabilen Core-Version. Für v0.23.0 ist das 2026.12.4.
 
 1. Vor dem Hinzufügen auf GitHub prüfen, ob `v0.8.0` oder ein späteres stabiles Release veröffentlicht ist. Den gewünschten Release-Tag für den Installationsdialog bereithalten. [Veröffentlichte Releases](https://github.com/danielr0815/ha-thermotwin/releases)
 2. In Home Assistant **Einstellungen → Marketplace → Über Link hinzufügen** öffnen. Bei Bedarf GitHub verbinden. Als **GitHub-Link** `https://github.com/danielr0815/ha-thermotwin` eintragen und hinzufügen. Falls Home Assistant nach dem Typ fragt, **Integration** wählen.
@@ -31,7 +31,7 @@ Für die Karte genügt der unten gezeigte Kartentyp. Zusätzliche manuelle Eintr
 
 ### Raumtemperaturen passiv prognostizieren
 
-In **ThermoTwin → OBSERVE** kann ein Administrator ein [lokales Modellprofil](examples/room_forecast_profile.json) hinterlegen. Entitäten müssen als aktive OBSERVE-Signale passend gebunden sein. Die Beispielkoeffizienten sind synthetisch. Für die eigene Installation werden mit historischen Daten angepasste Koeffizienten benötigt. Das Profil und die Prognosehistorie speichert Home Assistant in seinem privaten OBSERVE-Journal. Das JSON-Literal `null` deaktiviert weitere Prognosen.
+In **ThermoTwin → OBSERVE** kann ein Administrator ein [lokales Modellprofil](examples/room_forecast_profile.json) hinterlegen. Entitäten müssen als aktive OBSERVE-Signale passend gebunden sein. Die Beispielkoeffizienten sind synthetisch. Für die eigene Installation werden mit historischen Daten angepasste Koeffizienten benötigt. Das Profil und die Prognosehistorie speichert Home Assistant in seinem privaten OBSERVE-Journal. Das JSON-Literal `null` deaktiviert weitere Prognosen. Achtung, beim Entfernen von Zonen, beim Wechsel auf Schema 1 und bei `null` gehen die persönlichen Programme, Vorlagen und Laufzustände der entfernten Zonen verloren. Der Editor fordert eine Bestätigung und lehnt veraltete Bearbeitungsstände ab.
 
 Die Karte zeigt für jede Zielstunde die frühere Prognose mit einer und mit drei Stunden Vorlauf. Das gemessene Stundenmittel erscheint nach Ablauf derselben Zielstunde. Für ein bestehendes Heizungsdashboard diese Karte hinzufügen und das Dashboard neu laden.
 
@@ -94,3 +94,12 @@ Der Server lauscht auf dem Loopback-Port 18123. `Strg+C` beendet ihn. Für den a
 [Virtuelle Aktorprüfung und lokaler Fallback](docs/entwicklung/m3.md) · [OBSERVE bedienen und Daten auswerten](docs/entwicklung/m2.md) · [Bedienbeispiel und M1-Prüfumfang](docs/entwicklung/m1.md) · [Erster Heizzyklus](docs/entwicklung/m0.md) · [Anforderungsmatrix](docs/entwicklung/traceability.csv)
 
 Der eigene Softwarecode steht unter Apache License 2.0. Projekttexte und Haushaltsunterlagen unterliegen dieser Softwarelizenz nicht. [Lizenztext](LICENSE)
+
+### Änderungen in 0.23.0
+
+- OBSERVE berechnet für geeignete Profile einen passiven adaptiven Heizfahrplan mit Einzelvorschau und Lüftungsreserve. Daraus entsteht keine Schaltfreigabe.
+- In der Inbetriebnahme zeigt **Raumphysik · Vergleich** die automatische Schätzung und den Prognosefehler je Zone. Ein vollständiges gebundenes Schema-2-Profil wird bei Start, auf Anforderung und nach neun Tagen neu ausgewertet. Das separate Schnellstartmodell bleibt erhalten. Der Vergleich ersetzt keine Bestandskoeffizienten.
+- Reale Projektjournale in OBSERVE und PILOT unterliegen jetzt ebenfalls der täglichen Aufbewahrungsprüfung. Ab dem ersten Wartungslauf werden alte Rohdaten einschließlich Wetterlieferungen und Zählerablesungen gemäß Projektfrist entfernt, standardmäßig nach 365 Tagen. Aggregierte Qualitätsdaten bleiben standardmäßig 730 Tage. Vor dem Update benötigte Altdaten sichern. Der HA-Recorder bleibt unberührt.
+- Die Dashboard-Karte zeigt den Betriebsmodus des Servers. Identische Statusmeldungen erzwingen keine neue Heizplanung. Eigene WebSocket-Editoren müssen beim Schreiben von Profilen das zuletzt gelesene Profil als `expected_profile` mitsenden und bei Programmverlust zusätzlich `confirm_program_loss` nach ausdrücklicher Bestätigung setzen.
+
+[Modellgrenzen und Prüfbefunde](docs/entwicklung/review-0.23.md)

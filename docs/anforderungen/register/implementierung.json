@@ -1346,6 +1346,8 @@
     "custom_components/thermotwin/installation_store.py::validate_archive"
   ],
   "REQ-PLN-0027": [
+    "custom_components/thermotwin/room_physics_fit.py::fit",
+    "custom_components/thermotwin/room_physics_live.py::PhysicsSurvey._run",
     "custom_components/thermotwin/installation.py::Installation._publish",
     "custom_components/thermotwin/installation_profile.py::merge_selected",
     "custom_components/thermotwin/installation_fit.py::fit",
@@ -1515,5 +1517,31 @@
     "custom_components/thermotwin/room_habits.py::predict",
     "custom_components/thermotwin/room_habits_live.py::Habits.schedule",
     "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderAiringScenario"
+  ],
+  "REQ-PLN-0042": [
+    "custom_components/thermotwin/room_adaptive.py::calculate",
+    "custom_components/thermotwin/room_adaptive.py::prepare",
+    "custom_components/thermotwin/room_mpc.py::solve",
+    "custom_components/thermotwin/room_mpc_physics.py::replay",
+    "custom_components/thermotwin/room_mpc_score.py::Reference.score",
+    "custom_components/thermotwin/observe_live.py::LiveObserver._calculate_shadow_diagnostics",
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderScheduleCurve",
+    "custom_components/thermotwin/room_adaptive.py::staged",
+    "custom_components/thermotwin/observe_live.py::LiveObserver._shadow_tick",
+    "custom_components/thermotwin/room_mpc.py::_Search._compact",
+    "custom_components/thermotwin/room_adaptive.py::_night_windows",
+    "custom_components/thermotwin/room_mpc_score.py::Reference._residual_caps",
+    "custom_components/thermotwin/observe_store.py::ObserveStore.save_night_caps",
+    "custom_components/thermotwin/room_adaptive.py::_preheat",
+    "custom_components/thermotwin/room_mpc.py::_Search._preheat_seed",
+    "custom_components/thermotwin/room_mpc.py::_Search._fit_before_limit",
+    "custom_components/thermotwin/room_mpc_air.py::reserve",
+    "custom_components/thermotwin/room_mpc_air.py::Stores.step",
+    "custom_components/thermotwin/room_mpc_score.py::stored_at",
+    "custom_components/thermotwin/room_adaptive.py::_due",
+    "custom_components/thermotwin/comfort.py::comfort_ceiling",
+    "custom_components/thermotwin/comfort.py::_band",
+    "custom_components/thermotwin/room_adaptive.py::validate_preview",
+    "custom_components/thermotwin/starter_learning.py::demand"
   ]
 }

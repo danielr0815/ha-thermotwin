@@ -34,7 +34,7 @@ _ROOM_FORECAST_TABLES = {"room_forecast_config", "room_forecast_ledger"}
 _SQLITE_TABLES = {
     "observe.sqlite3": {"mappings", "mapping_versions", "events", "event_streams", "raw_inputs",
                         "event_inputs", "additional_observations", "import_blocks", "inventories", "coverage",
-                        "observation_daily_counts", "room_cold_samples", "room_comfort", *_SCAN_TABLES, *_ROOM_FORECAST_TABLES},
+                        "observation_daily_counts", "room_cold_samples", "room_comfort", "room_night_caps", *_SCAN_TABLES, *_ROOM_FORECAST_TABLES},
     "forecasts.sqlite3": {"forecasts", "forecast_rejections"},
     "meters.sqlite3": {"readings", "discontinuities", "alternatives", "confirmations"},
     "model_forecasts.sqlite3": {"model_forecasts"},
@@ -113,7 +113,7 @@ def _validate_migration(path: Path, name: str, scratch: Path, *, observe_only=Fa
     if observe_only:
         if name == "observe.sqlite3" and not has_room_forecasts:
             raise ValueError("OBSERVE backup requires an initialized room forecast schema")
-        required = _SQLITE_TABLES[name] - _SCAN_TABLES - {"observation_daily_counts", "room_cold_samples", "room_comfort"}
+        required = _SQLITE_TABLES[name] - _SCAN_TABLES - {"observation_daily_counts", "room_cold_samples", "room_comfort", "room_night_caps"}
         if not required <= tables.keys():
             raise ValueError(f"Incomplete OBSERVE journal schema: {name}")
     current = scratch / name
@@ -241,6 +241,7 @@ def _validate_observe_data(paths: dict[str, Path]) -> None:
         if profile and profile.get("schema_version") == 2:
             apply(profile, programs)
     ObserveStore(observe).cold_samples(strict=True)
+    ObserveStore(observe).night_caps()
     with closing(_db_open(paths["forecasts.sqlite3"])) as db:
         if (db.execute("SELECT 1 FROM forecasts WHERE source = 'simulation' OR origin = 'synthetic' LIMIT 1")
                 .fetchone() or db.execute(

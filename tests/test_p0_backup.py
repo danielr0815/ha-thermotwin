@@ -183,7 +183,7 @@ def test_missing_checkpoint_does_not_infer_observe(tmp_path, passive_project, co
         assert sidecar.read_bytes() == b"orphaned WAL evidence"
 
 
-@pytest.mark.parametrize("tamper", ["checksum", "schema", "profile", "profile_without_pins", "unbound_profile",
+@pytest.mark.parametrize("tamper", ["checksum", "schema", "night_caps", "profile", "profile_without_pins", "unbound_profile",
                                     "invalid_binding", "inconsistent_binding", "empty_forecasts", "partial_meters",
                                     "partial_observe", "missing_database", "missing_forecasts", "missing_meters",
                                     "checkpoint", "version_one"])
@@ -198,7 +198,7 @@ def test_invalid_observe_archive_never_publishes_target(tmp_path, passive_projec
     if tamper == "checksum":
         members[name] = bytes(len(members[name]))
         expected = "checksum"
-    elif tamper in {"schema", "profile", "profile_without_pins", "unbound_profile", "invalid_binding",
+    elif tamper in {"schema", "night_caps", "profile", "profile_without_pins", "unbound_profile", "invalid_binding",
                     "inconsistent_binding", "empty_forecasts", "partial_meters", "partial_observe"}:
         if tamper == "empty_forecasts":
             name = "forecasts.sqlite3"
@@ -215,6 +215,9 @@ def test_invalid_observe_archive_never_publishes_target(tmp_path, passive_projec
             if tamper == "schema":
                 db.execute("PRAGMA user_version=999")
                 expected = "unsupported OBSERVE database version"
+            elif tamper == "night_caps":
+                db.execute("INSERT INTO room_night_caps VALUES (1, '[]')")
+                expected = "Invalid SHADOW night zones"
             elif tamper == "profile":
                 db.execute("INSERT INTO room_forecast_config VALUES (1, '[]')")
                 expected = "Invalid OBSERVE forecast profile"
@@ -343,3 +346,32 @@ def test_private_program_restore_without_external_targets(tmp_path, passive_proj
     with pytest.raises(ValueError):
         backup(project, tmp_path / "unsafe.zip")
     assert not (tmp_path / "unsafe.zip").exists()
+
+
+def test_night_limits_validate_before_export_and_restore_old_schema(tmp_path, passive_project):
+    project, store = passive_project
+    stamp = "2026-01-02T22:00:00Z"
+    caps = {"a": {stamp: 19.15}}
+    for invalid in ([], {"a": []}, {"a": {stamp: True}}, {"a": {stamp: float("nan")}},
+                    {"a": {"2026-02-31T22:00:00Z": 19.15}}):
+        with pytest.raises(ValueError):
+            store.save_night_caps(invalid)
+    store.save_night_caps(caps)
+    for name in ("configured", "old"):
+        if name == "old":
+            with closing(sqlite3.connect(store.path)) as db, db:
+                db.execute("DROP TABLE room_night_caps")
+        archive = tmp_path / f"{name}.zip"
+        backup(project, archive)
+        target = ProjectData(tmp_path / name / ".storage", name)
+        restore(target, archive)
+        assert ObserveStore(target.observations / "observe.sqlite3").night_caps() == (
+            caps if name == "configured" else {}
+        )
+    store.initialize_room_forecasts()
+    for payload in ("{", "[]", '{"a":{"invalid":20}}'):
+        with closing(sqlite3.connect(store.path)) as db, db:
+            db.execute("INSERT OR REPLACE INTO room_night_caps VALUES (1, ?)", (payload,))
+        with pytest.raises(ValueError):
+            backup(project, tmp_path / "invalid.zip")
+        assert not (tmp_path / "invalid.zip").exists()

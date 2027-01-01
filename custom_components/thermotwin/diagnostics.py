@@ -15,5 +15,5 @@ if TYPE_CHECKING:
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: SimulationConfigEntry) -> dict:
     runtime = entry.runtime_data
     if isinstance(runtime, LiveObserver):
-        return {"mode": "observe", "bindings": len(runtime.bindings)}
+        return {"mode": "pilot" if runtime.pilot_mode else "observe", "bindings": len(runtime.bindings)}
     return await runtime.async_project_data("diagnostics", {})

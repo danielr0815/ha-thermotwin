@@ -7,7 +7,7 @@ from datetime import timedelta
 import logging
 
 from . import starter_model
-from .comfort import WeeklyPeriods
+from .comfort import WeeklyPeriods, comfort_ceiling
 from .installation_history import InstallationHistory, _age
 from .installation_profile import fingerprint
 from .observe_store import instant as owner_time, utc_text
@@ -48,7 +48,7 @@ def demand(model, temperature, closed, program, now, *, ceiling=35):
     band, due = program.at(now)
     if not band:
         return 0, "no_schedule"
-    if temperature >= min(ceiling, band["maximum_c"]):
+    if temperature >= min(ceiling, comfort_ceiling(band["maximum_c"])):
         return 0, "limit"
     target = band["nominal_c" if due else "minimum_c"]
     free = starter_model.predict(model, temperature, 3)
@@ -67,7 +67,7 @@ def demand(model, temperature, closed, program, now, *, ceiling=35):
     best = 0
     for minutes in (15, 30, 60):
         if any(not limit or starter_model.predict(model, temperature, h, heat_minutes=minutes)
-               >= min(ceiling, limit["maximum_c"]) for h, limit in points):
+               >= min(ceiling, comfort_ceiling(limit["maximum_c"])) for h, limit in points):
             break
         best = minutes
         if starter_model.predict(model, temperature, 3, heat_minutes=minutes) >= target:
