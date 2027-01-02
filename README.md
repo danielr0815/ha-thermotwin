@@ -12,7 +12,7 @@
 
 ## Installieren und betreiben
 
-ThermoTwin ist eine Community-Integration. Die Mindestversion ist Home Assistant Core 2026.11.3. Die CI prüft jede Freigabe mit der zum Freigabezeitpunkt aktuellen stabilen Core-Version. Für v0.24.0 ist das 2026.12.4.
+ThermoTwin ist eine Community-Integration. Die Mindestversion ist Home Assistant Core 2026.11.3. Die CI prüft jede Freigabe mit der zum Freigabezeitpunkt aktuellen stabilen Core-Version. Für v0.25.0 ist das 2026.12.4.
 
 1. Vor dem Hinzufügen auf GitHub prüfen, ob `v0.8.0` oder ein späteres stabiles Release veröffentlicht ist. Den gewünschten Release-Tag für den Installationsdialog bereithalten. [Veröffentlichte Releases](https://github.com/danielr0815/ha-thermotwin/releases)
 2. In Home Assistant **Einstellungen → Marketplace → Über Link hinzufügen** öffnen. Bei Bedarf GitHub verbinden. Als **GitHub-Link** `https://github.com/danielr0815/ha-thermotwin` eintragen und hinzufügen. Falls Home Assistant nach dem Typ fragt, **Integration** wählen.
@@ -94,6 +94,13 @@ Der Server lauscht auf dem Loopback-Port 18123. `Strg+C` beendet ihn. Für den a
 [Virtuelle Aktorprüfung und lokaler Fallback](docs/entwicklung/m3.md) · [OBSERVE bedienen und Daten auswerten](docs/entwicklung/m2.md) · [Bedienbeispiel und M1-Prüfumfang](docs/entwicklung/m1.md) · [Erster Heizzyklus](docs/entwicklung/m0.md) · [Anforderungsmatrix](docs/entwicklung/traceability.csv)
 
 Der eigene Softwarecode steht unter Apache License 2.0. Projekttexte und Haushaltsunterlagen unterliegen dieser Softwarelizenz nicht. [Lizenztext](LICENSE)
+
+### Änderungen in 0.25.0
+
+- OBSERVE kann im lokalen Profil die Montage eines Fensterkontakts von früheren Testmeldungen abgrenzen. Vor der Montage darf ein bestätigter Kontakt derselben Zone als gekennzeichnete Annahme dienen.
+- Der Recorder-Scan unterstützt eine zeitlich begrenzte frühere Außenquelle und eigene historische Messwertfristen. Die aktuellen Fristen bleiben unverändert.
+- Die Einrichtung zeigt die Auskühlung und einen gesonderten Vergleich mit Stundenmitteln. Beide dienen der Diagnose. Historische Annahmen liefern keine Freigabe für reale Ausgänge.
+- Nach dem Marketplace-Update Home Assistant neu starten. Bestehende Profile bleiben kompatibel. Die neuen Regeln sind optional und in der Anleitung zum Erstscan beschrieben.
 
 ### Änderungen in 0.24.0
 

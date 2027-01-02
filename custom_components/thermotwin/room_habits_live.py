@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+from dataclasses import replace
 from datetime import datetime, timedelta
 
 from homeassistant.helpers.recorder import DATA_INSTANCE, session_scope
@@ -63,6 +64,14 @@ def _block(recorder, scope, start, end):
                             )
                         )
                 current = following
+        for target, (source, until) in scope.proxies:
+            # Merge the assumed state into the zone union only. Do not
+            # manufacture a second independent pane for draft estimation.
+            limit = until.replace(minute=0, second=0, microsecond=0)
+            earlier = [replace(s, end=min(s.end, limit), origin="assumed", quality="window_proxy")
+                       for s in spans.get(source, ()) if s.start < limit and s.value in (0, 1)]
+            if earlier:
+                spans[target] = earlier + spans.get(target, [])
         return spans
 
 

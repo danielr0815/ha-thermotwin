@@ -113,7 +113,7 @@ def _series(profile, key, zone, hours, starts, test_after, cancelled):
             check(cancelled)
         frame = hour["zones"].get(key)
         load = load_w_m2(profile, zone, hour.get("duties", {}))
-        valid = load is not None and history._usable(frame)
+        valid = load is not None and history._usable(frame) and not frame.get("indoor_held")
         observed = 50 * (frame["own"] + frame["cross"]) if valid else None
         valid = valid and 0 <= observed <= 1e7 and load <= 1e7
         contiguous = i and starts[i] == starts[i-1] + history._HOUR

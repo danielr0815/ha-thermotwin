@@ -8,9 +8,10 @@ commands, never on future temperature features. No result authorizes use.
 from collections import Counter
 from dataclasses import dataclass, replace
 from datetime import timedelta
-from math import ceil, isfinite, sumprod
+from math import ceil, expm1, isfinite, sumprod
 
 from . import installation_fit_solver as solver
+from . import room_physics_storage as storage
 from .observe_quality import utc, utc_text
 from .room_shadow import HORIZONS, response_hours
 from .room_thermal import thermal_features
@@ -91,10 +92,42 @@ def _days(totals):
     return sum(value >= 2 for value in totals.values())
 
 
+@dataclass(slots=True)
+class _Cooling:
+    """Separate idle balance. A diagnostic only, never a forecast candidate."""
+
+    frames: list
+    starts: list
+
+    def report(self, train, test, prior, cancelled):
+        # Use the same robust exterior balance and physical bounds as the RC
+        # comparison. No hydraulic scale or heating response is inferred.
+        params = storage._loss(self, train, None, cancelled)
+        metrics = {}
+        for h, rows in test.items():
+            coefficients = None
+            if params:
+                tau = params["cooling_tau_h"]
+                loss = -expm1(-int(h) / tau)
+                # Freeze outdoor air at the origin and integrate the hourly
+                # intercept over the same exponential cooling trajectory.
+                values = {"outside_10k": 10 * loss,
+                          "intercept": params["background_k_per_h"] * loss / -expm1(-1 / tau)}
+                coefficients = tuple(values.get(k, 0.) for k in solver.FEATURES)
+            old = prior.get(h)
+            previous = (tuple(old.get(k, 0.) for k in solver.FEATURES)
+                        if old and old != {"intercept": 0} else None)
+            metrics[h] = _score(rows, coefficients, (), previous, (), cancelled)
+        return dict(train=len(train), train_days=len({self.starts[i].date() for i in train}),
+                    params=params, metrics=metrics)
+
+
 def _samples(key, zone, groups, hours, starts, cancelled, *, test_after=None):
     """One feature vector per origin. No padding or interpolation across gaps."""
     samples = {h: ([], [], []) for h in HORIZONS}
     frames, duties, consecutive, command_run = [], [], [], []
+    idle_run, idle_train = [], []
+    idle_test = {h: [] for h in HORIZONS}
     heating = Counter()
     usable = missing_duty = 0
     for i, hour in enumerate(hours):
@@ -113,6 +146,9 @@ def _samples(key, zone, groups, hours, starts, cancelled, *, test_after=None):
         missing_duty += int(not known)
         complete = known and all(_demand(values, [k]) is not None for k in zone["paths"])
         command_run.append((command_run[-1] if contiguous else 0) + 1 if complete else 0)
+        idle = (ok and complete and not any(values[k] for k in zone["paths"])
+                and frame["own"] == frame["cross"] == frame["opened"] == frame["end_open"] == 0)
+        idle_run.append((idle_run[-1] if contiguous else 0) + 1 if idle else 0)
         if ok and known:
             heating[starts[i].date()] += max(demand)
     phases, split = _split(starts, consecutive, test_after)
@@ -130,6 +166,10 @@ def _samples(key, zone, groups, hours, starts, cancelled, *, test_after=None):
             end = i + n
             if end >= len(hours) or phases[i+1] != phases[end] or consecutive[end] < 12 + n:
                 break
+            # A carried-forward input cannot serve as a measured target.
+            # A longer horizon may still have its own genuine observation.
+            if frames[end].get("indoor_held"):
+                continue
             day = starts[end].date().toordinal()
             future = duties[i+1:end+1]
             active = dose = None
@@ -139,10 +179,17 @@ def _samples(key, zone, groups, hours, starts, cancelled, *, test_after=None):
                         and all(not row["opened"] and not row["end_open"] for row in frames[i+1:end+1])):
                     dose = tuple(sumprod(kernel, column) for column in zip(*future, strict=True))
             y = float(frames[end]["indoor"] - frames[i]["indoor"])
-            samples[h][phases[end]].append(_Sample(x, y, day, active, dose))
+            sample = _Sample(x, y, day, active, dose)
+            samples[h][phases[end]].append(sample)
+            if idle_run[end] >= storage.MEMORY + n:
+                if phases[end] == 0 and n == 1 and not frames[i].get("indoor_held"):
+                    idle_train.append(end)
+                elif phases[end] == 2:
+                    idle_test[h].append(sample)
     span = (starts[-1] - starts[0]) // _HOUR + 1 if starts else 0
     coverage = dict(hours=usable, missing_hours=span - usable, missing_duty_hours=span - len(hours) + missing_duty,
-                    heating_days=_days(heating))
+                    heating_days=_days(heating),
+                    cooling=_Cooling(frames, starts).report(idle_train, idle_test, zone["models"], cancelled))
     return samples, coverage, split
 
 

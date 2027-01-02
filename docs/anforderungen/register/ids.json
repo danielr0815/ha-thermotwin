@@ -4235,6 +4235,18 @@
   "TEST-01042": {
     "initial": "tests/test_room_sensor_physics.py::test_pairs_straddling_split_are_excluded_and_room_bounds_still_apply"
   },
+  "TEST-01043": {
+    "initial": "tests/test_installation_history.py::test_mounting_replaces_pairing_as_window_boundary"
+  },
+  "TEST-01044": {
+    "initial": "tests/test_installation_history.py::test_retired_outdoor_is_bounded_and_never_a_live_binding"
+  },
+  "TEST-01045": {
+    "initial": "tests/test_installation_history.py::test_historical_age_is_bounded_and_never_crosses_invalid_events"
+  },
+  "TEST-01046": {
+    "initial": "tests/test_installation.py::test_statistics_diagnostic_survives_checkpoint_without_authority"
+  },
   "TIM-01": {
     "initial": "Zeitzone und UTC-Zeitpunkte"
   },

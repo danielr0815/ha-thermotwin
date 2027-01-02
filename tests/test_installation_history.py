@@ -76,7 +76,7 @@ class Survey:
 
         self.recorder = SimpleNamespace(enabled=True, async_db_ready=ready, entity_filter=None,
                                         get_session=lambda: Session(self.engine), async_add_executor_job=submit)
-        self.hass = SimpleNamespace(data={DATA_INSTANCE: self.recorder})
+        self.hass = SimpleNamespace(data={DATA_INSTANCE: self.recorder}, states={})
         self.history = InstallationHistory(SimpleNamespace(hass=self.hass, entry_id="test"))
         with self.engine.begin() as conn:
             conn.execute(StatesMeta.__table__.insert(), [dict(metadata_id=i, entity_id=e) for e, i in self.ids.items()])
@@ -386,3 +386,136 @@ def test_queries_real_recorder_in_isolated_home_assistant(tmp_path):
                 await hass.async_stop()
 
     asyncio.run(exercise())
+
+
+def _metadata(rig, entity):
+    rig.ids[entity] = max(rig.ids.values()) + 1
+    with rig.engine.begin() as conn:
+        conn.execute(StatesMeta.__table__.insert(), dict(metadata_id=rig.ids[entity], entity_id=entity))
+
+
+def test_mounting_replaces_pairing_as_window_boundary(survey):
+    from copy import deepcopy
+    from custom_components.thermotwin import room_habits, room_habits_live
+
+    rig = survey
+    target = "binary_sensor.second"
+    _metadata(rig, target)
+    entry = rig.registry[target] = SimpleNamespace(id="new", created_at=START - YEAR,
+                                                 config_entry_id="sensor", disabled=False)
+    rig.bindings[target] = rig.bindings[WINDOW] | dict(entity_id=target, registry_id=entry.id,
+        signal_id=signal_id_for_entity("ha-local", target, entry.id))
+    profile = deepcopy(PROFILE)
+    profile["contacts"].append(target)
+    profile["zones"]["study"]["windows"].append(target)
+    until = START + HOUR + MIN
+    profile["history_rules"] = dict(windows={target: dict(source=WINDOW, until=until.isoformat())})
+    rig.profile = room_forecast.validate_profile(profile) | {
+        "signal_ids": {k: b["signal_id"] for k, b in rig.bindings.items()}}
+    rig.steps()
+    rig.raw(target, START - MIN, "on")
+    rig.raw(WINDOW, START + 45 * MIN, "on")
+    rig.raw(target, START + 2 * HOUR, "off")
+    rig.raw(target, START + 3 * HOUR, "unavailable")
+    rig.raw(ROOM, START, "20", "°C")
+    rig.raw(OUTDOOR, START, "5", "°C")
+    end = START + 4 * HOUR
+    result = rig.block(end=end)
+    first, transition, actual, missing = result["hours"]
+    assert first["values"][target] == first["zones"]["study"]["opened"] == .25
+    assert first["sources"][target] == "proxy"
+    assert target not in transition["values"] and target not in missing["values"]
+    assert actual["values"][target] == 0 and actual["values"][WINDOW] == 1
+    assert result["signals"][target]["proxy_hours"] == 1
+    scope = rig.history.scope(rig.profile, list(rig.bindings.values()), end, airing=True)
+    spans = room_habits_live._block(rig.recorder, scope, START, end)
+    zone = rig.profile["zones"]["study"]
+    assert room_habits._contacts(spans, zone, START, START + HOUR) == [
+        (START, START + 45 * MIN, False), (START + 45 * MIN, START + HOUR, True)]
+    assert room_habits._panes(spans, zone, START + 50 * MIN) is None
+    from custom_components.thermotwin.history_rules import discard_unmounted
+    from dataclasses import replace
+    fresh = spans[target][-1]
+    stale = replace(fresh, measurement_at=START)
+    recent = {target: [spans[target][0], stale, fresh]}
+    discard_unmounted(rig.profile, recent)
+    assert recent == {target: [fresh]}
+    assert not room_habits._contacts(spans, zone, START + HOUR, START + 2 * HOUR)
+    rig.raw(WINDOW, START + MIN, "unavailable")
+    assert target not in rig.block()["hours"][0]["values"]
+    partial = room_habits_live._block(rig.recorder, scope, START, end)
+    assert room_habits._contacts(partial, zone, START, START + HOUR) == [
+        (START, START + MIN, False), (START + 45 * MIN, START + HOUR, True)]
+
+
+def test_retired_outdoor_is_bounded_and_never_a_live_binding(survey):
+    rig = survey
+    old = "sensor.retired"
+    _metadata(rig, old)
+    rule = dict(entity_id=old, start=START.isoformat(), until=(START + 2 * HOUR).isoformat(),
+                max_age_seconds=7200)
+    rig.profile = room_forecast.validate_profile(PROFILE | {"history_rules": dict(outdoor=rule)}) | {
+        "signal_ids": rig.profile["signal_ids"]}
+    assert old not in room_forecast.required_entities(rig.profile)
+    rig.steps()
+    rig.raw(old, START - MIN, "50", "°C")
+    rig.raw(old, START, "4", "°C")
+    rig.raw(old, START + 2 * HOUR, "8", "°C")
+    rig.raw(ROOM, START, "20", "°C")
+    rig.stats(ROOM, [(START - HOUR, 68), (START, 77)])
+    before = rig.block(START - HOUR, START)["hours"][0]
+    assert before["sources"][ROOM] == "statistics" and before["values"][ROOM] == pytest.approx(20)
+    assert old not in before["values"]
+    rig.raw(OUTDOOR, START + HOUR, "6", "°C")
+    report = rig.block(end=START + 3 * HOUR)
+    first, primary, expired = report["hours"]
+    assert first["zones"]["study"]["indoor"] == 20
+    assert first["comparison"]["zones"]["study"]["indoor"] == pytest.approx(25)
+    assert first["zones"]["study"]["outdoor"] == first["comparison"]["zones"]["study"]["outdoor"] == 4
+    assert primary["zones"]["study"]["outdoor"] == 6 and old not in expired["values"]
+    assert report["signals"][old]["archive_hours"] == 1
+    rig.recorder.entity_filter = lambda alias: alias != old
+    assert old not in rig.block()["hours"][0]["values"]
+    rig.recorder.entity_filter = None
+    rig.hass.states[old] = object()
+    assert old not in rig.block()["hours"][0]["values"]
+    rig.hass.states.clear()
+    rig.bindings[old] = rig.bindings[ROOM] | {"entity_id": old, "signal_id": "unrelated"}
+    assert old not in rig.block()["hours"][0]["values"]
+    rig.bindings[old]["kind"] = "outdoor_temperature"
+    assert rig.block()["hours"][0]["values"][old] == 4
+    rig.bindings[old]["signal_id"] = rig.bindings[OUTDOOR]["signal_id"]
+    assert old not in rig.block()["hours"][0]["values"]
+    del rig.bindings[old]
+    alias = {"entity_id": old, "from": None, "until": (START + HOUR).isoformat()}
+    rig.bindings[SUPPLY]["aliases"] = [alias]
+    assert old not in rig.block()["hours"][0]["values"]
+    alias["until"] = None
+    assert old not in rig.block()["hours"][0]["values"]
+    alias["until"] = START.isoformat()
+    assert rig.block()["hours"][0]["values"][old] == 4
+    alias.update({"from": rule["until"], "until": (START + 3 * HOUR).isoformat()})
+    assert rig.block()["hours"][0]["values"][old] == 4
+    rig.registry[old] = rig.registry[OUTDOOR]
+    assert old not in rig.block()["hours"][0]["values"]
+
+
+def test_historical_age_is_bounded_and_never_crosses_invalid_events(survey):
+    rig = survey
+    rig.bindings[ROOM]["max_age_seconds"] = 900
+    rig.steps()
+    rig.raw(ROOM, START, "20", "°C")
+    rig.raw(OUTDOOR, START, "4", "°C")
+    assert ROOM not in rig.block()["hours"][0]["values"]
+    rig.profile["history_rules"] = {"hold_seconds": {ROOM: 3600}}
+    first, second = rig.block(end=START + 2 * HOUR)["hours"]
+    assert first["sources"][ROOM] == "held" and first["zones"]["study"]["indoor_held"]
+    assert ROOM not in second["values"]
+    rig.raw(ROOM, START + 30 * MIN, "unavailable")
+    assert ROOM not in rig.block()["hours"][0]["values"]
+    for invalid in ({"hold_seconds": {ROOM: 7201}}, {"hold_seconds": {PUMP: 20}},
+                    {"windows": {WINDOW: {"source": WINDOW, "until": START.isoformat()}}},
+                    {"outdoor": dict(entity_id="sensor.past", start="2025-01-01",
+                                     until=START.isoformat(), max_age_seconds=60)}):
+        with pytest.raises(ValueError):
+            room_forecast.validate_profile(PROFILE | {"history_rules": invalid})

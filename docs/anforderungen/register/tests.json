@@ -9887,7 +9887,8 @@
     "kind": "direkt",
     "related": [
       "TEST-00743",
-      "TEST-00790"
+      "TEST-00790",
+      "TEST-01046"
     ]
   },
   {
@@ -9999,7 +10000,10 @@
     ],
     "kind": "direkt",
     "related": [
-      "TEST-00755"
+      "TEST-00755",
+      "TEST-01043",
+      "TEST-01044",
+      "TEST-01045"
     ]
   },
   {
@@ -13814,5 +13818,57 @@
     ],
     "kind": "thematisch",
     "related": []
+  },
+  {
+    "id": "TEST-01043",
+    "path": "tests/test_installation_history.py",
+    "symbol": "test_mounting_replaces_pairing_as_window_boundary",
+    "expect": "Vor Montage zählt nur der bestätigte Ersatzkontakt. Die Zonenöffnung zählt einfach und spätere Ausfälle bleiben unbekannt.",
+    "requirements": [
+      "REQ-PLN-0026"
+    ],
+    "kind": "thematisch",
+    "related": [
+      "TEST-00746"
+    ]
+  },
+  {
+    "id": "TEST-01044",
+    "path": "tests/test_installation_history.py",
+    "symbol": "test_retired_outdoor_is_bounded_and_never_a_live_binding",
+    "expect": "Eine archivierte Außentemperatur ergänzt nur das freigegebene Intervall unter Beachtung von Filter, Registry und Vorrang der Hauptquelle.",
+    "requirements": [
+      "REQ-PLN-0026"
+    ],
+    "kind": "thematisch",
+    "related": [
+      "TEST-00746"
+    ]
+  },
+  {
+    "id": "TEST-01045",
+    "path": "tests/test_installation_history.py",
+    "symbol": "test_historical_age_is_bounded_and_never_crosses_invalid_events",
+    "expect": "Eine zusätzliche historische Frist markiert fortgeschriebene Temperaturen und endet bei ungültigen Werten. Unzulässige Zuordnungen scheitern.",
+    "requirements": [
+      "REQ-PLN-0026"
+    ],
+    "kind": "thematisch",
+    "related": [
+      "TEST-00746"
+    ]
+  },
+  {
+    "id": "TEST-01046",
+    "path": "tests/test_installation.py",
+    "symbol": "test_statistics_diagnostic_survives_checkpoint_without_authority",
+    "expect": "Eine erfolgreiche parallele Stundenmittelprüfung erlaubt bei fehlender Hauptprüfung keine Modellübernahme.",
+    "requirements": [
+      "REQ-PLN-0026"
+    ],
+    "kind": "thematisch",
+    "related": [
+      "TEST-00738"
+    ]
   }
 ]

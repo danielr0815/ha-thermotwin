@@ -445,7 +445,7 @@ class Installation:
         """A new fit or an unapproved comparison cannot qualify an old SHADOW gain."""
         active, proof = self._active, self.state["evidence"]
         empty = {"zones": {}, "gains": {}}
-        if (not active or not proof or proof["model"] != MODEL_VERSION
+        if (not active or active.get("history_rules") or not proof or proof["model"] != MODEL_VERSION
                 or proof["applied"] != fingerprint(active)
                 or proof["sources"] != source_key(active, self._bindings())):
             return empty

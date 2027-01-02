@@ -142,6 +142,9 @@ class RecorderHistory:
         # Recorder may migrate names on rename but can encounter name collisions.
         lower = instant(registered.created_at)
         if aliases := binding.get("aliases"):
+            if not aliases[-1].get("until"):
+                # No proven start for this recorder identity yet.
+                return None
             lower = max(lower, instant(aliases[-1]["until"]))
         return _Target(
             binding["signal_id"], entity_id, registered.id, lower, binding["kind"] in _TEMPERATURES,

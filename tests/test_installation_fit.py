@@ -3,7 +3,7 @@
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 import json
-from math import ceil, sin, sumprod
+from math import ceil, expm1, sin, sumprod
 from random import Random
 
 import pytest
@@ -146,6 +146,15 @@ def test_missing_days_and_unknown_window_fraction_cannot_silently_bridge_history
     assert absent["metrics"]["1"]["test"] == 96 - 13
     assert absent["metrics"]["24"]["test"] == 73 - 36
 
+    # A held input preserves the history, but excludes precisely the forecasts
+    # whose final target is that input, including a conditional reconstruction.
+    held = deepcopy(rows)
+    held[-5]["zones"]["lab"]["indoor_held"] = True
+    report = _fit(profile, held)
+    for branch in ("metrics", "shadow_metrics"):
+        for h, row in report[branch].items():
+            assert row["test"] == absent[branch][h]["test"] - 1
+
 
 def test_short_flat_unheated_and_ventilated_histories_keep_evidence_without_a_fabricated_gain():
     profile, rows = _history(quiet=True)
@@ -167,6 +176,43 @@ def test_short_flat_unheated_and_ventilated_histories_keep_evidence_without_a_fa
     assert report["shadow_metrics"]["24"]["test"] == 0 and "train_24h" in report["shadow_reasons"]
     assert report["shadow_metrics"]["6"]["mae_k"] is not None
     assert "24" not in report["groups"]["a"]["horizons"]
+
+    # Five training days suffice for the idle balance, but not for all
+    # forecast horizons. Never turn this separate result into a profile.
+    profile, rows = _history(9, quiet=True)
+    indoor = 22.
+    for i, row in enumerate(rows):
+        outside = 8 + 5 * sin(i / 12)
+        row["zones"]["lab"].update(indoor=indoor, outdoor=outside)
+        indoor += -expm1(-1 / 72) * (outside - indoor) + 0.02
+    report = _fit(profile, rows)
+    assert report["status"] == "insufficient" and not report["models"] and report["shadow"] is None
+    assert report["metrics"]["1"]["mae_k"] is not None and report["metrics"]["24"]["mae_k"] is None
+    idle = report["cooling"]
+    assert idle["train"] == 108 and idle["train_days"] == 5
+    assert idle["params"]["cooling_tau_h"] == pytest.approx(72)
+    assert idle["params"]["background_k_per_h"] == pytest.approx(0.02)
+    assert idle["metrics"]["1"]["mae_k"] == pytest.approx(0, abs=1e-12)
+    assert idle["metrics"]["1"]["previous_mae_k"] == report["metrics"]["1"]["previous_mae_k"]
+    assert idle["metrics"]["24"]["test"] == 25
+    rows[-4]["zones"]["lab"].update(indoor_held=True, indoor=30.)
+    changed = _fit(profile, rows)["cooling"]
+    assert changed["params"] == idle["params"]
+    for h, score in changed["metrics"].items():
+        assert score["test"] == idle["metrics"][h]["test"] - 1
+    for defect in ("duty", "window", "gap", "cross"):
+        broken = deepcopy(rows)
+        if defect == "duty":
+            broken[50]["duties"]["a"] = None
+        elif defect == "window":
+            broken[50]["zones"]["lab"]["opened"] = 0.1
+        elif defect == "cross":
+            broken[50]["zones"]["lab"]["cross"] = 0.01
+        else:
+            del broken[50]
+        evidence = _fit(profile, broken)["cooling"]
+        assert evidence["train"] == 95 and evidence["params"] is None
+        assert evidence["metrics"]["1"]["mae_k"] is None
 
 
 def test_alignment_cancellation_and_offset_changes():

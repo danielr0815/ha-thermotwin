@@ -1,4 +1,4 @@
-"""Passive window behaviour. Only completed, observed intervals are training evidence."""
+"""Passive window behaviour. Completed intervals with optional historical contact assumptions."""
 
 from bisect import bisect_left
 from collections import Counter, defaultdict
@@ -37,7 +37,8 @@ def _contacts(spans, zone, start, end):
     """Union within one air zone. An unknown pane breaks the evidence chain."""
     result = []
     for left, right, samples in span_overlaps(spans, zone["windows"], start, end):
-        values = [command_value(s) if _valid(s) else None for s in samples]
+        values = [command_value(s) if _valid(s) or (s.origin == "assumed" and s.quality == "window_proxy")
+                  else None for s in samples]
         if all(v in (0, 1) for v in values):
             state = any(values)
             if result and result[-1][1:] == (left, state):

@@ -137,6 +137,10 @@ def test_hourly_observation_survives_restart_without_training_on_display_or_itse
     profile = store.room_forecast_profile()
     chosen = rf._selected(profile, store.mappings())
     assert row["identity"] == cold.identity(profile, profile["zones"][ZONE], "loop", chosen)
+    mounted = profile | {"history_rules": {"windows": {WIN: {"until": cold.utc_text(at)}}}}
+    assert row["identity"] != cold.identity(mounted, profile["zones"][ZONE], "loop", chosen)
+    assert rf.cold_candidates(store, profile, list(bindings.values()), at, history)
+    assert not rf.cold_candidates(store, mounted, list(bindings.values()), at, history)
     before = _database_contents(store)
     rf.report(store, at + MIN, history=history)
     assert _database_contents(store) == before

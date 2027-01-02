@@ -496,3 +496,43 @@ def test_automatic_promotion_survives_reload_and_preserves_original_gain_evidenc
         assert again._active == old and again.state["learning"] is None
 
     asyncio.run(asyncio.wait_for(exercise(), 25))
+
+
+def test_statistics_diagnostic_survives_checkpoint_without_authority(journal, monkeypatch):
+    store, bindings = journal
+    monkeypatch.setattr(installation, "YIELD_SECONDS", 0)
+    active = store.room_forecast_profile()
+    active["history_rules"] = dict(hold_seconds={active["outdoor"]: 5400})
+    store.put_room_forecast_profile(active)
+
+    class Separate(_Reader):
+        async def async_block(self, *args):
+            block = await super().async_block(*args)
+            for row in block["hours"]:
+                row["comparison"] = dict(zones=row["zones"], duties=row["duties"])
+                row["zones"] = {ZONE: None}
+            return block
+
+    async def exercise():
+        reader = Separate()
+        reader.block_on = 2
+        manager = _controller(store, bindings, reader)
+        await manager.async_load()
+        await manager.async_request("start", {"confirmed": True, "assignment": manager.assignment()}, 0)
+        await reader.pending.wait()
+        installation_store.validate_archive(store)
+        reader.finish.set()
+        await manager.task
+        result = await manager.async_request("get", {})
+        assert result["status"] == "review"
+        main = result["fit"]["zones"][ZONE]
+        assert main["status"] == "insufficient" and not main["models"]
+        diagnostic = main["statistics_fit"]
+        assert diagnostic["status"] == "tested" and diagnostic["metrics"]
+        assert "models" not in diagnostic and "shadow" not in diagnostic
+        assert manager.pilot_evidence()["zones"] == {} and _blocks(store) == 0
+        assert store.room_forecast_profile() == active
+        with pytest.raises(ValueError):
+            await manager.async_request("apply", {"confirmed": True, "zones": [ZONE]}, result["revision"])
+
+    asyncio.run(asyncio.wait_for(exercise(), 10))

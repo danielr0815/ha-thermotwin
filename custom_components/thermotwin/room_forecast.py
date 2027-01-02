@@ -50,7 +50,10 @@ def validate_profile(profile):
     """Validate all inputs and strip keys extraneous to runtime."""
     if isinstance(profile, dict) and profile.get("schema_version") == 2:
         result = room_profile.validate_v2(profile, _entity, _number, validate_profile)
-        required_entities(result)
+        roles = required_entities(result)
+        if "history_rules" in profile:
+            from . import history_rules
+            result["history_rules"] = history_rules.validate(profile["history_rules"], result, roles, _entity)
         return result
     if not isinstance(profile, dict) or profile.get("schema_version") != 1:
         raise ValueError("Expected room forecast profile schema 1 or 2")
@@ -332,6 +335,9 @@ def cold_candidates(store, config, bindings, anchor, history=None):
             keys.update(room_cold.measurements(config, zone, group))
     spans = _spans(store, [v for k, v in selected.items() if k in keys], anchor - 24 * HOUR,
                    anchor, history=history, evidence=evidence)
+    if config.get("history_rules"):
+        from .history_rules import discard_unmounted
+        discard_unmounted(config, spans)
     quiet_spans, _ = reconstruct(config, spans, evidence, anchor - 24 * HOUR, anchor)
     return room_cold.observations(config, selected, spans, evidence.gap_bounds, anchor, quiet_spans=quiet_spans)
 
@@ -1059,6 +1065,9 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, allow_ind
         shadow_hour = utc(anchor).replace(minute=0, second=0, microsecond=0)
     spans = _spans(store, selected.values(), min(hour, shadow_hour) - 13 * HOUR, anchor, samples,
                    history=history, evidence=evidence, journal_only=journal)
+    if config.get("history_rules"):
+        from .history_rules import discard_unmounted
+        discard_unmounted(config, spans, journal)
     # Estimate only the forecasting inputs. Settlement, calibration and pilot
     # checks retain the raw primary signal and its pinned measurement identity.
     measured = spans

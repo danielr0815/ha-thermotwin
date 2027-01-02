@@ -65,20 +65,21 @@ def inventory(session, targets, end):
     starts, signals = [], {}
     for target in targets:
         key, lower = target.entity_id, target.identity_start
+        stop = min(end, target.identity_end) if target.identity_end else end
         item = signals[target.alias] = dict(
             signal_id=target.signal_id, entity_id=key, kind=target.kind, identity_start=lower.isoformat(),
             raw_start=None, raw_end=None, statistics_start=None, statistics_end=None, status="empty",
         )
         if key in raw:
             at = States.last_updated_ts
-            query = select(at).where(States.metadata_id == raw[key], at >= lower.timestamp(), at < end.timestamp())
+            query = select(at).where(States.metadata_id == raw[key], at >= lower.timestamp(), at < stop.timestamp())
             first = session.scalar(query.order_by(at).limit(1))
             if first is not None:
                 starts.append(_time(first))
                 item.update(raw_start=starts[-1].isoformat(), status="available",
                             raw_end=_time(session.scalar(query.order_by(at.desc()).limit(1))).isoformat())
         if key in means:
-            query = _statistics(means[key][0], lower, end)
+            query = _statistics(means[key][0], lower, stop)
             first = session.scalar(query.order_by(Statistics.start_ts).limit(1))
             if first is not None:
                 last = session.scalar(query.order_by(Statistics.start_ts.desc()).limit(1))

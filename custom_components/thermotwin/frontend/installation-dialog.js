@@ -547,12 +547,83 @@ export class InstallationDialog {
     const rows = node("div", {class: "scan-signals"});
     for (const [key, signal] of items) {
       const row = state.coverage?.[key];
-      rows.append(node("div", {}, node("span", {}, key), node("span", {}, row
-        ? [row.raw_hours, row.statistics_hours, row.missing_hours].join(" / ") + " h"
-        : signal.status)));
+      const line = node("div", {}, node("span", {}, key), node("span", {}, row
+        ? [row.raw_hours, row.statistics_hours, row.missing_hours].join(" / ") + " h" : signal.status));
+      if (row?.proxy_hours) line.append(node("span", {},
+        t("Ersatzkontakt (Annahme) ", "Substitute contact (assumed) "), row.proxy_hours, " h"));
+      if (row?.held_hours) line.append(node("span", {},
+        t("Fortgeschrieben · nur Eingabe ", "Carried forward · input only "), row.held_hours, " h"));
+      // The archive count is a subset of the source's raw/statistical hours.
+      if (row?.archive_hours != null) line.append(node("span", {},
+        t("Davon als historische Außenquelle genutzt ", "Of these, used as historical outdoor data "), row.archive_hours, " h"));
+      rows.append(line);
     }
     body.append(node("details", {}, node("summary", {}, t("Messabdeckung", "Signal coverage") + " (" + items.length + ")"),
       node("p", {class: "hint"}, t("Rohdaten / Stundenmittel / fehlende Stunden", "Raw data / hourly means / missing hours")), rows));
+  }
+
+  comparison(parent, metrics, fmt) {
+    const {node, t, state} = this;
+    const labels = ["h", t("Neu", "New"), t("Bisher", "Prior"), t("Konstant", "Constant"), "n"];
+    const table = node("table", {}, node("thead", {}, node("tr", {}, ...labels.map(title => node("th", {scope: "col"}, title)))));
+    const rows = node("tbody");
+    let worse = false;
+    for (const h of [1, 3, 6, 12, 24]) {
+      const m = metrics?.[h];
+      if (!m) continue;
+      const prior = state.fresh ? null : m.previous_mae_k;
+      worse ||= Number.isFinite(m.mae_k) && [prior, m.persistence_mae_k].some(x => Number.isFinite(x) && m.mae_k > x);
+      rows.append(node("tr", {}, node("th", {scope: "row"}, h), node("td", {class: "score"}, fmt(m.mae_k)),
+        node("td", {}, fmt(prior)), node("td", {}, fmt(m.persistence_mae_k)), node("td", {}, m.test ?? "—")));
+    }
+    table.append(rows);
+    if (rows.children.length) parent.append(node("div", {class: "table"}, table));
+    return worse;
+  }
+
+  diagnostics(parent, zone, fmt) {
+    const {node, t} = this;
+    const idle = zone.cooling;
+    if (idle) {
+      const box = node("details", {}, node("summary", {}, t("Auskühlung", "Cooling"), " · ",
+        idle.params ? t("Zeitkonstante ", "Time constant ") + fmt(idle.params.cooling_tau_h) + " h"
+          : t("nicht bestimmbar", "unidentified")));
+      box.append(node("p", {}, idle.train, t(" Ruhestunden an ", " idle hours over "), idle.train_days,
+        t(" Trainingstagen. Fenster geschlossen, alle Heizpfade inaktiv. Nur Diagnose.",
+          " training days. Windows closed and all heat paths inactive. Diagnostic only.")));
+      if (idle.params) this.comparison(box, idle.metrics, fmt);
+      parent.append(box);
+    }
+    const groups = Object.entries(zone.groups ?? {});
+    if (!groups.length) return;
+    const box = node("details", {}, node("summary", {}, t("Heizwirkung je Ventilgruppe", "Heating response by valve group")));
+    const reasons = {
+      few_heating_days: t("Zu wenige Heiztage", "Too few heating days"),
+      confounded_demand: t("Anforderung nicht getrennt messbar", "Demand cannot be isolated"),
+      uncertain_gain: t("Heizwirkung unsicher", "Uncertain response"),
+      few_test_heating_days: t("Zu wenige Heiztage in der Prüfung", "Too few heating days in the test"),
+    };
+    for (const [key, group] of groups) {
+      const gain = !group.reason && Number.isFinite(group.gain_k_per_h)
+        ? fmt(group.gain_k_per_h) + " K/h" : reasons[group.reason] ?? t("nicht bestimmbar", "unidentified");
+      box.append(node("p", {}, key, " · ", gain, t(" · Heiztage im Training / in der Prüfung ",
+        " · training / test heating days "), group.training_days, " / ", group.test_days));
+    }
+    box.append(node("p", {class: "hint"}, t("Rekonstruktion mit aufgezeichneten Befehlen. Nur Diagnose.",
+      "Reconstruction with recorded commands. Diagnostic only.")));
+    this.comparison(box, zone.shadow_metrics, fmt);
+    parent.append(box);
+  }
+
+  forecastEvidence(parent, zone, fmt) {
+    const {node, t} = this;
+    parent.append(node("p", {class: "hint"}, (zone.hours ?? "—") + t(" Stunden · ", " hours · ") +
+      (zone.heating_days ?? "—") + t(" Heiztage", " heating days")));
+    if (zone.split?.test_start) parent.append(node("p", {class: "hint"},
+      t("Prüfung ab ", "Test from ") + this.date(zone.split.test_start)));
+    const worse = this.comparison(parent, zone.metrics, fmt);
+    this.diagnostics(parent, zone, fmt);
+    return worse;
   }
 
   review() {
@@ -564,7 +635,6 @@ export class InstallationDialog {
     const apply = this.button(upgrade ? t("Vollmodell übernehmen", "Apply full model") : t("Auswahl übernehmen", "Apply selection"),
       () => this.request("apply", {confirmed: true, zones: upgrade ? allZones : [...selected], learn}), "primary");
     apply.disabled = true;
-    const labels = ["h", t("Neu", "New"), t("Bisher", "Prior"), t("Konstant", "Constant"), "n"];
     const fmt = value => Number.isFinite(value)
       ? new Intl.NumberFormat(t("de", "en"), {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(value) : "—";
     body.append(node("p", {class: "hint"}, t("Mittlerer absoluter Fehler in K auf getrennten Prüftagen. Kleiner ist besser. n zählt die verglichenen Stunden.",
@@ -574,23 +644,15 @@ export class InstallationDialog {
       const result = node("div", {class: "scan-zone"}, node("h3", {}, state.zones[key]));
       body.append(result);
       const ready = zone.status === "tested";
-      result.append(node("p", {class: "hint"}, (zone.hours ?? "—") + t(" Stunden · ", " hours · ") +
-        (zone.heating_days ?? "—") + t(" Heiztage", " heating days")));
-      if (zone.split?.test_start) result.append(node("p", {class: "hint"},
-        t("Prüfung ab ", "Test from ") + this.date(zone.split.test_start)));
-      const table = node("table", {}, node("thead", {}, node("tr", {}, ...labels.map(title => node("th", {scope: "col"}, title)))));
-      const rows = node("tbody");
-      let worse = false;
-      for (const h of [1, 3, 6, 12, 24]) {
-        const m = zone.metrics?.[h];
-        if (!m) continue;
-        const prior = state.fresh ? null : m.previous_mae_k;
-        worse ||= Number.isFinite(m.mae_k) && [prior, m.persistence_mae_k].some(x => Number.isFinite(x) && m.mae_k > x);
-        rows.append(node("tr", {}, node("th", {scope: "row"}, h), node("td", {class: "score"}, fmt(m.mae_k)),
-          node("td", {}, fmt(prior)), node("td", {}, fmt(m.persistence_mae_k)), node("td", {}, m.test ?? "—")));
+      const worse = this.forecastEvidence(result, zone, fmt);
+      if (zone.statistics_fit) {
+        const stats = node("details", {}, node("summary", {}, t("Stundenmittel · nur Vergleich", "Hourly means · comparison only")));
+        stats.append(node("p", {class: "hint"}, zone.statistics_fit.status === "tested"
+          ? t("Vergleich vollständig. Keine Übernahme möglich.", "Comparison complete. Cannot be applied.")
+          : t("Vergleich unvollständig. Keine Übernahme möglich.", "Comparison incomplete. Cannot be applied.")));
+        this.forecastEvidence(stats, zone.statistics_fit, fmt);
+        result.append(stats);
       }
-      table.append(rows);
-      if (rows.children.length) result.append(node("div", {class: "table"}, table));
       if (!ready) {
         result.append(node("p", {class: "scan-alert"}, t("Keine vollständige Prognoseprüfung. Mehr verwertbare Messungen erforderlich.",
           "Forecast evidence incomplete. More usable measurements required.")));

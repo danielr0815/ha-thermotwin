@@ -208,7 +208,7 @@ def _replay(active, old, key, hours, since, cancelled):
         if start < since:
             continue
         frame = hour["zones"].get(key)
-        usable = learning._usable(frame)
+        usable = learning._usable(frame) and not frame.get("indoor_held")
         if gap or not usable:
             history.clear()
             issued.clear()

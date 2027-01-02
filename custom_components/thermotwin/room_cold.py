@@ -50,6 +50,10 @@ def identity(config, zone, group, selected):
     paths = {k: (config["circuits"][k]["valve"], p["meters"]) for k, p in zone["paths"].items()}
     data = [1, group, config["circuits"][group]["return_sensor"], zone["indoor"], paths, signals,
             config["pump"], config["supply"], sorted(zone["windows"])]
+    windows = config.get("history_rules", {}).get("windows", {})
+    mounted = {key: windows[key]["until"] for key in zone["windows"] if key in windows}
+    if mounted:
+        data.append(mounted)
     return sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
 
 

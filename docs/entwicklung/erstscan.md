@@ -183,3 +183,33 @@ Die Rechnung rekonstruiert aus dem Ersatzfühler mit impliziten Zeitschritten de
 Pro Berechnung werden aus bis zu 13 Stunden frischer Temperaturabschnitte im Fünfminutenraster unterschiedliche Messpaare ausgewählt. Mindestens zwölf Paare und 0,3 K Variation im früheren Teil sind nötig. Die letzten vier Stunden dienen nur zur Prüfung mit mindestens sechs Paaren. Der mittlere absolute Fehler muss gegenüber dem auf Trainingsdaten bestimmten statischen Versatz um mindestens 10 % und 0,02 K sinken. Auch der Median muss sinken. Der aktuelle Ruheversatz kann eine Korrektur zusätzlich sperren. Die interne Prüfung ist keine unabhängige Langzeitvalidierung.
 
 Der dynamische Anteil von höchstens ±0,5 K ist ausschließlich als Vergleich in der Karte sichtbar. Ein getrennter Ausfalltest bestätigte keinen allgemeinen Prognosegewinn. Die reguläre Prognose und die SHADOW-Planung verwenden weiter den statisch abgeglichenen Ersatzwert, bei fehlendem Abgleich den rohen Ersatzwert. Historische Stundenmittel und echte Messungen ändern sich nicht. Bei fehlender Bewegung oder längerer Unterbrechung kann die Prüfung mangels Paaren aussetzen. Die Parameter werden bei der nächsten Auswertung aus der Recorder-Historie neu bestimmt.
+
+## Historische Quellen getrennt behandeln
+
+Ein vollständiges V2-Profil kann nach Prüfung der Messorte und Zeitgrenzen optionale `history_rules` enthalten. Dieses synthetische Beispiel verwendet zwei Kontakte derselben Luftzone. Alle Zeitangaben benötigen eine Zeitzone.
+
+```json
+{
+  "history_rules": {
+    "windows": {
+      "binary_sensor.second": {
+        "source": "binary_sensor.first",
+        "until": "2025-11-01T18:00:00+01:00"
+      }
+    },
+    "outdoor": {
+      "entity_id": "sensor.retired_weather",
+      "start": "2024-01-01T00:00:00Z",
+      "until": "2025-06-01T00:00:00Z",
+      "max_age_seconds": 5400
+    },
+    "hold_seconds": {"sensor.outdoor": 5400}
+  }
+}
+```
+
+- **Fenster**. Maßgeblich ist die Montage. Frühere Testmeldungen des Zielkontakts werden verworfen. Der Stundenscan übernimmt nur vollständig belegte Stunden vor der exklusiven Grenze. Die Ereignisanalyse der Lüftungen verwendet auch kürzere lückenlos belegte Abschnitte des anderen Kontakts bis zum Beginn der Montagestunde. Die Annahme zählt bei der gemeinsamen Öffnung einmal und belegt keinen zusätzlichen Fensterflügel. Ab der Grenze ist eine eigene neue Meldung nötig. Die Regel schließt spätere Lücken nicht. Verkettete Annahmen sind ausgeschlossen.
+- **Ehemaliger Außenfühler**. Vor dem Eintragen die frühere Identität und den Zeitraum im Recorder überprüfen. Der Scan akzeptiert die Quelle nur im bestätigten Zeitraum und ohne aktuelle Registry-Zuordnung, HA-Zustand oder Verwendung als laufender Profileingang. Eine einzelne verwaiste lokale Außenfühler-Zuordnung darf erhalten bleiben. Abweichende Signalarten und mehrdeutige Zuordnungen sperren die Archivquelle. Die Recorder-Filter gelten weiter. Die regulären Außenquellen haben Vorrang. Der historische Sensor benötigt keine laufende Signalbindung. Sein maximales Messalter beträgt höchstens 86400 Sekunden.
+- **Messalter im Rückblick**. Für Raum- und Außentemperaturen kann eine längere historische Frist bis 7200 Sekunden angegeben werden. Ungültige Meldungen und Recorder-Unterbrechungen beenden den Wert. Verlängerte Raumwerte dürfen die Vorgeschichte beschreiben und werden als Messziele ausgeschlossen. Die Live-Fristen bleiben unverändert.
+
+Ein neuer Scan mit solchen Regeln weist die Nutzung der Ersatzquellen aus. Im Hauptscan bleiben vollständige Statistikstunden vor dem verfügbaren Rohverlauf als Ein- und Zielwerte zulässig. Ein getrennter Vergleich verwendet Recorder-Stundenmittel und dieselben beobachteten Schaltverläufe. Bei fehlender Außenstatistik der Archivquelle ist auch deren zeitgewichtetes Rohmittel als Eingang zulässig. Die Vergleichsmodelle bleiben rein diagnostisch. Nur Fehler auf denselben Zielstunden innerhalb einer Auswertung sind unmittelbar vergleichbar. Die geschätzte Auskühlzeit aus zusammenhängenden unbeheizten Stunden bei geschlossenen Fenstern ist ein Teilbefund. Sie belegt keine Heizwirkung. Profile mit historischen Annahmen liefern keine Pilotfreigabe.

@@ -2636,8 +2636,12 @@ async function withInstallation(language, scenario) {
         if (msg.action === "rehearse") return {status: "blocked", scope: "synthetic", site_takeover_authorized: false,
           blockers: [{code: "plan_missing"}], site_blockers: [{code: "model_validation", zone: "a"}]};
         if (msg.action === "start") window.setup = {status: "reading", busy: true, revision: 2, inventory: {
-          start: "2026-01-01T00:00Z", signals: {"sensor.air": {status: "ok"}}}, cutoff: "2026-02-01T00:00Z",
-          cursor: "2026-01-05T00:00Z", coverage: {"sensor.air": {raw_hours: 96, statistics_hours: 0, missing_hours: 0}}};
+          start: "2026-01-01T00:00Z", signals: {"sensor.air": {status: "ok"}, "sensor.weather": {status: "ok"},
+            "binary_sensor.window": {status: "ok"}}}, cutoff: "2026-02-01T00:00Z",
+          cursor: "2026-01-05T00:00Z", coverage: {
+            "sensor.air": {raw_hours: 93, statistics_hours: 0, missing_hours: 0, held_hours: 3},
+            "binary_sensor.window": {raw_hours: 91, statistics_hours: 0, missing_hours: 0, proxy_hours: 5},
+            "sensor.weather": {raw_hours: 96, statistics_hours: 0, missing_hours: 0, archive_hours: 12}}};
         if (msg.action === "pause") window.setup = {...window.setup, busy: false, status: "paused", revision: 3};
         if (msg.action === "apply") window.setup = {...window.setup, status: "applied", revision: 5, can_scan: true};
         return structuredClone(window.setup);
@@ -2685,6 +2689,11 @@ test("OBSERVE installation confirms identities and ages before scanning and can 
     await dialog.getByText("Scan starten").click();
     await dialog.getByText("Messabdeckung", {exact: false}).click();
     await dialog.getByText("96 / 0 / 0 h").waitFor();
+    await dialog.getByText("93 / 0 / 0 h").waitFor();
+    await dialog.getByText("Fortgeschrieben · nur Eingabe 3 h").waitFor();
+    await dialog.getByText("Ersatzkontakt (Annahme) 5 h").waitFor();
+    await dialog.getByText("Davon als historische Außenquelle genutzt 12 h").waitFor();
+    assert.equal(await dialog.locator(".comfort-body").evaluate(b => b.scrollWidth <= b.clientWidth), true);
     await dialog.getByText("Pausieren", {exact: true}).click();
     await dialog.getByText("Scan pausiert").waitFor();
     const calls = await page.evaluate(() => window.installationCalls);
@@ -2707,13 +2716,32 @@ test("OBSERVE installation distinguishes held-out evidence and applies only expl
     await page.evaluate(() => {
       const metrics = Object.fromEntries([1, 3, 6, 12, 24].map(h => [h, {test: 240, mae_k: h / 20,
         previous_mae_k: null, persistence_mae_k: h / 24}]));
+      const cooling = {train: 108, train_days: 5, params: {cooling_tau_h: 72}, metrics: {1: metrics[1]}};
       window.setup = {status: "review", revision: 4, fresh: true, zones: {a: "Studio", b: "Upper floor"},
-        fit: {zones: {a: {status: "tested", metrics, hours: 1050, heating_days: 25}, b: {status: "insufficient"}}}};
+        fit: {zones: {a: {status: "tested", metrics, hours: 1050, heating_days: 25},
+          b: {status: "insufficient", cooling, metrics: {1: metrics[1]},
+            groups: {loop: {reason: "few_heating_days", training_days: 1, test_days: 0}},
+            statistics_fit: {status: "tested", hours: 720, heating_days: 11,
+              split: {test_start: "2026-01-25T00:00Z"}, metrics, cooling: {...cooling, train: 84, params: null}}}}}};
     });
     await open.click();
     await dialog.getByText("At least one comparison forecast performs better.").waitFor();
-    assert.equal(await dialog.locator("tbody tr").count(), 5);
+    assert.equal(await dialog.locator(".scan-zone").first().locator("tbody tr").count(), 5);
     assert.equal(await dialog.locator("tbody tr").first().locator("td").nth(1).textContent(), "—");
+    const upper = dialog.locator(".scan-zone").filter({hasText: "Upper floor"});
+    await upper.getByText("Cooling · Time constant 72.00 h").click();
+    await upper.getByText(/108 idle hours over 5 training days/).waitFor();
+    await upper.getByText("Heating response by valve group").click();
+    await upper.getByText(/loop · Too few heating days/).waitFor();
+    await upper.getByText("Hourly means · comparison only").click();
+    const trial = upper.locator("details").filter({hasText: "Hourly means · comparison only"});
+    await trial.getByText("Comparison complete. Cannot be applied.").waitFor();
+    await trial.getByText("720 hours · 11 heating days").waitFor();
+    await trial.getByText(/Test from/).waitFor();
+    await trial.getByText("Cooling · unidentified").click();
+    await trial.getByText(/84 idle hours over 5 training days/).waitFor();
+    assert.equal(await trial.locator("tbody tr").count(), 5);
+    assert.equal(await upper.getByRole("checkbox").count(), 0);
     assert.equal(await dialog.getByRole("checkbox").count(), 2);
     assert.equal(await dialog.getByText("Apply selection").isDisabled(), true);
     if (process.env.THERMOTWIN_UI_REPORT) await page.screenshot({path: process.env.THERMOTWIN_UI_REPORT + "/review.png"});

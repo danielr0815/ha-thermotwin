@@ -161,7 +161,15 @@ def validate_archive(store):
                 if not rows or key != utc_text(cursor):
                     raise ValueError("Unordered training blocks")
                 for row in rows:
-                    if (instant(row["start"]) != cursor or set(row) != {"start", "zones", "duties"}
+                    keys = {"start", "zones", "duties"}
+                    if state["run"]["profile"].get("history_rules"):
+                        keys.add("comparison")
+                        comparison = row["comparison"]
+                        if (set(comparison) != {"zones", "duties"}
+                                or comparison["zones"].keys() != row["zones"].keys()
+                                or comparison["duties"].keys() != row["duties"].keys()):
+                            raise ValueError("Invalid comparison data")
+                    if (instant(row["start"]) != cursor or set(row) != keys
                             or row["zones"].keys() != state["run"]["profile"]["zones"].keys()):
                         raise ValueError("Inconsistent training data")
                     cursor += HOUR
@@ -225,7 +233,7 @@ def checkpoint(store, candidate, *, reset=False, hours=None, publish=False, prof
                 raise ValueError("Training hours must be consecutive")
             if start + len(hours) * HOUR != instant(state["run"]["cursor"]):
                 raise ValueError("Training checkpoint has missing hours")
-            frames = [{k: h[k] for k in ("start", "zones", "duties")} for h in hours]
+            frames = [{k: h[k] for k in ("start", "zones", "duties", "comparison") if k in h} for h in hours]
             db.execute("INSERT INTO room_training_blocks VALUES (?, ?)", (utc_text(start), _json(frames)))
         db.execute("INSERT OR REPLACE INTO room_installation VALUES (1, ?)", (_json(state),))
     return state
@@ -237,7 +245,7 @@ def fit_zone(store, run, key, cancelled, learning=None):
 
     profile = run["profile"]
     zone = profile["zones"][key]
-    hours = []
+    hours, comparisons = [], []
     cursor = instant(run["inventory"]["start"])
     with store._connection() as db:
         for record in db.execute("SELECT data FROM room_training_blocks ORDER BY start"):
@@ -247,6 +255,10 @@ def fit_zone(store, run, key, cancelled, learning=None):
                 if instant(hour["start"]) != cursor:
                     raise ValueError("Training block missing")
                 hour["zones"] = {key: hour["zones"][key]}
+                if profile.get("history_rules"):
+                    other = hour.pop("comparison")
+                    comparisons.append(dict(start=hour["start"], duties=other["duties"],
+                                            zones={key: other["zones"][key]}))
                 hours.append(hour)
                 cursor += HOUR
     if cursor != instant(run["cutoff"]):
@@ -254,6 +266,15 @@ def fit_zone(store, run, key, cancelled, learning=None):
     after = learning["evidence"].get(key) if learning else None
     result = fit(profile | {"zones": {key: zone}}, hours, cancelled=cancelled,
                  test_after=instant(after) if after else None)
+    if comparisons:
+        check = fit(profile | {"zones": {key: zone}}, comparisons, cancelled=cancelled,
+                    test_after=instant(after) if after else None)
+        diagnostic = check["zones"][key]
+        result["zones"][key]["statistics_fit"] = {
+            "split": check["split"],
+            **{k: diagnostic[k] for k in ("hours", "heating_days", "metrics", "cooling", "status")
+               if k in diagnostic},
+        }
     if after:
         result["zones"][key]["rollback"] = installation_learning.previous_check(
             profile, learning, key, hours, cancelled)

@@ -3,10 +3,11 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from copy import deepcopy
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timedelta
 from math import isfinite
 
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.recorder import DATA_INSTANCE, session_scope
 
 from . import room_forecast, room_thermal
@@ -37,6 +38,7 @@ class _Target:
     value_type: str
     dimensionless: bool
     age: float | None
+    identity_end: datetime | None = None
 
     @property
     def step(self):
@@ -52,11 +54,15 @@ class _Scope:
     recorder_id: int
     targets: tuple
     excluded: tuple
+    proxies: tuple = ()
 
     def identity(self):
         """Return the restart-stable part of this scope in JSON-native form."""
         return {
-            "targets": [asdict(t) | {"identity_start": t.identity_start.isoformat()} for t in self.targets],
+            "targets": [{k: v for k, v in asdict(t).items() if k != "identity_end"}
+                        | {"identity_start": t.identity_start.isoformat()}
+                        | ({"identity_end": t.identity_end.isoformat()} if t.identity_end else {})
+                        for t in self.targets],
             "excluded": [list(item) for item in self.excluded],
         }
 
@@ -138,18 +144,50 @@ class InstallationHistory:
             candidates = active.get(signal, ())
             binding = candidates[0] if len(candidates) == 1 and identities[signal] == 1 else None
             if target := self._target(recorder, alias, kind, binding):
+                rule = profile.get("history_rules", {}).get("windows", {}).get(alias)
+                if rule:
+                    # Pairing, testing and mounting can be weeks apart.
+                    target = replace(target, identity_start=max(target.identity_start, utc(rule["until"])))
                 selected.append(target)
             else:
                 excluded.append((alias, kind, signal))
+        archive = profile.get("history_rules", {}).get("outdoor")
+        if archive and not airing:
+            entity = archive["entity_id"]
+            # A retired outdoor binding may remain in the journal. Only an
+            # unreferenced historical mapping is compatible with this role.
+            remnants = [b for bs in active.values() for b in bs if b.get("entity_id") == entity]
+            compatible = len(remnants) <= 1 and all(
+                b["kind"] == "outdoor_temperature" and b.get("source") == "ha-local"
+                and b.get("origin") == "observed" and b["signal_id"] not in identities
+                for b in remnants
+            )
+            # A renamed live signal may already own the historical interval.
+            overlap = any(
+                alias["entity_id"] == entity
+                and (not alias.get("until") or utc(alias["until"]) > utc(archive["start"]))
+                and (not alias.get("from") or utc(alias["from"]) < utc(archive["until"]))
+                for bs in active.values() for b in bs for alias in b.get("aliases", ())
+            )
+            if (er.async_get(self._history.hass).async_get(entity) is None
+                    and self._history.hass.states.get(entity) is None
+                    and compatible and not overlap
+                    and (recorder.entity_filter is None or recorder.entity_filter(entity))
+                    and all(t.entity_id != entity for t in selected)):
+                selected.append(_Target(entity, "history:" + entity, entity, "", utc(archive["start"]),
+                                        1, "outdoor_temperature", "continuous", False,
+                                        archive["max_age_seconds"], utc(archive["until"])))
+            else:
+                excluded.append((entity, "outdoor_temperature", None))
         if airing:
             weather = [b for values in active.values() for b in values
                        if b["kind"] == "weather_forecast" and b.get("enabled") and b.get("live")]
             if len(weather) == 1:
                 b = weather[0]
                 if target := self._target(recorder, b["entity_id"], "weather_forecast", b):
-                    from dataclasses import replace
                     selected.append(replace(target, alias=WIND, age=_seconds(b.get("max_age_seconds")) or 3600))
-        return _Scope(id(recorder), tuple(selected), tuple(excluded))
+        proxies = window_limits(profile, selected) if airing else {}
+        return _Scope(id(recorder), tuple(selected), tuple(excluded), tuple(proxies.items()))
 
     async def _query(self, profile, bindings, start, end):
         scope = self.scope(profile, bindings, end)
@@ -169,6 +207,14 @@ class InstallationHistory:
         if not start < end <= start + timedelta(days=7):
             raise ValueError("Expected a non-empty history block of at most seven days")
         return await self._query(profile, bindings, start, end)
+
+
+def window_limits(profile, targets):
+    """Never extrapolate the proxy beyond the confirmed mounting boundary."""
+    starts = {t.alias: t.identity_start for t in targets if t.kind == "window_contact"}
+    return {key: (rule["source"], utc(rule["until"]))
+            for key, rule in profile.get("history_rules", {}).get("windows", {}).items()
+            if key in starts and rule["source"] in starts}
 
 
 def _read(recorder, scope, profile, start, end):
@@ -195,21 +241,26 @@ def _read(recorder, scope, profile, start, end):
         # A separate passive candidate can use Recorder's hourly means.
         # It never fills gaps in the raw path or supplies a step transition.
         statistical = ({t: dict(start=row["start"], values={}, sources={}) for t, row in hours.items()}
-                       if pipe_spans is not None else {})
+                       if pipe_spans is not None or profile.get("history_rules") else {})
+        rules = profile.get("history_rules", {})
         for target in scope.targets:
+            stop = min(end, target.identity_end) if target.identity_end else end
+            if stop <= start or target.identity_start >= stop:
+                continue
             entity = target.entity_id
-            rows = (db.events(session, raw[entity], target.identity_start, start - FLOW_SETTLE, end,
-                              measured=pipe_spans is not None) if entity in raw else ())
+            rows = (db.events(session, raw[entity], target.identity_start, start - FLOW_SETTLE, stop,
+                              measured=bool(statistical)) if entity in raw else ())
             series = None
             if pipe_spans is not None and target.kind in (
                     "supply_temperature", "return_temperature", "pump_command", "valve_command"):
                 series = pipe_spans.setdefault(target.alias, [])
-            first = _integrate(target, rows, runs, hours, commands, start, end, series)
+            hold = rules.get("hold_seconds", {}).get(target.alias)
+            first = _integrate(target, rows, runs, hours, commands, start, stop, series, hold)
             if entity in means:
                 # A mean is a coarser, separate source for hours before raw
                 # history. Never cover a known outage, stale carry or ambiguity.
                 lower = max(start, target.identity_start)
-                limit = end if statistical else min(end, first)
+                limit = stop if statistical else min(stop, first)
                 for at, value, unit in db.means(session, means[entity], lower, limit):
                     sample = _normalize(dict(event_at=at, value=value, unit=unit), target.mapping)
                     if (value := _value(sample, target)) is not None:
@@ -221,18 +272,40 @@ def _read(recorder, scope, profile, start, end):
                             hours[at]["sources"][target.alias] = "statistics"
 
     steps = {t.alias for t in scope.targets if t.step}
+    windows = window_limits(profile, scope.targets)
     for at, hour in hours.items():
+        # Copy the actual span sequence, not a rounded hourly fraction. Never
+        # fill the commissioning hour, later gaps, or a gap in the donor.
+        for key, (source, until) in windows.items():
+            if (at + HOUR <= until and key not in hour["values"]
+                    and hour["sources"].get(source) == "raw"):
+                hour["values"][key] = hour["values"][source]
+                hour["sources"][key] = "proxy"
+                commands[at][key] = commands[at][source]
         _project(profile, hour, commands[at], at)
         if statistical:
             separate = statistical[at]
             for alias in steps.intersection(hour["values"]):
                 separate["values"][alias] = hour["values"][alias]
                 separate["sources"][alias] = hour["sources"][alias]
+            # A retired outdoor source may have raw events but no long-term
+            # statistics. Its integrated hourly mean is an input, never a label.
+            archive = rules.get("outdoor", {}).get("entity_id")
+            if archive and archive not in separate["values"] and hour["sources"].get(archive) == "raw":
+                separate["values"][archive] = hour["values"][archive]
+                separate["sources"][archive] = "raw"
             _project(profile, separate, commands[at], at)
+            if rules and pipe_spans is None:
+                hour["comparison"] = {k: separate[k] for k in ("zones", "duties")}
     signals = {}
     for key in [*(target.alias for target in scope.targets), *(key for key, _, _ in scope.excluded)]:
         counts = Counter(hour["sources"].get(key) for hour in hours.values())
         signals[key] = dict(raw_hours=counts["raw"], statistics_hours=counts["statistics"], missing_hours=counts[None])
+        for origin in ("held", "proxy"):
+            if counts[origin]:
+                signals[key][origin + "_hours"] = counts[origin]
+        if key == rules.get("outdoor", {}).get("entity_id"):
+            signals[key]["archive_hours"] = sum(row.get("archive_used", False) for row in hours.values())
     result = dict(hours=list(hours.values()), signals=signals)
     if statistical:
         result["hours_statistics"] = list(statistical.values())
@@ -260,8 +333,10 @@ def _value(sample, target):
     return value
 
 
-def _integrate(target, rows, runs, hours, commands, start, end, series=None):
+def _integrate(target, rows, runs, hours, commands, start, end, series=None, hold=None):
     """Stream weighted values and retain steps only for joint duty and contacts."""
+    held = set()
+    age = max(target.age, hold) if target.age and hold else target.age
     totals = defaultdict(float)
     covered = defaultdict(timedelta)
     samples = iter(_raw_samples(rows, target.mapping))
@@ -275,8 +350,8 @@ def _integrate(target, rows, runs, hours, commands, start, end, series=None):
         value = _value(sample, target)
         if run < len(runs) and runs[run][0] <= sample.at and value is not None:
             right = min(runs[run][1], following.at if following else end)
-            if target.age is not None and (right - sample.at).total_seconds() > target.age:
-                right = sample.at + timedelta(seconds=target.age)
+            if age is not None and (right - sample.at).total_seconds() > age:
+                right = sample.at + timedelta(seconds=age)
             if series is not None and sample.at < right:
                 series.append((sample.at, right, value))
             left = max(sample.at, start - FLOW_SETTLE if target.step else start)
@@ -289,6 +364,8 @@ def _integrate(target, rows, runs, hours, commands, start, end, series=None):
                     if finish > at + HOUR - FLOW_SETTLE and at + HOUR < end:
                         commands[at + HOUR].setdefault(target.alias, []).append(span)
                 if finish > at:
+                    if hold and target.age and (finish - sample.at).total_seconds() > target.age:
+                        held.add(at)
                     duration = finish - max(left, at)
                     totals[at] += value * (duration / HOUR)
                     covered[at] += duration
@@ -298,7 +375,7 @@ def _integrate(target, rows, runs, hours, commands, start, end, series=None):
     for at, duration in covered.items():
         if duration == HOUR and isfinite(totals[at]):
             hours[at]["values"][target.alias] = totals[at]
-            hours[at]["sources"][target.alias] = "raw"
+            hours[at]["sources"][target.alias] = "held" if at in held else "raw"
     return first
 
 
@@ -322,6 +399,10 @@ def _project(profile, hour, spans, at):
         hour["path_w"] = {key: value[0] for key, value in heat.items()}
     hour["duties"] = {key: heat[key][2] if key in heat else None for key in circuits}
     outside = values.get(profile["outdoor"], values.get(profile["fallback_outdoor"]))
+    archive = profile.get("history_rules", {}).get("outdoor")
+    if outside is None and archive and archive["entity_id"] in values:
+        outside = values[archive["entity_id"]]
+        hour["archive_used"] = True
     power = {key: sum(values[k] for k in sources) for key, sources in profile["power"].items()
              if all(k in values for k in sources)}
     zones = hour["zones"] = {}
@@ -336,6 +417,9 @@ def _project(profile, hour, spans, at):
             neighbor=values.get(zone["neighbor"]), hall=values.get(profile["hall"]),
             opened=room_forecast._windows(spans, windows, at) if known else None,
             end_open=max(room_forecast._window_at(spans, w, at + HOUR) for w in windows) if known else None,
-            others=sum(min(1, 4 * values[k]) for k in profile["contacts"] if k not in windows and k in values),
+            others=sum(min(1, 4 * values[k]) for k in profile["contacts"] if k not in windows and k in values
+                       and hour.get("sources", {}).get(k) != "proxy"),
             power=power, ppm=values.get(zone["co2"]),
         )
+        if zones[key] and hour.get("sources", {}).get(zone["indoor"]) == "held":
+            zones[key]["indoor_held"] = True

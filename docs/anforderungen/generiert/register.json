@@ -5241,6 +5241,18 @@
     "TEST-01042": {
       "initial": "tests/test_room_sensor_physics.py::test_pairs_straddling_split_are_excluded_and_room_bounds_still_apply"
     },
+    "TEST-01043": {
+      "initial": "tests/test_installation_history.py::test_mounting_replaces_pairing_as_window_boundary"
+    },
+    "TEST-01044": {
+      "initial": "tests/test_installation_history.py::test_retired_outdoor_is_bounded_and_never_a_live_binding"
+    },
+    "TEST-01045": {
+      "initial": "tests/test_installation_history.py::test_historical_age_is_bounded_and_never_crosses_invalid_events"
+    },
+    "TEST-01046": {
+      "initial": "tests/test_installation.py::test_statistics_diagnostic_survives_checkpoint_without_authority"
+    },
     "TIM-01": {
       "initial": "Zeitzone und UTC-Zeitpunkte"
     },
@@ -16081,7 +16093,8 @@
       "children": [],
       "decisions": [],
       "evidence": [
-        "direkt"
+        "direkt",
+        "thematisch"
       ],
       "id": "REQ-PLN-0026",
       "origin": "SRC-0004",
@@ -16118,7 +16131,11 @@
         "TEST-00754",
         "TEST-00755",
         "TEST-00773",
-        "TEST-00789"
+        "TEST-00789",
+        "TEST-01043",
+        "TEST-01044",
+        "TEST-01045",
+        "TEST-01046"
       ],
       "title": "Wiederaufnehmbarer Historienscan",
       "uses": [
@@ -20321,8 +20338,8 @@
     "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.week": 3073,
     "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.createDraft": 183,
     "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.draftFields": 365,
-    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.rehearsal": 855,
-    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.review": 558,
+    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.rehearsal": 917,
+    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.review": 629,
     "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.selection": 308,
     "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.starter": 457,
     "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.template": 509,
@@ -20358,18 +20375,18 @@
     "custom_components/thermotwin/installation.py::Installation.async_close": 107,
     "custom_components/thermotwin/installation.py::Installation.async_request": 460,
     "custom_components/thermotwin/installation.py::Installation.pilot_evidence": 444,
-    "custom_components/thermotwin/installation_fit.py::_evaluate": 194,
-    "custom_components/thermotwin/installation_fit.py::_samples": 94,
-    "custom_components/thermotwin/installation_fit.py::fit": 282,
+    "custom_components/thermotwin/installation_fit.py::_evaluate": 241,
+    "custom_components/thermotwin/installation_fit.py::_samples": 125,
+    "custom_components/thermotwin/installation_fit.py::fit": 329,
     "custom_components/thermotwin/installation_fit_solver.py::independent_variation": 72,
     "custom_components/thermotwin/installation_fit_solver.py::select": 139,
-    "custom_components/thermotwin/installation_history.py::InstallationHistory.async_block": 166,
-    "custom_components/thermotwin/installation_history.py::InstallationHistory.async_inventory": 162,
-    "custom_components/thermotwin/installation_history.py::_integrate": 263,
-    "custom_components/thermotwin/installation_history.py::_project": 305,
-    "custom_components/thermotwin/installation_history_db.py::events": 107,
+    "custom_components/thermotwin/installation_history.py::InstallationHistory.async_block": 204,
+    "custom_components/thermotwin/installation_history.py::InstallationHistory.async_inventory": 200,
+    "custom_components/thermotwin/installation_history.py::_integrate": 336,
+    "custom_components/thermotwin/installation_history.py::_project": 382,
+    "custom_components/thermotwin/installation_history_db.py::events": 108,
     "custom_components/thermotwin/installation_history_db.py::inventory": 62,
-    "custom_components/thermotwin/installation_history_db.py::means": 92,
+    "custom_components/thermotwin/installation_history_db.py::means": 93,
     "custom_components/thermotwin/installation_learning.py::decide": 51,
     "custom_components/thermotwin/installation_learning.py::initial": 14,
     "custom_components/thermotwin/installation_learning.py::previous_check": 43,
@@ -20381,8 +20398,8 @@
     "custom_components/thermotwin/installation_profile.py::prepare_sources": 161,
     "custom_components/thermotwin/installation_profile.py::proposal": 37,
     "custom_components/thermotwin/installation_store.py::_evidence": 41,
-    "custom_components/thermotwin/installation_store.py::checkpoint": 185,
-    "custom_components/thermotwin/installation_store.py::fit_zone": 234,
+    "custom_components/thermotwin/installation_store.py::checkpoint": 193,
+    "custom_components/thermotwin/installation_store.py::fit_zone": 242,
     "custom_components/thermotwin/installation_store.py::validate_archive": 141,
     "custom_components/thermotwin/learning_data.py::LearningManifest": 263,
     "custom_components/thermotwin/learning_evaluation.py::evaluate_candidate": 349,
@@ -20547,12 +20564,12 @@
     "custom_components/thermotwin/project_maintenance.py::diagnostics": 60,
     "custom_components/thermotwin/project_maintenance.py::maintain": 48,
     "custom_components/thermotwin/recorder_history.py::RecorderHistory._target": 126,
-    "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_probe": 199,
-    "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_read": 249,
-    "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_read_settlement": 344,
-    "custom_components/thermotwin/recorder_history.py::_prepend_cached_events": 530,
-    "custom_components/thermotwin/recorder_history.py::_read_events": 486,
-    "custom_components/thermotwin/recorder_history.py::_read_predecessors": 581,
+    "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_probe": 202,
+    "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_read": 252,
+    "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_read_settlement": 347,
+    "custom_components/thermotwin/recorder_history.py::_prepend_cached_events": 533,
+    "custom_components/thermotwin/recorder_history.py::_read_events": 489,
+    "custom_components/thermotwin/recorder_history.py::_read_predecessors": 584,
     "custom_components/thermotwin/recorder_merge.py::_closed_raw_outages": 106,
     "custom_components/thermotwin/recorder_merge.py::_journal_spans": 195,
     "custom_components/thermotwin/recorder_merge.py::_raw_spans": 50,
@@ -20588,33 +20605,33 @@
     "custom_components/thermotwin/room_balance.py::supply_history": 78,
     "custom_components/thermotwin/room_calibration.py::change": 79,
     "custom_components/thermotwin/room_cold.py::_active": 40,
-    "custom_components/thermotwin/room_cold.py::_location": 162,
-    "custom_components/thermotwin/room_cold.py::_outside": 56,
-    "custom_components/thermotwin/room_cold.py::_quiet": 81,
-    "custom_components/thermotwin/room_cold.py::_quiet_commands": 70,
+    "custom_components/thermotwin/room_cold.py::_location": 166,
+    "custom_components/thermotwin/room_cold.py::_outside": 60,
+    "custom_components/thermotwin/room_cold.py::_quiet": 85,
+    "custom_components/thermotwin/room_cold.py::_quiet_commands": 74,
     "custom_components/thermotwin/room_cold.py::_signal": 34,
     "custom_components/thermotwin/room_cold.py::enabled": 24,
     "custom_components/thermotwin/room_cold.py::identity": 44,
     "custom_components/thermotwin/room_cold.py::measurements": 28,
-    "custom_components/thermotwin/room_cold.py::observations": 101,
-    "custom_components/thermotwin/room_cold.py::references": 183,
-    "custom_components/thermotwin/room_cold.py::valid": 139,
-    "custom_components/thermotwin/room_forecast.py::_ShadowDiagnostics.coverage": 709,
-    "custom_components/thermotwin/room_forecast.py::_continuous_since": 495,
-    "custom_components/thermotwin/room_forecast.py::_evaluate": 1047,
-    "custom_components/thermotwin/room_forecast.py::_frames": 557,
-    "custom_components/thermotwin/room_forecast.py::_issue": 290,
-    "custom_components/thermotwin/room_forecast.py::_joint_ready": 890,
-    "custom_components/thermotwin/room_forecast.py::_rolling_snapshot": 938,
-    "custom_components/thermotwin/room_forecast.py::_selected": 279,
-    "custom_components/thermotwin/room_forecast.py::_shadow_at": 799,
-    "custom_components/thermotwin/room_forecast.py::_temperature": 227,
-    "custom_components/thermotwin/room_forecast.py::_ventilation_recovery": 914,
-    "custom_components/thermotwin/room_forecast.py::bind_profile": 123,
-    "custom_components/thermotwin/room_forecast.py::cold_candidates": 323,
-    "custom_components/thermotwin/room_forecast.py::report": 1324,
-    "custom_components/thermotwin/room_forecast.py::settle_room_forecasts": 368,
-    "custom_components/thermotwin/room_forecast.py::tick": 339,
+    "custom_components/thermotwin/room_cold.py::observations": 105,
+    "custom_components/thermotwin/room_cold.py::references": 187,
+    "custom_components/thermotwin/room_cold.py::valid": 143,
+    "custom_components/thermotwin/room_forecast.py::_ShadowDiagnostics.coverage": 715,
+    "custom_components/thermotwin/room_forecast.py::_continuous_since": 501,
+    "custom_components/thermotwin/room_forecast.py::_evaluate": 1053,
+    "custom_components/thermotwin/room_forecast.py::_frames": 563,
+    "custom_components/thermotwin/room_forecast.py::_issue": 293,
+    "custom_components/thermotwin/room_forecast.py::_joint_ready": 896,
+    "custom_components/thermotwin/room_forecast.py::_rolling_snapshot": 944,
+    "custom_components/thermotwin/room_forecast.py::_selected": 282,
+    "custom_components/thermotwin/room_forecast.py::_shadow_at": 805,
+    "custom_components/thermotwin/room_forecast.py::_temperature": 230,
+    "custom_components/thermotwin/room_forecast.py::_ventilation_recovery": 920,
+    "custom_components/thermotwin/room_forecast.py::bind_profile": 126,
+    "custom_components/thermotwin/room_forecast.py::cold_candidates": 326,
+    "custom_components/thermotwin/room_forecast.py::report": 1333,
+    "custom_components/thermotwin/room_forecast.py::settle_room_forecasts": 374,
+    "custom_components/thermotwin/room_forecast.py::tick": 345,
     "custom_components/thermotwin/room_forecast.py::validate_profile": 49,
     "custom_components/thermotwin/room_gaps.py::_covered_by_recorder": 43,
     "custom_components/thermotwin/room_gaps.py::_fully_on": 96,
@@ -20623,11 +20640,11 @@
     "custom_components/thermotwin/room_gaps.py::coverage_gaps": 132,
     "custom_components/thermotwin/room_gaps.py::reconstruct": 152,
     "custom_components/thermotwin/room_gaps.py::span_overlaps": 17,
-    "custom_components/thermotwin/room_habits.py::collect": 256,
-    "custom_components/thermotwin/room_habits.py::predict": 587,
-    "custom_components/thermotwin/room_habits.py::train": 487,
+    "custom_components/thermotwin/room_habits.py::collect": 257,
+    "custom_components/thermotwin/room_habits.py::predict": 588,
+    "custom_components/thermotwin/room_habits.py::train": 488,
     "custom_components/thermotwin/room_habits_context.py::describe": 26,
-    "custom_components/thermotwin/room_habits_live.py::Habits.schedule": 105,
+    "custom_components/thermotwin/room_habits_live.py::Habits.schedule": 114,
     "custom_components/thermotwin/room_habits_tree.py::blend": 92,
     "custom_components/thermotwin/room_habits_tree.py::fit": 68,
     "custom_components/thermotwin/room_heat_plan.py::_band": 29,
@@ -20878,8 +20895,8 @@
     "tests/test_heating_panel.mjs::OBSERVE distinguishes overlapping archive issues by age and explains the physical estimate": "58d3fb3f4af0c4bdfc0b21d0934493397bd868ae20412660977484471d8e7e30",
     "tests/test_heating_panel.mjs::OBSERVE distinguishes unavailable passive pulse comparisons from old profiles": "0dacaa5eaa6f352338059c59eadf898fede00cdf38d3af4fdd829517199468c6",
     "tests/test_heating_panel.mjs::OBSERVE first read retries not_loaded only on a poll without replaying commands": "49fecc1036cdc533f0f81fc4942bd40a3f033c4deda053476b53ac6854ce15b5",
-    "tests/test_heating_panel.mjs::OBSERVE installation confirms identities and ages before scanning and can pause": "633114241f0edcabf4e708cbbf37da40230cfb83c746fbc327b4ff5810cce4f3",
-    "tests/test_heating_panel.mjs::OBSERVE installation distinguishes held-out evidence and applies only explicit zones": "e14cde192de4e738454d3e9d76d00d6bfcf4285f8d0d6d49258ac7ceaad7d01d",
+    "tests/test_heating_panel.mjs::OBSERVE installation confirms identities and ages before scanning and can pause": "0942542714b9d68adda281722bfa3a444178fe7f0f1793fb9a74669b2731fd6a",
+    "tests/test_heating_panel.mjs::OBSERVE installation distinguishes held-out evidence and applies only explicit zones": "a07ec20b324f798a3d1eb7801b705acca6d14edf54248f59e343234235480953",
     "tests/test_heating_panel.mjs::OBSERVE installation dry run requires site limits and reports blocked plans without commands": "30fcc1d1488d17650859dcf3cf7d8debf118b317723d19cbe8c3a2e104125444",
     "tests/test_heating_panel.mjs::OBSERVE installation quick start preserves unknown dimensions and reports provisional demand": "9cc5ebad376d9d8e4a783d90b9aecf213704a4b9b297e952a0fecfc84e9beb48",
     "tests/test_heating_panel.mjs::OBSERVE installation shows short comfort intervals and their interpolated deviations": "aa03479e7b5cf23ef5ec36448b38712aca1669b0b5c32b075370d2254ddf013d",
@@ -20936,26 +20953,30 @@
     "tests/test_installation.py::test_real_ha_commissioning_requires_admin_and_confirms_registry_identity": "ff9e3e1e6cc6b11a8cdbbca5b3f384680cd1f3454133281925521860f3016375",
     "tests/test_installation.py::test_restore_rejects_missing_progress_and_changed_recorder_scope": "03f04b6ed27729f3d12b32ece4f354a74412e98f850d9ba4bb50c5f9a645542b",
     "tests/test_installation.py::test_scope_conflicts_abort_and_erase_temporary_hours": "028090640cf1fa4438e4ed31e3f373b3059b9120b04c00775572255516ccbabd",
+    "tests/test_installation.py::test_statistics_diagnostic_survives_checkpoint_without_authority": "ece6a3a78c411e0e3738f9bb4b9733b8d8264f73cbca46518f962f30b12012bb",
     "tests/test_installation.py::test_unproven_model_and_missing_rollback_target_are_rejected": "0ba37eeacc7c6436909a4f0c0d785d1372c5ef680f15d65b52da1e9e797cc955",
     "tests/test_installation_end_to_end.py::test_recorder_commissioning_over_authenticated_websocket": "fe3aa20be53ebdf3185f31215c358592bc84fa72198e85eeb6c407a60631ab8f",
     "tests/test_installation_fit.py::test_alignment_cancellation_and_offset_changes": "c4688d2a8e8ea4020cd2c51843c30679e0676b465a352c09a5cd0e055cd75a3a",
     "tests/test_installation_fit.py::test_bad_sensor_spikes_and_unbounded_old_gains_cannot_corrupt_evidence": "1717a40c25f13e36bd0c033dc9ea71ce5f3f7352b7a14ac5f55cb3cc15045d1a",
     "tests/test_installation_fit.py::test_chronological_selection_never_sees_test_targets_or_bridges_target_boundaries": "03a51e170c989c614d9ea78a285db40b680ea3d9c572ac59ac2e567c8db929e8",
     "tests/test_installation_fit.py::test_fit_recovers_distinct_valve_responses_and_valid_v2_without_modification": "67aef2d3351788db35f4e40bf35c91692a8d7c6fd523c9a5cd7086eb46df5303",
-    "tests/test_installation_fit.py::test_missing_days_and_unknown_window_fraction_cannot_silently_bridge_history": "d68a898086a82f81deffb160fb63d96de37ff050a85ac6ef7049e231d56caa13",
+    "tests/test_installation_fit.py::test_missing_days_and_unknown_window_fraction_cannot_silently_bridge_history": "7ab370651d30abeab76e7683f327cabbbd1e344f6552f532ea4a3a0c79866caf",
     "tests/test_installation_fit.py::test_paired_errors_use_exactly_the_same_hours_and_known_activity": "f71c8df83e20e802249de6fb6731079ec89fb25bf66e217da24c2649083c561b",
     "tests/test_installation_fit.py::test_shared_valve_is_one_group_and_coupled_distinct_valves_are_not_identifiable": "08ba349b9858d707cf44ef255ef6cc00fd8cf4c20d530a512e1dfaca15cf741a",
-    "tests/test_installation_fit.py::test_short_flat_unheated_and_ventilated_histories_keep_evidence_without_a_fabricated_gain": "92ed1c96d3994009e9906283b9d4dcd200347e263292fcf06a0f6ce02d9b172d",
+    "tests/test_installation_fit.py::test_short_flat_unheated_and_ventilated_histories_keep_evidence_without_a_fabricated_gain": "9170e7f646aea911f02d82b2a82d0cbe67ec059a1ec5f140637aba5d914be2dd",
     "tests/test_installation_fit.py::test_unexcited_valve_does_not_hide_an_independent_gain_or_create_a_partial_profile": "38eed65e23cf85ee7693bdfcd3539618f6ddf23ad2c90a9b0dc1e3b4676a1be4",
     "tests/test_installation_fit.py::test_unphysical_gain_or_missing_holdout_heating_does_not_yield_a_shadow_profile": "137964370c0d29f19ae1c72b83d6b1c4a1984e74e5541048419a4029ec45a818",
     "tests/test_installation_history.py::test_chunking_preserves_predecessors_and_flow_settling": "9369cd6ca797208257fa5985021ded1a31d081801753e4c9ea04ac3808d3ce66",
+    "tests/test_installation_history.py::test_historical_age_is_bounded_and_never_crosses_invalid_events": "acb7048814b56f66c90753b2d8c771b778a093d37f089b38b5e5750e67fd5a1f",
     "tests/test_installation_history.py::test_integrates_joint_duty_temperature_units_contacts_and_gaps": "596e9d8aaaef692d037b48d7fb8dfdeb252ea0179c98a414a9ced3e13693c22f",
     "tests/test_installation_history.py::test_invalid_ranges_and_unsupported_measurements": "1e0d388db8c7827a762c04af2b99c2a5405fcbe489981ddace082d90a8437970",
     "tests/test_installation_history.py::test_inventory_reads_only_eligible_identity_ranges_and_preserves_old_means": "f10878284e539db91365d832f8e913fabd803d97c6b25ee23610afcfde49f1c4",
+    "tests/test_installation_history.py::test_mounting_replaces_pairing_as_window_boundary": "f41ceb7324b4606b516fd185951c197594af6ab40eecf6610935588372bbcc1f",
     "tests/test_installation_history.py::test_queries_real_recorder_in_isolated_home_assistant": "c8045c4e512c8a6cdb095e1927c26d4979eb6710d54065e972fe718debaafd13",
     "tests/test_installation_history.py::test_recorder_restart_breaks_event_holds_without_a_new_observation": "d02757f6d676dfb31944eef8846453571bcc6b9e1c1f5b2ce4289d1d98dc5b11",
     "tests/test_installation_history.py::test_rejects_stale_conflicting_restored_and_missing_values_even_with_means": "bf918e87b0d4463e7d0507148af6453053203e1b61e0cc5e3065b25bcffce499",
     "tests/test_installation_history.py::test_rename_and_effective_time_bound_raw_and_statistics": "ea1e2ffc7330c9755686db386a870140b197ef52b3cf88aa219fd0b897837e9e",
+    "tests/test_installation_history.py::test_retired_outdoor_is_bounded_and_never_a_live_binding": "5a605e09d8ece6648af119131f2fd73f14c4ca8002b438190ce89bc5e8877d20",
     "tests/test_installation_history.py::test_scope_filters_replacements_revisions_and_recorder_changes": "266d8fa2171a3bd0c6d2e9ec8cba52d26ecdc099c17d478b405f532af4e8f6da",
     "tests/test_installation_history.py::test_statistics_require_the_correct_semantics_and_full_hour": "6b008f47aa8200273a4f17d038b5fc18021c2b41d498556eb2b31a33e96995e6",
     "tests/test_installation_policy.py::test_activity_drift_and_each_horizon_guard_are_independent": "c3621dd807610524dcfceda60b4c49bbd88987cc2a28acd2c5df1082bf650595",
@@ -21534,7 +21555,7 @@
     "tests/test_room_cold.py::test_additive_schema_migration_strict_validation_and_retention": "4a8d27d40c6fc3ab047f4c3e1ade5388ee90122927a4b2d597e3f88d87a31f0a",
     "tests/test_room_cold.py::test_both_plans_apply_only_previous_evidence_and_leave_observe_unchanged": "0c54bf8cd3f1d6c9eb997857c579680626fe4282bbf6e63f1b7c1a9416d97ec2",
     "tests/test_room_cold.py::test_cold_edge_requires_quiet_transit_paths_fresh_air_closed_windows_and_confirmation": "2471bacab829b83a510f2f75ab4cf2323fd8eccec6c38401240140ddc2153909",
-    "tests/test_room_cold.py::test_hourly_observation_survives_restart_without_training_on_display_or_itself": "5560f5dc3544bc8604b26e35994a5ad0b692c78adebfcc75b203938dfc8b8a06",
+    "tests/test_room_cold.py::test_hourly_observation_survives_restart_without_training_on_display_or_itself": "1d0a041f6f58044aa0fe53a218ff94b24a9c15eed27bd570a9c51772b6ca4f53",
     "tests/test_room_cold.py::test_late_binding_and_changed_or_old_outdoor_sensor_cannot_relabel_history": "aca2104c090fcd0d17267dc81f5bfb10c145324bd1f0c99f057a87e2ada24e4b",
     "tests/test_room_cold.py::test_learning_requires_explicit_slab_calibration_and_boolean": "6d64ae40c8cf806361344045334800043154066e223c2e71a0cdd4db034062cc",
     "tests/test_room_cold.py::test_only_confirmed_short_off_gaps_before_start_get_half_weight": "d327ca0245f2dfa7e9dbf2525e2ae590e7b20c2ff82d15095cfd1375d1f86193",
@@ -34007,7 +34028,7 @@
       "group": "shadow",
       "id": "TEST-00686",
       "kind": "direkt",
-      "line": 150,
+      "line": 154,
       "path": "tests/test_room_cold.py",
       "related": [
         "TEST-00684"
@@ -34024,7 +34045,7 @@
       "group": "shadow",
       "id": "TEST-00687",
       "kind": "direkt",
-      "line": 176,
+      "line": 180,
       "path": "tests/test_room_cold.py",
       "related": [
         "TEST-00685",
@@ -34043,7 +34064,7 @@
       "group": "shadow",
       "id": "TEST-00688",
       "kind": "direkt",
-      "line": 200,
+      "line": 204,
       "path": "tests/test_room_cold.py",
       "related": [
         "TEST-00683"
@@ -34060,7 +34081,7 @@
       "group": "shadow",
       "id": "TEST-00689",
       "kind": "direkt",
-      "line": 229,
+      "line": 233,
       "path": "tests/test_room_cold.py",
       "related": [
         "TEST-00684"
@@ -34077,7 +34098,7 @@
       "group": "shadow",
       "id": "TEST-00690",
       "kind": "direkt",
-      "line": 250,
+      "line": 254,
       "path": "tests/test_room_cold.py",
       "related": [
         "TEST-00684",
@@ -34952,7 +34973,8 @@
       "path": "tests/test_installation.py",
       "related": [
         "TEST-00743",
-        "TEST-00790"
+        "TEST-00790",
+        "TEST-01046"
       ],
       "requirements": [
         "REQ-PLN-0026",
@@ -35097,7 +35119,10 @@
       "line": 127,
       "path": "tests/test_installation_history.py",
       "related": [
-        "TEST-00755"
+        "TEST-00755",
+        "TEST-01043",
+        "TEST-01044",
+        "TEST-01045"
       ],
       "requirements": [
         "REQ-PLN-0026"
@@ -35350,7 +35375,7 @@
       "group": "learning",
       "id": "TEST-00761",
       "kind": "direkt",
-      "line": 150,
+      "line": 159,
       "path": "tests/test_installation_fit.py",
       "related": [
         "TEST-00760"
@@ -35367,7 +35392,7 @@
       "group": "learning",
       "id": "TEST-00762",
       "kind": "direkt",
-      "line": 172,
+      "line": 218,
       "path": "tests/test_installation_fit.py",
       "related": [
         "TEST-00764"
@@ -35384,7 +35409,7 @@
       "group": "learning",
       "id": "TEST-00763",
       "kind": "direkt",
-      "line": 186,
+      "line": 232,
       "path": "tests/test_installation_fit.py",
       "related": [
         "TEST-00765"
@@ -35401,7 +35426,7 @@
       "group": "learning",
       "id": "TEST-00764",
       "kind": "direkt",
-      "line": 200,
+      "line": 246,
       "path": "tests/test_installation_fit.py",
       "related": [
         "TEST-00762"
@@ -35418,7 +35443,7 @@
       "group": "learning",
       "id": "TEST-00765",
       "kind": "direkt",
-      "line": 212,
+      "line": 258,
       "path": "tests/test_installation_fit.py",
       "related": [
         "TEST-00763"
@@ -35839,7 +35864,7 @@
       "group": "frontend",
       "id": "TEST-00789",
       "kind": "direkt",
-      "line": 2653,
+      "line": 2657,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00741"
@@ -35857,7 +35882,7 @@
       "group": "frontend",
       "id": "TEST-00790",
       "kind": "direkt",
-      "line": 2704,
+      "line": 2713,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00738"
@@ -35875,7 +35900,7 @@
       "group": "frontend",
       "id": "TEST-00791",
       "kind": "direkt",
-      "line": 2732,
+      "line": 2760,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00783"
@@ -35892,7 +35917,7 @@
       "group": "frontend",
       "id": "TEST-00792",
       "kind": "direkt",
-      "line": 2757,
+      "line": 2785,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00774"
@@ -35983,7 +36008,7 @@
       "group": "frontend",
       "id": "TEST-00797",
       "kind": "thematisch",
-      "line": 2775,
+      "line": 2803,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00005",
@@ -36001,7 +36026,7 @@
       "group": "frontend",
       "id": "TEST-00798",
       "kind": "thematisch",
-      "line": 2815,
+      "line": 2843,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00005",
@@ -36761,7 +36786,7 @@
       "group": "frontend",
       "id": "TEST-00838",
       "kind": "direkt",
-      "line": 2840,
+      "line": 2868,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00809",
@@ -36782,7 +36807,7 @@
       "group": "frontend",
       "id": "TEST-00839",
       "kind": "direkt",
-      "line": 2902,
+      "line": 2930,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00854"
@@ -36799,7 +36824,7 @@
       "group": "frontend",
       "id": "TEST-00840",
       "kind": "direkt",
-      "line": 2955,
+      "line": 2983,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00817",
@@ -36818,7 +36843,7 @@
       "group": "frontend",
       "id": "TEST-00841",
       "kind": "direkt",
-      "line": 3010,
+      "line": 3038,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00843"
@@ -36836,7 +36861,7 @@
       "group": "frontend",
       "id": "TEST-00842",
       "kind": "direkt",
-      "line": 3050,
+      "line": 3078,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00852",
@@ -37171,7 +37196,7 @@
       "group": "frontend",
       "id": "TEST-00859",
       "kind": "direkt",
-      "line": 3057,
+      "line": 3085,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00858"
@@ -38709,7 +38734,7 @@
       "group": "frontend",
       "id": "TEST-00949",
       "kind": "direkt",
-      "line": 3159,
+      "line": 3187,
       "path": "tests/test_heating_panel.mjs",
       "related": [],
       "requirements": [
@@ -38799,7 +38824,7 @@
       "group": "frontend",
       "id": "TEST-00955",
       "kind": "direkt",
-      "line": 3209,
+      "line": 3237,
       "path": "tests/test_heating_panel.mjs",
       "related": [],
       "requirements": [
@@ -39114,7 +39139,7 @@
       "group": "frontend",
       "id": "TEST-00976",
       "kind": "direkt",
-      "line": 3234,
+      "line": 3262,
       "path": "tests/test_heating_panel.mjs",
       "related": [],
       "requirements": [
@@ -40098,6 +40123,74 @@
       "runtime": "python",
       "stage": "quick",
       "symbol": "test_pairs_straddling_split_are_excluded_and_room_bounds_still_apply"
+    },
+    "TEST-01043": {
+      "expect": "Vor Montage zählt nur der bestätigte Ersatzkontakt. Die Zonenöffnung zählt einfach und spätere Ausfälle bleiben unbekannt.",
+      "group": "learning",
+      "id": "TEST-01043",
+      "kind": "thematisch",
+      "line": 397,
+      "path": "tests/test_installation_history.py",
+      "related": [
+        "TEST-00746"
+      ],
+      "requirements": [
+        "REQ-PLN-0026"
+      ],
+      "runtime": "python-sqlite",
+      "stage": "integration",
+      "symbol": "test_mounting_replaces_pairing_as_window_boundary"
+    },
+    "TEST-01044": {
+      "expect": "Eine archivierte Außentemperatur ergänzt nur das freigegebene Intervall unter Beachtung von Filter, Registry und Vorrang der Hauptquelle.",
+      "group": "learning",
+      "id": "TEST-01044",
+      "kind": "thematisch",
+      "line": 451,
+      "path": "tests/test_installation_history.py",
+      "related": [
+        "TEST-00746"
+      ],
+      "requirements": [
+        "REQ-PLN-0026"
+      ],
+      "runtime": "python-sqlite",
+      "stage": "integration",
+      "symbol": "test_retired_outdoor_is_bounded_and_never_a_live_binding"
+    },
+    "TEST-01045": {
+      "expect": "Eine zusätzliche historische Frist markiert fortgeschriebene Temperaturen und endet bei ungültigen Werten. Unzulässige Zuordnungen scheitern.",
+      "group": "learning",
+      "id": "TEST-01045",
+      "kind": "thematisch",
+      "line": 503,
+      "path": "tests/test_installation_history.py",
+      "related": [
+        "TEST-00746"
+      ],
+      "requirements": [
+        "REQ-PLN-0026"
+      ],
+      "runtime": "python-sqlite",
+      "stage": "integration",
+      "symbol": "test_historical_age_is_bounded_and_never_crosses_invalid_events"
+    },
+    "TEST-01046": {
+      "expect": "Eine erfolgreiche parallele Stundenmittelprüfung erlaubt bei fehlender Hauptprüfung keine Modellübernahme.",
+      "group": "learning",
+      "id": "TEST-01046",
+      "kind": "thematisch",
+      "line": 501,
+      "path": "tests/test_installation.py",
+      "related": [
+        "TEST-00738"
+      ],
+      "requirements": [
+        "REQ-PLN-0026"
+      ],
+      "runtime": "ha",
+      "stage": "integration",
+      "symbol": "test_statistics_diagnostic_survives_checkpoint_without_authority"
     }
   },
   "uses": {
