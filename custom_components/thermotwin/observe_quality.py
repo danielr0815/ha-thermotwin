@@ -176,6 +176,9 @@ def _normalize(event: dict, mapping: dict) -> _Sample:
         elif unit == "K":
             value -= 273.15
         unit = "°C"
+    elif mapping["kind"] == "humidity":
+        if unit != "%" or not 0 <= value <= 100:
+            return _Sample(at, event, None, unit, "invalid_humidity")
     elif mapping["kind"] == "co2":
         if unit != "ppm" or not 250 <= value <= 100_000:
             return _Sample(at, event, None, unit, "invalid_co2")

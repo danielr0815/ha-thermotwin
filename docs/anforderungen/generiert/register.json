@@ -422,7 +422,25 @@
         "TEST-00870",
         "TEST-00871",
         "TEST-00872",
-        "TEST-00873"
+        "TEST-00873",
+        "TEST-01025",
+        "TEST-01026",
+        "TEST-01027",
+        "TEST-01028",
+        "TEST-01029",
+        "TEST-01030",
+        "TEST-01031",
+        "TEST-01032",
+        "TEST-01033",
+        "TEST-01034",
+        "TEST-01035",
+        "TEST-01036",
+        "TEST-01037",
+        "TEST-01038",
+        "TEST-01039",
+        "TEST-01040",
+        "TEST-01041",
+        "TEST-01042"
       ],
       "title": "Recorder-Nachweis je Messbindung"
     },
@@ -459,6 +477,15 @@
         "custom_components/thermotwin/observe_store.py::ObserveStore.save_room_forecast_tick",
         "custom_components/thermotwin/recorder_history.py::RecorderHistory.async_read_settlement",
         "custom_components/thermotwin/recorder_merge.py::merge",
+        "custom_components/thermotwin/room_air_advice.py::recommend",
+        "custom_components/thermotwin/room_air_advice.py::sensors",
+        "custom_components/thermotwin/room_air_balance.py::identify",
+        "custom_components/thermotwin/room_air_balance.py::opening",
+        "custom_components/thermotwin/room_air_balance.py::project",
+        "custom_components/thermotwin/room_air_exchange.py::learn",
+        "custom_components/thermotwin/room_air_exchange.py::predict",
+        "custom_components/thermotwin/room_air_recovery.py::learn",
+        "custom_components/thermotwin/room_air_wind.py::speed",
         "custom_components/thermotwin/room_balance.py::project",
         "custom_components/thermotwin/room_balance.py::step",
         "custom_components/thermotwin/room_balance.py::supply_history",
@@ -470,7 +497,10 @@
         "custom_components/thermotwin/room_habits.py::collect",
         "custom_components/thermotwin/room_habits.py::predict",
         "custom_components/thermotwin/room_habits.py::train",
+        "custom_components/thermotwin/room_habits_context.py::describe",
         "custom_components/thermotwin/room_habits_live.py::Habits.schedule",
+        "custom_components/thermotwin/room_habits_tree.py::blend",
+        "custom_components/thermotwin/room_habits_tree.py::fit",
         "custom_components/thermotwin/room_joint_plan.py::group_flows",
         "custom_components/thermotwin/room_outlook.py::timeline",
         "custom_components/thermotwin/room_phases.py::heat_phase",
@@ -544,7 +574,52 @@
         "TEST-00888",
         "TEST-00889",
         "TEST-00890",
-        "TEST-00891"
+        "TEST-00891",
+        "TEST-00991",
+        "TEST-00992",
+        "TEST-00993",
+        "TEST-00994",
+        "TEST-00995",
+        "TEST-00996",
+        "TEST-00997",
+        "TEST-00998",
+        "TEST-00999",
+        "TEST-01000",
+        "TEST-01001",
+        "TEST-01002",
+        "TEST-01003",
+        "TEST-01008",
+        "TEST-01009",
+        "TEST-01010",
+        "TEST-01011",
+        "TEST-01014",
+        "TEST-01015",
+        "TEST-01016",
+        "TEST-01017",
+        "TEST-01018",
+        "TEST-01019",
+        "TEST-01020",
+        "TEST-01022",
+        "TEST-01023",
+        "TEST-01024",
+        "TEST-01025",
+        "TEST-01026",
+        "TEST-01027",
+        "TEST-01028",
+        "TEST-01029",
+        "TEST-01030",
+        "TEST-01031",
+        "TEST-01032",
+        "TEST-01033",
+        "TEST-01034",
+        "TEST-01035",
+        "TEST-01036",
+        "TEST-01037",
+        "TEST-01038",
+        "TEST-01039",
+        "TEST-01040",
+        "TEST-01041",
+        "TEST-01042"
       ],
       "title": "Prognose und Bestätigung trennen"
     },
@@ -4883,6 +4958,288 @@
     },
     "TEST-00949": {
       "initial": "tests/test_heating_panel.mjs::Forecast editor confirms program loss and keeps the original profile during refresh"
+    },
+    "TEST-00950": {
+      "initial": "tests/test_room_physics_storage.py::test_separate_exchange_and_gain_from_idle_and_reheating"
+    },
+    "TEST-00951": {
+      "initial": "tests/test_room_physics_storage.py::test_stored_energy_is_released_once_and_only_running_heat_continues"
+    },
+    "TEST-00952": {
+      "initial": "tests/test_room_physics_storage.py::test_unobservable_internal_boundary_and_recent_airing"
+    },
+    "TEST-00953": {
+      "initial": "tests/test_room_physics_storage.py::test_reference_must_have_five_observed_idle_days"
+    },
+    "TEST-00954": {
+      "initial": "tests/test_room_physics_storage.py::test_continuous_heat_preserves_trailing_mean_scenario"
+    },
+    "TEST-00955": {
+      "initial": "tests/test_heating_panel.mjs::Room identification separates idle exchange from unverified heat input"
+    },
+    "TEST-00956": {
+      "initial": "tests/test_room_hydraulics.py::test_indirect_balance_equal_trial_weight_and_scenarios"
+    },
+    "TEST-00957": {
+      "initial": "tests/test_room_hydraulics.py::test_bad_points_are_not_flow_evidence"
+    },
+    "TEST-00958": {
+      "initial": "tests/test_room_hydraulics.py::test_repeated_timestamp_stage_mismatch_and_unconfirmed_trial"
+    },
+    "TEST-00959": {
+      "initial": "tests/test_room_hydraulics.py::test_survey_preserves_original_and_never_uses_another_stage"
+    },
+    "TEST-00960": {
+      "initial": "tests/test_room_hydraulics.py::test_distributed_delay_and_heat_balance_at_variable_flow"
+    },
+    "TEST-00961": {
+      "initial": "tests/test_room_hydraulics.py::test_clamp_offset_coupling_and_lag_are_not_water_temperatures"
+    },
+    "TEST-00962": {
+      "initial": "tests/test_room_hydraulics.py::test_transport_search_keeps_later_measurements_out_of_selection"
+    },
+    "TEST-00963": {
+      "initial": "tests/test_room_hydraulics.py::test_transport_detailed_search_is_bounded_and_rejects_missing_evidence"
+    },
+    "TEST-00964": {
+      "initial": "tests/test_room_physics_opt.py::test_energy_matches_external_watt_hours_even_during_simultaneous_exchange"
+    },
+    "TEST-00965": {
+      "initial": "tests/test_room_physics_opt.py::test_observed_future_is_only_used_by_reconstruction_and_no_gap_is_filled"
+    },
+    "TEST-00966": {
+      "initial": "tests/test_room_physics_opt.py::test_weighted_search_has_distinct_starts_complete_sweeps_and_held_out_test"
+    },
+    "TEST-00967": {
+      "initial": "tests/test_room_physics_opt.py::test_missing_cells_are_explicit_and_never_redistribute_across_phases_or_horizons"
+    },
+    "TEST-00968": {
+      "initial": "tests/test_room_physics_opt.py::test_cancellation_and_insufficient_excitation_or_selection"
+    },
+    "TEST-00969": {
+      "initial": "tests/test_room_physics_opt.py::test_observer_uses_only_recent_closed_balances_and_limits_initial_power"
+    },
+    "TEST-00970": {
+      "initial": "tests/test_room_calibration.py::test_locks_reset_and_cross_circuit_conflicts"
+    },
+    "TEST-00971": {
+      "initial": "tests/test_room_calibration.py::test_future_meter_readings_and_locks_cannot_change_training_or_reference"
+    },
+    "TEST-00972": {
+      "initial": "tests/test_room_calibration.py::test_separate_meter_store_failure_does_not_change_live_profile"
+    },
+    "TEST-00973": {
+      "initial": "tests/test_room_calibration.py::test_solo_pipe_evidence_requires_fresh_unique_sensors_and_separate_test"
+    },
+    "TEST-00974": {
+      "initial": "tests/test_room_calibration.py::test_facade_scenarios_replace_loss_and_daily_modes_remain_causal"
+    },
+    "TEST-00975": {
+      "initial": "tests/test_room_calibration.py::test_seasonal_fit_reserves_winter_excitation_without_touching_final_days"
+    },
+    "TEST-00976": {
+      "initial": "tests/test_heating_panel.mjs::Passive calibration separates configured readings and facade from actuator requests"
+    },
+    "TEST-00977": {
+      "initial": "tests/test_room_mpc_network.py::test_response_conserves_fractional_stroke_and_cancels_history"
+    },
+    "TEST-00978": {
+      "initial": "tests/test_room_mpc_network.py::test_stop_search_changes_only_comparison_and_respects_block"
+    },
+    "TEST-00979": {
+      "initial": "tests/test_room_mpc_network.py::test_calibrated_densities_keep_shared_valve_paths_and_missing_evidence"
+    },
+    "TEST-00980": {
+      "initial": "tests/test_room_mpc_network.py::test_survey_never_reaches_pilot_or_different_profile"
+    },
+    "TEST-00981": {
+      "initial": "tests/test_room_mpc_network.py::test_unmeasured_parallel_branch_is_never_counted_as_a_single_pipe"
+    },
+    "TEST-00982": {
+      "initial": "tests/test_room_mpc_network.py::test_primary_input_is_separate_from_hydraulic_fitting"
+    },
+    "TEST-00983": {
+      "initial": "tests/test_room_hydraulics_supply.py::test_primary_supply_has_equal_trial_weights_and_strictly_later_test"
+    },
+    "TEST-00984": {
+      "initial": "tests/test_room_hydraulics_supply.py::test_primary_supply_requires_fresh_and_valid_same_side_points"
+    },
+    "TEST-00985": {
+      "initial": "tests/test_room_hydraulics_supply.py::test_repeated_knx_state_or_interleaved_trials_are_not_independent_evidence"
+    },
+    "TEST-00986": {
+      "initial": "tests/test_room_physics_observer.py::test_exact_duty_and_exclusive_spread_with_no_future_or_inferred_credit"
+    },
+    "TEST-00987": {
+      "initial": "tests/test_room_physics_observer.py::test_conditioning_conserves_single_deposit_and_responds_to_air_independently"
+    },
+    "TEST-00988": {
+      "initial": "tests/test_room_physics_observer.py::test_replacement_does_not_add_old_heat_again_or_alter_original_reference"
+    },
+    "TEST-00989": {
+      "initial": "tests/test_room_physics_observer.py::test_observation_survives_no_pulse_and_never_mutates_plan_or_forecast"
+    },
+    "TEST-00990": {
+      "initial": "tests/test_room_physics_observer.py::test_trial_flows_apply_to_history_without_changing_configuration"
+    },
+    "TEST-00991": {
+      "initial": "tests/test_room_habits_context.py::test_recommendation_is_anchored_to_the_observed_opening_and_never_chases_ppm"
+    },
+    "TEST-00992": {
+      "initial": "tests/test_room_habits_context.py::test_humidity_context_selects_local_durations_and_genuine_combinations"
+    },
+    "TEST-00993": {
+      "initial": "tests/test_room_habits_context.py::test_unobserved_peers_and_stale_gas_do_not_become_negative_evidence"
+    },
+    "TEST-00994": {
+      "initial": "tests/test_room_habits_context.py::test_context_uses_local_season_and_valid_preopening_readings_only"
+    },
+    "TEST-00995": {
+      "initial": "tests/test_room_habits_context.py::test_median_start_is_separate_from_modal_thermal_scenario"
+    },
+    "TEST-00996": {
+      "initial": "tests/test_room_habits_context.py::test_tree_training_does_not_cross_missing_quarters_or_learn_future_events"
+    },
+    "TEST-00997": {
+      "initial": "tests/test_room_habits_context.py::test_trees_learn_local_morning_activity_without_changing_the_thermal_scenario"
+    },
+    "TEST-00998": {
+      "initial": "tests/test_room_air_advice.py::test_ceiling_inclusive_pinned_and_no_thermostat_effect"
+    },
+    "TEST-00999": {
+      "initial": "tests/test_room_air_advice.py::test_open_and_close_are_separate_and_group_needs_individual_support"
+    },
+    "TEST-01000": {
+      "initial": "tests/test_room_air_advice.py::test_contact_loss_and_unknown_opening_never_invent_an_end"
+    },
+    "TEST-01001": {
+      "initial": "tests/test_room_air_advice.py::test_humidity_is_optional_and_cannot_replace_the_room_sensor"
+    },
+    "TEST-01002": {
+      "initial": "tests/test_room_air_advice.py::test_snapshot_is_not_a_new_measurement_and_partial_group_stays_separate"
+    },
+    "TEST-01003": {
+      "initial": "tests/test_room_air_advice.py::test_crossing_supersedes_inflight_diagnostics_without_resetting_pulses"
+    },
+    "TEST-01004": {
+      "initial": "tests/test_room_physics_air_response.py::test_fast_air_conserves_energy_and_recovers_after_closing"
+    },
+    "TEST-01005": {
+      "initial": "tests/test_room_physics_air_response.py::test_reference_matches_room_physics_and_rejects_bad_inputs"
+    },
+    "TEST-01006": {
+      "initial": "tests/test_room_physics_air_response.py::test_forecast_contact_scenarios_mix_once_and_keep_history_immutable"
+    },
+    "TEST-01007": {
+      "initial": "tests/test_room_physics_air_response.py::test_parallel_opening_and_flush_require_an_open_window"
+    },
+    "TEST-01008": {
+      "initial": "tests/test_room_air_learning.py::test_observed_wind_is_optional_and_identity_bound"
+    },
+    "TEST-01009": {
+      "initial": "tests/test_room_air_learning.py::test_cooling_requires_a_new_measurement_and_keeps_real_zero"
+    },
+    "TEST-01010": {
+      "initial": "tests/test_room_air_learning.py::test_two_mode_recovery_is_conditional_and_rejects_marginal_evidence"
+    },
+    "TEST-01011": {
+      "initial": "tests/test_room_air_learning.py::test_open_window_replenishment_does_not_duplicate_the_observed_drop"
+    },
+    "TEST-01012": {
+      "initial": "tests/test_room_air_learning.py::test_statistics_cannot_repair_raw_gaps_or_replace_commands"
+    },
+    "TEST-01013": {
+      "initial": "tests/test_room_air_learning.py::test_statistical_fit_stays_separate_from_primary_trial"
+    },
+    "TEST-01014": {
+      "initial": "tests/test_room_air_learning.py::test_qualified_curve_uses_current_peers_and_never_tomorrows_wind"
+    },
+    "TEST-01015": {
+      "initial": "tests/test_room_air_learning.py::test_long_scenario_does_not_change_models_or_cross_outdoor_boundary"
+    },
+    "TEST-01016": {
+      "initial": "tests/test_room_air_exchange.py::test_draft_fit_is_frozen_and_distinguishes_pair_and_joint_exposure"
+    },
+    "TEST-01017": {
+      "initial": "tests/test_room_air_exchange.py::test_elapsed_age_is_causal_and_does_not_restart_the_opening"
+    },
+    "TEST-01018": {
+      "initial": "tests/test_room_air_exchange.py::test_stable_wind_and_extra_panes_must_win_on_later_days"
+    },
+    "TEST-01019": {
+      "initial": "tests/test_room_air_exchange.py::test_sparse_or_unknown_observations_and_failed_confirmation_keep_the_reference"
+    },
+    "TEST-01020": {
+      "initial": "tests/test_room_air_exchange.py::test_duration_curve_can_win_without_contacts_or_weather_effects"
+    },
+    "TEST-01021": {
+      "initial": "tests/test_room_air_learning.py::test_analog_path_never_uses_incomplete_future_targets_or_heating_authority",
+      "reason": "Versuchsweise direkte Übertragung historischer Temperaturverläufe verworfen.",
+      "retired": true,
+      "successors": []
+    },
+    "TEST-01022": {
+      "initial": "tests/test_room_air_balance.py::test_heat_balance_has_one_solution_and_recovers_the_exchange_parameter"
+    },
+    "TEST-01023": {
+      "initial": "tests/test_room_air_balance.py::test_opening_is_a_latent_state_informed_by_fresh_co2_and_air"
+    },
+    "TEST-01024": {
+      "initial": "tests/test_room_air_balance.py::test_wind_changes_integrated_heat_and_temperature_through_the_same_conductance"
+    },
+    "TEST-01025": {
+      "initial": "tests/test_primary_forecast.py::test_backup_can_seed_a_passive_forecast_but_never_settle_it"
+    },
+    "TEST-01026": {
+      "initial": "tests/test_room_indoor.py::test_indoor_exact_gaps_recovery_and_immutable_single_zone"
+    },
+    "TEST-01027": {
+      "initial": "tests/test_room_indoor.py::test_indoor_offset_robust_causal_and_historical_only"
+    },
+    "TEST-01028": {
+      "initial": "tests/test_room_indoor.py::test_indoor_calibrated_disagreement_keeps_returning_primary"
+    },
+    "TEST-01029": {
+      "initial": "tests/test_room_indoor.py::test_indoor_no_offset_without_quiet_independent_pairs"
+    },
+    "TEST-01030": {
+      "initial": "tests/test_room_indoor.py::test_indoor_missing_rejects_stale_synthetic_and_future"
+    },
+    "TEST-01031": {
+      "initial": "tests/test_room_indoor.py::test_indoor_history_is_bounded_and_never_uses_future_overlap"
+    },
+    "TEST-01032": {
+      "initial": "tests/test_room_indoor.py::test_indoor_startup_and_live_held_do_not_fake_measurements"
+    },
+    "TEST-01033": {
+      "initial": "tests/test_room_indoor.py::test_indoor_zero_needs_simultaneous_contradiction"
+    },
+    "TEST-01034": {
+      "initial": "tests/test_room_indoor.py::test_shadow_does_not_interpolate_over_backup"
+    },
+    "TEST-01035": {
+      "initial": "tests/test_room_indoor.py::test_dynamic_estimate_only_at_passive_origin"
+    },
+    "TEST-01036": {
+      "initial": "tests/test_room_sensor_physics.py::test_virtual_sensor_improves_on_holdout_and_corrects_only_missing_primary"
+    },
+    "TEST-01037": {
+      "initial": "tests/test_room_sensor_physics.py::test_holdout_cannot_tune_params_and_bad_gain_keeps_static"
+    },
+    "TEST-01038": {
+      "initial": "tests/test_room_sensor_physics.py::test_virtual_sensor_ignores_future_old_and_replayed_values"
+    },
+    "TEST-01039": {
+      "initial": "tests/test_room_sensor_physics.py::test_virtual_sensor_requires_consistent_quiet_offset"
+    },
+    "TEST-01040": {
+      "initial": "tests/test_room_sensor_physics.py::test_virtual_sensor_does_not_extrapolate_or_learn_without_excitation"
+    },
+    "TEST-01041": {
+      "initial": "tests/test_room_sensor_physics.py::test_actual_static_offset_can_veto_but_not_rescue_independent_validation"
+    },
+    "TEST-01042": {
+      "initial": "tests/test_room_sensor_physics.py::test_pairs_straddling_split_are_excluded_and_room_bounds_still_apply"
     },
     "TIM-01": {
       "initial": "Zeitzone und UTC-Zeitpunkte"
@@ -13928,7 +14285,25 @@
         "TEST-00863",
         "TEST-00871",
         "TEST-00872",
-        "TEST-00873"
+        "TEST-00873",
+        "TEST-01025",
+        "TEST-01026",
+        "TEST-01027",
+        "TEST-01028",
+        "TEST-01029",
+        "TEST-01030",
+        "TEST-01031",
+        "TEST-01032",
+        "TEST-01033",
+        "TEST-01034",
+        "TEST-01035",
+        "TEST-01036",
+        "TEST-01037",
+        "TEST-01038",
+        "TEST-01039",
+        "TEST-01040",
+        "TEST-01041",
+        "TEST-01042"
       ],
       "title": "Messidentität beim Istabgleich beachten",
       "uses": [
@@ -15757,7 +16132,8 @@
       "children": [],
       "decisions": [],
       "evidence": [
-        "direkt"
+        "direkt",
+        "thematisch"
       ],
       "id": "REQ-PLN-0027",
       "origin": "SRC-0004",
@@ -15778,7 +16154,28 @@
         "custom_components/thermotwin/installation_fit_solver.py::independent_variation",
         "custom_components/thermotwin/installation_store.py::_evidence",
         "custom_components/thermotwin/installation_store.py::fit_zone",
-        "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.review"
+        "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.review",
+        "custom_components/thermotwin/room_physics_fit.py::_identify",
+        "custom_components/thermotwin/room_physics_storage.py::floor_step",
+        "custom_components/thermotwin/room_physics_storage.py::heat_response",
+        "custom_components/thermotwin/room_physics_storage.py::idle_models",
+        "custom_components/thermotwin/room_physics_opt.py::step",
+        "custom_components/thermotwin/room_physics_opt_search.py::optimize",
+        "custom_components/thermotwin/room_physics_trial.py::compare",
+        "custom_components/thermotwin/room_physics_cycles.py::refine",
+        "custom_components/thermotwin/room_hydraulics.py::calibrate",
+        "custom_components/thermotwin/room_hydraulics.py::search_transport",
+        "custom_components/thermotwin/room_calibration.py::change",
+        "custom_components/thermotwin/room_pipe_history.py::extract",
+        "custom_components/thermotwin/room_mpc_network.py::compare",
+        "custom_components/thermotwin/room_mpc_network.py::response",
+        "custom_components/thermotwin/room_hydraulics_supply.py::calibrate_supply",
+        "custom_components/thermotwin/room_physics_observer.py::capture",
+        "custom_components/thermotwin/room_physics_observer.py::reconstruct",
+        "custom_components/thermotwin/room_physics_observer.py::baseline",
+        "custom_components/thermotwin/room_physics_air_response.py::project",
+        "custom_components/thermotwin/room_physics_air_response.py::mix_air",
+        "custom_components/thermotwin/room_physics_live.py::evaluate"
       ],
       "tests": [
         "TEST-00738",
@@ -15806,7 +16203,54 @@
         "TEST-00943",
         "TEST-00944",
         "TEST-00945",
-        "TEST-00946"
+        "TEST-00946",
+        "TEST-00950",
+        "TEST-00951",
+        "TEST-00952",
+        "TEST-00953",
+        "TEST-00954",
+        "TEST-00955",
+        "TEST-00956",
+        "TEST-00957",
+        "TEST-00958",
+        "TEST-00959",
+        "TEST-00960",
+        "TEST-00961",
+        "TEST-00962",
+        "TEST-00963",
+        "TEST-00964",
+        "TEST-00965",
+        "TEST-00966",
+        "TEST-00967",
+        "TEST-00968",
+        "TEST-00969",
+        "TEST-00970",
+        "TEST-00971",
+        "TEST-00972",
+        "TEST-00973",
+        "TEST-00974",
+        "TEST-00975",
+        "TEST-00976",
+        "TEST-00977",
+        "TEST-00978",
+        "TEST-00979",
+        "TEST-00980",
+        "TEST-00981",
+        "TEST-00982",
+        "TEST-00983",
+        "TEST-00984",
+        "TEST-00985",
+        "TEST-00986",
+        "TEST-00987",
+        "TEST-00988",
+        "TEST-00989",
+        "TEST-00990",
+        "TEST-01004",
+        "TEST-01005",
+        "TEST-01006",
+        "TEST-01007",
+        "TEST-01012",
+        "TEST-01013"
       ],
       "title": "Geprüfte Parameter je Luftzone",
       "uses": [
@@ -16423,7 +16867,8 @@
         "ADR-0003"
       ],
       "evidence": [
-        "direkt"
+        "direkt",
+        "thematisch"
       ],
       "id": "REQ-PLN-0041",
       "origin": "SRC-0004",
@@ -16452,7 +16897,20 @@
         "custom_components/thermotwin/room_habits.py::train",
         "custom_components/thermotwin/room_habits.py::predict",
         "custom_components/thermotwin/room_habits_live.py::Habits.schedule",
-        "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderAiringScenario"
+        "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderAiringScenario",
+        "custom_components/thermotwin/room_habits_context.py::describe",
+        "custom_components/thermotwin/room_habits_tree.py::fit",
+        "custom_components/thermotwin/room_habits_tree.py::blend",
+        "custom_components/thermotwin/room_air_advice.py::recommend",
+        "custom_components/thermotwin/room_air_advice.py::sensors",
+        "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderZone",
+        "custom_components/thermotwin/room_air_exchange.py::learn",
+        "custom_components/thermotwin/room_air_exchange.py::predict",
+        "custom_components/thermotwin/room_air_recovery.py::learn",
+        "custom_components/thermotwin/room_air_wind.py::speed",
+        "custom_components/thermotwin/room_air_balance.py::identify",
+        "custom_components/thermotwin/room_air_balance.py::project",
+        "custom_components/thermotwin/room_air_balance.py::opening"
       ],
       "tests": [
         "TEST-00866",
@@ -16476,7 +16934,34 @@
         "TEST-00888",
         "TEST-00889",
         "TEST-00890",
-        "TEST-00891"
+        "TEST-00891",
+        "TEST-00991",
+        "TEST-00992",
+        "TEST-00993",
+        "TEST-00994",
+        "TEST-00995",
+        "TEST-00996",
+        "TEST-00997",
+        "TEST-00998",
+        "TEST-00999",
+        "TEST-01000",
+        "TEST-01001",
+        "TEST-01002",
+        "TEST-01003",
+        "TEST-01008",
+        "TEST-01009",
+        "TEST-01010",
+        "TEST-01011",
+        "TEST-01014",
+        "TEST-01015",
+        "TEST-01016",
+        "TEST-01017",
+        "TEST-01018",
+        "TEST-01019",
+        "TEST-01020",
+        "TEST-01022",
+        "TEST-01023",
+        "TEST-01024"
       ],
       "title": "Passiver Raumtemperaturverlauf",
       "uses": [
@@ -19806,82 +20291,82 @@
     "custom_components/thermotwin/fallback_windows.py::WindowState.restore": 137,
     "custom_components/thermotwin/fallback_windows.py::WindowState.set_contact": 64,
     "custom_components/thermotwin/fallback_windows.py::_Contact.advance": 21,
-    "custom_components/thermotwin/frontend/heating-panel.js::ComfortDialog.band": 3900,
-    "custom_components/thermotwin/frontend/heating-panel.js::ComfortDialog.override": 4209,
-    "custom_components/thermotwin/frontend/heating-panel.js::ComfortDialog.presets": 4141,
-    "custom_components/thermotwin/frontend/heating-panel.js::ComfortDialog.refreshActive": 3880,
-    "custom_components/thermotwin/frontend/heating-panel.js::ComfortDialog.save": 4228,
-    "custom_components/thermotwin/frontend/heating-panel.js::ComfortDialog.scheduleRefresh": 3718,
-    "custom_components/thermotwin/frontend/heating-panel.js::ComfortDialog.timeline": 4051,
-    "custom_components/thermotwin/frontend/heating-panel.js::ComfortDialog.week": 3966,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.controllerProfile": 2145,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.controllerSafetyProfile": 2203,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.controllerSignals": 2081,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.learningView": 2673,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.modelView": 2471,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.overrideCard": 3485,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.overrides": 3463,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.pilotControls": 1561,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.pilotRequest": 1635,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.pilotStop": 1556,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.planningView": 1177,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.programs": 3193,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.refresh": 912,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.saveObservationBinding": 1819,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.t": 904,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.topology": 3305,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.updateController": 2251,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.updateObservation": 1712,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.updatePilot": 1575,
-    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.week": 3072,
-    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.createDraft": 88,
-    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.draftFields": 241,
-    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.rehearsal": 698,
-    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.review": 433,
-    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.selection": 196,
-    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.starter": 332,
-    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.template": 384,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render": 1153,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderAiringScenario": 1382,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderCurveSelection": 1727,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderHistory": 2668,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderLegacy": 2681,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderPresence": 2447,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderReturnFeedback": 2366,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderRollingZone": 2465,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderScheduleCurve": 1912,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadow": 2099,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowJoint": 2140,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlan": 2504,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlanHour": 2560,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderSharedAiring": 2428,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderSlabFeedback": 2395,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStability": 2248,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityFloor": 2333,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityHour": 2301,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityRecovery": 2286,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderTemperatureCurve": 1482,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderTimeline": 2483,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderZone": 1292,
-    "custom_components/thermotwin/frontend/room-forecast-card.js::formats": 847,
-    "custom_components/thermotwin/installation.py::Installation._begin": 316,
-    "custom_components/thermotwin/installation.py::Installation._commit": 415,
-    "custom_components/thermotwin/installation.py::Installation._process": 183,
-    "custom_components/thermotwin/installation.py::Installation._publish": 368,
-    "custom_components/thermotwin/installation.py::Installation._verify_upgrade": 355,
-    "custom_components/thermotwin/installation.py::Installation.async_check_due": 74,
-    "custom_components/thermotwin/installation.py::Installation.async_close": 105,
-    "custom_components/thermotwin/installation.py::Installation.async_request": 455,
-    "custom_components/thermotwin/installation.py::Installation.pilot_evidence": 439,
+    "custom_components/thermotwin/frontend/heating-panel.js::ComfortDialog.band": 3901,
+    "custom_components/thermotwin/frontend/heating-panel.js::ComfortDialog.override": 4210,
+    "custom_components/thermotwin/frontend/heating-panel.js::ComfortDialog.presets": 4142,
+    "custom_components/thermotwin/frontend/heating-panel.js::ComfortDialog.refreshActive": 3881,
+    "custom_components/thermotwin/frontend/heating-panel.js::ComfortDialog.save": 4229,
+    "custom_components/thermotwin/frontend/heating-panel.js::ComfortDialog.scheduleRefresh": 3719,
+    "custom_components/thermotwin/frontend/heating-panel.js::ComfortDialog.timeline": 4052,
+    "custom_components/thermotwin/frontend/heating-panel.js::ComfortDialog.week": 3967,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.controllerProfile": 2146,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.controllerSafetyProfile": 2204,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.controllerSignals": 2082,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.learningView": 2674,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.modelView": 2472,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.overrideCard": 3486,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.overrides": 3464,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.pilotControls": 1562,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.pilotRequest": 1636,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.pilotStop": 1557,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.planningView": 1178,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.programs": 3194,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.refresh": 913,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.saveObservationBinding": 1820,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.t": 905,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.topology": 3306,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.updateController": 2252,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.updateObservation": 1713,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.updatePilot": 1576,
+    "custom_components/thermotwin/frontend/heating-panel.js::ThermoTwinPanel.week": 3073,
+    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.createDraft": 183,
+    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.draftFields": 365,
+    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.rehearsal": 855,
+    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.review": 558,
+    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.selection": 308,
+    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.starter": 457,
+    "custom_components/thermotwin/frontend/installation-dialog.js::InstallationDialog.template": 509,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.render": 1212,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderAiringScenario": 1493,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderCurveSelection": 1850,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderHistory": 2819,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderLegacy": 2832,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderPresence": 2597,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderReturnFeedback": 2516,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderRollingZone": 2615,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderScheduleCurve": 2062,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadow": 2249,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowJoint": 2290,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlan": 2654,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderShadowPlanHour": 2710,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderSharedAiring": 2578,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderSlabFeedback": 2545,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStability": 2398,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityFloor": 2483,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityHour": 2451,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderStabilityRecovery": 2436,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderTemperatureCurve": 1605,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderTimeline": 2633,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::ThermoTwinRoomForecastCard.renderZone": 1351,
+    "custom_components/thermotwin/frontend/room-forecast-card.js::formats": 906,
+    "custom_components/thermotwin/installation.py::Installation._begin": 321,
+    "custom_components/thermotwin/installation.py::Installation._commit": 420,
+    "custom_components/thermotwin/installation.py::Installation._process": 185,
+    "custom_components/thermotwin/installation.py::Installation._publish": 373,
+    "custom_components/thermotwin/installation.py::Installation._verify_upgrade": 360,
+    "custom_components/thermotwin/installation.py::Installation.async_check_due": 76,
+    "custom_components/thermotwin/installation.py::Installation.async_close": 107,
+    "custom_components/thermotwin/installation.py::Installation.async_request": 460,
+    "custom_components/thermotwin/installation.py::Installation.pilot_evidence": 444,
     "custom_components/thermotwin/installation_fit.py::_evaluate": 194,
     "custom_components/thermotwin/installation_fit.py::_samples": 94,
     "custom_components/thermotwin/installation_fit.py::fit": 282,
     "custom_components/thermotwin/installation_fit_solver.py::independent_variation": 72,
     "custom_components/thermotwin/installation_fit_solver.py::select": 139,
-    "custom_components/thermotwin/installation_history.py::InstallationHistory.async_block": 155,
-    "custom_components/thermotwin/installation_history.py::InstallationHistory.async_inventory": 151,
-    "custom_components/thermotwin/installation_history.py::_integrate": 224,
-    "custom_components/thermotwin/installation_history.py::_project": 264,
+    "custom_components/thermotwin/installation_history.py::InstallationHistory.async_block": 166,
+    "custom_components/thermotwin/installation_history.py::InstallationHistory.async_inventory": 162,
+    "custom_components/thermotwin/installation_history.py::_integrate": 263,
+    "custom_components/thermotwin/installation_history.py::_project": 305,
     "custom_components/thermotwin/installation_history_db.py::events": 107,
     "custom_components/thermotwin/installation_history_db.py::inventory": 62,
     "custom_components/thermotwin/installation_history_db.py::means": 92,
@@ -19892,8 +20377,8 @@
     "custom_components/thermotwin/installation_policy.py::replace_models": 60,
     "custom_components/thermotwin/installation_policy.py::rollback": 241,
     "custom_components/thermotwin/installation_profile.py::candidates": 81,
-    "custom_components/thermotwin/installation_profile.py::merge_selected": 183,
-    "custom_components/thermotwin/installation_profile.py::prepare_sources": 158,
+    "custom_components/thermotwin/installation_profile.py::merge_selected": 186,
+    "custom_components/thermotwin/installation_profile.py::prepare_sources": 161,
     "custom_components/thermotwin/installation_profile.py::proposal": 37,
     "custom_components/thermotwin/installation_store.py::_evidence": 41,
     "custom_components/thermotwin/installation_store.py::checkpoint": 185,
@@ -19933,31 +20418,31 @@
     "custom_components/thermotwin/observe_forecast.py::ForecastArchive._as_of_many": 149,
     "custom_components/thermotwin/observe_forecast.py::ForecastArchive.as_of": 141,
     "custom_components/thermotwin/observe_forecast.py::hourly_weather": 16,
-    "custom_components/thermotwin/observe_live.py::LiveObserver._calculate_shadow_diagnostics": 434,
-    "custom_components/thermotwin/observe_live.py::LiveObserver._check_recorder_storage": 353,
-    "custom_components/thermotwin/observe_live.py::LiveObserver._mapping": 202,
-    "custom_components/thermotwin/observe_live.py::LiveObserver._open": 124,
-    "custom_components/thermotwin/observe_live.py::LiveObserver._reconcile_room_forecasts": 323,
-    "custom_components/thermotwin/observe_live.py::LiveObserver._refresh_shadow_diagnostics": 413,
-    "custom_components/thermotwin/observe_live.py::LiveObserver._renamed": 675,
-    "custom_components/thermotwin/observe_live.py::LiveObserver._room_forecast_hour": 526,
-    "custom_components/thermotwin/observe_live.py::LiveObserver._sample": 825,
-    "custom_components/thermotwin/observe_live.py::LiveObserver._shadow_tick": 386,
-    "custom_components/thermotwin/observe_live.py::LiveObserver._start_shadow_diagnostics": 377,
-    "custom_components/thermotwin/observe_live.py::LiveObserver.async_bind": 255,
-    "custom_components/thermotwin/observe_live.py::LiveObserver.async_room_forecast": 565,
-    "custom_components/thermotwin/observe_live.py::LiveObserver.async_start": 139,
-    "custom_components/thermotwin/observe_live.py::LiveObserver.async_stop": 962,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._calculate_shadow_diagnostics": 454,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._check_recorder_storage": 361,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._mapping": 208,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._open": 130,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._reconcile_room_forecasts": 331,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._refresh_shadow_diagnostics": 421,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._renamed": 713,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._room_forecast_hour": 560,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._sample": 874,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._shadow_tick": 394,
+    "custom_components/thermotwin/observe_live.py::LiveObserver._start_shadow_diagnostics": 385,
+    "custom_components/thermotwin/observe_live.py::LiveObserver.async_bind": 263,
+    "custom_components/thermotwin/observe_live.py::LiveObserver.async_room_forecast": 599,
+    "custom_components/thermotwin/observe_live.py::LiveObserver.async_start": 145,
+    "custom_components/thermotwin/observe_live.py::LiveObserver.async_stop": 1011,
     "custom_components/thermotwin/observe_live_buffer.py::LiveBuffer.append": 30,
     "custom_components/thermotwin/observe_meter.py::MeterJournal": 18,
-    "custom_components/thermotwin/observe_quality.py::_analog_spans": 421,
-    "custom_components/thermotwin/observe_quality.py::_binary_spans": 312,
-    "custom_components/thermotwin/observe_quality.py::_collect_version": 520,
-    "custom_components/thermotwin/observe_quality.py::_freshness": 741,
+    "custom_components/thermotwin/observe_quality.py::_analog_spans": 424,
+    "custom_components/thermotwin/observe_quality.py::_binary_spans": 315,
+    "custom_components/thermotwin/observe_quality.py::_collect_version": 523,
+    "custom_components/thermotwin/observe_quality.py::_freshness": 744,
     "custom_components/thermotwin/observe_quality.py::_normalize": 128,
-    "custom_components/thermotwin/observe_quality.py::_pipe_relevance": 911,
-    "custom_components/thermotwin/observe_quality.py::build_quality_report": 1195,
-    "custom_components/thermotwin/observe_quality.py::fuse_temperatures": 999,
+    "custom_components/thermotwin/observe_quality.py::_pipe_relevance": 914,
+    "custom_components/thermotwin/observe_quality.py::build_quality_report": 1198,
+    "custom_components/thermotwin/observe_quality.py::fuse_temperatures": 1002,
     "custom_components/thermotwin/observe_shadow_diagnostics.py::ShadowDiagnostics.signal_rows": 85,
     "custom_components/thermotwin/observe_shadow_diagnostics.py::plan_rows": 221,
     "custom_components/thermotwin/observe_store.py::ObserveStore.append_events": 626,
@@ -20080,6 +20565,15 @@
     "custom_components/thermotwin/room_adaptive.py::prepare": 359,
     "custom_components/thermotwin/room_adaptive.py::staged": 477,
     "custom_components/thermotwin/room_adaptive.py::validate_preview": 21,
+    "custom_components/thermotwin/room_air_advice.py::recommend": 40,
+    "custom_components/thermotwin/room_air_advice.py::sensors": 124,
+    "custom_components/thermotwin/room_air_balance.py::identify": 28,
+    "custom_components/thermotwin/room_air_balance.py::opening": 51,
+    "custom_components/thermotwin/room_air_balance.py::project": 18,
+    "custom_components/thermotwin/room_air_exchange.py::learn": 177,
+    "custom_components/thermotwin/room_air_exchange.py::predict": 238,
+    "custom_components/thermotwin/room_air_recovery.py::learn": 26,
+    "custom_components/thermotwin/room_air_wind.py::speed": 8,
     "custom_components/thermotwin/room_airing.py::_elapsed": 60,
     "custom_components/thermotwin/room_airing.py::_episode": 21,
     "custom_components/thermotwin/room_airing.py::_observed": 17,
@@ -20092,6 +20586,7 @@
     "custom_components/thermotwin/room_balance.py::project": 111,
     "custom_components/thermotwin/room_balance.py::step": 35,
     "custom_components/thermotwin/room_balance.py::supply_history": 78,
+    "custom_components/thermotwin/room_calibration.py::change": 79,
     "custom_components/thermotwin/room_cold.py::_active": 40,
     "custom_components/thermotwin/room_cold.py::_location": 162,
     "custom_components/thermotwin/room_cold.py::_outside": 56,
@@ -20106,7 +20601,7 @@
     "custom_components/thermotwin/room_cold.py::valid": 139,
     "custom_components/thermotwin/room_forecast.py::_ShadowDiagnostics.coverage": 709,
     "custom_components/thermotwin/room_forecast.py::_continuous_since": 495,
-    "custom_components/thermotwin/room_forecast.py::_evaluate": 1025,
+    "custom_components/thermotwin/room_forecast.py::_evaluate": 1047,
     "custom_components/thermotwin/room_forecast.py::_frames": 557,
     "custom_components/thermotwin/room_forecast.py::_issue": 290,
     "custom_components/thermotwin/room_forecast.py::_joint_ready": 890,
@@ -20117,7 +20612,7 @@
     "custom_components/thermotwin/room_forecast.py::_ventilation_recovery": 914,
     "custom_components/thermotwin/room_forecast.py::bind_profile": 123,
     "custom_components/thermotwin/room_forecast.py::cold_candidates": 323,
-    "custom_components/thermotwin/room_forecast.py::report": 1257,
+    "custom_components/thermotwin/room_forecast.py::report": 1324,
     "custom_components/thermotwin/room_forecast.py::settle_room_forecasts": 368,
     "custom_components/thermotwin/room_forecast.py::tick": 339,
     "custom_components/thermotwin/room_forecast.py::validate_profile": 49,
@@ -20128,10 +20623,13 @@
     "custom_components/thermotwin/room_gaps.py::coverage_gaps": 132,
     "custom_components/thermotwin/room_gaps.py::reconstruct": 152,
     "custom_components/thermotwin/room_gaps.py::span_overlaps": 17,
-    "custom_components/thermotwin/room_habits.py::collect": 168,
-    "custom_components/thermotwin/room_habits.py::predict": 459,
-    "custom_components/thermotwin/room_habits.py::train": 382,
-    "custom_components/thermotwin/room_habits_live.py::Habits.schedule": 103,
+    "custom_components/thermotwin/room_habits.py::collect": 256,
+    "custom_components/thermotwin/room_habits.py::predict": 587,
+    "custom_components/thermotwin/room_habits.py::train": 487,
+    "custom_components/thermotwin/room_habits_context.py::describe": 26,
+    "custom_components/thermotwin/room_habits_live.py::Habits.schedule": 105,
+    "custom_components/thermotwin/room_habits_tree.py::blend": 92,
+    "custom_components/thermotwin/room_habits_tree.py::fit": 68,
     "custom_components/thermotwin/room_heat_plan.py::_band": 29,
     "custom_components/thermotwin/room_heat_plan.py::_intervals": 123,
     "custom_components/thermotwin/room_heat_plan.py::_opening": 40,
@@ -20141,6 +20639,9 @@
     "custom_components/thermotwin/room_hour.py::_options": 18,
     "custom_components/thermotwin/room_hour.py::_score": 11,
     "custom_components/thermotwin/room_hour.py::stabilize": 62,
+    "custom_components/thermotwin/room_hydraulics.py::calibrate": 118,
+    "custom_components/thermotwin/room_hydraulics.py::search_transport": 232,
+    "custom_components/thermotwin/room_hydraulics_supply.py::calibrate_supply": 22,
     "custom_components/thermotwin/room_hydronics.py::Feedback.integrate": 35,
     "custom_components/thermotwin/room_hydronics.py::_chronological": 63,
     "custom_components/thermotwin/room_hydronics.py::_command_spans": 87,
@@ -20168,19 +20669,36 @@
     "custom_components/thermotwin/room_mpc.py::solve": 585,
     "custom_components/thermotwin/room_mpc_air.py::Stores.step": 35,
     "custom_components/thermotwin/room_mpc_air.py::reserve": 99,
+    "custom_components/thermotwin/room_mpc_network.py::compare": 98,
+    "custom_components/thermotwin/room_mpc_network.py::response": 11,
     "custom_components/thermotwin/room_mpc_physics.py::replay": 77,
     "custom_components/thermotwin/room_mpc_score.py::Reference._residual_caps": 183,
     "custom_components/thermotwin/room_mpc_score.py::Reference.score": 198,
     "custom_components/thermotwin/room_mpc_score.py::stored_at": 51,
     "custom_components/thermotwin/room_outlook.py::timeline": 58,
     "custom_components/thermotwin/room_phases.py::heat_phase": 10,
-    "custom_components/thermotwin/room_physics_fit.py::fit": 282,
-    "custom_components/thermotwin/room_physics_live.py::PhysicsSurvey._run": 83,
+    "custom_components/thermotwin/room_physics_air_response.py::mix_air": 137,
+    "custom_components/thermotwin/room_physics_air_response.py::project": 102,
+    "custom_components/thermotwin/room_physics_cycles.py::refine": 151,
+    "custom_components/thermotwin/room_physics_fit.py::_identify": 278,
+    "custom_components/thermotwin/room_physics_fit.py::fit": 347,
+    "custom_components/thermotwin/room_physics_live.py::PhysicsSurvey._run": 138,
+    "custom_components/thermotwin/room_physics_live.py::evaluate": 20,
+    "custom_components/thermotwin/room_physics_observer.py::baseline": 103,
+    "custom_components/thermotwin/room_physics_observer.py::capture": 13,
+    "custom_components/thermotwin/room_physics_observer.py::reconstruct": 68,
+    "custom_components/thermotwin/room_physics_opt.py::step": 53,
+    "custom_components/thermotwin/room_physics_opt_search.py::optimize": 144,
+    "custom_components/thermotwin/room_physics_storage.py::floor_step": 14,
+    "custom_components/thermotwin/room_physics_storage.py::heat_response": 83,
+    "custom_components/thermotwin/room_physics_storage.py::idle_models": 73,
+    "custom_components/thermotwin/room_physics_trial.py::compare": 80,
     "custom_components/thermotwin/room_pilot.py::_sequence": 218,
     "custom_components/thermotwin/room_pilot.py::_simulate": 273,
     "custom_components/thermotwin/room_pilot.py::_topology": 72,
     "custom_components/thermotwin/room_pilot.py::_window": 158,
     "custom_components/thermotwin/room_pilot.py::preview": 283,
+    "custom_components/thermotwin/room_pipe_history.py::extract": 29,
     "custom_components/thermotwin/room_presence.py::_active": 55,
     "custom_components/thermotwin/room_presence.py::_minutes": 42,
     "custom_components/thermotwin/room_presence.py::activity_weight": 70,
@@ -20190,7 +20708,7 @@
     "custom_components/thermotwin/room_profile.py::_shadow": 81,
     "custom_components/thermotwin/room_profile.py::_shadow_joint": 157,
     "custom_components/thermotwin/room_profile.py::_shadow_stability": 128,
-    "custom_components/thermotwin/room_profile.py::roles": 349,
+    "custom_components/thermotwin/room_profile.py::roles": 361,
     "custom_components/thermotwin/room_profile.py::validate_v2": 228,
     "custom_components/thermotwin/room_recovery.py::Recovery.gap": 25,
     "custom_components/thermotwin/room_recovery.py::Recovery.report": 35,
@@ -20352,7 +20870,7 @@
     "tests/test_heating_panel.mjs::OBSERVE comfort schedule edits absolute limits, moves boundaries, repeats points and copies defaults": "29625ef1d660583d60017f5117ba5939244bab1581cace0c9c6ff5fb61d5642b",
     "tests/test_heating_panel.mjs::OBSERVE compares independent passive valve-group pulses on a narrow screen": "e517e3f131e5397b557e56b8825269c0a4aa42558df86c0ba77cf880e939affc",
     "tests/test_heating_panel.mjs::OBSERVE compares the passive SHADOW hour and floor heat in German at 320 pixels": "91a9e09f7f4e95b083f75ba958493b38b2d497112be6d811f350644efeaf4417",
-    "tests/test_heating_panel.mjs::OBSERVE compares the passive stabilised and rolling plans in German at 320 pixels": "10155d08ebd02700a1ffe1e4b761245ab9b2cfe26f4bfae054c2a99987fb9a3d",
+    "tests/test_heating_panel.mjs::OBSERVE compares the passive stabilised and rolling plans in German at 320 pixels": "ce0c965cf33d468183ede482b6ffe665e137b3b81377369c15ae170c817fe456",
     "tests/test_heating_panel.mjs::OBSERVE distinguishes absent and blocked rolling plans and shows full archived weather coverage in English": "51d9bc1b20e70bc138a68e616562faae907a8f96da46a6bbd4f14d6ece09d7ee",
     "tests/test_heating_panel.mjs::OBSERVE distinguishes absent, blocked and available stabilised plans in English at 320 pixels": "562efcfd4cebc645a34d4c08a73d6a0c7b9d55c0775347dbe018c0b8f94df035",
     "tests/test_heating_panel.mjs::OBSERVE distinguishes absent, blocked and unknown-flow joint SHADOW plans": "4c9c127ca7a7d1943342a215b59a9cea189c15d1e2553d51fdb5fbf5819f460b",
@@ -20360,12 +20878,12 @@
     "tests/test_heating_panel.mjs::OBSERVE distinguishes overlapping archive issues by age and explains the physical estimate": "58d3fb3f4af0c4bdfc0b21d0934493397bd868ae20412660977484471d8e7e30",
     "tests/test_heating_panel.mjs::OBSERVE distinguishes unavailable passive pulse comparisons from old profiles": "0dacaa5eaa6f352338059c59eadf898fede00cdf38d3af4fdd829517199468c6",
     "tests/test_heating_panel.mjs::OBSERVE first read retries not_loaded only on a poll without replaying commands": "49fecc1036cdc533f0f81fc4942bd40a3f033c4deda053476b53ac6854ce15b5",
-    "tests/test_heating_panel.mjs::OBSERVE installation confirms identities and ages before scanning and can pause": "663635a40173c9597d3e8cf4e9e87407387713e639a944ca4881b1bda8ae3b20",
+    "tests/test_heating_panel.mjs::OBSERVE installation confirms identities and ages before scanning and can pause": "633114241f0edcabf4e708cbbf37da40230cfb83c746fbc327b4ff5810cce4f3",
     "tests/test_heating_panel.mjs::OBSERVE installation distinguishes held-out evidence and applies only explicit zones": "e14cde192de4e738454d3e9d76d00d6bfcf4285f8d0d6d49258ac7ceaad7d01d",
     "tests/test_heating_panel.mjs::OBSERVE installation dry run requires site limits and reports blocked plans without commands": "30fcc1d1488d17650859dcf3cf7d8debf118b317723d19cbe8c3a2e104125444",
-    "tests/test_heating_panel.mjs::OBSERVE installation quick start preserves unknown dimensions and reports provisional demand": "2f48351a4f482873f93423d34fe8163cc22b711830323ee4c553ad55fcd1c2fd",
+    "tests/test_heating_panel.mjs::OBSERVE installation quick start preserves unknown dimensions and reports provisional demand": "9cc5ebad376d9d8e4a783d90b9aecf213704a4b9b297e952a0fecfc84e9beb48",
     "tests/test_heating_panel.mjs::OBSERVE installation shows short comfort intervals and their interpolated deviations": "aa03479e7b5cf23ef5ec36448b38712aca1669b0b5c32b075370d2254ddf013d",
-    "tests/test_heating_panel.mjs::OBSERVE installation upgrades quick start with fixed identities and applies all verified zones together": "eb83bf679075a66d4bcfc2a1da55da5d34a184cd1273c42c834616f2381fd248",
+    "tests/test_heating_panel.mjs::OBSERVE installation upgrades quick start with fixed identities and applies all verified zones together": "6c66e98edab84d92cc307cbe1d91b14e88d41cba5cfc3793efbbe5cb706815c4",
     "tests/test_heating_panel.mjs::OBSERVE retained view drops obsolete simulation revision and draft warnings": "e27f0c152c20e0993f9638dcdbf26ebf78a546864b7d9b6bdb2f877c98da3c23",
     "tests/test_heating_panel.mjs::OBSERVE shows configured long temperature horizons by zone and archived measurement identity": "31bffa00e31166caba8da615ade6c9f43e7a604aba7775d0147b4460b7cc11fb",
     "tests/test_heating_panel.mjs::OBSERVE shows missing SHADOW hour history and floor estimates in English at 320 pixels": "a8b6614d878be6236ff62178a284da4b80fa40c3c36417e06ffeeaa43d1d29f3",
@@ -20376,11 +20894,13 @@
     "tests/test_heating_panel.mjs::OBSERVE signal bindings offer CO₂ and power with their units": "2432e108b079f49715e0a996f128763ae8cef506d1c51706dc1e3f6012856438",
     "tests/test_heating_panel.mjs::OBSERVE starter forecast shows only supplied endpoint estimates and the provisional label": "176d02bc918e12efc4d790927d348880893e0f15649295160963b8af2cfc6c7f",
     "tests/test_heating_panel.mjs::OBSERVE temperature timeline supports zoom, exact readings and archived measurement checks": "16433324a4b36edd284c99399a470dfdf0c7475b5fad4b28acf01938386a227e",
-    "tests/test_heating_panel.mjs::OBSERVE v2 separates sensor identities and shows issued forecasts, measured errors and airing estimates": "3afbe62c11c329aab4e8d34c11258be20ab092ebd072026e3610123020929b02",
+    "tests/test_heating_panel.mjs::OBSERVE v2 separates sensor identities and shows issued forecasts, measured errors and airing estimates": "eaee997def16b27c21495a179eedfbdaaa6edb1e088beb914be9f14cc22e1c0f",
     "tests/test_heating_panel.mjs::PILOT confirms each physical pulse, waits for local enable and never replays requests": "eb38cc38db5b18e3dccdf74d59b21c299dbb0718911c03e1c004ed4197dbe3da",
     "tests/test_heating_panel.mjs::PILOT keeps stop accessible on setup and surfaces unconfirmed stops": "30785edf90c1d49674ac45216d0733adfd12a59056959361ca0d1f77c67108a0",
     "tests/test_heating_panel.mjs::PILOT non-admin sees the physical mode without commands, status requests or template access": "9078f7cd544ab0789ef443615347959ca92fdf479a3558b0adc1b6c69896670c",
+    "tests/test_heating_panel.mjs::Passive calibration separates configured readings and facade from actuator requests": "0d666d4ef2d0c3aca270d1759a29b44bf6677a2c97afef56248da6beccd7fd9a",
     "tests/test_heating_panel.mjs::Room forecast card aligns issued forecasts with observed target hours": "0e129cc4ef53e5c4186223631cea0219866be4e70525ef51286e0688ffb87367",
+    "tests/test_heating_panel.mjs::Room identification separates idle exchange from unverified heat input": "1bab26d37769604654d1b7330f7a114088980e4c6786a3c9aac21b8712310282",
     "tests/test_heating_panel.mjs::admin commissions virtual actuation and sends revisioned settings and contact signals": "e64dd25223c2f0c093c0a6074d05b87a51ddf5b3c640668d935a26fda889e14a",
     "tests/test_heating_panel.mjs::admin edits topology, shares a virtual valve, advances and previews": "cda1f7509ef381362e8bb6d8c3930dfa4ee0cb3c17da4d8c6dcd73e421ffe69c",
     "tests/test_heating_panel.mjs::admin opens OBSERVE without losing an edited weekly program": "5de4cb7a4b972b302d13860543528c40c825fb9773c33f80ca108bc53b424f0d",
@@ -20413,7 +20933,7 @@
     "tests/test_installation.py::test_paired_automatic_update_and_reversion_change_only_temperature_models": "9c24d1bd8f4723eb76b2d1e52c54c5c97ff7a3de7b74a610139e123a761921ec",
     "tests/test_installation.py::test_pause_resume_empty_and_reject_insufficient_hours": "4f74a16d5585cbbe14b9baf43637420b726ccb13aedaa1e6b1797c448e5f02dd",
     "tests/test_installation.py::test_proposal_never_admits_actions_or_ambiguous_hydraulics": "7b3530f2e96fb5ce75b18d7f4b2207e79bc448651b26d4d8cf58f223de4c1fbb",
-    "tests/test_installation.py::test_real_ha_commissioning_requires_admin_and_confirms_registry_identity": "c99801d96e7767a78c71e0e796f1d6b2826920fab17d4ccc7cfa302848eec659",
+    "tests/test_installation.py::test_real_ha_commissioning_requires_admin_and_confirms_registry_identity": "ff9e3e1e6cc6b11a8cdbbca5b3f384680cd1f3454133281925521860f3016375",
     "tests/test_installation.py::test_restore_rejects_missing_progress_and_changed_recorder_scope": "03f04b6ed27729f3d12b32ece4f354a74412e98f850d9ba4bb50c5f9a645542b",
     "tests/test_installation.py::test_scope_conflicts_abort_and_erase_temporary_hours": "028090640cf1fa4438e4ed31e3f373b3059b9120b04c00775572255516ccbabd",
     "tests/test_installation.py::test_unproven_model_and_missing_rollback_target_are_rejected": "0ba37eeacc7c6436909a4f0c0d785d1372c5ef680f15d65b52da1e9e797cc955",
@@ -20884,6 +21404,7 @@
     "tests/test_pilot_live.py::test_planned_pulse_respects_site_ceiling_and_residual_heat": "1d7d3742f077a48c8e12f02133addd9565f514abc8f9164aeaeceb67ba731bd3",
     "tests/test_pilot_live.py::test_pulse_size_requires_measurement_and_respects_band_changes": "f1d9c63f6e531fbe1b3acddbf801c4248752e31e781e2eb79da0a0f6c8afe5cb",
     "tests/test_pilot_live.py::test_starter_upgrade_preserves_bindings_programs_and_refuses_placeholder": "87eb65c6a239939f172f3c07dd1c99bd836d6e0e967e95902675401e7cdb45f8",
+    "tests/test_primary_forecast.py::test_backup_can_seed_a_passive_forecast_but_never_settle_it": "e4721dd6d18ff277510bfb1844315e766d42e185e38cbb9da65d9cf56fd35c7f",
     "tests/test_primary_forecast.py::test_old_recorder_state_does_not_cross_a_signal_policy_boundary": "7ef45fb6e772859afec72a844647cccf07d9cd5a301284c196dcaa48dbed2e98",
     "tests/test_primary_forecast.py::test_recorder_co2_forms_a_trend_without_a_live_journal": "4ba750800e3d65cbd723c12652dae7028b220f15b947939188fa90c42d8a0208",
     "tests/test_primary_forecast.py::test_recorder_wins_over_a_live_carry_and_an_identical_report_refreshes_it": "b45c5f4d9ec728fb49b73d59fc7ada8cb908c2e7c0be76028e6dd5c9802793ae",
@@ -20972,6 +21493,28 @@
     "tests/test_room_adaptive.py::test_preview_exact_minute_deadline_and_restored_limit": "5446a89ae7ff8d649ff902f7a4983f8ed01cdb9062fc5ad34b57b8ed0228556f",
     "tests/test_room_adaptive.py::test_second_morning_uses_following_setback_beyond_horizon": "054ba0e71e05efb8b6065f249afca200cfe316eb2f4e91faedac1dddb91c736f",
     "tests/test_room_adaptive.py::test_staggered_due_times_and_input_changes": "733dd6e05e007a120b5b608986c6de3ab78b83cff678a797fe21be08fe7f36f9",
+    "tests/test_room_air_advice.py::test_ceiling_inclusive_pinned_and_no_thermostat_effect": "09f04aa595ad5accdb557ea26fbadf661423d3406dd1b21cf0039a30f6971c1a",
+    "tests/test_room_air_advice.py::test_contact_loss_and_unknown_opening_never_invent_an_end": "e8af93a075f57e997cdbf8945487e7729170f3fd74644b136456adf518d5855c",
+    "tests/test_room_air_advice.py::test_crossing_supersedes_inflight_diagnostics_without_resetting_pulses": "21a3039c7bf79e45b8e1e37db1bc8049bb73e064482693a0e8e37bf42686e7e8",
+    "tests/test_room_air_advice.py::test_humidity_is_optional_and_cannot_replace_the_room_sensor": "05e9c755f1fc3a9868d78a4828bf0ec74c8e78b6110662e0b40fb1aa84de126c",
+    "tests/test_room_air_advice.py::test_open_and_close_are_separate_and_group_needs_individual_support": "06a45ce285d0f4ea8d0461ef0d121c9ea36966ddbc11341344c8a1c4566526d1",
+    "tests/test_room_air_advice.py::test_snapshot_is_not_a_new_measurement_and_partial_group_stays_separate": "e6c626cf23a9d77b88ab3c838f6f227a4f71e7dde53bcb680ca3b4dc1700ac68",
+    "tests/test_room_air_balance.py::test_heat_balance_has_one_solution_and_recovers_the_exchange_parameter": "53a0f9b4a5486153c4f78ec8809726356b3bfb39e17d1ffcd0adf9e23d2c5d90",
+    "tests/test_room_air_balance.py::test_opening_is_a_latent_state_informed_by_fresh_co2_and_air": "92156a2f4731eb6a8dd2decac85868a95d26140e25787f016c653ff21d5b998e",
+    "tests/test_room_air_balance.py::test_wind_changes_integrated_heat_and_temperature_through_the_same_conductance": "6d33649001aadb7f1823f6e038bf80a68d22a4dc0ec303bf015f681d70966e88",
+    "tests/test_room_air_exchange.py::test_draft_fit_is_frozen_and_distinguishes_pair_and_joint_exposure": "f4c8b828c2e369467fed28151c14a920e25679be0d1c68ae79b251565f194687",
+    "tests/test_room_air_exchange.py::test_duration_curve_can_win_without_contacts_or_weather_effects": "c541c9bd22fc6461dc009606d46173102227963345cab45818927017f967a7e1",
+    "tests/test_room_air_exchange.py::test_elapsed_age_is_causal_and_does_not_restart_the_opening": "1d35bbf75066b7bff4fcfe33e5ea2f8a46180e7d790aeeef007043504034094e",
+    "tests/test_room_air_exchange.py::test_sparse_or_unknown_observations_and_failed_confirmation_keep_the_reference": "06ffbee6fac43a2dc0f5b4ecdbdbeec80cb4d7930122fc4d566760983b3130de",
+    "tests/test_room_air_exchange.py::test_stable_wind_and_extra_panes_must_win_on_later_days": "5368c5e2835085aed0aa9e9cc1886180dfa8b431457f1b89a0d28f17a6cd0d63",
+    "tests/test_room_air_learning.py::test_cooling_requires_a_new_measurement_and_keeps_real_zero": "650266f6f58ad44762c01961837ad2e4b1de36d16af4b76ea5253a0fb0efde9a",
+    "tests/test_room_air_learning.py::test_long_scenario_does_not_change_models_or_cross_outdoor_boundary": "520d9d554d4649bf29c041662924bde62c16883d1f9b54c22f0b1f42af82bc4c",
+    "tests/test_room_air_learning.py::test_observed_wind_is_optional_and_identity_bound": "04ea2bb1334fffe9063f45c479f708e76c43e5657935aa1b7210669881a1d30f",
+    "tests/test_room_air_learning.py::test_open_window_replenishment_does_not_duplicate_the_observed_drop": "922146d415f1c02015857388b2b12c877f25b6348fd7cc213801b0009a23e47b",
+    "tests/test_room_air_learning.py::test_qualified_curve_uses_current_peers_and_never_tomorrows_wind": "11dc1d4b8afb93390e9ad82a702e134977dd4ea6b297bd2ac68f66637949d8e4",
+    "tests/test_room_air_learning.py::test_statistical_fit_stays_separate_from_primary_trial": "fb7b6b8c2becbd0ca13ded4414975f2e9d64fa70074dddaccfa7f72c21a57ca4",
+    "tests/test_room_air_learning.py::test_statistics_cannot_repair_raw_gaps_or_replace_commands": "654e09221bcae49f1e380687d3266b0484b56ea27b0aa7a146cf8a65256b6e00",
+    "tests/test_room_air_learning.py::test_two_mode_recovery_is_conditional_and_rejects_marginal_evidence": "c1db25ab6672ac1626b2201f136389fbb5d0a078bad813e58bb77b8860c73aae",
     "tests/test_room_airing.py::test_almost_complete_hour_excludes_already_measured_heat_weather_and_activity": "7e5341fee003e0315118295dbca40d3c896a1683925983a91cdd5f34bb27bf23",
     "tests/test_room_airing.py::test_direct_overlaps_count_minutes_only_once_and_stop_at_local_close": "47130e736d5996e75727e9887989a06a39d0d4b9b3a81d29d926b125899cbcf8",
     "tests/test_room_airing.py::test_elapsed_hour_integrates_observations_and_open_window_gets_no_rebound": "491b89badbdca851ce32d9d1ce4f2f85f25594c38e1f28fe135ca0dd77881dfc",
@@ -20982,6 +21525,12 @@
     "tests/test_room_airing.py::test_recovery_replaces_the_old_dip_once_with_no_extra_floor_or_presence_credit": "45b85db72fdc6051350238710a8dea1fa3a6283f5eef3541e2ddb598d60571c1",
     "tests/test_room_airing.py::test_report_preserves_the_journal_and_assigns_each_zone_its_own_deadline": "a900daa15e6097ea42ed3366535d348f7fcae7136006362a6e90bb46328e2a7b",
     "tests/test_room_airing.py::test_storage_diagnostic_matches_the_actual_contrast_after_reanchoring": "1f8d4026a9419bdf06eaef3e251a02dad69cde5287cdd9cf1ef77c23f33ecc57",
+    "tests/test_room_calibration.py::test_facade_scenarios_replace_loss_and_daily_modes_remain_causal": "e075bd8c4f3f0d88e7c3b9e7f441e2419a7756f5ebdc6a881f85ec1ae8385d3e",
+    "tests/test_room_calibration.py::test_future_meter_readings_and_locks_cannot_change_training_or_reference": "451a0d556e091d8314d6dd4eefbcd86709a135707a21aa9d06e19480f2a16066",
+    "tests/test_room_calibration.py::test_locks_reset_and_cross_circuit_conflicts": "f8d8d3ed9e1aa2377319b2a029e2969b3306870df1559e3998b66908357a80bc",
+    "tests/test_room_calibration.py::test_seasonal_fit_reserves_winter_excitation_without_touching_final_days": "2e457d57113c2be84e4c2f76ffd72b16edb6672261ed2df3172420947bc27b85",
+    "tests/test_room_calibration.py::test_separate_meter_store_failure_does_not_change_live_profile": "f5ad13db45822a71fe0db66ee87cffa70163e12b63b91af5b644dadcf0faf16b",
+    "tests/test_room_calibration.py::test_solo_pipe_evidence_requires_fresh_unique_sensors_and_separate_test": "a5154f6ed1142b32c2d9370d2cdbfbbc6e2e56ba756ff8838a93ee9f6979672e",
     "tests/test_room_cold.py::test_additive_schema_migration_strict_validation_and_retention": "4a8d27d40c6fc3ab047f4c3e1ade5388ee90122927a4b2d597e3f88d87a31f0a",
     "tests/test_room_cold.py::test_both_plans_apply_only_previous_evidence_and_leave_observe_unchanged": "0c54bf8cd3f1d6c9eb997857c579680626fe4282bbf6e63f1b7c1a9416d97ec2",
     "tests/test_room_cold.py::test_cold_edge_requires_quiet_transit_paths_fresh_air_closed_windows_and_confirmation": "2471bacab829b83a510f2f75ab4cf2323fd8eccec6c38401240140ddc2153909",
@@ -21024,9 +21573,16 @@
     "tests/test_room_habits.py::test_habits_learn_mornings_and_groups_without_future_samples": "acddcaec44aaee06e580b269905ca2346cbd688bc6e6fe4ad5f4de7577eaa79e",
     "tests/test_room_habits.py::test_long_opening_relaxes_without_double_counting_or_heat_creation": "8ccf4c3d729943f5c678565c53fbfc29ba193f3bc356aefe65ac1c7029ad39cc",
     "tests/test_room_habits.py::test_presence_scope_and_unconfirmed_room_measurements": "48480405cfc8bbc1749c0b25daa6763de5717e70de03f3e49eed789a95aaab3d",
-    "tests/test_room_habits.py::test_rate_change_requires_two_independent_days_and_reverts": "9adb9f31ac41aa152e66633aa95376ff0ea7cd0af83fbee7af7c262b65ffa259",
+    "tests/test_room_habits.py::test_rate_change_requires_two_independent_days_and_reverts": "e0f78f44afe21594eea33b5ec2cb63e678218d1c5ccc2ae0fae761cd9a7b4b48",
     "tests/test_room_habits.py::test_recorder_survey_incremental_tail_and_scope_change": "9ea1a797b3158192a2b67520ef8fbca8c0f1d90a21adedb49761e57fec5427bb",
     "tests/test_room_habits.py::test_recovery_and_open_alternatives_use_observed_deficit_once": "bfb40e247718dd5d269636260bf60557ef53c1472ddc7173281f0206d902728d",
+    "tests/test_room_habits_context.py::test_context_uses_local_season_and_valid_preopening_readings_only": "2870fa9ba95d3a588f978d0b048ae861932065b8c093e57b04adce4ebac0a3ac",
+    "tests/test_room_habits_context.py::test_humidity_context_selects_local_durations_and_genuine_combinations": "3e0d703cd1c1ce3f8041a08755785effb9397792134be99a679da9f1824f6645",
+    "tests/test_room_habits_context.py::test_median_start_is_separate_from_modal_thermal_scenario": "7023263bb56a3ae2860468b157df16ea3aae21d777bcade35905d332492b6c33",
+    "tests/test_room_habits_context.py::test_recommendation_is_anchored_to_the_observed_opening_and_never_chases_ppm": "046af53fa0eea7e8e820aa67b610eee0cc50840a77a07b881c274ceb098330d1",
+    "tests/test_room_habits_context.py::test_tree_training_does_not_cross_missing_quarters_or_learn_future_events": "7e36987d4d1d6f47f841670da99bb46896dc5636729ab5452a7e9b5acbdf98da",
+    "tests/test_room_habits_context.py::test_trees_learn_local_morning_activity_without_changing_the_thermal_scenario": "c0f8609c1eafc2c5f2db660cf2a3f35211e4babaac8a736924a98f5fb5e7026f",
+    "tests/test_room_habits_context.py::test_unobserved_peers_and_stale_gas_do_not_become_negative_evidence": "4ccc451be1e2c1ed9ae043fe9edd08580d676366a40a360c24789d7d17991534",
     "tests/test_room_heat_plan.py::test_missing_air_observations_and_unusable_dip_are_explicit": "c73902e5a2c1c25be6ac8c0defc9c07a31a8a292596c5f2c8aa091d63c054a83",
     "tests/test_room_heat_plan.py::test_one_opening_recovery_and_dry_maximum": "86833290b040b94832f4ef0a0c032a71962f2309d6bf6a49021a86b90fcbccbc",
     "tests/test_room_heat_plan.py::test_plan_preserves_five_means_and_interpolates_only_between_them": "288c418e5a4ee67ad7213df38538eef632ce992fb41612c28bc1d833f889cef3",
@@ -21034,6 +21590,17 @@
     "tests/test_room_heat_plan.py::test_quarter_slots_and_full_tail_agree_with_integrated_plan": "8bcc666c9290d4546a484a6d4f21f6cbe3824fa5967a11ca67d900aef5ce5fcb",
     "tests/test_room_heat_plan.py::test_tail_prevents_preheating_and_existing_excess_cannot_grow": "2d4ecd7015adb558298ae7ba0eda582e6c6df86dfa58a048ad5379d100e77420",
     "tests/test_room_heat_plan.py::test_wall_clock_dst_uses_24_distinct_utc_ends": "36ca3546546d2d116dbeb70bdcefe98d9613af3a20d7f503deeb4fd68ab37c18",
+    "tests/test_room_hydraulics.py::test_bad_points_are_not_flow_evidence": "45c805ff0c0fca7645bafefb6143fa62712e5c7c3d26596126e2d05fe25a986d",
+    "tests/test_room_hydraulics.py::test_clamp_offset_coupling_and_lag_are_not_water_temperatures": "4a9ff65c9dee1d758f02ecf232db58797afa1f833b014743226a6a0c5cb2ee67",
+    "tests/test_room_hydraulics.py::test_distributed_delay_and_heat_balance_at_variable_flow": "1352e1c2c18f1ca5d2c379b8978d8ad05ca3c6e778b59bfaf3107eb7f420488d",
+    "tests/test_room_hydraulics.py::test_indirect_balance_equal_trial_weight_and_scenarios": "0a255d0747f882159733facb2d45073208dc72e16ea8e506751d2f93b5ae802d",
+    "tests/test_room_hydraulics.py::test_repeated_timestamp_stage_mismatch_and_unconfirmed_trial": "14e5fd974e581a9cc4436b0d893bd5d88d3425a5b905becdabf7aa69cf479fd4",
+    "tests/test_room_hydraulics.py::test_survey_preserves_original_and_never_uses_another_stage": "e90b00f6ecf5cafb7a5344c856cce70f8d3a1a80bc0660a659212a78bca68681",
+    "tests/test_room_hydraulics.py::test_transport_detailed_search_is_bounded_and_rejects_missing_evidence": "70ae17822f322084268f3bd06dfde464427119db9bb5a3e8415ab3169cd06e1d",
+    "tests/test_room_hydraulics.py::test_transport_search_keeps_later_measurements_out_of_selection": "4c2457ddefcd20925ea84a1ba30925d4de22c88e6fdfc9d3df06f26fd3564641",
+    "tests/test_room_hydraulics_supply.py::test_primary_supply_has_equal_trial_weights_and_strictly_later_test": "20f2ef2d4b5d5281ac181e5a9feb890f179fc33e7a153699f416f9a4c76e1a40",
+    "tests/test_room_hydraulics_supply.py::test_primary_supply_requires_fresh_and_valid_same_side_points": "72d848570ecebb1b20a0883d940e26f6b37d26e6cf2f94384cb0c6c2417ab84d",
+    "tests/test_room_hydraulics_supply.py::test_repeated_knx_state_or_interleaved_trials_are_not_independent_evidence": "19d863f1c64687fbd29124f006391a0ba41cd778346e0adb94f541b9405aa063",
     "tests/test_room_hydronics.py::test_bad_temperature_or_binding_cannot_manufacture_flow": "4c08d4bd6cd5ccbb63e257f1afa0423dbb4a3d967e9470efbeffe22df63b238c",
     "tests/test_room_hydronics.py::test_energy_uses_exact_overlaps_and_only_the_increment_over_reference": "0a7b40977047340dad382ef27b5e958d543abbc25eaf1d2e3a27404aef7120a9",
     "tests/test_room_hydronics.py::test_hour_change_moves_only_verified_energy_to_the_existing_slab_features": "7072f680b6752447d9c7f77af4c5b9f50084fa26906bf54c7f1edd598676acae",
@@ -21045,6 +21612,16 @@
     "tests/test_room_hydronics.py::test_return_minimum_recovery_must_precede_credit_and_cannot_use_the_future": "dc179979095ecc3673671abda968aa93b5bb2ac81e37a26b09eea68e7cb5085e",
     "tests/test_room_hydronics.py::test_smaller_measured_spread_can_extend_both_passive_plans": "565bcc26f37cd2be1a048a5cd2fd419ece73bf5f81c19c39c62fd1b2d1b4106f",
     "tests/test_room_hydronics.py::test_stroke_and_switch_off_bound_credit_even_at_hour_change": "4b0cf89e919042138d86c44472b2fdda7ec8f0f825091833b1d7d5d5775af846",
+    "tests/test_room_indoor.py::test_dynamic_estimate_only_at_passive_origin": "9264ee0a927df309839f81b23f1428b549749f24c19269b9fb328bb085929c43",
+    "tests/test_room_indoor.py::test_indoor_calibrated_disagreement_keeps_returning_primary": "c96513d4b654f554dd09146544937f978b0f6eb6a739de2fe5f3f0cac3c97fc6",
+    "tests/test_room_indoor.py::test_indoor_exact_gaps_recovery_and_immutable_single_zone": "516c5afa3e3c75ad64db33521e4544e629e26df3ff399f15acc209d6976fa7c5",
+    "tests/test_room_indoor.py::test_indoor_history_is_bounded_and_never_uses_future_overlap": "582d37bc8436598bce405cda887a12dc016b1e44771c1b2e5547ba55e925eae3",
+    "tests/test_room_indoor.py::test_indoor_missing_rejects_stale_synthetic_and_future": "f6015d0610663f03abba3efb10b0127a6d9f7682913d5acd5d01356de0074761",
+    "tests/test_room_indoor.py::test_indoor_no_offset_without_quiet_independent_pairs": "1c589247ac60e67d75cc5d8cf3a20d3372210a71e29ec37efbfdde1839b564a9",
+    "tests/test_room_indoor.py::test_indoor_offset_robust_causal_and_historical_only": "08a3ad8a8b7f5b761fe6e3ef0c2841a781fa03c62454f993a0be9345cf0f12f5",
+    "tests/test_room_indoor.py::test_indoor_startup_and_live_held_do_not_fake_measurements": "7d6bb53be4066a7c12227a11cd1589a61399785be754b0d008cda382b163a360",
+    "tests/test_room_indoor.py::test_indoor_zero_needs_simultaneous_contradiction": "0ecfaf2582b626548a6ac0eabb0928493c4ef710419d8d3856110957e664d68a",
+    "tests/test_room_indoor.py::test_shadow_does_not_interpolate_over_backup": "5ae5695a0a6081bece5bbd66731b0388d30580f1aed106ae1fb2675ea1949c76",
     "tests/test_room_joint_plan.py::test_bundling_improves_union_without_increasing_gaps_or_starts": "e07e6dc558150407350d75d9c50cd32f4f9c7647e2187390da2235d2bd354182",
     "tests/test_room_joint_plan.py::test_full_tail_matches_interval_integral_and_respects_opening": "a5e26a1aa007bbc31ef00a2d2ec88a0767d8364b1a1add72b3af59bf0b778f78",
     "tests/test_room_joint_plan.py::test_joint_requires_one_common_time_reference": "b31925d5c667a233d09424f39205e989407e607d3ef88feadc0f9a8805291769",
@@ -21079,6 +21656,12 @@
     "tests/test_room_mpc_air.py::test_retime_existing_pulse_only_with_stored_heat_benefit": "a4ec37c358329fafbfcc954b7ac115f3933eba7d9b524d1961da668307aac74b",
     "tests/test_room_mpc_air.py::test_retiming_never_buys_a_reserve_or_moves_fixed_suffix": "d1e3f4e000d42a75788b2f10997975b144d86a7f7d0b683fba91ff60918d04b0",
     "tests/test_room_mpc_air.py::test_suppressed_loss_cannot_reappear_through_background_history": "9fffb6992c1d16f7223e8e9e3f4c5bf2958c51d342db1972b21af93c74be1608",
+    "tests/test_room_mpc_network.py::test_calibrated_densities_keep_shared_valve_paths_and_missing_evidence": "4bd210157656f35e82e6fb4197f597e6e3f5df3b08c5320fe066a80aad341f9a",
+    "tests/test_room_mpc_network.py::test_primary_input_is_separate_from_hydraulic_fitting": "aed75c2104f11d1b734d6de80e42498fe7f0d2ff572d80aa52fb5474afe85024",
+    "tests/test_room_mpc_network.py::test_response_conserves_fractional_stroke_and_cancels_history": "431e7ed2e0fd42d719312ccfd2bcee7697c10baacb130d02d947403f560221c4",
+    "tests/test_room_mpc_network.py::test_stop_search_changes_only_comparison_and_respects_block": "dcfe5e9d0aef1abd8b1a9f7561c6d92e15d35d2fcc14709ff978b20b7ee2e3fd",
+    "tests/test_room_mpc_network.py::test_survey_never_reaches_pilot_or_different_profile": "9fd4706edbfec3e409736a994650cb7673163b7e343d3660c251e4d3dacb55ae",
+    "tests/test_room_mpc_network.py::test_unmeasured_parallel_branch_is_never_counted_as_a_single_pipe": "a7b1134e404bc6d07d41422ff00f9b3f9a271d755e1d5ef9204de232a12bcf4e",
     "tests/test_room_outlook.py::test_airing_replaces_window_terms_without_changing_shadow_or_archive": "345ea247ce6a0d331079da4ac488b9d3f26d1e0315b58bd979e7f8a42efb957f",
     "tests/test_room_outlook.py::test_balance_changes_only_the_display_curve": "f8c8962789a59a118a0d5b4598a2ce3268965afeed038ed8784c35579f3b1414",
     "tests/test_room_outlook.py::test_balance_conserves_energy_and_integrates_valve_stroke": "33918b5d7c44680e69e351732bdb892f4c58bd4573069b31c31930f80467ab27",
@@ -21092,6 +21675,10 @@
     "tests/test_room_outlook.py::test_steady_state_and_missing_features_do_not_fabricate_heat": "04d30619e747daa34fc0b3d98ee5887cc3bacaed570b57d7eecd7d24a8338a03",
     "tests/test_room_outlook.py::test_surface_parameters_and_return_require_local_evidence": "7b56103e437ad7727ecc225cf282401a682bcafe01e655a87f8edbd13beda3e1",
     "tests/test_room_outlook.py::test_update_after_stop_opening_and_closure_tracks_observed_anchor": "f57b33a78927cc541ee32de32d853feb4d51471b9cbafb1d2f4072e7a6af3272",
+    "tests/test_room_physics_air_response.py::test_fast_air_conserves_energy_and_recovers_after_closing": "c8328dd32248b8b2c5169ec167b3a33291eff70d5c135aa8007aa950eff81cea",
+    "tests/test_room_physics_air_response.py::test_forecast_contact_scenarios_mix_once_and_keep_history_immutable": "492152babd28a400b6f226e02f5fbad37a0b2080e22ffcc055a05a2b4a80f87c",
+    "tests/test_room_physics_air_response.py::test_parallel_opening_and_flush_require_an_open_window": "8a6874da55a3aad923f4786e31c7f3dff6af26a642d0d88f2011e5987d53a91d",
+    "tests/test_room_physics_air_response.py::test_reference_matches_room_physics_and_rejects_bad_inputs": "ee2064c73e6e6d84afaa218b0f3af0952019aa8112b5e7b9078514bbd063cd72",
     "tests/test_room_physics_fit.py::test_empty_unexcited_flat_or_incomplete_histories_and_cancellation": "9a6ca44922ed1349ae461b9ffeabc956c3eef3bde946b089e1fe3cb479e29ecf",
     "tests/test_room_physics_fit.py::test_future_temperatures_never_enter_a_scenario_and_test_does_not_change_fit": "e7075da7cf955747aa69cde3c61feb4eaf14ad3de8e6364c32bf5a8a17e43599",
     "tests/test_room_physics_fit.py::test_identifies_effective_rc_and_delayed_heat_and_pairs_errors": "d4ce7515dc04e150657436a03071cb023bcaf413cda74720a7b8935a2032e818",
@@ -21103,6 +21690,22 @@
     "tests/test_room_physics_live.py::test_live_retention_uses_wall_time_and_retries": "821691bf9cffeb211f02be6293eeb06e68b8f1f3e599d3b45655daadecb06bdd",
     "tests/test_room_physics_live.py::test_passive_fit_rebuild_and_scope": "c71f7c27d9d9f602b025164a5f36e7d8bf9955a8a28a934b05b146585ba5e52a",
     "tests/test_room_physics_live.py::test_survey_close_source_change_and_empty_history": "a4a4f371c6449c3736f47d9c2b2897bc7e1d9e630cad38604d034969f98c5ac8",
+    "tests/test_room_physics_observer.py::test_conditioning_conserves_single_deposit_and_responds_to_air_independently": "921db756b9e0092aa43c0708cc2ce30abc0ecaef72784e1129ec96e0195a441a",
+    "tests/test_room_physics_observer.py::test_exact_duty_and_exclusive_spread_with_no_future_or_inferred_credit": "4e0dcb2d256e18779427ebfeefbea9e7ef03b46ab6bcf023a38ae5a5c8d7bd65",
+    "tests/test_room_physics_observer.py::test_observation_survives_no_pulse_and_never_mutates_plan_or_forecast": "00f22399cb20eb28aff7ea729ee3901e9443a5dd29035af94868b5bd32a21cd2",
+    "tests/test_room_physics_observer.py::test_replacement_does_not_add_old_heat_again_or_alter_original_reference": "7b3e086d19c634f22de41b108f39d7e97d8280677c53c540cb29a0ef61b8e1e3",
+    "tests/test_room_physics_observer.py::test_trial_flows_apply_to_history_without_changing_configuration": "556c8e67fb0d59fe482fd9c9f6f856304773bb973b4caa024b90efe9eee15237",
+    "tests/test_room_physics_opt.py::test_cancellation_and_insufficient_excitation_or_selection": "0212aa68ae43b39bb8e0cf8b120fc3c78cb9543ffe2b102dc649395f22ade001",
+    "tests/test_room_physics_opt.py::test_energy_matches_external_watt_hours_even_during_simultaneous_exchange": "303777209fb34da79e0e9d9d1fd9588a9c4f089584bf36f30f66c6fbe5e3746b",
+    "tests/test_room_physics_opt.py::test_missing_cells_are_explicit_and_never_redistribute_across_phases_or_horizons": "f2d46c94aa1a467338b934502c83e6d2ed638b9893bcf598a5748b9bcfc8b9c0",
+    "tests/test_room_physics_opt.py::test_observed_future_is_only_used_by_reconstruction_and_no_gap_is_filled": "fe37570141c5f20e709080f012b17c48f03175f218fe1387662304b7df52aed9",
+    "tests/test_room_physics_opt.py::test_observer_uses_only_recent_closed_balances_and_limits_initial_power": "38d40c0811c21fbd51badf4d5810a1733801496e86fbe7589e7586266b686744",
+    "tests/test_room_physics_opt.py::test_weighted_search_has_distinct_starts_complete_sweeps_and_held_out_test": "904aa8fbd9656b7bbbc86db8e9fbd6a9a3df6036cb2e7f6fd0a235af1cf3acb2",
+    "tests/test_room_physics_storage.py::test_continuous_heat_preserves_trailing_mean_scenario": "7be5db665fd1830f73cfa38e1e584852f163b8d04c9a4bfb225722dfc92045fa",
+    "tests/test_room_physics_storage.py::test_reference_must_have_five_observed_idle_days": "ceba3d4e1661b862f072cdc22dba513491cf0892b2fb0576dbcdd3aba6193f74",
+    "tests/test_room_physics_storage.py::test_separate_exchange_and_gain_from_idle_and_reheating": "4b88c135d0e6c663c39ca64e68b2adc81d9429cc3e6fc2ed75002239619bfcba",
+    "tests/test_room_physics_storage.py::test_stored_energy_is_released_once_and_only_running_heat_continues": "fa3a2ea05fd673712fb64ea1276f35018333a2467ad00054f1ff6a7c9f277d0b",
+    "tests/test_room_physics_storage.py::test_unobservable_internal_boundary_and_recent_airing": "2d6231f3e7ec8479bf23e5629298bda52eac6fea315d4bcf5a856defaa966d11",
     "tests/test_room_pilot.py::test_forecast_update_keeps_the_separately_proven_valve_response": "a0be49dfabd14d7aba367ce8ca89ea9b2bfb3e636eb7ce23b8bcfbddc46d43d3",
     "tests/test_room_pilot.py::test_full_synthetic_plan_rehearses_exact_first_hour_abort_and_outage_without_writes": "88e17f1840763b4bebdac3b961bb7fc2a450781784195982c0f73f532672d9f4",
     "tests/test_room_pilot.py::test_injected_permissions_invalid_intervals_and_bad_sensor_state_fail_closed": "e567914d9136252f5fb0aff8fb928d739155dd9835e38b983df40bf700ef9ef2",
@@ -21146,6 +21749,13 @@
     "tests/test_room_rolling.py::test_rolling_blocks_missing_evidence_and_unobserved_intermediate_segments": "61df8b0fb1a8e45cff4f00fe9c162389e8eb16bddcf41dfa367f1db54930740b",
     "tests/test_room_rolling.py::test_rolling_is_boolean_opt_in_and_does_not_change_forecast_revision_or_journal": "4fac284ca01b6e8639bc5b7bcfee019b555eab1c3de5aa5735cae09e677a28c0",
     "tests/test_room_rolling.py::test_sparse_weather_combines_only_known_hours_with_existing_slab_response": "667f7427bafc994901a7aa7ac4a8c57a8482a45e1c4547f0df17b22b4d862864",
+    "tests/test_room_sensor_physics.py::test_actual_static_offset_can_veto_but_not_rescue_independent_validation": "a3489efed1c5070cc0c45ff7b5d409adc8fe186bd913d97f0fbe31613826c4e4",
+    "tests/test_room_sensor_physics.py::test_holdout_cannot_tune_params_and_bad_gain_keeps_static": "e9b2c3eb448ea681a50069d19262c36a164ec6ec05d6bb3990696fc84b78b806",
+    "tests/test_room_sensor_physics.py::test_pairs_straddling_split_are_excluded_and_room_bounds_still_apply": "4295e9d8528a4c80008e2d2a60ed17d596f8b45831806a9fa32b3fb1700b592e",
+    "tests/test_room_sensor_physics.py::test_virtual_sensor_does_not_extrapolate_or_learn_without_excitation": "d4ff1e46e9145fc69eae5c4876f6076c5db35a26cb683dd8e4080d996d432fee",
+    "tests/test_room_sensor_physics.py::test_virtual_sensor_ignores_future_old_and_replayed_values": "38c46ad46c513fb796807cb9db55cee8db2397165218e7d1685aad83d18e6ea0",
+    "tests/test_room_sensor_physics.py::test_virtual_sensor_improves_on_holdout_and_corrects_only_missing_primary": "69bc0fb547e7c23e9839ef97c7fa7f3ce42405745bff7107a94fff7e331b7707",
+    "tests/test_room_sensor_physics.py::test_virtual_sensor_requires_consistent_quiet_offset": "95d8748900fa7a59d0a790d1aa3d8bb79deb52d3e1d85d972497e33c11156747",
     "tests/test_room_slab.py::test_both_shadow_plans_use_one_signed_adjustment_without_writes_or_ordinary_forecast_changes": "40911ff39bcd1124fcec08031409dcaf09bb7be65197a0e8085bacce5a0e834a",
     "tests/test_room_slab.py::test_estimate_subtracts_the_existing_store_and_decays_only_its_difference": "6fb7b13e03351deb909d930d4651e962e6cb7c23286a04c805ba42cc732f376e",
     "tests/test_room_slab.py::test_only_confirmed_minima_and_chronological_start_air_qualify": "0a7ea36858c687b27d238c900215f43e5161e3775180a639a7c0d3161afb200d",
@@ -21231,10 +21841,10 @@
     "tests/test_simulation.py::SimulationTest.test_window_close_at_exact_threshold": "afb04a0c6aa00be0aee2ddaaa86a4efe23746e1483a830392eda893ad5466c5e",
     "tests/test_simulation.py::SimulationTest.test_window_close_one_second_after_threshold": "aaed1ed0c381c3404f882cf9db5844bada84c1877c038702a0ead9c5eb807a75",
     "tests/test_simulation.py::SimulationTest.test_window_close_one_second_before_threshold": "9ef81e65d38ab6e32c069e5ceaa90b0728bd921c141f7bdfd60fdb1a87a26eac",
-    "tests/test_stable_profile.py::test_observer_passes_only_last_stable_report_in_ram": "e3c2a835babdd5358c856e394ba4bd002dd4adb1a4d94311808abf8b3c2817d9",
+    "tests/test_stable_profile.py::test_observer_passes_only_last_stable_report_in_ram": "57a13b61c69e1e9ef67f9cecab43210fd18382b118d10f56586c8dfd39bf85b9",
     "tests/test_stable_profile.py::test_stability_adds_exact_utc_command_spans_to_existing_read": "c564b62e0d6b7bff8e0d2671a74b4851395cbae7a9445308100b6b76cb1f4668",
     "tests/test_stable_profile.py::test_stability_normalizes_only_by_explicit_rolling_opt_in": "ad020972eedd6f5ceafc0a407a4a5768d59e7a3d0b1fc333d3c7a35059588428",
-    "tests/test_stable_profile.py::test_stability_replans_from_observed_window_with_previous_report": "35249a4b144ea69c44e5abf80be46628b14c79031177c5f521e711b522a48ca5",
+    "tests/test_stable_profile.py::test_stability_replans_from_observed_window_with_previous_report": "02dbe3b28b16168cededcc495b0e65c7ad6431d0433dfb1e9d6c49ccc893e828",
     "tests/test_stable_profile.py::test_stability_requires_five_exact_bounded_parameters": "4ce1a4a8604768507594c8a091c7e518c340342d76f704803e2fc3ed64f482f7",
     "tests/test_stable_profile.py::test_ventilation_recovery_clears_unproven_closure_and_dip": "1eeb5d69f5ea4f77b719392879106ec611daecc9014ea7b38c49009b9d429bda",
     "tests/test_stable_profile.py::test_ventilation_recovery_observes_combined_zone_closure_across_hours": "8554ea31f5e4162b470eb1cafb1766d1a5b017ce0b59fa0dc159e057a1261bba",
@@ -21754,7 +22364,7 @@
       "group": "frontend",
       "id": "TEST-00027",
       "kind": "direkt",
-      "line": 2503,
+      "line": 2526,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00026"
@@ -30267,7 +30877,7 @@
       "group": "frontend",
       "id": "TEST-00503",
       "kind": "direkt",
-      "line": 2525,
+      "line": 2548,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00471"
@@ -30284,7 +30894,7 @@
       "group": "frontend",
       "id": "TEST-00504",
       "kind": "direkt",
-      "line": 2566,
+      "line": 2589,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00490"
@@ -30468,7 +31078,7 @@
       "group": "frontend",
       "id": "TEST-00515",
       "kind": "thematisch",
-      "line": 1247,
+      "line": 1260,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00026",
@@ -30692,7 +31302,7 @@
       "group": "frontend",
       "id": "TEST-00528",
       "kind": "direkt",
-      "line": 1301,
+      "line": 1314,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00529",
@@ -30710,7 +31320,7 @@
       "group": "frontend",
       "id": "TEST-00529",
       "kind": "direkt",
-      "line": 1371,
+      "line": 1384,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00528",
@@ -30817,7 +31427,7 @@
       "group": "frontend",
       "id": "TEST-00535",
       "kind": "direkt",
-      "line": 1411,
+      "line": 1424,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00536",
@@ -30835,7 +31445,7 @@
       "group": "frontend",
       "id": "TEST-00536",
       "kind": "direkt",
-      "line": 1471,
+      "line": 1484,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00535",
@@ -31101,7 +31711,7 @@
       "group": "frontend",
       "id": "TEST-00551",
       "kind": "direkt",
-      "line": 1556,
+      "line": 1569,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00552",
@@ -31119,7 +31729,7 @@
       "group": "frontend",
       "id": "TEST-00552",
       "kind": "direkt",
-      "line": 1640,
+      "line": 1653,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00551",
@@ -31346,7 +31956,7 @@
       "group": "frontend",
       "id": "TEST-00565",
       "kind": "direkt",
-      "line": 1697,
+      "line": 1710,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00566"
@@ -31363,7 +31973,7 @@
       "group": "frontend",
       "id": "TEST-00566",
       "kind": "direkt",
-      "line": 1773,
+      "line": 1786,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00565"
@@ -31597,7 +32207,7 @@
       "group": "shadow",
       "id": "TEST-00579",
       "kind": "direkt",
-      "line": 249,
+      "line": 251,
       "path": "tests/test_stable_profile.py",
       "related": [
         "TEST-00578",
@@ -31615,7 +32225,7 @@
       "group": "frontend",
       "id": "TEST-00580",
       "kind": "direkt",
-      "line": 2012,
+      "line": 2031,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00581"
@@ -31639,7 +32249,7 @@
       "group": "frontend",
       "id": "TEST-00581",
       "kind": "direkt",
-      "line": 2169,
+      "line": 2192,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00580"
@@ -31851,7 +32461,7 @@
       "group": "shadow",
       "id": "TEST-00593",
       "kind": "direkt",
-      "line": 171,
+      "line": 173,
       "path": "tests/test_stable_profile.py",
       "related": [
         "TEST-00594",
@@ -31869,7 +32479,7 @@
       "group": "shadow",
       "id": "TEST-00594",
       "kind": "direkt",
-      "line": 220,
+      "line": 222,
       "path": "tests/test_stable_profile.py",
       "related": [
         "TEST-00593"
@@ -32062,7 +32672,7 @@
       "group": "frontend",
       "id": "TEST-00605",
       "kind": "direkt",
-      "line": 2304,
+      "line": 2327,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00606",
@@ -32084,7 +32694,7 @@
       "group": "frontend",
       "id": "TEST-00606",
       "kind": "direkt",
-      "line": 2388,
+      "line": 2411,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00605",
@@ -32492,7 +33102,7 @@
       "group": "frontend",
       "id": "TEST-00630",
       "kind": "direkt",
-      "line": 2465,
+      "line": 2488,
       "path": "tests/test_heating_panel.mjs",
       "related": [],
       "requirements": [
@@ -34413,7 +35023,7 @@
       "group": "learning",
       "id": "TEST-00742",
       "kind": "direkt",
-      "line": 269,
+      "line": 276,
       "path": "tests/test_installation.py",
       "related": [
         "TEST-00737"
@@ -34430,7 +35040,7 @@
       "group": "learning",
       "id": "TEST-00743",
       "kind": "direkt",
-      "line": 297,
+      "line": 304,
       "path": "tests/test_installation.py",
       "related": [
         "TEST-00738"
@@ -34448,7 +35058,7 @@
       "group": "learning",
       "id": "TEST-00744",
       "kind": "direkt",
-      "line": 361,
+      "line": 368,
       "path": "tests/test_installation.py",
       "related": [
         "TEST-00745",
@@ -34466,7 +35076,7 @@
       "group": "learning",
       "id": "TEST-00745",
       "kind": "direkt",
-      "line": 408,
+      "line": 415,
       "path": "tests/test_installation.py",
       "related": [
         "TEST-00744",
@@ -35229,7 +35839,7 @@
       "group": "frontend",
       "id": "TEST-00789",
       "kind": "direkt",
-      "line": 2629,
+      "line": 2653,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00741"
@@ -35247,7 +35857,7 @@
       "group": "frontend",
       "id": "TEST-00790",
       "kind": "direkt",
-      "line": 2663,
+      "line": 2704,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00738"
@@ -35265,7 +35875,7 @@
       "group": "frontend",
       "id": "TEST-00791",
       "kind": "direkt",
-      "line": 2691,
+      "line": 2732,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00783"
@@ -35282,7 +35892,7 @@
       "group": "frontend",
       "id": "TEST-00792",
       "kind": "direkt",
-      "line": 2716,
+      "line": 2757,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00774"
@@ -35319,7 +35929,7 @@
       "group": "learning",
       "id": "TEST-00794",
       "kind": "direkt",
-      "line": 442,
+      "line": 449,
       "path": "tests/test_installation.py",
       "related": [
         "TEST-00744",
@@ -35373,7 +35983,7 @@
       "group": "frontend",
       "id": "TEST-00797",
       "kind": "thematisch",
-      "line": 2734,
+      "line": 2775,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00005",
@@ -35391,7 +36001,7 @@
       "group": "frontend",
       "id": "TEST-00798",
       "kind": "thematisch",
-      "line": 2774,
+      "line": 2815,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00005",
@@ -36151,7 +36761,7 @@
       "group": "frontend",
       "id": "TEST-00838",
       "kind": "direkt",
-      "line": 2799,
+      "line": 2840,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00809",
@@ -36172,7 +36782,7 @@
       "group": "frontend",
       "id": "TEST-00839",
       "kind": "direkt",
-      "line": 2856,
+      "line": 2902,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00854"
@@ -36189,7 +36799,7 @@
       "group": "frontend",
       "id": "TEST-00840",
       "kind": "direkt",
-      "line": 2909,
+      "line": 2955,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00817",
@@ -36208,7 +36818,7 @@
       "group": "frontend",
       "id": "TEST-00841",
       "kind": "direkt",
-      "line": 2964,
+      "line": 3010,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00843"
@@ -36226,7 +36836,7 @@
       "group": "frontend",
       "id": "TEST-00842",
       "kind": "direkt",
-      "line": 3004,
+      "line": 3050,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00852",
@@ -36561,7 +37171,7 @@
       "group": "frontend",
       "id": "TEST-00859",
       "kind": "direkt",
-      "line": 3011,
+      "line": 3057,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00858"
@@ -36748,7 +37358,7 @@
       "group": "frontend",
       "id": "TEST-00869",
       "kind": "direkt",
-      "line": 1004,
+      "line": 1017,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00866",
@@ -36895,7 +37505,7 @@
       "group": "frontend",
       "id": "TEST-00877",
       "kind": "direkt",
-      "line": 1172,
+      "line": 1185,
       "path": "tests/test_heating_panel.mjs",
       "related": [
         "TEST-00869"
@@ -37127,7 +37737,7 @@
       "group": "ventilation",
       "id": "TEST-00891",
       "kind": "direkt",
-      "line": 249,
+      "line": 250,
       "path": "tests/test_room_habits.py",
       "related": [
         "TEST-00885"
@@ -38099,7 +38709,7 @@
       "group": "frontend",
       "id": "TEST-00949",
       "kind": "direkt",
-      "line": 3110,
+      "line": 3159,
       "path": "tests/test_heating_panel.mjs",
       "related": [],
       "requirements": [
@@ -38108,6 +38718,1386 @@
       "runtime": "chromium",
       "stage": "quick",
       "symbol": "Forecast editor confirms program loss and keeps the original profile during refresh"
+    },
+    "TEST-00950": {
+      "expect": "Bei bekannter Referenz trennt die Ruheschätzung beide Austauschpfade. Der Gewinn folgt aus der Restbilanz und fehlt ohne Wärmeeintrag.",
+      "group": "learning",
+      "id": "TEST-00950",
+      "kind": "direkt",
+      "line": 33,
+      "path": "tests/test_room_physics_storage.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_separate_exchange_and_gain_from_idle_and_reheating"
+    },
+    "TEST-00951": {
+      "expect": "Die Energiebilanz des Speichers bleibt geschlossen. Bei abgeschaltetem Eingang wirkt nur gespeicherte Wärme, laufender Eintrag kann fortwirken.",
+      "group": "learning",
+      "id": "TEST-00951",
+      "kind": "direkt",
+      "line": 52,
+      "path": "tests/test_room_physics_storage.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_stored_energy_is_released_once_and_only_running_heat_continues"
+    },
+    "TEST-00952": {
+      "expect": "Kollineare innere Referenzen werden verworfen. Lüftungsstunden und anschließende Erholung scheiden als Ruhebelege aus.",
+      "group": "learning",
+      "id": "TEST-00952",
+      "kind": "direkt",
+      "line": 72,
+      "path": "tests/test_room_physics_storage.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_unobservable_internal_boundary_and_recent_airing"
+    },
+    "TEST-00953": {
+      "expect": "Nach Ausschluss fehlender Referenzwerte sind je Austauschmodell fünf tatsächlich beobachtete Ruhetage nötig.",
+      "group": "learning",
+      "id": "TEST-00953",
+      "kind": "direkt",
+      "line": 85,
+      "path": "tests/test_room_physics_storage.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_reference_must_have_five_observed_idle_days"
+    },
+    "TEST-00954": {
+      "expect": "Bei Dauerbetrieb ohne ausreichend Schaltwechsel bleibt die bisherige Mittelwertprognose als Kandidat verfügbar und erreicht im Referenzfall unter 0,5 K mittleren 24-h-Fehler.",
+      "group": "learning",
+      "id": "TEST-00954",
+      "kind": "direkt",
+      "line": 94,
+      "path": "tests/test_room_physics_storage.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_continuous_heat_preserves_trailing_mean_scenario"
+    },
+    "TEST-00955": {
+      "expect": "Bei isoliert belegter Auskühlung bleibt die Heizwirkung ungeprüft. Nur vollständige Parameter werden mit Gesamtleitwert und Zukunftsszenario angezeigt.",
+      "group": "frontend",
+      "id": "TEST-00955",
+      "kind": "direkt",
+      "line": 3209,
+      "path": "tests/test_heating_panel.mjs",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "chromium",
+      "stage": "quick",
+      "symbol": "Room identification separates idle exchange from unverified heat input"
+    },
+    "TEST-00956": {
+      "expect": "Getrennte Einzelversuche zählen gleich und liefern einen Sensitivitätsbereich statt einer direkten Durchflussmessung.",
+      "group": "learning",
+      "id": "TEST-00956",
+      "kind": "direkt",
+      "line": 18,
+      "path": "tests/test_room_hydraulics.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_indirect_balance_equal_trial_weight_and_scenarios"
+    },
+    "TEST-00957": {
+      "expect": "Unplausible, fehlende, veraltete oder nicht isolierte Ablesungen belegen keinen Durchfluss.",
+      "group": "learning",
+      "id": "TEST-00957",
+      "kind": "direkt",
+      "line": 34,
+      "path": "tests/test_room_hydraulics.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_bad_points_are_not_flow_evidence"
+    },
+    "TEST-00958": {
+      "expect": "Doppelte Messzeit, falsche Druckstufe und unbestätigter Versuch dürfen keine Kalibrierung begründen.",
+      "group": "learning",
+      "id": "TEST-00958",
+      "kind": "direkt",
+      "line": 44,
+      "path": "tests/test_room_hydraulics.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_repeated_timestamp_stage_mismatch_and_unconfirmed_trial"
+    },
+    "TEST-00959": {
+      "expect": "Die ursprünglichen Werte und Stufen bleiben getrennt. Leere Stufen erhalten keinen Ersatzdurchfluss.",
+      "group": "learning",
+      "id": "TEST-00959",
+      "kind": "direkt",
+      "line": 62,
+      "path": "tests/test_room_hydraulics.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_survey_preserves_original_and_never_uses_another_stage"
+    },
+    "TEST-00960": {
+      "expect": "Bei wechselnder Strömung stimmen eingetragene, gespeicherte und abgegebene Energie der Transportzellen überein.",
+      "group": "learning",
+      "id": "TEST-00960",
+      "kind": "direkt",
+      "line": 80,
+      "path": "tests/test_room_hydraulics.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_distributed_delay_and_heat_balance_at_variable_flow"
+    },
+    "TEST-00961": {
+      "expect": "Kontaktfehler, Umgebung und Zeitverzug unterscheiden die Fühleranzeige vom Wasser.",
+      "group": "learning",
+      "id": "TEST-00961",
+      "kind": "direkt",
+      "line": 92,
+      "path": "tests/test_room_hydraulics.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_clamp_offset_coupling_and_lag_are_not_water_temperatures"
+    },
+    "TEST-00962": {
+      "expect": "Spätere Messungen ändern die Wahl des Transportszenarios aus den ersten 25 Minuten nicht.",
+      "group": "learning",
+      "id": "TEST-00962",
+      "kind": "direkt",
+      "line": 110,
+      "path": "tests/test_room_hydraulics.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_transport_search_keeps_later_measurements_out_of_selection"
+    },
+    "TEST-00963": {
+      "expect": "Die ausführliche Suche bleibt begrenzt und kennzeichnet unzureichende Messreihen.",
+      "group": "learning",
+      "id": "TEST-00963",
+      "kind": "direkt",
+      "line": 126,
+      "path": "tests/test_room_hydraulics.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_transport_detailed_search_is_bounded_and_rejects_missing_evidence"
+    },
+    "TEST-00964": {
+      "expect": "Auch bei gleichzeitigem Austausch und entfernten Speichern bleibt die externe Energiebilanz geschlossen.",
+      "group": "learning",
+      "id": "TEST-00964",
+      "kind": "direkt",
+      "line": 29,
+      "path": "tests/test_room_physics_opt.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_energy_matches_external_watt_hours_even_during_simultaneous_exchange"
+    },
+    "TEST-00965": {
+      "expect": "Spätere Eingänge ändern nur die Rekonstruktion. Die Prognose überbrückt keine Messlücken.",
+      "group": "learning",
+      "id": "TEST-00965",
+      "kind": "direkt",
+      "line": 47,
+      "path": "tests/test_room_physics_opt.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_observed_future_is_only_used_by_reconstruction_and_no_gap_is_filled"
+    },
+    "TEST-00966": {
+      "expect": "Die Mehrstartsuche prüft fünf vollständige Runden ohne maßgeblichen Gewinn. Spätere Testdaten verändern die Wahl nicht.",
+      "group": "learning",
+      "id": "TEST-00966",
+      "kind": "direkt",
+      "line": 72,
+      "path": "tests/test_room_physics_opt.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_weighted_search_has_distinct_starts_complete_sweeps_and_held_out_test"
+    },
+    "TEST-00967": {
+      "expect": "Die Gewichtung erhält beide Phasen und alle Horizonte bei fehlenden Einzelzellen oder verweigert die Auswertung.",
+      "group": "learning",
+      "id": "TEST-00967",
+      "kind": "direkt",
+      "line": 98,
+      "path": "tests/test_room_physics_opt.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_missing_cells_are_explicit_and_never_redistribute_across_phases_or_horizons"
+    },
+    "TEST-00968": {
+      "expect": "Die Identifikation reagiert auf Abbruch und verweigert unbelegte Heizwirkung oder Auswahl.",
+      "group": "learning",
+      "id": "TEST-00968",
+      "kind": "direkt",
+      "line": 114,
+      "path": "tests/test_room_physics_opt.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_cancellation_and_insufficient_excitation_or_selection"
+    },
+    "TEST-00969": {
+      "expect": "Der Beobachter verwendet geschlossene Verläufe und begrenzt die anfängliche Wärmeleistung.",
+      "group": "learning",
+      "id": "TEST-00969",
+      "kind": "direkt",
+      "line": 126,
+      "path": "tests/test_room_physics_opt.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_observer_uses_only_recent_closed_balances_and_limits_initial_power"
+    },
+    "TEST-00970": {
+      "expect": "Globale Solo-Konflikte, veraltete Revisionen, Wechsel der Stufe, Sperre und Rücksetzen schützen die gespeicherten Ablesungen.",
+      "group": "learning",
+      "id": "TEST-00970",
+      "kind": "direkt",
+      "line": 33,
+      "path": "tests/test_room_calibration.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_locks_reset_and_cross_circuit_conflicts"
+    },
+    "TEST-00971": {
+      "expect": "Ablesungen ab der Auswahl und gesperrte Werte bleiben aus der Nachkalibrierung ausgeschlossen. Nur der Versuch wird skaliert.",
+      "group": "learning",
+      "id": "TEST-00971",
+      "kind": "direkt",
+      "line": 58,
+      "path": "tests/test_room_calibration.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_future_meter_readings_and_locks_cannot_change_training_or_reference"
+    },
+    "TEST-00972": {
+      "expect": "Defekter Speicher und stiller Schreibverlust stoppen nur den Versuch. Das aktive Profil bleibt unverändert.",
+      "group": "learning",
+      "id": "TEST-00972",
+      "kind": "direkt",
+      "line": 78,
+      "path": "tests/test_room_calibration.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_separate_meter_store_failure_does_not_change_live_profile"
+    },
+    "TEST-00973": {
+      "expect": "Nur eindeutige und frische Fühler im isolierten Betrieb begründen eine separate spätere Transportprüfung.",
+      "group": "learning",
+      "id": "TEST-00973",
+      "kind": "direkt",
+      "line": 100,
+      "path": "tests/test_room_calibration.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_solo_pipe_evidence_requires_fresh_unique_sensors_and_separate_test"
+    },
+    "TEST-00974": {
+      "expect": "Fassadenleitwert wird aus Bruttofläche und Szenario gebildet. Tagesmuster bleiben kausal und fehlende Referenzen offen.",
+      "group": "learning",
+      "id": "TEST-00974",
+      "kind": "direkt",
+      "line": 124,
+      "path": "tests/test_room_calibration.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_facade_scenarios_replace_loss_and_daily_modes_remain_causal"
+    },
+    "TEST-00975": {
+      "expect": "Bei Sommer ohne Last bleiben mindestens fünf kalte Trainingstage und der spätere Testblock unverändert getrennt.",
+      "group": "learning",
+      "id": "TEST-00975",
+      "kind": "direkt",
+      "line": 146,
+      "path": "tests/test_room_calibration.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_seasonal_fit_reserves_winter_excitation_without_touching_final_days"
+    },
+    "TEST-00976": {
+      "expect": "Die Durchflusssperre sendet nur einen versionierten Kalibrierungsauftrag und keine Aktoranforderung.",
+      "group": "frontend",
+      "id": "TEST-00976",
+      "kind": "direkt",
+      "line": 3234,
+      "path": "tests/test_heating_panel.mjs",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "chromium",
+      "stage": "quick",
+      "symbol": "Passive calibration separates configured readings and facade from actuator requests"
+    },
+    "TEST-00977": {
+      "expect": "Die Differenz zweier Minutenbilanzen entspricht dem teilweisen Ventilhub ohne doppelten Eintrag bereits gespeicherter Wärme.",
+      "group": "shadow",
+      "id": "TEST-00977",
+      "kind": "thematisch",
+      "line": 24,
+      "path": "tests/test_room_mpc_network.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_response_conserves_fractional_stroke_and_cancels_history"
+    },
+    "TEST-00978": {
+      "expect": "Der alternative Stopp lässt die Planung unverändert und entfällt bei Sperre oder fehlender Rechenzeit.",
+      "group": "shadow",
+      "id": "TEST-00978",
+      "kind": "thematisch",
+      "line": 38,
+      "path": "tests/test_room_mpc_network.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_stop_search_changes_only_comparison_and_respects_block"
+    },
+    "TEST-00979": {
+      "expect": "Geteilte Ventile berücksichtigen Pfadanteile und separat bestimmte Durchflüsse. Unbekannte Leistungen bleiben offen.",
+      "group": "shadow",
+      "id": "TEST-00979",
+      "kind": "thematisch",
+      "line": 55,
+      "path": "tests/test_room_mpc_network.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_calibrated_densities_keep_shared_valve_paths_and_missing_evidence"
+    },
+    "TEST-00980": {
+      "expect": "Ein Pilot oder ein anderes Profil erhält keinen experimentellen Parametersatz.",
+      "group": "shadow",
+      "id": "TEST-00980",
+      "kind": "thematisch",
+      "line": 67,
+      "path": "tests/test_room_mpc_network.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_survey_never_reaches_pilot_or_different_profile"
+    },
+    "TEST-00981": {
+      "expect": "Ein unvollständig belegtes Parallelventil bleibt in der Vergleichsrechnung separat und erhält keine eigene physikalische Abschaltempfehlung.",
+      "group": "shadow",
+      "id": "TEST-00981",
+      "kind": "thematisch",
+      "line": 78,
+      "path": "tests/test_room_mpc_network.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_unmeasured_parallel_branch_is_never_counted_as_a_single_pipe"
+    },
+    "TEST-00982": {
+      "expect": "Der Vergleich des primären Vorlaufs bleibt getrennt vom zeitlich begrenzten hydraulischen Fit.",
+      "group": "shadow",
+      "id": "TEST-00982",
+      "kind": "thematisch",
+      "line": 89,
+      "path": "tests/test_room_mpc_network.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_primary_input_is_separate_from_hydraulic_fitting"
+    },
+    "TEST-00983": {
+      "expect": "Frühere Primärversuche zählen gleich. Geänderte spätere Werte verändern nur die Bewertung des festen Zuschlags.",
+      "group": "learning",
+      "id": "TEST-00983",
+      "kind": "thematisch",
+      "line": 16,
+      "path": "tests/test_room_hydraulics_supply.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_primary_supply_has_equal_trial_weights_and_strictly_later_test"
+    },
+    "TEST-00984": {
+      "expect": "Unplausible, fehlende und zu alte Primärmessungen sowie unbelegte Betriebszustände entfallen.",
+      "group": "learning",
+      "id": "TEST-00984",
+      "kind": "thematisch",
+      "line": 34,
+      "path": "tests/test_room_hydraulics_supply.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_primary_supply_requires_fresh_and_valid_same_side_points"
+    },
+    "TEST-00985": {
+      "expect": "Wiederholte Fühlerzustände und überlappende Versuche liefern keine unabhängige Prüfung.",
+      "group": "learning",
+      "id": "TEST-00985",
+      "kind": "thematisch",
+      "line": 45,
+      "path": "tests/test_room_hydraulics_supply.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_repeated_knx_state_or_interleaved_trials_are_not_independent_evidence"
+    },
+    "TEST-00986": {
+      "expect": "Nur vor dem Stichtag tatsächlich belegte Heizanteile erhalten die exklusive gemessene Spreizung. Lücken beginnen eine neue Historie.",
+      "group": "learning",
+      "id": "TEST-00986",
+      "kind": "thematisch",
+      "line": 23,
+      "path": "tests/test_room_physics_observer.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_exact_duty_and_exclusive_spread_with_no_future_or_inferred_credit"
+    },
+    "TEST-00987": {
+      "expect": "Der einmalige Eintrag bleibt bei Aktualisierung der Raumluft erhalten. Unplausible Speicherparameter entfallen.",
+      "group": "learning",
+      "id": "TEST-00987",
+      "kind": "thematisch",
+      "line": 45,
+      "path": "tests/test_room_physics_observer.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_conditioning_conserves_single_deposit_and_responds_to_air_independently"
+    },
+    "TEST-00988": {
+      "expect": "Die alternative Basis enthält die historische Energie genau einmal und lässt die Wetterreferenz unverändert.",
+      "group": "learning",
+      "id": "TEST-00988",
+      "kind": "thematisch",
+      "line": 62,
+      "path": "tests/test_room_physics_observer.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_replacement_does_not_add_old_heat_again_or_alter_original_reference"
+    },
+    "TEST-00989": {
+      "expect": "Beobachtung ohne künftigen Heizimpuls ändert weder Messung noch Plan. Bei Lüftung entfällt die Anwendung.",
+      "group": "learning",
+      "id": "TEST-00989",
+      "kind": "thematisch",
+      "line": 76,
+      "path": "tests/test_room_physics_observer.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_observation_survives_no_pulse_and_never_mutates_plan_or_forecast"
+    },
+    "TEST-00990": {
+      "expect": "Versuchsfluss und konfigurierter Durchfluss bleiben getrennt. Unveränderte Kreise behalten ihre Werte.",
+      "group": "learning",
+      "id": "TEST-00990",
+      "kind": "thematisch",
+      "line": 98,
+      "path": "tests/test_room_physics_observer.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_trial_flows_apply_to_history_without_changing_configuration"
+    },
+    "TEST-00991": {
+      "expect": "Der beobachtete Beginn verankert die gelernte Dauer auch bei späterer Änderung des CO₂-Werts.",
+      "group": "ventilation",
+      "id": "TEST-00991",
+      "kind": "thematisch",
+      "line": 13,
+      "path": "tests/test_room_habits_context.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_recommendation_is_anchored_to_the_observed_opening_and_never_chases_ppm"
+    },
+    "TEST-00992": {
+      "expect": "Feuchte und gemeinsame Öffnungen unterscheiden vergleichbare lokale Ereignisse.",
+      "group": "ventilation",
+      "id": "TEST-00992",
+      "kind": "thematisch",
+      "line": 42,
+      "path": "tests/test_room_habits_context.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_humidity_context_selects_local_durations_and_genuine_combinations"
+    },
+    "TEST-00993": {
+      "expect": "Unbekannte Kontakte und veraltete Messwerte zählen nicht als beobachtete Gegenbeispiele.",
+      "group": "ventilation",
+      "id": "TEST-00993",
+      "kind": "thematisch",
+      "line": 76,
+      "path": "tests/test_room_habits_context.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_unobserved_peers_and_stale_gas_do_not_become_negative_evidence"
+    },
+    "TEST-00994": {
+      "expect": "Jahreszeit und lokaler Kontext verwenden nur beobachtete Werte vor der Öffnung.",
+      "group": "ventilation",
+      "id": "TEST-00994",
+      "kind": "thematisch",
+      "line": 93,
+      "path": "tests/test_room_habits_context.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_context_uses_local_season_and_valid_preopening_readings_only"
+    },
+    "TEST-00995": {
+      "expect": "Median der erwarteten Öffnungszeit und wahrscheinlichstes Zeitfenster der thermischen Kurve bleiben getrennt.",
+      "group": "ventilation",
+      "id": "TEST-00995",
+      "kind": "thematisch",
+      "line": 119,
+      "path": "tests/test_room_habits_context.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_median_start_is_separate_from_modal_thermal_scenario"
+    },
+    "TEST-00996": {
+      "expect": "Die Lernbeispiele überbrücken weder unbeobachtete Viertelstunden noch den zeitlichen Auswertungsstichtag.",
+      "group": "ventilation",
+      "id": "TEST-00996",
+      "kind": "thematisch",
+      "line": 131,
+      "path": "tests/test_room_habits_context.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_tree_training_does_not_cross_missing_quarters_or_learn_future_events"
+    },
+    "TEST-00997": {
+      "expect": "Lokale Morgenmuster verändern Öffnungswahrscheinlichkeiten bei unverändertem thermischem Szenario.",
+      "group": "ventilation",
+      "id": "TEST-00997",
+      "kind": "thematisch",
+      "line": 150,
+      "path": "tests/test_room_habits_context.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_trees_learn_local_morning_activity_without_changing_the_thermal_scenario"
+    },
+    "TEST-00998": {
+      "expect": "Der konfigurierbare Lüftungshinweis gilt bereits bei Gleichheit und ändert die Temperaturprognose nicht.",
+      "group": "ventilation",
+      "id": "TEST-00998",
+      "kind": "thematisch",
+      "line": 13,
+      "path": "tests/test_room_air_advice.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_ceiling_inclusive_pinned_and_no_thermostat_effect"
+    },
+    "TEST-00999": {
+      "expect": "Unterschiedliche lokale Öffnungs- und Schließtipps bleiben im Wohnungshinweis getrennt. Sensoren enthalten keine Rohmessungen.",
+      "group": "ventilation",
+      "id": "TEST-00999",
+      "kind": "thematisch",
+      "line": 29,
+      "path": "tests/test_room_air_advice.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_open_and_close_are_separate_and_group_needs_individual_support"
+    },
+    "TEST-01000": {
+      "expect": "Ohne gesicherten Kontakt oder bekannte Öffnung entsteht kein erfundener Schließtermin.",
+      "group": "ventilation",
+      "id": "TEST-01000",
+      "kind": "thematisch",
+      "line": 60,
+      "path": "tests/test_room_air_advice.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_contact_loss_and_unknown_opening_never_invent_an_end"
+    },
+    "TEST-01001": {
+      "expect": "Optionale Innen- und Außenfeuchte sind getrennte Messrollen und ersetzen keine Raumtemperatur.",
+      "group": "ventilation",
+      "id": "TEST-01001",
+      "kind": "thematisch",
+      "line": 69,
+      "path": "tests/test_room_air_advice.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_humidity_is_optional_and_cannot_replace_the_room_sensor"
+    },
+    "TEST-01002": {
+      "expect": "Verbindungsschnappschüsse alter Messungen lösen keinen Schließhinweis aus. Unvollständige Gruppen entfallen.",
+      "group": "ventilation",
+      "id": "TEST-01002",
+      "kind": "thematisch",
+      "line": 81,
+      "path": "tests/test_room_air_advice.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_snapshot_is_not_a_new_measurement_and_partial_group_stays_separate"
+    },
+    "TEST-01003": {
+      "expect": "Ein Grenzwechsel macht laufende Diagnosen ungültig und erhält die geplanten Impulse.",
+      "group": "ventilation",
+      "id": "TEST-01003",
+      "kind": "thematisch",
+      "line": 98,
+      "path": "tests/test_room_air_advice.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_crossing_supersedes_inflight_diagnostics_without_resetting_pulses"
+    },
+    "TEST-01004": {
+      "expect": "Der schnelle Luftzustand wahrt die Energiebilanz und erwärmt sich nach dem Schließen wieder.",
+      "group": "learning",
+      "id": "TEST-01004",
+      "kind": "thematisch",
+      "line": 11,
+      "path": "tests/test_room_physics_air_response.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_fast_air_conserves_energy_and_recovers_after_closing"
+    },
+    "TEST-01005": {
+      "expect": "Die Referenz entspricht dem physikalischen Basismodell. Ungültige Eingaben werden verworfen.",
+      "group": "learning",
+      "id": "TEST-01005",
+      "kind": "thematisch",
+      "line": 26,
+      "path": "tests/test_room_physics_air_response.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_reference_matches_room_physics_and_rejects_bad_inputs"
+    },
+    "TEST-01006": {
+      "expect": "Die beiden Lüftungspfade werden einmal gewichtet. Die bereits beobachtete Historie bleibt unverändert.",
+      "group": "learning",
+      "id": "TEST-01006",
+      "kind": "thematisch",
+      "line": 44,
+      "path": "tests/test_room_physics_air_response.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_forecast_contact_scenarios_mix_once_and_keep_history_immutable"
+    },
+    "TEST-01007": {
+      "expect": "Zusätzlicher Luftaustausch setzt ein offenes Fenster voraus.",
+      "group": "learning",
+      "id": "TEST-01007",
+      "kind": "thematisch",
+      "line": 62,
+      "path": "tests/test_room_physics_air_response.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_parallel_opening_and_flush_require_an_open_window"
+    },
+    "TEST-01008": {
+      "expect": "Nur ein eindeutig gebundener Wetterdienst liefert frische, umgerechnete Windmessungen. Fehlende Messungen gelten nicht als Windstille.",
+      "group": "ventilation",
+      "id": "TEST-01008",
+      "kind": "thematisch",
+      "line": 16,
+      "path": "tests/test_room_air_learning.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_observed_wind_is_optional_and_identity_bound"
+    },
+    "TEST-01009": {
+      "expect": "Ein echter unveränderter Messwert bleibt vom alten, vor Öffnung abgelesenen Wert unterscheidbar.",
+      "group": "ventilation",
+      "id": "TEST-01009",
+      "kind": "thematisch",
+      "line": 37,
+      "path": "tests/test_room_air_learning.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_cooling_requires_a_new_measurement_and_keeps_real_zero"
+    },
+    "TEST-01010": {
+      "expect": "Zwei Zeitkonstanten tragen eine begonnene Erholung kontinuierlich weiter und benötigen einen belegten Vorteil.",
+      "group": "ventilation",
+      "id": "TEST-01010",
+      "kind": "thematisch",
+      "line": 49,
+      "path": "tests/test_room_air_learning.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_two_mode_recovery_is_conditional_and_rejects_marginal_evidence"
+    },
+    "TEST-01011": {
+      "expect": "Gleichzeitige Wiedererwärmung vermindert die zusätzliche Abkühlung bei offenem Fenster ohne doppelte Anrechnung.",
+      "group": "ventilation",
+      "id": "TEST-01011",
+      "kind": "thematisch",
+      "line": 70,
+      "path": "tests/test_room_air_learning.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_open_window_replenishment_does_not_duplicate_the_observed_drop"
+    },
+    "TEST-01012": {
+      "expect": "Stundenmittel bleiben getrennt von Rohdaten und ersetzen keine Schaltzustände.",
+      "group": "ventilation",
+      "id": "TEST-01012",
+      "kind": "thematisch",
+      "line": 78,
+      "path": "tests/test_room_air_learning.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_statistics_cannot_repair_raw_gaps_or_replace_commands"
+    },
+    "TEST-01013": {
+      "expect": "Das Vergleichsmodell mit Statistikstunden bleibt vom primären Modell getrennt und prüft die Zeitachsen.",
+      "group": "ventilation",
+      "id": "TEST-01013",
+      "kind": "thematisch",
+      "line": 90,
+      "path": "tests/test_room_air_learning.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0027"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_statistical_fit_stays_separate_from_primary_trial"
+    },
+    "TEST-01014": {
+      "expect": "Eine qualifizierte Kurve verwendet bekannte offene Kontakte und nur zeitlich zulässigen Wind.",
+      "group": "ventilation",
+      "id": "TEST-01014",
+      "kind": "thematisch",
+      "line": 100,
+      "path": "tests/test_room_air_learning.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_qualified_curve_uses_current_peers_and_never_tomorrows_wind"
+    },
+    "TEST-01015": {
+      "expect": "Die gewählte Klasse bleibt über den ganzen Öffnungsverlauf konstant. Der Verlust endet an der Außentemperatur.",
+      "group": "ventilation",
+      "id": "TEST-01015",
+      "kind": "thematisch",
+      "line": 130,
+      "path": "tests/test_room_air_learning.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_long_scenario_does_not_change_models_or_cross_outdoor_boundary"
+    },
+    "TEST-01016": {
+      "expect": "Die Auswahl unterscheidet getrennte und gemeinsame Öffnungen und friert die ermittelte Antwort ein.",
+      "group": "ventilation",
+      "id": "TEST-01016",
+      "kind": "thematisch",
+      "line": 34,
+      "path": "tests/test_room_air_exchange.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_draft_fit_is_frozen_and_distinguishes_pair_and_joint_exposure"
+    },
+    "TEST-01017": {
+      "expect": "Verstrichene Öffnungszeit beeinflusst die verbleibende Wirkung ohne Neustart.",
+      "group": "ventilation",
+      "id": "TEST-01017",
+      "kind": "thematisch",
+      "line": 56,
+      "path": "tests/test_room_air_exchange.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_elapsed_age_is_causal_and_does_not_restart_the_opening"
+    },
+    "TEST-01018": {
+      "expect": "Wind und mehrere Flügel werden nur bei belegtem Vorteil berücksichtigt.",
+      "group": "ventilation",
+      "id": "TEST-01018",
+      "kind": "thematisch",
+      "line": 74,
+      "path": "tests/test_room_air_exchange.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_stable_wind_and_extra_panes_must_win_on_later_days"
+    },
+    "TEST-01019": {
+      "expect": "Fehlende oder unzureichende Belege erhalten den bisherigen Ansatz.",
+      "group": "ventilation",
+      "id": "TEST-01019",
+      "kind": "thematisch",
+      "line": 86,
+      "path": "tests/test_room_air_exchange.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_sparse_or_unknown_observations_and_failed_confirmation_keep_the_reference"
+    },
+    "TEST-01020": {
+      "expect": "Eine Dauerabhängigkeit kann auch ohne Wind- oder Paarwirkung gewinnen.",
+      "group": "ventilation",
+      "id": "TEST-01020",
+      "kind": "thematisch",
+      "line": 108,
+      "path": "tests/test_room_air_exchange.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_duration_curve_can_win_without_contacts_or_weather_effects"
+    },
+    "TEST-01022": {
+      "expect": "Die Wärmebilanz schließt bei allen Öffnungsdauern und identifiziert den vorgegebenen Wärmeübergang je Kapazität.",
+      "group": "ventilation",
+      "id": "TEST-01022",
+      "kind": "thematisch",
+      "line": 10,
+      "path": "tests/test_room_air_balance.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_heat_balance_has_one_solution_and_recovers_the_exchange_parameter"
+    },
+    "TEST-01023": {
+      "expect": "Der interne Öffnungsgrad berücksichtigt den beobachteten Abfall von Temperatur und CO₂ bei unveränderter Bilanz.",
+      "group": "ventilation",
+      "id": "TEST-01023",
+      "kind": "thematisch",
+      "line": 33,
+      "path": "tests/test_room_air_balance.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_opening_is_a_latent_state_informed_by_fresh_co2_and_air"
+    },
+    "TEST-01024": {
+      "expect": "Der Wind beeinflusst Energie und Temperatur über denselben Leitwert. Keine Windfreigabe außerhalb der Temperaturstütze und keine Wh ohne Kapazität.",
+      "group": "ventilation",
+      "id": "TEST-01024",
+      "kind": "thematisch",
+      "line": 49,
+      "path": "tests/test_room_air_balance.py",
+      "related": [],
+      "requirements": [
+        "REQ-PLN-0041"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_wind_changes_integrated_heat_and_temperature_through_the_same_conductance"
+    },
+    "TEST-01025": {
+      "expect": "Ein frischer Ersatzwert darf die passive Prognose stützen, aber weder Messverlauf noch Abgleich ersetzen. Die Frist gilt unabhängig und der Hauptfühler hat Vorrang.",
+      "group": "forecast",
+      "id": "TEST-01025",
+      "kind": "thematisch",
+      "line": 137,
+      "path": "tests/test_primary_forecast.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_backup_can_seed_a_passive_forecast_but_never_settle_it"
+    },
+    "TEST-01026": {
+      "expect": "Ersatz füllt nur echte Lücken. Einzelkanäle und Eingaben bleiben unverändert.",
+      "group": "forecast",
+      "id": "TEST-01026",
+      "kind": "thematisch",
+      "line": 35,
+      "path": "tests/test_room_indoor.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_indoor_exact_gaps_recovery_and_immutable_single_zone"
+    },
+    "TEST-01027": {
+      "expect": "Der robuste Abgleich verwendet ausschließlich vor dem Ausfall vorliegende Messpaare.",
+      "group": "forecast",
+      "id": "TEST-01027",
+      "kind": "thematisch",
+      "line": 61,
+      "path": "tests/test_room_indoor.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_indoor_offset_robust_causal_and_historical_only"
+    },
+    "TEST-01028": {
+      "expect": "Nach Rückkehr hat der Hauptfühler auch bei auffälliger Differenz Vorrang.",
+      "group": "forecast",
+      "id": "TEST-01028",
+      "kind": "thematisch",
+      "line": 78,
+      "path": "tests/test_room_indoor.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_indoor_calibrated_disagreement_keeps_returning_primary"
+    },
+    "TEST-01029": {
+      "expect": "Unruhige, unvollständige oder voneinander abhängige Paare bestätigen keinen Offset.",
+      "group": "forecast",
+      "id": "TEST-01029",
+      "kind": "thematisch",
+      "line": 88,
+      "path": "tests/test_room_indoor.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_indoor_no_offset_without_quiet_independent_pairs"
+    },
+    "TEST-01030": {
+      "expect": "Veraltete, synthetische oder zukünftige Werte sind kein Beleg für die aktuelle Temperatur.",
+      "group": "forecast",
+      "id": "TEST-01030",
+      "kind": "thematisch",
+      "line": 116,
+      "path": "tests/test_room_indoor.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_indoor_missing_rejects_stale_synthetic_and_future"
+    },
+    "TEST-01031": {
+      "expect": "Die Abgleichhistorie endet am Ausgabetermin und reicht maximal dreizehn Stunden zurück.",
+      "group": "forecast",
+      "id": "TEST-01031",
+      "kind": "thematisch",
+      "line": 129,
+      "path": "tests/test_room_indoor.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_indoor_history_is_bounded_and_never_uses_future_overlap"
+    },
+    "TEST-01032": {
+      "expect": "Startwerte und fortgeschriebene Beobachtungen erzeugen keine zusätzlichen Messpaare.",
+      "group": "forecast",
+      "id": "TEST-01032",
+      "kind": "thematisch",
+      "line": 142,
+      "path": "tests/test_room_indoor.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_indoor_startup_and_live_held_do_not_fake_measurements"
+    },
+    "TEST-01033": {
+      "expect": "Ein Nullwert wird nur im tatsächlich überlappenden Zeitraum mit widersprechender plausibler zweiter Temperatur unterdrückt.",
+      "group": "forecast",
+      "id": "TEST-01033",
+      "kind": "thematisch",
+      "line": 157,
+      "path": "tests/test_room_indoor.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_indoor_zero_needs_simultaneous_contradiction"
+    },
+    "TEST-01034": {
+      "expect": "SHADOW interpoliert nicht über bereits vollständig oder teilweise vom Ersatzfühler abgedeckte Ausfälle.",
+      "group": "forecast",
+      "id": "TEST-01034",
+      "kind": "thematisch",
+      "line": 169,
+      "path": "tests/test_room_indoor.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_shadow_does_not_interpolate_over_backup"
+    },
+    "TEST-01035": {
+      "expect": "Nur der aktuelle passive Ersatzwert darf den dynamischen Anteil erhalten. Der Messverlauf bleibt unverändert.",
+      "group": "forecast",
+      "id": "TEST-01035",
+      "kind": "thematisch",
+      "line": 185,
+      "path": "tests/test_room_indoor.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_dynamic_estimate_only_at_passive_origin"
+    },
+    "TEST-01036": {
+      "expect": "Die getrennte Prüfung bestätigt im synthetischen Fall den dynamischen Ersatz und schützt vorhandene Hauptmessungen.",
+      "group": "forecast",
+      "id": "TEST-01036",
+      "kind": "thematisch",
+      "line": 36,
+      "path": "tests/test_room_sensor_physics.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_virtual_sensor_improves_on_holdout_and_corrects_only_missing_primary"
+    },
+    "TEST-01037": {
+      "expect": "Die Prüfwerte ändern keine Modellparameter und bei fehlendem Gewinn bleibt der statische Wert erhalten.",
+      "group": "forecast",
+      "id": "TEST-01037",
+      "kind": "thematisch",
+      "line": 55,
+      "path": "tests/test_room_sensor_physics.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_holdout_cannot_tune_params_and_bad_gain_keeps_static"
+    },
+    "TEST-01038": {
+      "expect": "Spätere, veraltete oder wiederholte Werte dürfen die Parametersuche nicht verfälschen.",
+      "group": "forecast",
+      "id": "TEST-01038",
+      "kind": "thematisch",
+      "line": 66,
+      "path": "tests/test_room_sensor_physics.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_virtual_sensor_ignores_future_old_and_replayed_values"
+    },
+    "TEST-01039": {
+      "expect": "Ein fehlender oder abweichender Ruheversatz verhindert eine Korrektur.",
+      "group": "forecast",
+      "id": "TEST-01039",
+      "kind": "thematisch",
+      "line": 80,
+      "path": "tests/test_room_sensor_physics.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_virtual_sensor_requires_consistent_quiet_offset"
+    },
+    "TEST-01040": {
+      "expect": "Die Suche verlangt ausreichend Anregung und begrenzt ihren Bereich.",
+      "group": "forecast",
+      "id": "TEST-01040",
+      "kind": "thematisch",
+      "line": 89,
+      "path": "tests/test_room_sensor_physics.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_virtual_sensor_does_not_extrapolate_or_learn_without_excitation"
+    },
+    "TEST-01041": {
+      "expect": "Der aktuelle Ruheversatz darf eine bestätigte Schätzung sperren und eine abgelehnte nicht freigeben.",
+      "group": "forecast",
+      "id": "TEST-01041",
+      "kind": "thematisch",
+      "line": 101,
+      "path": "tests/test_room_sensor_physics.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_actual_static_offset_can_veto_but_not_rescue_independent_validation"
+    },
+    "TEST-01042": {
+      "expect": "Paare über der Zeitgrenze werden ausgeschlossen und die Temperaturschranken gelten weiterhin.",
+      "group": "forecast",
+      "id": "TEST-01042",
+      "kind": "thematisch",
+      "line": 111,
+      "path": "tests/test_room_sensor_physics.py",
+      "related": [],
+      "requirements": [
+        "REQ-DAT-0003"
+      ],
+      "runtime": "python",
+      "stage": "quick",
+      "symbol": "test_pairs_straddling_split_are_excluded_and_room_bounds_still_apply"
     }
   },
   "uses": {

@@ -104,7 +104,7 @@ def runs(session, start, end):
     return [(process_timestamp(a), process_timestamp(b) or end) for a, b in session.execute(query)]
 
 
-def events(session, row_id, lower, start, end, *, measured=False):
+def events(session, row_id, lower, start, end, *, measured=False, wind=False):
     """Read the real predecessor and range, including removals and attribute changes."""
     at = States.last_updated_ts
     floor = lower.timestamp()
@@ -130,4 +130,7 @@ def events(session, row_id, lower, start, end, *, measured=False):
         if (attributes.get("restored") or unit is not None and not isinstance(unit, str)
                 or measured and (attributes.get("assumed_state") or attributes.get("optimistic"))):
             state, unit = None, None
+        if wind:
+            from .room_air_wind import speed
+            state, unit = speed(state, attributes), "m/s"
         yield _time(stamp), state, unit

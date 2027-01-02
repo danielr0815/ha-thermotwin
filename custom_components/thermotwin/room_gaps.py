@@ -184,6 +184,10 @@ def reconstruct(config, spans, evidence, start, end, *, diagnostic=None):
         for left, right in sorted([*outages, *fragmented_outages]):
             if right <= start or end <= left:
                 continue
+            # A primary outage can already contain backup estimates. Never
+            # integrate that interval twice or interpolate from estimated edges.
+            if any(s.start < right and left < s.end for s in observed):
+                continue
             before, after = by_end.get(left), by_start.get(right)
 
             def blocked(detail):

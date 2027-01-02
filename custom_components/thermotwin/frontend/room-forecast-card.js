@@ -30,6 +30,22 @@ const strings = {
   fallback_outside: ["Außentemperatur aus Ersatzquelle", "Outdoor temperature from fallback source"],
   index_heat: ["Wärmeeintrag als Index", "Heat input uses an index"],
   no_outside: ["Außentemperatur fehlt", "Outdoor temperature unavailable"],
+  indoor_primary: ["Hauptfühler", "Primary sensor"],
+  indoor_backup: ["Ersatzfühler aktiv", "Backup sensor active"],
+  indoor_missing: ["Kein aktueller Raumtemperaturwert", "No current room temperature"],
+  indoor_backup_history: ["Verlauf enthält Werte vom Ersatzfühler", "History includes backup sensor readings"],
+  indoor_uncertain: ["Raumtemperatur unsicher", "Room temperature uncertain"],
+  indoorCandidate: ["Nur Vergleich · geschätzter Hauptwert", "Comparison only · estimated primary"],
+  indoorResponse: ["Messmodell", "Sensor model"],
+  indoorValidated: ["Interne Prüfung bestanden · nur Vergleich", "Internal check passed · comparison only"],
+  indoorStatic: ["Dynamik nicht bestätigt", "Response unconfirmed"],
+  indoorFit: ["Prüffehler statisch / dynamisch", "Validation error static / dynamic"],
+  indoorTau: ["Zeitkonstanten Haupt / Ersatz / Wand", "Time constants primary / backup / wall"],
+  indoorCorrection: ["Dynamischer Anteil", "Dynamic component"],
+  indoorOffset: ["Versatz (Hauptfühler minus Ersatzfühler)", "Offset (primary minus backup)"],
+  indoorPairs: ["Messpaare", "Reading pairs"],
+  indoorDisagreement: ["Abweichung", "Disagreement"],
+  indoorUncalibrated: ["Ersatzfühler noch nicht abgeglichen", "Backup sensor not yet calibrated"],
   recorder_raw: ["Messverlauf aus dem Recorder", "Measurement history from Recorder"],
   storage: ["Messsignale", "Measurement signals"],
   journal: ["ThermoTwin-Journal", "ThermoTwin journal"],
@@ -100,6 +116,13 @@ const strings = {
   curveAirZones: ["Beteiligte Zonen", "Zones involved"],
   curveAirLags: ["Öffnungsversatz zu dieser Zone", "Opening time relative to this zone"],
   curveAirRecovery: ["Erholung um 90 % nach dem Schließen", "Time to recover 90% of the drop after closing"],
+  curveDraft: ["Gelernte Abkühlung", "Learned cooling"],
+  curveDraft_duration: ["Öffnungsdauer", "Opening duration"],
+  curveDraft_draft: ["Dauer und gemeinsame Öffnungen", "Duration and concurrent openings"],
+  curveDraft_draft_wind: ["Dauer, gemeinsame Öffnungen und Wind", "Duration, concurrent openings and wind"],
+  curveWind: ["Wind bei Ausgabe", "Wind at issue"],
+  curvePanes: ["Offene Kontakte in dieser Zone", "Open contacts in this zone"],
+  curveModes: ["Erholung · schnelle und langsame Halbwertszeit", "Recovery · fast and slow half-lives"],
   curvePairs: ["Vergleichbare Öffnungen mit gemessener Abkühlung", "Comparable openings with measured cooling"],
   curveSupplement: ["Fehlende Kennwerte wurden aus späteren abgeschlossenen Lüftungen ergänzt.", "Missing parameters use later completed airing events."],
   curveProfileDrop: ["Die Abkühlung ist aus dem Temperaturabfall im Zonenprofil geschätzt.", "Cooling is estimated from the temperature drop in the zone profile."],
@@ -164,6 +187,41 @@ const strings = {
   mpcBlocked: ["Für diese Zone ist die Planung gesperrt.", "Planning is blocked for this zone."],
   mpcStart: ["Frühester Heizbeginn", "Earliest heating start"],
   mpcLatest: ["Spätester Heizbeginn", "Latest heating start"],
+  storageTitle: ["Bodenwärme · Modellschätzung relativ zur Raumluft", "Floor heat · estimate relative to room air"],
+  storageFloor: ["Bodentemperatur", "Floor temperature"],
+  storageHeat: ["Wärme im Boden", "Stored floor heat"],
+  storageMinutes: ["Hydraulisch belegt", "Hydraulic evidence"],
+  storageUsed: ["Im Vergleich berücksichtigt", "Included in comparison"],
+  storagePartial: ["Nur zur Beobachtung", "Observation only"],
+  adviceTitle: ["Lüftungstipp", "Airing advice"],
+  adviceHome: ["Wohnung", "Home"],
+  advice_open: ["Jetzt lüften", "Open now"],
+  advice_plan: ["Lüftung vormerken", "Plan to air"],
+  advice_check: ["CO₂-Grenze erreicht – Fenster prüfen", "CO₂ limit reached – check windows"],
+  advice_close: ["Jetzt schließen", "Close now"],
+  advice_continue: ["Weiter lüften", "Keep airing"],
+  advice_unknown: ["Daten fehlen", "Insufficient data"],
+  advice_observe: ["Öffnung beobachten", "Monitor opening"],
+  advice_wait: ["Noch abwarten", "Wait"],
+  adviceLimit: ["Spätestens bei", "Air by"],
+  adviceDuration: ["Übliche Dauer", "Typical duration"],
+  adviceUntil: ["Übliche Restzeit", "Typical time left"],
+  advicePeers: ["Gemeinsam mit", "Together with"],
+  adviceEnd: ["Üblicher CO₂-Wert beim Schließen", "Typical CO₂ at closing"],
+  adviceCost: ["Wärmeverlust je Öffnung · geschätzt", "Estimated heat loss per opening"],
+  adviceHumidity: ["Relative Luftfeuchte", "Relative humidity"],
+  adviceCount: ["Vergleichbare Öffnungen", "Comparable openings"],
+  mpcTrial: ["Physikalischer Einzelvergleich · vorläufig, kein Schaltauftrag", "Physical comparison · provisional, no actuation"],
+  mpcTrialStop: ["Vergleichsende des Impulses", "Alternative pulse end"],
+  mpcTrialPeak: ["Höchster Wert im Nachlauf-Fenster", "Peak during follow-up"],
+  mpcTrialWindow: ["Beobachtung bis", "Follow-up until"],
+  mpcTrialRise: ["Temperaturänderung", "Temperature change"],
+  mpcTrialLimit: ["Suche zeitlich begrenzt", "Search time limited"],
+  mpcHybrid: ["Für Kreise mit unbekanntem Durchfluss gilt die bisherige Heizwirkung.", "Circuits with unknown flow retain the previous heat response."],
+  mpcTrialOutside: ["Prüfziele verfehlt", "Validation targets missed"],
+  mpcTrialSparse: ["Zu wenige unabhängige Prüfdaten", "Insufficient independent validation data"],
+  mpcTrialExcess: ["Überschreitung im Modell", "Modelled excess"],
+  mpcTrialSpread: ["Spreizung geschätzt", "Estimated temperature spread"],
   mpcOff: ["Beim Abschalten", "At switch-off"],
   mpcPeak: ["Temperaturspitze", "Peak temperature"],
   mpcNext: ["Erneuter Heizbedarf", "Next heating demand"],
@@ -660,6 +718,7 @@ const css = `
   .facts { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); align-items:baseline; gap:5px 8px; margin:8px 0 0; }
   .facts > div { display:contents; }
   .facts dd { margin:0; text-align:end; overflow-wrap:anywhere; font-size:.84rem; }
+  .indoor-source { overflow-wrap:anywhere; }
   .time { margin:3px 0; overflow-wrap:anywhere; }
   .time time { color:var(--primary-text-color); }
   .note { margin:8px 0 0; }
@@ -1302,10 +1361,62 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       ["mode", this.t(state.mode) ?? this.t("unknown")],
       ["outdoor", this.t(state.outside_source === "missing" ? "no_source" : state.outside_source) ?? this.t("unknown")],
     ], "metrics"));
+    const source = state.indoor_source;
+    if (source) {
+      const status = [this.t("indoor_" + source.source), source.entity_id,
+        source.uncertain && this.t("indoor_uncertain")].filter(Boolean);
+      const details = styled("details", "indoor-source");
+      const rows = [["indoorPairs", format.number(source.pairs, "")]];
+      if (Number.isFinite(source.offset_k)) rows.unshift(["indoorOffset", format.signedDifference(source.offset_k)]);
+      if (Number.isFinite(source.disagreement_k)) rows.push(["indoorDisagreement", format.difference(source.disagreement_k)]);
+      const fit = source.response;
+      if (fit) {
+        const accepted = ["comparison", "validated"].includes(fit.status);
+        rows.push(["indoorResponse", this.t(accepted ? "indoorValidated" : "indoorStatic")]);
+        if (fit.status === "comparison") {
+          rows.push(["indoorCandidate", format.temperature(fit.candidate_c)]);
+          rows.push(["indoorCorrection", format.signedDifference(fit.correction_k)]);
+        }
+        if (Number.isFinite(fit.validation_mae_k) && Number.isFinite(fit.static_mae_k)) {
+          rows.push(["indoorFit", [fit.static_mae_k, fit.validation_mae_k].map(x => format.difference(x)).join(" / ")]);
+        }
+        if (accepted && fit.params) {
+          const p = fit.params;
+          rows.push(["indoorTau", [p.primary_tau_min, p.backup_tau_min, p.wall_tau_min].join(" / ") + " min"]);
+        }
+      }
+      details.append(node("summary", status.join(" · ")));
+      if (!source.calibrated) details.append(node("p", this.t("indoorUncalibrated")));
+      details.append(this.labeledFacts(rows, "metrics"));
+      section.append(details);
+    }
+    const advice = this.result.air_advice;
+    const hint = advice?.zones?.[id];
+    if (hint) {
+      const names = keys => keys.map(k => this.result.current[k]?.name ?? k).join(", ");
+      const box = styled("section", "card");
+      const heading = node("h4", this.t("adviceTitle") + " · " + this.t("advice_" + hint.action));
+      if (hint.start) heading.append(" · ", timestamp(format.local, hint.start));
+      const rows = [["adviceLimit", format.number(hint.limit_ppm, "ppm")]];
+      if (hint.group?.length) rows.push(["advicePeers", names(hint.group)]);
+      for (const [label, value, unit] of [
+        ["adviceUntil", hint.remaining_min, "min"], ["adviceDuration", hint.duration_min, "min"],
+        ["adviceEnd", hint.end_co2_ppm, "ppm"], ["adviceHumidity", hint.humidity, "%"],
+        ["adviceCost", hint.heat_wh, "Wh"], ["adviceCount", hint.samples, ""],
+      ]) if (Number.isFinite(value)) rows.push([label, format.number(Math.round(value), unit)]);
+      box.append(heading, this.labeledFacts(rows, "metrics"), node("h5", this.t("adviceHome")));
+      for (const [action, keys] of Object.entries(advice.home)) {
+        if (Array.isArray(keys)) box.append(node("p", this.t("advice_" + action) + " · " + names(keys)));
+      }
+      section.append(box);
+    }
     if (Number.isFinite(Date.parse(state.timeline?.as_of))) {
       section.append(this.renderTemperatureCurve(id, state, archive, format));
     }
-    const messages = (state.quality ?? []).map(code => this.t(code)).filter(Boolean);
+    const messages = (state.quality ?? [])
+      .filter(code => !(code === "indoor_backup" && source?.source === "backup")
+        && !(code === "indoor_uncertain" && source?.uncertain))
+      .map(code => this.t(code)).filter(Boolean);
     if (messages.length) {
       const quality = styled("ul", "quality");
       quality.append(...messages.map(label => node("li", label)));
@@ -1419,6 +1530,18 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       ["curvePairs", airing.paired_events, ""],
     ]) {
       if (Number.isFinite(value)) entries.push([label, unit === "K" ? format.magnitude(value, unit) : format.positiveAmount(value, unit)]);
+    }
+    const exchange = airing.air_exchange;
+    if (exchange && ["duration", "draft", "draft_wind"].includes(exchange.variant)) {
+      entries.push(["curveDraft", this.t("curveDraft_" + exchange.variant)]);
+      if (Number.isFinite(exchange.panes)) entries.push(["curvePanes", String(exchange.panes)]);
+      if (exchange.variant === "draft_wind" && Number.isFinite(exchange.wind_m_s)) {
+        entries.push(["curveWind", format.positiveAmount(exchange.wind_m_s, "m/s")]);
+      }
+    }
+    const modes = airing.recovery_modes;
+    if (Number.isFinite(modes?.fast_min) && Number.isFinite(modes?.slow_min)) {
+      entries.push(["curveModes", [modes.fast_min, modes.slow_min].map(n => format.positiveAmount(n, "min")).join(" / ")]);
     }
     entries.push(["curveAirSource", this.t(`estimate_${airing.source}`) ?? this.t("unknown")]);
     panel.append(this.labeledFacts(entries));
@@ -1808,6 +1931,14 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
     if (usableSchedule(weekly, id)) {
       section.append(this.renderEventForm(state, Date.parse(weekly.as_of)));
     }
+    const storage = status === "stale" ? null : zone?.storage_trial;
+    if (storage) {
+      section.append(node("h5", this.t("storageTitle")),
+        this.labeledFacts([["storageFloor", format.temperature(storage.floor_c)],
+          ["storageHeat", format.number(storage.floor_wh_m2, "Wh/m²")],
+          ["storageMinutes", format.number(storage.measured_minutes, "min")]], "metrics"),
+        styled("p", "note", this.t(storage.applied ? "storageUsed" : "storagePartial")));
+    }
     if (blocked || status === "stale") return section;
 
     const warning = (key, point, value, limit) => {
@@ -1850,6 +1981,25 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
       ["mpcStart", time(zone.earliest)], ["mpcLatest", time(zone.latest)],
       ["mpcOff", format.temperature(pulses[0]?.off_c)], ["mpcPeak", peak], ["mpcNext", time(next)],
     ], "metrics"));
+    const trial = zone.network_trial;
+    if (trial?.experimental) {
+      const details = styled("details", "mpc-network");
+      const summary = node("summary", this.t("mpcTrial"));
+      summary.append(" · ", time(trial.end));
+      details.append(summary, this.labeledFacts([
+        ["mpcTrialStop", time(trial.end)], ["mpcOff", format.temperature(trial.off_c)],
+        ["mpcTrialRise", format.signedDifference(trial.rise_k)],
+        ["mpcTrialPeak", format.temperature(trial.peak_c)], ["mpcTrialWindow", time(trial.through)],
+      ], "metrics"));
+      if (trial.validation !== "within") details.append(styled("p", "mpc-warning",
+        this.t(trial.validation === "outside" ? "mpcTrialOutside" : "mpcTrialSparse")));
+      if (trial.excess_k > 1e-9) details.append(styled("p", "mpc-warning",
+        this.t("mpcTrialExcess") + " · " + format.magnitude(trial.excess_k, "K")));
+      if (trial.hybrid) details.append(node("p", this.t("mpcHybrid")));
+      if (trial.limited) details.append(node("p", this.t("mpcTrialLimit")));
+      if (trial.estimated_spread) details.append(node("p", this.t("mpcTrialSpread")));
+      section.append(details);
+    }
     const reserve = zone.ventilation_reserve;
     if (reserve?.alternatives?.length) {
       const box = styled("details", "mpc-air");
@@ -2601,7 +2751,8 @@ class ThermoTwinRoomForecastCard extends HTMLElement {
 
   forecastDetails(point, format, key) {
     const extras = [];
-    for (const code of ["reduced", "recorder_mean", "recorder_held", "recorder_raw"]) {
+    for (const code of ["reduced", "recorder_mean", "recorder_held", "recorder_raw",
+      "indoor_backup", "indoor_backup_history", "indoor_uncertain"]) {
       if (point.quality?.includes(code)) extras.push(styled("div", "quality", this.t(code)));
     }
     const baseline = point.quality?.includes("reduced") ? "lastReading" : "persistence";

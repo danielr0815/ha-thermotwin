@@ -45,3 +45,141 @@ Bei zu wenigen Daten wächst der Vergleichszeitraum weiter. Eine Änderung der M
 ## Vom Wochenprogramm zur Probe
 
 [Zonenprogramme einrichten](zonenprogramme.md) und die zeitgenauen Ziele in der Prognosekarte prüfen. Für eine gemeinsame [Trockenprobe](standortpilot.md) muss zu jedem beteiligten Kreis ein verwendbarer Plan vorliegen. Neue Installationen ohne gemeinsame Vorgaben können mit vollständigen Wochenplänen und den eingegebenen Grenzen eine temporäre gemeinsame Vorschau prüfen. ThermoTwin speichert diese Grenzen nicht als Anlagenfreigabe. Die Prüfungen am realen Standort bleiben separat.
+
+## Passiver Vergleich der Raumphysik
+
+**Anlage einrichten → Raumphysik · Vergleich** berechnet für gebundene Vollprofile einen eigenen Kandidaten (room-rc-2). Die Messwerte stammen aus abgeschlossenen Recorder-Stunden. Bei einem neuen Scan werden weder das aktive Modell noch geplante Impulse geändert.
+
+1. **Auskühlung**. Für eine getrennte Schätzung müssen die Zielstunde und zwölf vorherige Stunden ohne Wärmeeintrag sowie die letzten vier Stunden ohne Fensteröffnung vorliegen. Je Variante sind mindestens 96 verwendbare Stunden an fünf UTC-Tagen nötig. Die Bilanz berücksichtigt Außenluft und wahlweise Flur oder Nachbarzone. Der Flur ist eine gemessene innere Referenz. Eine schwach belegte oder von der Außenluft nicht unterscheidbare Referenz entfällt.
+2. **Bodenwärme**. Aus Vorlauf, plausiblem Rücklauf und konfiguriertem Durchfluss entsteht eine geschätzte Wärmedosis pro Fläche. Fehlt bei bekanntem Durchfluss eine belastbare Spreizung, gilt die vorhandene Referenzspreizung. Ein aktiver unbekannter Teilstrom sperrt die betreffende Stunde. Für jeden Stundenschritt gilt mit Dosis Q und Speicher S in Wh/m² und Verzögerung τ in Stunden die Bilanz S_neu = (S_alt + Q) · exp(−1/τ). Die Differenz S_alt + Q − S_neu gelangt in die Raumbilanz. Der Startwert erfasst nur den bekannten Anteil der zwölf Stunden vor der Prognose. Auch danach klingt die gespeicherte Wärme weiter ab.
+3. **Heizwirkung**. Aus der beobachteten Temperaturänderung abzüglich der Ruhebilanz folgt der wirksame Gewinn je freigesetzter Wärmedosis. Fehlende Anregung bleibt sichtbar. Ein reiner Ruhebefund begründet keine Heizwirkung. Die geschätzte Kapazität und der Gesamtleitwert hängen von den hydraulischen Annahmen ab. Der Gesamtleitwert umfasst auch den Austausch mit der verwendeten Innenreferenz. Er ist kein U-Wert der Außenwand.
+4. **Prognose**. Zur Identifikation der Verzögerung sind bereits abgeschlossene Anregungen aus der Kalibrierphase zulässig. Die Wahl der Prognose vergleicht auf dieser Phase zusätzlich kausale Szenarien anhand der mittleren MAE über die verfügbaren Horizonte. Möglich sind reine Nachwärme, ein mit beobachteter Laufwahrscheinlichkeit abklingender laufender Impuls oder eine aus wiederholten Starts abgeleitete mittlere Last. Die bisherige gemeinsame Schätzung mit Zwölfstundenmittel bleibt als Alternative verfügbar. Es gilt immer genau ein Eingangsszenario. Die spätere Prüfung speist keine zukünftigen Befehle, Fensterzustände oder Temperaturen ein. Die beobachteten Befehle dienen nach der Prognose zur Einteilung der Testfälle.
+
+### Separater Netzvergleich und Kalibrierung
+
+**Anlage einrichten → Raumphysik · Vergleich → Durchfluss und Messunsicherheit** zeigt die Konfiguration. Der Vergleich verändert weder Aktoren noch das aktive Prognoseprofil. Unter jeder Zone stehen die Ergebnisse des zusätzlichen Netzes aus Boden, Raum und Gebäudemasse. Der Rücktest verwendet zurückgehaltene Zielstunden. Die frühere Trainingshistorie des aktiven Vergleichsprofils kann diese Stunden enthalten. Die Rekonstruktion kennt spätere Eingänge und ist nur eine Diagnose.
+
+Der Heizfall umfasst mindestens eine eigene oder querende Heizanforderung bis zur Zielstunde. Für den Nachlauf muss das gesamte Zukunftsfenster ohne Anforderung bleiben und in den zwölf abgeschlossenen Stunden zuvor Wärme eingetragen worden sein. Pro Gruppe und Horizont sind mindestens zwölf Paare an zwei UTC-Tagen nötig. Die Toleranz gegenüber dem vorhandenen mittleren absoluten Fehler beträgt 0,05 K bis sechs Stunden und 0,10 K danach. Diese Vergleichsziele verleihen keine Schaltberechtigung.
+
+Der Vergleich nutzt drei Startwerte, begrenzte physikalische Parameter und getrennte Zeitblöcke. Bleibt die Sommerauswahl ohne Heizlast, werden die letzten ein bis zwei Winterheiztage für die Auswahl reserviert, solange fünf geschlossene Heiztage zum Lernen bleiben. Ein Testblock wandert dadurch nicht. Der Suchlauf bewertet je Horizont und Phase eine zeitlich geschichtete Stichprobe und alle Auswahlpunkte. Nach der Auswahl aus acht Kombinationen für Tagesmuster folgt eine gemeinsame Nachoptimierung. Fünf aufeinanderfolgende vollständige Runden mit jeweils weniger als 0,005 K zusätzlicher Verbesserung beenden die Suche. Das ist ein lokales Plateau.
+
+**Fassade** ist die Bruttofläche zur Außenluft in m² einschließlich Öffnungen. Ein leerer Eintrag lässt die Fläche unbekannt. Die Szenarien mit 0,25 bis 2 W/(m² K) ersetzen den bisherigen Außenleitwert im Vergleich. Ein gemeinsamer effektiver Wert trennt Fenster, Wand und Infiltration nicht. Die Fläche bleibt auch dann gespeichert, wenn der freie Ansatz genauer ist.
+
+**Durchfluss** bleibt pro Druckstufe konfiguriert. Auf Stufe 1 kann ein Administrator eine Liste bereits zeitlich zugeordneter Einzelkreisablesungen speichern. Jede Zeile benötigt eine Versuchskennung, Unix-Zeit in Sekunden, bestätigten Alleinbetrieb mit vollständig angeforderten Ausgängen, Dauer des stabilen Betriebs in Sekunden, Leistung in W, gemischten Vorlauf und Kreisrücklauf in °C sowie Messwertalter in Sekunden. Ein synthetisches Beispiel für eine einzelne Zeile ist unten angegeben.
+
+```json
+[{"trial":"A","ts":1704103200,"solo":true,"stable_s":900,"power_w":1163,"knx_vl_fbh_c":35,"knx_rl_c":25,"knx_vl_age_s":30,"knx_rl_age_s":15}]
+```
+
+Optional liefern `primary_lph`, `supply_c` und `return_c` eine Gegenrechnung. Für einen abweichenden Versuchswert müssen zwei Reihen mit mindestens je drei geeigneten Ablesungen vor dem frühesten Auswahlbeginn der betroffenen Zonen vorliegen. Eine Zeile allein reicht nicht. Sperren schließt den Kreis von der automatischen Nachkalibrierung aus. Nach Entsperren löscht **Messreihe zurücksetzen** die Eingabe des Kreises. Änderungen verwerfen die zugehörigen Versuchsergebnisse. **Neu bestimmen** berechnet sie erneut. Die lokale private HA-Ablage hält die letzten drei Parametersätze je aktuellem Eingabestand sowie getrennte Eingaben früherer Zuordnungen. Bei Entfernen des Eintrags wird diese Ablage gelöscht.
+
+Für den Fühlervergleich sind eindeutige Rücklaufsensoren und vollständige isolierte Ventilstarts erforderlich. Die ersten 25 Minuten bestimmen ein Szenario, die folgenden 20 Minuten prüfen es. Das frühe Minimum initialisiert die Rohrtemperatur rückblickend. Kontakt, Umgebung, Ventilhub und Rohrquerschnitt bleiben Annahmen. Die Auswertung schreibt keine Sensoroffsets. Ohne verwertbare Rohdaten bleibt die Transportdiagnose leer. Die Stufen 2 und 3 erhalten keine aus Stufe 1 abgeleiteten Werte.
+
+### Physikalischer Impulsvergleich in SHADOW
+
+Nach der passiven Identifikation zeigt der Fahrplan je geeigneter Zone eine getrennte Versuchsrechnung. Der gemeinsame Plan, die Wochenprogramme und alle Ausgänge bleiben unverändert. Bei Pilotbetrieb, anderer Profilbindung, manueller Sperre, fehlendem Fit oder unbekannter Leistung des ersten Ventils entfällt dieser Vergleich. Ein Versuch kann auch bei noch verfehlten Prognosezielen erscheinen.
+
+Der Vergleich variiert nur das Ende des ersten Impulses um 1, 5, 15 und 30 Minuten in beide Richtungen. Die anderen Befehle bleiben fest. Die Varianten verschiedener Zonen sind einzeln zu lesen. Jede Änderung muss die gemeinsame Pumpen- und Ventilprüfung mit den ursprünglichen und den versuchsweise bestimmten Durchflüssen sowie die bisherige Maximalprüfung bestehen. Die letzten sechs Stunden des Horizonts bleiben für die Nachwärme frei von neuen Stoppvarianten. Nach 1,5 Sekunden werden keine neuen Varianten begonnen.
+
+Die Heizleistung ergibt sich aus Durchfluss, Spreizung und Pfadanteil pro Quadratmeter. Ein unbekannter Zweig verhindert eine getrennte Durchflussannahme für das ganze Ventil. Für weitere betroffene Ventile bleibt dann die bisherige Heizwirkung als gekennzeichnete Ergänzung erhalten. Das dreiteilige Wärmenetz berechnet in Minutenschritten die zusätzliche Wirkung gegenüber denselben Randbedingungen ohne neuen Impuls. Bereits gespeicherte Wärme, Wetter und Lüftungsverluste verbleiben in der SHADOW-Grundkurve. Die Rangfolge vergleicht über 48 Stunden zuerst den höchsten trockenen Maximalüberschuss, dann die Dauer und Höhe der Mindestunterschreitung, den quadratischen Nominalfehler und zuletzt die Dauer. Die Vergleichsrechnung wertet Maxima konservativ auch in der Vorheizung. Das angezeigte Maximum nach dem Abschalten reicht höchstens sechs Stunden bis zum nächsten eigenen Impuls oder Horizontende. Es ist keine Garantie für einen vollständigen Scheitel.
+
+### Gemeinsamer Vorlauffühler
+
+Zusätzlich zu den Pflichtfeldern einer Bilanzzeile sind für denselben Zeitpunkt `supply_c` (Zähler in °C), `knx_vl_total_c` (primärer Kontaktfühler in °C) und `knx_vl_total_age_s` (Alter in Sekunden) möglich. Die Kennung `trial` bezeichnet einen zusammenhängenden Einzelversuch. Nur vor dem Mischer vergleichen. Je Versuch zählen mindestens drei unterschiedliche, höchstens 120 Sekunden alte Zustände nach mindestens zehn Minuten stabilem Einzelbetrieb mit positiver Leistung. Ab vier getrennten Versuchen wird der Median der laufweisen Differenzen aus den ersten zwei Dritteln an den restlichen Läufen geprüft. Die Anzeige dient ausschließlich der Diagnose. Ein Zuschlag wird weder in die Bilanz des gemischten Kreises noch in die Raumprognose übertragen.
+
+### Laufender Speichervergleich und Lüftungstipps
+
+Ein vollständiges passives Zonenprofil kann relative Feuchte innen und außen in Prozent ergänzen. Fehlende Messungen liefern keinen negativen Lernbeleg. Der Recorder liefert die Historie für das lokale Verhaltensmodell. Nach dem Aufbau aktualisiert ThermoTwin die Beispiele stündlich, nach Änderungen der Messidentitäten baut es den Bestand neu auf. Die Zeit einer wahrscheinlichen Öffnung ist eine unsichere Vorhersage. Der Median dient dem Hinweis, der wahrscheinlichste Zeitabschnitt dem thermischen Vergleich.
+
+Im Installationsdialog lässt sich die späteste Lüftungsempfehlung in ppm ändern. Ausgangswert sind 1.500 ppm. Die Grenze betrifft die Hinweise. Das ältere CO₂-Vergleichsszenario bleibt unverändert. Die Empfehlung verwendet die lokale Dauer ähnlicher Öffnungen, typische Endwerte und beobachtete Abstände. Bei fehlender Evidenz gibt es keinen erfundenen Endzeitpunkt. Ein gemeinsam empfohlener Termin verlangt individuellen Bedarf und passende frühere Gruppen. Die Wärmeangabe ist eine grobe Schätzung aus beobachtetem Luftaustausch. Eine Reduktion der real benötigten Energie ist damit nicht nachgewiesen.
+
+In der Prognosekarte erscheinen die Einzelheiten. Die Diagnosesensoren „ThermoTwin Lüftung“ liefern je Zone und für die Wohnung die Zustände `open`, `check`, `close`, `continue`, `plan`, `observe`, `unknown` oder `wait` in dieser Priorität. Die Wohnung führt gleichzeitig geltende Zonenlisten als Attribute. Keine Mitteilungen oder Schaltaufträge. Die Prüfung erfolgt bei Grenzwechseln, Kontaktänderungen und im Minutentakt, vorbehaltlich der Verfügbarkeit des Recorders.
+
+Der physikalische SHADOW-Vergleich rekonstruiert aus bis zu zwölf Stunden Messverlauf die Boden- und Gebäudewärme relativ zur Raumluft. Eine Lücke beendet die belegte Vorgeschichte. Messbare Spreizungen ersetzen nur qualifizierte Intervalle. Die neue Temperaturbasis ersetzt im Einzelvergleich die bereits enthaltene Nachwärme. Der gemeinsame Heizplan und der Pilot erhalten keine Versuchswerte. Ein separates Rechenmodul ermöglicht den Vergleich gleicher Heizbefehle mit beobachteten oder prognostizierten Öffnungsfolgen. Es ist keine automatische Modellfreigabe. Bei Kontakttausch eine neue Messidentität verwenden. Kippstellung und vollständige Öffnung sind ohne Zusatzinformation nicht unterscheidbar.
+
+### Thermische Lüftungsreaktion und getrennte Statistikprüfung
+
+Der passive Lernlauf trennt die Wahrscheinlichkeit einer Öffnung von ihrer
+Temperaturwirkung. Ein Binärkontakt belegt keine Flügelstellung. Als
+Modellannahme sinkt das Gewicht einer vollständigen Öffnung mit der schon
+verstrichenen Zeit. Der laufende Temperaturabfall und der Rückgang des
+CO₂-Überschusses können diese Annahme korrigieren. Die Stärke lernt jede Zone
+aus abgeschlossenen Ereignissen mit frischer Endmessung und mindestens 3 K
+Temperaturunterschied zur Außenluft. Auch Nulländerungen bleiben erhalten.
+Gleichzeitige Kontakte, wiederkehrende Zonenpaare und mehrere offene Flügel
+sind Hinweise auf Luftaustausch. Eine Strömungsrichtung ist damit nicht belegt.
+
+Genau eine aktive Wetterbindung kann die beobachtete Windgeschwindigkeit
+beisteuern. Das Alter wird durch die Entität begrenzt, ersatzweise auf eine
+Stunde. Fehlende Werte sind unbekannt. Die Auswahl zwischen Dauer, gemeinsamer
+Öffnung und zusätzlichem Wind erfolgt auf späteren Tagen. Nochmals getrennte
+Tage müssen den Vorteil gegenüber der Medianrate bestätigen. Die Streuungsprüfung
+ist eine Auswahlheuristik. Nicht belegte Einflüsse bleiben neutral.
+
+Für jedes Fenster und jede Öffnungsdauer gilt dieselbe Bilanz für das
+Temperaturdefizit D gegenüber dem ungestörten Raum. In jedem der zwei
+thermischen Anteile gilt `dD/dt = (Gv/C) · (ΔT − D) − (Gr/C) · D`.
+Die Verhältnisse von Leitwert zu Kapazität sind in 1/min angegeben.
+Gv beschreibt den Luftaustausch, Gr die Rückwärmung. Nach dem Schließen ist
+Gv null. Die Anteile erhalten dieselbe Halbwertszeit, solange zwei getrennte
+Zeitskalen nicht belegt sind. Für die beobachtete Abkühlung wird die Bilanz
+nach Gv/C aufgelöst. Die Stärke des Luftaustauschs ist kein gemessener
+Öffnungswinkel. Der zeitabhängige Startwert, die relative Restöffnung und
+die Gewichtung der Messhinweise sind Modellannahmen. Die Rechnung hält die
+geschätzten Randbedingungen bis zur nächsten Aktualisierung konstant.
+Historische Temperaturverläufe liefern Parameter, keine Zieltemperaturen.
+Die Bilanz beschreibt die zusätzliche Störung der bestehenden Basisprognose. Bei offenen Fenstern wirkt die Wärme aus dem Raum
+bereits während des Luftaustauschs. Dieser Temperaturvergleich ersetzt keine
+Messung des Luftvolumenstroms.
+
+Der Raumphysikvergleich im Erstscan berechnet bei fehlenden Netzparametern
+einen separaten Kandidaten aus zeitgleichen HA-Stundenmitteln kontinuierlicher
+Signale. Fenster, Pumpe und Ventile benötigen weiterhin echte Zustandsverläufe.
+Stundenmittel können Lücken innerhalb der Stunde verdecken. Die Ergebnisse
+stehen deshalb unter `statistics_trial` und bleiben vom primären Parametersatz,
+der Kalibrierhistorie und der Impulsplanung getrennt. Nur bestätigte Bindungen
+werden gelesen. Ist ein früherer Außenfühler verfügbar, lohnt sich seine
+Zuordnung als Ersatzquelle. Ohne genügend unabhängige Heiztage bleibt die
+Identifikation unvollständig.
+
+Für eine Angabe in Wh wird zusätzlich aus mindestens drei zeitlich gepaarten
+Temperatur- und CO₂-Abfällen eine effektive Wärmekapazität geschätzt. Unter
+der Annahme durchmischter Luft lässt sich aus dem Abfall des CO₂-Überschusses
+der Luftwechsel abschätzen. Geteilt durch die integrierte relative
+Lüftungsleitfähigkeit ergibt sich das Verhältnis zur Wärmekapazität der Luft.
+Die offene Phase integriert den Wärmeverlust mit demselben Leitwert und
+dem veränderlichen Lufttemperaturunterschied. Bei fehlender Skalierung
+entfällt die Wh-Angabe dieser Kurve. Sie ist keine Zählerablesung.
+
+## Zwei Temperaturfühler je Luftzone
+
+Im Installationsdialog wird bei eindeutiger Zuordnung die Temperatur desselben Geräts wie der CO₂-Wert als Hauptfühler vorgeschlagen. Ein separater KNX-Temperaturfühler im selben Bereich kann als Ersatz dienen. Die Auswahl vor dem Speichern prüfen. Der ppm-Wert bleibt ein eigenes Signal. In bestehenden V2-Profilen lässt sich die Zuordnung im Prognoseprofil ergänzen.
+
+```json
+{
+  "indoor": "sensor.room_air_temperature",
+  "indoor_backup": "sensor.room_wall_temperature",
+  "co2": "sensor.room_air_carbon_dioxide"
+}
+```
+
+Der Ausschnitt gehört in eine Zone. Beide Temperaturen als getrennte Raumtemperatursignale in OBSERVE einbinden und ihre Fristen jeweils passend zum Sendeverhalten setzen. Ein Hauptfühler mit Ersatz gehört eindeutig zu einer Zone. Bestehende Einzelzuordnungen bleiben gültig. Bei Wechsel des Hauptfühlers auch Nachbarverweise und die Messidentität älterer Vergleichsprofile prüfen. Danach den Fit mit der neuen Zielgröße wiederholen. Bereits ausgegebene Prognosen behalten ihre ursprüngliche Messidentität.
+
+Die passive Prognose bevorzugt die frische Hauptmessung. Aus den letzten 13 Stunden lernt sie einen gleitenden Versatz Haupt minus Ersatz. Mindestens drei unabhängige Paare mit höchstens zehn Minuten Zeitabstand und jeweils zehn Minuten ruhigem Verlauf bei nachweislich geschlossenen Fenstern sind nötig. Die Drift beider Kanäle und die mediane absolute Abweichung der Differenzen dürfen jeweils 0,25 K nicht überschreiten. Mehr als 2 K absoluter Median werden nicht übernommen. Diese Schwellen sind Modellannahmen. Ohne ausreichend belastbare Paare wird der frische Ersatzwert unkorrigiert angezeigt. Bei fehlenden Kontakten bleibt der automatische Abgleich aus.
+
+Die Karte zeigt Quelle, Unsicherheit, Zahl der Paare, Versatz und verbleibende Differenz. Oberhalb von 0,75 K Restdifferenz wird auch der bevorzugte Wert als unsicher markiert. Ein Nullwert bei gleichzeitig mehr als 5 und höchstens 35 °C am anderen Fühler gilt während dieser Überlappung als widersprüchlich. Sobald der Hauptfühler wieder gültig ist, hat er Vorrang. Ersatz bleibt eine Schätzung, auch mit Abgleich. Bei Ausfall beider Quellen fehlt der aktuelle Raumwert.
+
+Der Versatz wird aus dem Recorder neu gebildet. Bei langem Ausfall läuft seine Datengrundlage aus. Das folgende Messmodell prüft zusätzlich die relative Trägheit beider Fühler. Geschätzte Ersatzwerte ergänzen nur passive Modelleingaben. Sie schließen keine Lücken der gemessenen Kurve, bestätigen keine Zielstunden und dienen keiner Pilotfreigabe. Der Erstscan für Modellparameter bleibt auf echte Hauptmessungen bezogen.
+
+### Reaktionszeiten der Raumfühler
+
+Beide Kanäle beobachten dieselbe Lufttemperatur A. Die Montagefläche W folgt der Luft mit einer eigenen Zeitkonstante. Der Messwert S jedes Fühlers folgt einer Mischung aus Luft und Fläche. Der konstante Versatz wird getrennt ermittelt.
+
+    τ_W · dW/dt = A − W
+    τ_S · dS/dt = (1 − w) · A + w · W − S
+
+Die Rechnung rekonstruiert aus dem Ersatzfühler mit impliziten Zeitschritten den Verlauf, den ein schneller Hauptfühler erwarten ließe. Die gemeinsame Lufttemperatur und alle Geräteparameter sind mit zwei Fühlern nicht eindeutig messbar. 2 Minuten und 5 % Wandanteil beim Hauptfühler sind Referenzannahmen. Für den Ersatz prüft ThermoTwin 5, 10 und 20 Minuten sowie 15, 35 und 55 % Wandanteil, für die Montagefläche 45 und 150 Minuten. Diese effektiven Größen sind keine Messung der Wandsubstanz.
+
+Pro Berechnung werden aus bis zu 13 Stunden frischer Temperaturabschnitte im Fünfminutenraster unterschiedliche Messpaare ausgewählt. Mindestens zwölf Paare und 0,3 K Variation im früheren Teil sind nötig. Die letzten vier Stunden dienen nur zur Prüfung mit mindestens sechs Paaren. Der mittlere absolute Fehler muss gegenüber dem auf Trainingsdaten bestimmten statischen Versatz um mindestens 10 % und 0,02 K sinken. Auch der Median muss sinken. Der aktuelle Ruheversatz kann eine Korrektur zusätzlich sperren. Die interne Prüfung ist keine unabhängige Langzeitvalidierung.
+
+Der dynamische Anteil von höchstens ±0,5 K ist ausschließlich als Vergleich in der Karte sichtbar. Ein getrennter Ausfalltest bestätigte keinen allgemeinen Prognosegewinn. Die reguläre Prognose und die SHADOW-Planung verwenden weiter den statisch abgeglichenen Ersatzwert, bei fehlendem Abgleich den rohen Ersatzwert. Historische Stundenmittel und echte Messungen ändern sich nicht. Bei fehlender Bewegung oder längerer Unterbrechung kann die Prüfung mangels Paaren aussetzen. Die Parameter werden bei der nächsten Auswertung aus der Recorder-Historie neu bestimmt.

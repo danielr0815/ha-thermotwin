@@ -36,6 +36,101 @@ export class InstallationDialog {
     return button;
   }
 
+  calibration(body, physics) {
+    const {node, t} = this;
+    const {calibration: c, result, busy} = physics;
+    if (!c) return;
+    const box = node("details", {}, node("summary", {}, t("Durchfluss und Messunsicherheit", "Flow and uncertainty")));
+    box.append(node("p", {}, t("Nur für den Modellvergleich. Originalwerte bleiben erhalten.", "Comparison only. Configured values are preserved.")));
+    box.append(node("p", {}, t("Druckstufe ", "Pressure stage "), String(c.stage ?? "–"), " · ",
+      t("Letzte Berechnungen ", "Recent runs "), c.versions.map(v => this.date(v)).join(", ") || "–"));
+    const fmt = n => Number.isFinite(n) ? n.toFixed(1) : "–";
+    const primary = result?.hydraulics?.primary_supply;
+    if (primary) box.append(node("p", {}, t("Primärvorlauf vor Mischer · Versuch, nicht angewendet",
+      "Primary supply before mixer · trial only, not applied"), " · n=", String(primary.n),
+      t(" · KNX-Zuschlag ", " · KNX adjustment "), fmt(primary.offset_k),
+      t(" K · Prüffehler vorher / nachher ", " K · test MAE before / after "),
+      fmt(primary.raw_mae_k), " / ", fmt(primary.corrected_mae_k), " K"));
+    for (const [key, config] of Object.entries(c.circuits)) {
+      const row = node("details", {}, node("summary", {}, key, " · ", fmt(config.configured), " l/h",
+        config.locked ? t(" · gesperrt", " · locked") : ""));
+      const send = (operation, value) => this.request("calibration", {
+        scope: c.scope, version: c.version, circuit: key, operation, value
+      });
+      const path = result?.hydraulics?.circuits[key];
+      const b = path?.balance;
+      row.append(node("p", {}, t("Konfiguriert · ", "Configured · "), fmt(config.configured), " l/h · ",
+        String(config.count), t(" Ablesungen", " readings")));
+      if (b) row.append(node("p", {}, t("Indirekte Bilanz ", "Indirect balance "), fmt(b.flow_lph),
+        " l/h · ", t("Sensitivität ", "Sensitivity "), fmt(b.low_lph), " – ", fmt(b.high_lph),
+        " l/h · n=", String(b.n), " · ", t("Spätere Werte ausgeschlossen ", "Later readings excluded "), String(path.excluded)));
+      row.append(node("p", {}, t("Separater Versuch ", "Separate trial "), fmt(path?.trial_lph),
+        " l/h · ", t("Fühlerabweichung nicht eindeutig bestimmt", "Probe error not uniquely identified")));
+      for (const test of path?.transport_trials ?? []) {
+        if (test.best) row.append(node("p", {}, t("Rohrfühler · Szenarien ", "Probe · scenarios "),
+          String(test.variants), t(" · Fehler 25–45 min ", " · error 25–45 min "), fmt(test.best.mae_25_45), " K"));
+      }
+      if (!busy && !this.state.busy) {
+        row.append(this.button(config.locked ? t("Freigeben", "Unlock") : t("Sperren", "Lock"),
+          () => send("lock", !config.locked)));
+        if (config.count && !config.locked) row.append(this.button(t("Messreihe zurücksetzen", "Reset readings"), () => {
+          if (window.confirm(t("Lokale Messreihe für diesen Kreis entfernen?", "Remove local readings for this circuit?"))) send("reset", true);
+        }));
+        if (c.stage === 1 && !config.locked) {
+          const field = node("textarea", {"aria-label": t("Messreihe als JSON", "JSON observations"), rows: 3});
+          field.placeholder = '[{"trial":"A","ts":…,"solo":true,"stable_s":…,"power_w":…,"knx_vl_fbh_c":…,"knx_rl_c":…,"knx_vl_age_s":…,"knx_rl_age_s":…}]';
+          row.append(node("p", {}, t("Einzelkreisversuche als JSON · Zeit in Unix-Sekunden. Ersetzt die bisherige Reihe.",
+            "Solo trials as JSON · Unix seconds. Replaces previous readings.")), field,
+            this.button(t("Messreihe speichern", "Save readings"), () => {
+              try { send("balance", JSON.parse(field.value)); }
+              catch { this.notice.textContent = t("Ungültiges JSON", "Invalid JSON"); }
+            }));
+        }
+      }
+      box.append(row);
+    }
+    if (!busy && !this.state.busy) {
+      box.append(node("p", {}, t("Brutto-Außenfläche einschließlich Fenster · leer löscht die Annahme",
+        "Gross facade including windows · clear to remove")));
+      for (const [key, area] of Object.entries(c.facades ?? {})) {
+        const name = this.state.assignments?.zones?.[key]?.name ?? key;
+        const field = node("input", {type: "number", min: 0, max: 10000, step: "any", "aria-label": name + " m²"});
+        field.value = area ?? "";
+        box.append(node("div", {class: "comfort-row"}, name, field, " m²",
+          this.button(t("Fläche speichern", "Save area"), () => {
+            if (field.reportValidity()) this.request("calibration", {
+              scope: c.scope, version: c.version, circuit: key, operation: "facade",
+              value: field.value === "" ? null : field.valueAsNumber
+            });
+          })));
+      }
+    }
+    body.append(box);
+  }
+
+  network(detail, trial, fmt) {
+    const {node, t} = this;
+    if (!trial) return;
+    const section = node("details", {}, node("summary", {}, t("Boden, Raum und Gebäude", "Floor, room and building")));
+    if (!trial.metrics) {
+      section.append(node("p", {}, t("Zu wenige unabhängige Heizverläufe", "Insufficient independent heating periods")));
+    } else {
+      section.append(node("p", {}, String(trial.met), t(" von 10 Zielen erreicht · ", " of 10 targets met · "),
+        String(trial.missing), t(" ohne Nachweis", " without evidence")));
+      section.append(node("p", {}, t("Mittlerer Fehler in K · aktiv / Versuch / Rekonstruktion mit bekannten Eingängen",
+        "Mean absolute error in K · current / trial / replay with known inputs")));
+      for (const [h, cells] of Object.entries(trial.metrics)) {
+        for (const [name, label] of [["heating", t("Heizen", "Heating")], ["tail", t("Nachlauf", "Residual heat")]]) {
+          const m = cells[name];
+          section.append(node("div", {}, h + " h · " + label + " · " +
+            [m.previous_mae_k, m.mae_k, m.forced_mae_k].map(fmt).join(" / ") + " · n=" + m.test,
+            m.within == null ? t(" · offen", " · pending") : m.within ? t(" · erreicht", " · met") : t(" · verfehlt", " · missed")));
+        }
+      }
+    }
+    detail.append(section);
+  }
+
   get reading() {
     return !this.trial && !this.draft && (this.state?.busy || this.state?.air_learning?.busy || this.state?.physics?.busy || (this.state?.status === "idle" && this.state.starter?.status === "reading"));
   }
@@ -101,7 +196,7 @@ export class InstallationDialog {
         part.allocate = zones.filter(z => Object.hasOwn(z.paths, path)).length > 1
           || part.meters !== current.circuits[path].length_m;
       }
-      this.draft = {step: 0, assignment, pressure_stage: current.pressure_stage, pump: current.pump, outdoor: current.outdoor,
+      this.draft = {step: 0, assignment, pressure_stage: current.pressure_stage, pump: current.pump, outdoor: current.outdoor, outdoor_humidity: current.outdoor_humidity,
         supply: current.supply, ages: {}, zones};
       return;
     }
@@ -113,9 +208,16 @@ export class InstallationDialog {
     const areas = new Set(find("valve_command").map(c => c.area).filter(Boolean));
     const zones = [];
     for (const area of areas) {
-      if (!find("room_temperature", area).length) continue;
+      const sensors = find("room_temperature", area);
+      if (!sensors.length) continue;
+      const co2 = single("co2", area);
+      const device = co2 && find("co2", area)[0].device_id;
+      const primary = sensors.filter(c => device && c.device_id === device);
+      const backup = sensors.find(c => c.platform === "knx" && c !== primary[0]);
+      const paired = sensors.length === 2 && primary.length === 1 && backup;
       const valves = find("valve_command", area);
-      zones.push({name: area, indoor: single("room_temperature", area), co2: single("co2", area),
+      zones.push({name: area, indoor: paired ? primary[0].entity_id : single("room_temperature", area),
+        indoor_backup: paired ? backup.entity_id : "", co2, humidity: single("humidity", area),
         windows: find("window_contact", area).map(c => c.entity_id),
         circuits: valves.map(c => ({valve: c.entity_id,
           return_sensor: valves.length === 1 ? single("return_temperature", area) : ""}))});
@@ -132,7 +234,9 @@ export class InstallationDialog {
       c.entity_id, (c.area ? c.area + " · " : "") + (c.name === c.entity_id ? c.name : c.name + " (" + c.entity_id + ")"),
     ]);
     const fixed = this.draft.assignment && ["pump", "indoor", "valve"].includes(key);
-    if (fixed && !entries.some(([id]) => id === owner[key])) entries.push([owner[key], owner[key]]);
+    if ((fixed || (key === "indoor_backup" && owner[key])) && !entries.some(([id]) => id === owner[key])) {
+      entries.push([owner[key], owner[key]]);
+    }
     const field = this.panel.select(title, owner[key] ?? "",
       [["", optional ? t("Keine Angabe", "Not set") : t("Bitte auswählen", "Choose…")], ...entries],
       fixed ? null : value => { owner[key] = value; });
@@ -157,11 +261,19 @@ export class InstallationDialog {
     const name = this.panel.input(t("Zonenname", "Zone name"), zone.name,
       value => { zone.name = value.trim(); }, {required: "", maxlength: 80, pattern: ".*\\S.*"});
     name.querySelector("input").readOnly = Boolean(draft.assignment);
-    block.append(heading(t("Zone", "Zone"), draft.zones, i), name,
-      this.select(t("Raumtemperatur", "Air temperature"), "room_temperature", zone, "indoor"),
+    const indoor = this.select(t("Raumtemperatur", "Air temperature"), "room_temperature", zone, "indoor");
+    const backup = this.select(t("Ersatzfühler (optional)", "Backup temperature sensor (optional)"),
+      "room_temperature", zone, "indoor_backup", true);
+    const validate = () => backup.querySelector("select").setCustomValidity(
+      zone.indoor_backup && zone.indoor_backup === zone.indoor
+        ? t("Wähle einen anderen Ersatzfühler.", "Choose a different backup sensor.") : "");
+    for (const field of [indoor, backup]) field.addEventListener("change", validate);
+    validate();
+    block.append(heading(t("Zone", "Zone"), draft.zones, i), name, indoor, backup,
       this.quantity(t("Fläche (m²)", "Area (m²)") + optional, zone, "area_m2", .1, 10000, draft.quick),
       this.quantity(t("Höhe (m)", "Height (m)") + optional, zone, "height_m", .1, 100, draft.quick),
-      this.select(t("CO₂ (optional)", "CO₂ (optional)"), "co2", zone, "co2", true));
+      this.select(t("CO₂ (optional)", "CO₂ (optional)"), "co2", zone, "co2", true),
+      this.select(t("Luftfeuchte (optional)", "Humidity (optional)"), "humidity", zone, "humidity", true));
     if (!zone.windows.length) zone.windows.push("");
     zone.windows.forEach((value, j) => {
       block.append(node("div", {class: "comfort-row"},
@@ -198,6 +310,10 @@ export class InstallationDialog {
     const proposal = {pump, outdoor: outdoor || null, supply: supply || null, zones: Object.create(null), circuits: Object.create(null)};
     if (this.draft.pressure_stage) proposal.pressure_stage = this.draft.pressure_stage;
     const ids = new Set([pump, outdoor, supply]);
+    if (this.draft.outdoor_humidity) {
+      proposal.outdoor_humidity = this.draft.outdoor_humidity;
+      ids.add(proposal.outdoor_humidity);
+    }
     if (assignment) for (const key of ["fallback_outdoor", "hall"]) {
       const sensor = this.state.assignments[key];
       if (sensor) {
@@ -226,9 +342,17 @@ export class InstallationDialog {
       const key = zone.key ?? "zone_" + (i + 1);
       proposal.zones[key] = {name, indoor, area_m2: area_m2 ?? null, height_m: height_m ?? null,
         windows: windows.filter(Boolean), co2: co2 || null, paths};
+      if (zone.indoor_backup) {
+        proposal.zones[key].indoor_backup = zone.indoor_backup;
+        ids.add(zone.indoor_backup);
+      }
       if (zone.neighbor) {
         proposal.zones[key].neighbor = zone.neighbor;
         ids.add(zone.neighbor);
+      }
+      if (zone.humidity) {
+        proposal.zones[key].humidity = zone.humidity;
+        ids.add(zone.humidity);
       }
       ids.add(indoor).add(co2);
       windows.forEach(id => ids.add(id));
@@ -259,6 +383,7 @@ export class InstallationDialog {
           "Read the stage on the pump. Enter measured flows only. This does not change the pump setting.")),
         this.select(t("Außentemperatur", "Outdoor temperature") + (draft.quick ? " (optional)" : ""),
           "outdoor_temperature", draft, "outdoor", draft.quick),
+        this.select(t("Außenluftfeuchte (optional)", "Outdoor humidity (optional)"), "humidity", draft, "outdoor_humidity", true),
         this.select(t("Gemischter Vorlauf (optional)", "Mixed supply (optional)"), "supply_temperature", draft, "supply", true));
     } else if (step === 1) {
       body.append(node("p", {class: "hint"}, draft.assignment
@@ -313,9 +438,9 @@ export class InstallationDialog {
     const lines = node("div", {class: "scan-signals"});
     const entry = (title, items) => lines.append(node("div", {}, node("span", {}, title),
       node("span", {}, items.filter(Boolean).join(" · "))));
-    entry(t("Anlage", "Installation"), [profile.pump, profile.outdoor, profile.supply, profile.fallback_outdoor, profile.hall]);
+    entry(t("Anlage", "Installation"), [profile.pump, profile.outdoor, profile.outdoor_humidity, profile.supply, profile.fallback_outdoor, profile.hall]);
     for (const zone of Object.values(profile.zones)) {
-      entry(zone.name, [zone.indoor, ...zone.windows, zone.co2, zone.neighbor]);
+      entry(zone.name, [zone.indoor, zone.indoor_backup, ...zone.windows, zone.co2, zone.humidity, zone.neighbor]);
       for (const [path, part] of Object.entries(zone.paths)) {
         const c = profile.circuits[path];
         entry(path, [c.valve, c.return_sensor, Number.isFinite(part.meters) ? part.meters + " m" : null]);
@@ -554,12 +679,14 @@ export class InstallationDialog {
       if (s.physics) {
         const {busy, failed, processed, total, result} = s.physics;
         const row = node("div", {class: "comfort-row"}, t("Raumphysik · Vergleich", "Room physics · comparison"));
-        if (busy) row.append(" · ", String(processed), " / ", String(total), " h");
+        if (s.physics.storage_error) row.append(t(" · Speicher prüfen", " · check storage"));
+        else if (busy) row.append(" · ", String(processed), " / ", String(total), " h");
         else if (!s.busy) row.append(this.button(t("Neu bestimmen", "Recalculate"), () => this.request("relearn_physics")));
         body.append(row);
+        this.calibration(body, s.physics);
         if (failed) body.append(node("p", {role: "alert"}, t("Letzter Versuch fehlgeschlagen", "Latest attempt failed")));
         if (result) {
-          body.append(node("p", {}, this.date(result.through), " · ", t("Aktives Profil unverändert", "Active profile unchanged")));
+          body.append(node("p", {}, this.date(result.through), " · ", t("Rücktest · aktives Profil unverändert", "Retrospective · active profile unchanged")));
           const fmt = n => Number.isFinite(n) ? n.toFixed(3) : "–";
           for (const [key, zone] of Object.entries(result.zones)) {
             const p = zone.params;
@@ -568,11 +695,33 @@ export class InstallationDialog {
               : t("Kein gesicherter Vorteil", "No confirmed improvement");
             const detail = node("details", {}, node("summary", {}, s.assignments.zones[key].name, " · ", label));
             detail.append(node("p", {}, String(zone.heating_days), t(" Heiztage im Training", " heating days in training")));
+            this.network(detail, zone.trial, fmt);
+            if (zone.statistics_trial) {
+              detail.append(node("p", {}, t(
+                "Separater Vergleich mit Stundenmitteln · keine Übernahme in die Planung",
+                "Separate comparison with hourly means · excluded from planning")));
+              this.network(detail, zone.statistics_trial, fmt);
+            }
+            const idle = zone.evidence.idle_candidates ?? [];
+            if (!p && idle.length) detail.append(node("p", {},
+              t("Auskühlung schätzbar. Keine geprüfte Heizwirkung.", "Cooling can be estimated. Heating response unverified.")));
             if (p) {
+              if (p.loss_hours) {
+                const reference = p.interior_source === "hall" ? t("Flur", "Hall")
+                  : p.interior_source === "neighbor" ? t("Nachbarzone", "Adjacent zone") : null;
+                detail.append(node("p", {}, String(p.loss_hours), t(" Ruhestunden · Außenluft", " idle hours · outdoors"),
+                  reference ? " + " + reference : "", t(" · Zeitkonstante ", " · time constant "), fmt(p.cooling_tau_h), " h"));
+              }
               detail.append(node("p", {}, t("Hydraulisch geschätzte Effektivwerte · Kapazität ", "Hydraulic estimates · effective capacity "), fmt(p.effective_capacity_wh_m2_k),
-                " Wh/(m² K) · ", t("Leitwert ", "Conductance "), fmt(p.effective_conductance_w_m2_k),
+                " Wh/(m² K) · ", t("Gesamtleitwert ", "Total conductance "), fmt(p.effective_conductance_w_m2_k),
                 " W/(m² K) · ", t("Verzögerung ", "Delay "), fmt(p.delay_tau_h), " h",
                 zone.evidence.delay_identified ? "" : t(" (Annahme)", " (assumed)")));
+              detail.append(node("p", {}, t("Heizwirkung ", "Heating response "), fmt(p.heating_gain_k_per_wh_m2),
+                " K/(Wh/m²) · ", p.recurrent_w_m2 != null
+                  ? t("Wiederkehrende Wärmezufuhr", "Recurrent heat input")
+                  : p.trailing_mean ? t("Bisheriges 12-h-Mittel", "Previous 12 h mean")
+                  : p.continuation > 0 ? t("Abklingende Anforderung", "Decaying demand")
+                  : t("Nur Nachwärme", "Residual heat only")));
               detail.append(node("p", {}, t("Mittlerer absoluter Fehler · Bestand / Vergleich", "Mean absolute error · current / candidate")));
               for (const [h, m] of Object.entries(zone.metrics)) {
                 detail.append(node("div", {}, h + " h · " + fmt(m.previous_mae_k) + " / " + fmt(m.mae_k) + " K · n=" + m.test));
@@ -591,6 +740,14 @@ export class InstallationDialog {
         else if (!s.busy) row.append(this.button(t("Aus Recorder neu lernen", "Relearn from Recorder"),
           () => this.request("relearn_air")));
         body.append(row);
+        if (Number.isInteger(air.limit_ppm) && this.panel.live.mode === "observe") {
+          if (this.airInput?.previous !== air.limit_ppm) {
+            this.airInput = {ppm: air.limit_ppm, previous: air.limit_ppm};
+          }
+          body.append(this.quantity(t("Spätestens lüften bei (ppm)", "Air by (ppm)"), this.airInput, "ppm", 421, 100000),
+            this.button(t("Lüftungsgrenze speichern", "Save airing limit"),
+              () => this.request("air_limit", {...this.airInput})));
+        }
       }
       if (s.learning) {
         const last = s.learning.history.at(-1);

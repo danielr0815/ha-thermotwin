@@ -8,6 +8,9 @@ from math import exp, expm1, log, isfinite
 from statistics import median
 from zoneinfo import ZoneInfo
 
+from . import room_habits_context as context, room_habits_tree as tree
+from .room_air_wind import WIND
+from . import room_air_balance as balance, room_air_exchange, room_air_recovery
 from .observe_quality import utc_text
 from .recorder_merge import RECORDER_RAW, USABLE
 from .room_gaps import command_value, span_overlaps
@@ -57,7 +60,16 @@ def _outdoor(config, spans, at):
             return value
 
 
-def _features(config, spans, states, key, at):
+def _bin(value, width):
+    return int(value // width) if value is not None else None
+
+
+def _humidity(spans, entity, at):
+    value = _at(spans.get(entity, ()), at)
+    return _bin(value, 10) if value is not None and 0 <= value <= 100 else None
+
+
+def _features(config, spans, states, key, at, tz):
     zone = config["zones"][key]
     gas = spans.get(zone.get("co2"), ())
     ppm = _at(gas, at)
@@ -82,17 +94,35 @@ def _features(config, spans, states, key, at):
                 )
             )
     active = any(activity) if activity else None
-    opened = tuple(
-        sorted(k for k, periods in states.items() if k != key and (s := _state(periods, at)) and s[2])
-    )
+    peers = {
+        k: _state(periods, at)
+        for k, periods in states.items()
+        if k != key and config["zones"][k]["windows"]
+    }
+    opened = None if None in peers.values() else tuple(sorted(k for k, s in peers.items() if s[2]))
     local = _state(states[key], at)
     recent = None
     if local and not local[2]:
         if at - local[0] >= 60 * MIN:
             recent = False
-        elif any(b == local[0] and opened for a, b, opened in states[key]):
+        elif (prior := _state(states[key], local[0])) and prior[2]:
             recent = True
-    return level, home, active, opened, recent
+    other = [
+        value
+        for k, z in config["zones"].items()
+        if k != key and (value := _at(spans.get(z.get("co2"), ()), at)) is not None
+    ]
+    # The first five fields retain the previous model as a challenger.
+    return (
+        level, home, active, opened, recent,
+        at.astimezone(tz).month % 12 // 3,
+        _bin(_at(spans.get(zone["indoor"], ()), at), 2),
+        _bin(_outdoor(config, spans, at), 5),
+        _humidity(spans, zone.get("humidity"), at),
+        _humidity(spans, config.get("outdoor_humidity"), at),
+        _bin(max(other, default=None), 500),
+        _bin(ppm - prev, 100) if ppm is not None and prev is not None else None,
+    )
 
 
 @dataclass(frozen=True)
@@ -106,9 +136,36 @@ class Episode:
     half: float | None
     order: tuple
     learned_until: datetime | None = None
+    context: tuple = ()
+    end_co2: float | None = None
+    group_known: bool = True
+    wind_m_s: float | None = None
+    panes: int | None = None
+    contrast_k: float | None = None
+    drop_k: float | None = None
+    recovery: tuple = ()
 
 
-def _episodes(config, spans, states, key, start, end):
+def _panes(spans, zone, at):
+    levels = [_at(spans.get(alias, ()), at) for alias in zone["windows"]]
+    return int(sum(levels)) if levels and all(v in (0, 1) for v in levels) else None
+
+
+def _continuous(periods, start, end):
+    """Require known contacts throughout, including periods with no overlap."""
+    cursor = start
+    index = bisect_left(periods, start, key=lambda p: p[1])
+    for i in range(index, len(periods)):
+        left, right, _ = periods[i]
+        if left > cursor:
+            return False
+        if right >= end:
+            return True
+        cursor = right
+    return False
+
+
+def _episodes(config, spans, states, key, start, end, tz):
     zone = config["zones"][key]
     indoor = spans.get(zone["indoor"], ())
     gas = spans.get(zone.get("co2"), ())
@@ -133,25 +190,44 @@ def _episodes(config, spans, states, key, start, end):
                 peers = current
         learned_until = b
         first, last = _at(gas, a), _at(gas, b)
+        # A stale pre-opening measurement cannot describe the closing level.
+        end_co2 = None
+        if last is not None and last > 0:
+            reading = gas[bisect_left(gas, b, key=lambda s: s.start) - 1]
+            if (reading.measurement_at or reading.start) >= a:
+                end_co2 = last
         exchange = rate = half = None
-        if first and last and first > last > OUTDOOR_CO2_PPM:
+        if first and end_co2 and first > last > OUTDOOR_CO2_PPM:
             exchange = log((first - OUTDOOR_CO2_PPM) / (last - OUTDOOR_CO2_PPM))
         before, after = _at(indoor, a), _at(indoor, b)
         outside = _outdoor(config, spans, a)
+        recovery = []
         if None not in (before, after, outside) and before > after > outside:
             # Effective cooling rate of the observed room, not air changes per hour.
             rate = log((before - outside) / (after - outside)) / duration
             values = []
+            previous_reading = None
             for minutes in (5, 15, 30, 60, 90, 120):
                 t = b + minutes * MIN
                 if t > following[1]:
                     break
                 sample = _at(indoor, t)
+                if sample is not None:
+                    reading = indoor[bisect_left(indoor, t, key=lambda s: s.start) - 1]
+                    observed_at = reading.measurement_at or reading.start
+                    if observed_at > b and observed_at != previous_reading:
+                        previous_reading = observed_at
+                        recovery.append(((observed_at - b) / MIN, before - sample))
+                        learned_until = t
                 if sample is not None and after < sample < before:
                     learned_until = t
                     values.append(minutes * log(2) / log((before - after) / (before - sample)))
             if values:
                 half = median(values)
+        fresh = False
+        if after is not None:
+            reading = indoor[bisect_left(indoor, b, key=lambda s: s.start) - 1]
+            fresh = (reading.measurement_at or reading.start) >= a
         yield Episode(
             a,
             duration,
@@ -162,6 +238,18 @@ def _episodes(config, spans, states, key, start, end):
             half,
             tuple(sorted(peers.items())),
             learned_until,
+            _features(config, spans, states, key, a, tz),
+            end_co2,
+            all(
+                _continuous(intervals, a, b)
+                for k, intervals in states.items()
+                if k != key and config["zones"][k]["windows"]
+            ),
+            wind_m_s=_at(spans.get(WIND, ()), a),
+            panes=_panes(spans, zone, a + (b - a) / 2),
+            contrast_k=before - outside if None not in (before, outside) else None,
+            drop_k=before - after if fresh and before is not None else None,
+            recovery=tuple(recovery),
         )
 
 
@@ -186,12 +274,12 @@ def collect(config, spans, start, end, timezone):
                             t,
                             local.hour * 4 + local.minute // 15,
                             local.weekday() >= 5,
-                            _features(config, spans, states, key, t),
+                            _features(config, spans, states, key, t, tz),
                             bool(event),
                         )
                     )
                 t += STEP
-        output[key] = rows, list(_episodes(config, spans, states, key, start, end))
+        output[key] = rows, list(_episodes(config, spans, states, key, start, end, tz))
     return output
 
 
@@ -211,7 +299,7 @@ def _counts(rows, now, decay):
     return dict(totals)
 
 
-def _hazard(table, slot, weekend, features, variant, lead=0):
+def _hazard(table, slot, weekend, features, variant, lead=0, *, blend=False):
     hits, total = table.get(None, (0, 0))
     base = (hits + 0.5) / (total + 1)
     risk = base
@@ -223,19 +311,33 @@ def _hazard(table, slot, weekend, features, variant, lead=0):
                 a += h
                 b += n
             risk = (a + strength * risk) / (b + strength)
-    odds = risk / (1 - risk)
+    # The short-horizon mixture has a separate calibration. The screening
+    # score, thermal scenario and longer-range background keep their own odds.
+    calibrated = blend and variant == "full"
+    odds = risk / (1 - risk) * (0.85 if calibrated else 1.0)
     for i, value in enumerate(features):
         if (
             value is None
             or (i > 0 and variant == "co2")
             or (i in (1, 2) and variant == "time")
-            or (i == 3 and variant != "full")
+            or (i == 3 and variant not in ("full", "legacy"))
+            or (i >= 5 and variant != "full")
         ):
             continue
         hits, n = table.get((i, value), (0, 0))
+        if i >= 5 and n >= total - 1e-8:
+            continue
         p = (hits + 48 * base) / (n + 48)
         # Present context is increasingly uncertain further into the future.
-        odds *= ((p / (1 - p)) / (base / (1 - base))) ** (2 ** (-lead / (2 if i in (2, 3, 4) else 8)))
+        # Temperatures, humidity and gas readings correlate with each other
+        # and the time of day. Temper the odds to avoid counting them in full.
+        weight = (0.25 if i >= 5 else 0.75) if variant == "full" else 1.0
+        horizon = 2 if i in (2, 3, 4, 11) else 8
+        if calibrated:
+            weight = 0.875
+            horizon *= 5.3125
+        fade = 2 ** (-lead / horizon)
+        odds *= ((p / (1 - p)) / (base / (1 - base))) ** (weight * fade)
     return odds / (1 + odds)
 
 
@@ -273,8 +375,8 @@ def _select(rows, events, now):
         checks = [e for e in events if start <= e.start and e.start + (e.duration + 120) * MIN < end]
         if len({r[0].date() for r in test}) >= 2 and edge:
 
-            def risk(item):
-                return sum((_hazard(item["table"], s, w, f, "full") - y) ** 2 for _, s, w, f, y in test)
+            def risk(item, variant="legacy"):
+                return sum((_hazard(item["table"], s, w, f, variant) - y) ** 2 for _, s, w, f, y in test)
 
             choices = [item for item in (incumbent, previous) if item is not None]
             for decay, table in enumerate(tables):
@@ -289,6 +391,9 @@ def _select(rows, events, now):
             winner = min(choices, key=risk)
             if winner is not incumbent:
                 previous, incumbent = incumbent, winner
+            # Keep the thermal model's time weighting. Qualify the richer
+            # behaviour model separately on the same later observations.
+            incumbent["variant"] = "full" if risk(winner, "full") < risk(winner) else "legacy"
         # Compare completed episodes separately. Evidence for one parameter
         # cannot compensate for a deterioration of another.
         if prior and checks:
@@ -374,9 +479,9 @@ def _open_deficit(minutes, duration, contrast, prior, rate, half):
     Fit the equilibrium to the observed fractional loss over the full duration.
     The relaxation rate must be at least as fast as either cooling or recovery.
     """
-    relaxation = max(rate, log(2) / half)
-    equilibrium = contrast * (-expm1(-rate * duration) / -expm1(-relaxation * duration))
-    return prior + (equilibrium - prior) * -expm1(-relaxation * minutes)
+    modes = balance.uniform(half)
+    conductance = balance.identify(modes, -expm1(-rate * duration), duration)
+    return balance.project(modes, prior, contrast, conductance, minutes)
 
 
 def train(examples, now):
@@ -385,7 +490,7 @@ def train(examples, now):
     for key, (rows, events) in examples.items():
         rows = sorted(r for r in rows if r[0] + STEP <= now)
         events = [
-            replace(e, half=None, learned_until=None) if e.learned_until and e.learned_until > now else e
+            replace(e, half=None, learned_until=None, recovery=()) if e.learned_until and e.learned_until > now else e
             for e in events
             if e.start + e.duration * MIN <= now
         ]
@@ -399,8 +504,12 @@ def train(examples, now):
         response = None
         if choice["checked"] and len({e.start.date() for e in paired}) >= 3:
             response = {field: _typical(paired, field) for field in ("duration", "rate", "exchange", "half")}
+        modes = room_air_recovery.learn(events)
+        reference = modes[0] if modes else balance.uniform(min(480., max(5., _typical(events, "half") or 60.)))
         result[key] = dict(choice, cutoff=now, short_rate=_recent_cooling(events, now),
-                           completed=events, response=response)
+                           completed=events, response=response, trees=tree.fit(rows, now),
+                           air_exchange=room_air_exchange.learn(events),
+                           recovery_modes=modes, capacity_ratio=balance.capacity_ratio(events, reference))
     return result
 
 
@@ -422,20 +531,31 @@ def _typical(events, field):
 
 def _timing(model, features, now, zone, variant):
     table = model["table"]
-    masses, windows = [], []
-    survival = 1.0
+    trees = model.get("trees") if variant == "full" else None
+    scenario = "legacy" if variant == "full" else variant
+    if variant == "full":
+        variant = model.get("variant", "full")
+    masses, path, windows = [], [], []
+    survival = closed = 1.0
     for i in range(96):
         stamp = now + i * STEP
         local = stamp.astimezone(zone)
-        p = _hazard(table, local.hour * 4 + local.minute // 15, local.weekday() >= 5, features, variant, i)
+        slot, weekend = local.hour * 4 + local.minute // 15, local.weekday() >= 5
+        p = _hazard(table, slot, weekend, features, variant, i, blend=trees is not None and i < 12)
         if i < 12:
             masses.append(p * survival)
             survival *= 1 - p
+            q = p if variant == scenario else _hazard(table, slot, weekend, features, scenario, i)
+            path.append(q * closed)
+            closed *= 1 - q
         elif i % 4 == 0:
             windows.append(dict(start=utc_text(stamp), probability=0.0))
         if i >= 12:
             # Conditional on starting the hour with the windows closed.
             windows[-1]["probability"] += (1 - windows[-1]["probability"]) * p
+
+    if trees is not None:
+        masses = tree.blend(trees, now.astimezone(zone), features, masses)
 
     def quantile(fraction):
         total = 0.0
@@ -445,21 +565,29 @@ def _timing(model, features, now, zone, variant):
                 return i
         return 11
 
-    peak = masses.index(max(masses))
+    # Use the conditional median for absolute start-time error. Keep the
+    # established modal scenario for the trajectory and its heat balance.
+    peak = path.index(max(path))
     return dict(
         probability_1h=min(1.0, sum(masses[:4])),
         probability_3h=min(1.0, sum(masses)),
         start=utc_text(now + peak * STEP + STEP / 2),
+        median_start=utc_text(now + quantile(0.5) * STEP + STEP / 2),
         earliest=utc_text(now + min(peak, quantile(0.1)) * STEP),
         latest=utc_text(now + (1 + max(peak, quantile(0.9))) * STEP),
         windows=sorted(sorted(windows, key=lambda w: -w["probability"])[:3], key=lambda w: w["start"]),
     )
 
 
+def behaviour(model, config, spans, now, key, timezone="Europe/Berlin", variant="full"):
+    """Read-only behaviour estimate, usable without a temperature forecast."""
+    return predict(model, config, spans, now, key, (), timezone, variant)
+
+
 def predict(model, config, spans, now, key, forecast, timezone="Europe/Berlin", variant="full"):
     """Two conditional paths, never a probability-weighted change to SHADOW."""
     entry = model.get(key)
-    if not entry or entry["cutoff"] > now or not forecast or not config["zones"][key]["windows"]:
+    if not entry or entry["cutoff"] > now or not config["zones"][key]["windows"]:
         return dict(UNKNOWN)
     zone = config["zones"][key]
     states = {k: _contacts(spans, z, now - 720 * MIN, now) for k, z in config["zones"].items()}
@@ -467,10 +595,14 @@ def predict(model, config, spans, now, key, forecast, timezone="Europe/Berlin", 
     if not periods or periods[-1][1] != now:
         return dict(UNKNOWN)
     left, _, opened = periods[-1]
-    features = _features(config, spans, states, key, now)
-    when = _timing(entry, features, now, ZoneInfo(timezone), variant)
+    tz = ZoneInfo(timezone)
+    features = _features(config, spans, states, key, now, tz)
+    when = _timing(entry, features, now, tz, variant)
     if opened:
-        when.update(start=utc_text(now), earliest=None, latest=None, probability_1h=1.0, probability_3h=1.0)
+        when.update(
+            start=utc_text(now), median_start=utc_text(now), earliest=None, latest=None,
+            probability_1h=1.0, probability_3h=1.0,
+        )
     lead = (datetime.fromisoformat(when["start"]) - now) / MIN
     local = entry["events"]
     pooled = [
@@ -492,7 +624,19 @@ def predict(model, config, spans, now, key, forecast, timezone="Europe/Berlin", 
     )
     if not pooled:
         return result
-    at = (now + lead * MIN).astimezone(ZoneInfo(timezone))
+    if opened and (len(periods) < 2 or periods[-2][1] != left):
+        return result
+    elapsed = (now - left) / MIN if opened else 0
+    if opened:
+        result.update(elapsed_min=elapsed, opened_at=utc_text(left))
+    at = (now + lead * MIN).astimezone(tz)
+    completed = entry.get("completed", local)
+    if variant == "full" and completed:
+        inputs = _features(config, spans, states, key, left, tz) if opened else features
+        onset = left if opened else datetime.fromisoformat(when["median_start"])
+        selected = context.neighbours(completed, onset.astimezone(tz), inputs)
+        peers = [k for k, z in config["zones"].items() if k != key and z["windows"]]
+        context.describe(result, selected, peers, elapsed if opened else None, completed)
 
     def similar(e):
         diff = abs(e.start.astimezone(at.tzinfo).hour - at.hour)
@@ -504,21 +648,16 @@ def predict(model, config, spans, now, key, forecast, timezone="Europe/Berlin", 
         events = nearby
     if variant == "full" and local:
         peers = Counter(e.peers for e in events)
-        actual = set(features[3]) if lead < 15 else set()
+        actual = set(features[3] or ()) if lead < 15 else set()
         groups = [p for p in peers if actual.intersection(p)] or list(peers)
         group = max(groups, key=peers.get)
         if peers[group] >= 3:
             events = [e for e in events if e.peers == group]
-            result["zones"] += list(group)
-            result["lags_min"] = {k: median(dict(e.order)[k] for e in events) for k in group}
     outside = _outdoor(config, spans, now)
     if outside is not None:
         weather = [e for e in events if e.outdoor is not None and abs(e.outdoor - outside) <= 5]
         if len(weather) >= 4:
             events = weather
-    if opened and (len(periods) < 2 or periods[-2][1] != left):
-        return result
-    elapsed = (now - left) / MIN if opened else 0
     # Right-censored ongoing openings cannot be assigned a second full duration.
     survivors = [e for e in events if e.duration > elapsed]
     if opened and not survivors:
@@ -535,7 +674,9 @@ def predict(model, config, spans, now, key, forecast, timezone="Europe/Berlin", 
     result["duration_min"] = duration
 
     total = duration + elapsed
-    completed = entry.get("completed", local)
+    result["total_duration_min"] = total
+    if not forecast:
+        return result
 
     def comparable_duration(e):
         return 0.5 * total <= e.duration <= 2 * total and (e.duration > 30) == (total > 30)
@@ -569,6 +710,7 @@ def predict(model, config, spans, now, key, forecast, timezone="Europe/Berlin", 
         if _better_rate(candidate, rate, checks):
             rate = candidate
             result["recent_cooling"] = True
+    learned = entry.get("air_exchange") if variant == "full" else None
     if half is None:
         half = 60.0
         result["assumed_recovery"] = True
@@ -591,6 +733,7 @@ def predict(model, config, spans, now, key, forecast, timezone="Europe/Berlin", 
     # Current sensor anchor. Only a proven opening can supply a prior deficit.
     current = forecast[0][1]
     prior = 0.0
+    before = None
     index = -1 if opened else -2
     if (
         len(periods) >= 1 - index
@@ -601,10 +744,30 @@ def predict(model, config, spans, now, key, forecast, timezone="Europe/Berlin", 
         if before is not None:
             prior = max(0.0, before - current)
             result["recovering"] = not opened and prior > 0
+    modes = entry.get("recovery_modes") if variant == "full" else None
+    if modes:
+        fit, score, old, count = modes
+        result["recovery_modes"] = dict(fast_min=fit.fast_min, slow_min=fit.slow_min, fast_share=fit.fast_share,
+                                        validation_mae_k=score, reference_mae_k=old, validation_episodes=count)
+        lo, hi = 0., 4 * fit.slow_min
+        for _ in range(16):
+            mid = (lo + hi) / 2
+            if fit.residual(mid) > .1:
+                lo = mid
+            else:
+                hi = mid
+        result["recovery_min"] = hi
+        result.pop("assumed_recovery", None)
+
+    thermal = modes[0] if modes else balance.uniform(half)
+
+    def remaining_fraction(minutes, age=0.):
+        return thermal.residual(minutes, age)
+
     baseline = []
     for stamp, value in forecast:
         minute = (datetime.fromisoformat(stamp) - now) / MIN
-        baseline.append([stamp, value + prior * (1 - 2 ** (-minute / half))])
+        baseline.append([stamp, value + prior * (1 - remaining_fraction(minute, 0 if opened else (now - left) / MIN))])
     result["baseline"] = baseline
     points = [((datetime.fromisoformat(t) - now) / MIN, v) for t, v in baseline]
     initial = next(
@@ -617,20 +780,63 @@ def predict(model, config, spans, now, key, forecast, timezone="Europe/Berlin", 
     )
     delta = max(0.0, initial - outside)
 
-    def deficit(minutes):
-        if rate is None:
-            initial_loss = min(delta + (prior if opened else 0), drop)
-            extra = initial_loss * (min(total, reference, elapsed + minutes) - min(elapsed, reference)) / reference
-            return (prior if opened else 0) + min(delta, extra)
-        if opened and duration + elapsed > 30:
-            return _open_deficit(minutes, duration + elapsed, delta + prior, prior, rate, half)
-        return (prior if opened else 0.0) + delta * -expm1(-rate * minutes)
-
-    result["drop_k"] = max(0.0, deficit(duration) - (prior if opened else 0.0))
-    if exchange is not None:
-        if opened:
-            exchange *= duration / (duration + elapsed)
-        loss = AIR_HEAT_CAPACITY_WH_PER_M3_K * zone["area_m2"] * zone["height_m"] * exchange * delta
+    # Fit the ventilation conductance from the measured reference drop.
+    # No historical target temperature enters the projected trajectory.
+    initial_deficit = prior if opened else 0.
+    contrast = delta + initial_deficit
+    calibration_time = reference if rate is None else (_typical(events, "duration") or total)
+    fraction = min(1., drop / max(contrast, 1e-9)) if rate is None else -expm1(-rate * calibration_time)
+    calibrated = balance.identify(thermal, fraction, calibration_time)
+    wind = _at(spans.get(WIND, ()), now)
+    if observed := entry.get("wind"):
+        stamp, speed, age_limit = observed
+        wind = speed if stamp <= now and (now - stamp).total_seconds() + lead * 60 <= age_limit else None
+    peers = features[3] if opened else result.get("zone_probabilities")
+    panes = _panes(spans, zone, now) if opened else None
+    modifier = room_air_exchange.factor(learned, peers, wind, panes) if 3 <= contrast <= 90 else None
+    if modifier is not None and total > 30 and sum(
+        t > 30 and total / 2 <= t <= total * 2 for t in learned.durations
+    ) < 3:
+        modifier = None
+    if modifier is not None:
+        result["air_exchange"] = dict(
+            variant=learned.variant, episodes=learned.episodes, wind_m_s=wind,
+            panes=panes, validation_mae_k=learned.validation_mae_k,
+            reference_mae_k=learned.reference_mae_k, validation_episodes=learned.validation_episodes,
+        )
+        calibrated = learned.curve.rate * modifier
+    else:
+        calibrated /= balance.opening(0, 0.)
+    observed_fraction = gas_ratio = None
+    if opened and contrast > 0:
+        readings = spans.get(zone["indoor"], ())
+        i = bisect_left(readings, now, key=lambda row: row.start)
+        if (i and before is not None and _at(readings, now) is not None
+                and (readings[i-1].measurement_at or readings[i-1].start) > left):
+            observed_fraction = initial_deficit / contrast
+        gas = spans.get(zone.get("co2"), ())
+        first, last = _at(gas, left), _at(gas, now)
+        j = bisect_left(gas, now, key=lambda row: row.start)
+        if (exchange and elapsed and first and last and first > last > OUTDOOR_CO2_PPM
+                and j and (gas[j-1].measurement_at or gas[j-1].start) > left):
+            measured = log((first - OUTDOOR_CO2_PPM) / (last - OUTDOOR_CO2_PPM))
+            gas_ratio = measured / (exchange * elapsed / calibration_time)
+    estimated = balance.project(thermal, 0., 1., calibrated, elapsed)
+    aperture = balance.opening(elapsed, estimated, observed_fraction, gas_ratio)
+    conductance = calibrated * aperture
+    result["air_balance"] = dict(opening_estimate=aperture, exchange_per_min=conductance,
+                                 temperature_evidence=observed_fraction is not None, co2_evidence=gas_ratio is not None)
+    def deficit(minutes, closed=0.):
+        return balance.project(thermal, initial_deficit, contrast, conductance, minutes, closed)
+    result["drop_k"] = max(0., deficit(duration) - initial_deficit)
+    # A relative conductance cannot determine Wh. Anchor its capacity
+    # scale only on paired CO2 dilution and temperature measurements.
+    if exchange and (ratio := entry.get("capacity_ratio")):
+        capacity = AIR_HEAT_CAPACITY_WH_PER_M3_K * zone["area_m2"] * zone["height_m"] * ratio
+        loss = capacity * conductance * balance.integrated_contrast(
+            thermal, initial_deficit, contrast, conductance, duration
+        )
+        result["air_balance"]["effective_capacity_wh_k"] = capacity
         result.update(loss_wh=loss, expected_wh=loss * when["probability_3h"])
     # Plot actual knots at opening and closing even for short ventilation.
     knots = [lead, lead + duration]
@@ -642,23 +848,18 @@ def predict(model, config, spans, now, key, forecast, timezone="Europe/Berlin", 
                 points.append((m, x + (y - x) * (m - a) / (b - a)))
                 points.sort()
                 break
-    closing_gap = None
+    closing_scale = 1.
     for m, base in points:
         minutes = max(0.0, m - lead)
-        remaining = 2 ** (-max(0.0, minutes - duration) / half)
         # The close-now baseline already contains the recovery of the observed deficit.
-        close_now = prior * 2 ** (-minutes / half) if opened else 0.0
-        difference = deficit(min(minutes, duration)) * remaining - close_now
-        if rate is None:
-            # Profile drops are absolute. Constrain them against the evolving
-            # baseline and decay only the deficit actually reached at closure.
-            available = max(0.0, base - outside)
-            if closing_gap is None:
-                difference = min(available, difference)
-                if m >= lead + duration:
-                    closing_gap = difference
-                    result["drop_k"] = max(0.0, difference + close_now - (prior if opened else 0.0))
-            else:
-                difference = min(available, closing_gap * remaining)
+        close_now = prior * remaining_fraction(minutes) if opened else 0.0
+        disturbed = deficit(min(minutes, duration), max(0., minutes - duration))
+        # Ventilation cannot cool below the outside boundary, nor produce
+        # a gain over closing immediately. Carry a cap at closure forward.
+        available = max(0.0, base - outside)
+        if m == lead + duration and disturbed - close_now > available:
+            closing_scale = (available + close_now) / disturbed
+            result["drop_k"] = max(0., available + close_now - initial_deficit)
+        difference = min(available, max(0., disturbed * closing_scale - close_now))
         result["forecast"].append([utc_text(now + m * MIN), base - difference])
     return result

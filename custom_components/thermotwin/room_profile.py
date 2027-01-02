@@ -248,6 +248,8 @@ def validate_v2(raw, entity, number, validate_legacy):
         result["starter"] = True
     for key in ("fallback_outdoor", "supply", "hall"):
         result[key] = optional(raw.get(key))
+    if raw.get("outdoor_humidity") is not None:
+        result["outdoor_humidity"] = entity(raw["outdoor_humidity"])
     for role, values in _object(raw.get("power", {}), 0).items():
         if role not in POWER or not values:
             raise ValueError("Invalid power source")
@@ -314,11 +316,21 @@ def validate_v2(raw, entity, number, validate_legacy):
             provisional=_flag(zone.get("provisional", True)), co2=optional(zone.get("co2")),
             ventilation=validate_ventilation(zone.get("ventilation", {})),
         )
+        if zone.get("indoor_backup") is not None:
+            result["zones"][key]["indoor_backup"] = entity(zone["indoor_backup"])
+        if zone.get("humidity") is not None:
+            result["zones"][key]["humidity"] = entity(zone["humidity"])
         if starter:
             if "shadow" in zone or not result["zones"][key]["provisional"]:
                 raise ValueError("Starter forecasts are always provisional")
         if "shadow" in zone:
             result["zones"][key]["shadow"] = _shadow(zone["shadow"], paths, circuits, number)
+    backups = [z["indoor_backup"] for z in result["zones"].values() if "indoor_backup" in z]
+    primary_counts = Counter(z["indoor"] for z in result["zones"].values())
+    if any(primary_counts[z["indoor"]] > 1 for z in result["zones"].values() if "indoor_backup" in z):
+        raise ValueError("A primary with backup must belong to one zone")
+    if len(set(backups)) != len(backups) or set(backups) & primary_counts.keys():
+        raise ValueError("A backup temperature must belong to one zone and differ from every primary")
     if starter:
         owners = Counter(path for z in result["zones"].values() for path, part in z["paths"].items() if part["own"])
         if owners != Counter(list(circuits)) or len({z["indoor"] for z in result["zones"].values()}) != len(result["zones"]):
@@ -351,6 +363,8 @@ def roles(profile, add, legacy_roles):
                       ("hall", "room_temperature")):
         if profile[key]:
             add(profile[key], kind)
+    if profile.get("outdoor_humidity"):
+        add(profile["outdoor_humidity"], "humidity")
     for values in profile["power"].values():
         for entity in values:
             add(entity, "power")
@@ -362,8 +376,12 @@ def roles(profile, add, legacy_roles):
             add(path["return_sensor"], "return_temperature")
     for zone in profile["zones"].values():
         add(zone["indoor"], "room_temperature")
+        if "indoor_backup" in zone:
+            add(zone["indoor_backup"], "room_temperature")
         if zone["neighbor"]:
             add(zone["neighbor"], "room_temperature")
+        if zone.get("humidity"):
+            add(zone["humidity"], "humidity")
         if zone["co2"]:
             add(zone["co2"], "co2")
         for entity in zone["windows"]:

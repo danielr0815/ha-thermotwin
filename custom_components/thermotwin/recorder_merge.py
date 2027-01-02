@@ -75,7 +75,7 @@ def _raw_spans(recorded, binding, start, end):
             span = _Span(left, right, sample.value, unit, sample.reason or RECORDER_RAW, "observed",
                          measurement_at=sample.at)
             if (sample.value is not None and max_age is not None
-                    and (temperature or presence or kind in {"co2", "power"})
+                    and (temperature or presence or kind in {"co2", "power", "humidity"})
                     and (right - sample.at).total_seconds() > max_age):
                 fresh_until = sample.at + timedelta(seconds=max_age)
                 if not temperature:

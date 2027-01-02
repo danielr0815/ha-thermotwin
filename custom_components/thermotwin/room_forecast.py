@@ -511,7 +511,7 @@ def _co2_samples(spans, samples, zone, anchor):
         return []
     start = anchor - timedelta(minutes=30)
     # A ventilation transient must never be extrapolated as an occupancy trend.
-    closed = max(_continuous_since(spans, w, anchor, 0) for w in zone["windows"])
+    closed = max((_continuous_since(spans, w, anchor, 0) for w in zone["windows"]), default=start)
     cursor = anchor
     for span in reversed(measured):
         if span.end < cursor:
@@ -1022,9 +1022,31 @@ def _rolling_snapshot(config, zone, selected, spans, frames, hour, now, indoor, 
     return state
 
 
-def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_inputs=None, cold_samples=(),
+def _observer_profile(config, survey):
+    """Match the hydraulic candidate used by both training and future pulses."""
+    paths = survey.get("hydraulics", {}).get("circuits", {})
+    return config | {"circuits": {
+        k: circuit | {"flow_lph": paths.get(k, {}).get("trial_lph", circuit.get("flow_lph"))}
+        for k, circuit in config["circuits"].items()
+    }}
+
+
+def _indoor_status(state, source, selected):
+    if not source:
+        return
+    alias = source["entity_id"]
+    state["indoor_source"] = source | {"entity_id": selected.get(alias, {}).get("entity_id", alias)}
+    if source["source"] == "backup":
+        state["quality"].append("indoor_backup")
+    elif source["used_backup"]:
+        state["quality"].append("indoor_backup_history")
+    if source["uncertain"]:
+        state["quality"].append("indoor_uncertain")
+
+
+def _evaluate(store, config, selected, anchor, *, issue, history=None, allow_indoor_backup=True, rolling_inputs=None, cold_samples=(),
               cold_retention=room_cold.RETENTION, shadow_gaps=None, shadow_diagnostics=None, scoped_diagnostics=False,
-              starter_models=None, include_timeline=False, habits=None):
+              starter_models=None, include_timeline=False, habits=None, observer=False, advice=None):
     samples = {}
     hour = anchor if history is None else anchor.replace(minute=0, second=0, microsecond=0)
     evidence = RecorderEvidence()
@@ -1037,11 +1059,34 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
         shadow_hour = utc(anchor).replace(minute=0, second=0, microsecond=0)
     spans = _spans(store, selected.values(), min(hour, shadow_hour) - 13 * HOUR, anchor, samples,
                    history=history, evidence=evidence, journal_only=journal)
+    # Estimate only the forecasting inputs. Settlement, calibration and pilot
+    # checks retain the raw primary signal and its pinned measurement identity.
+    measured = spans
+    sources = {}
+    if allow_indoor_backup and any(z.get("indoor_backup") for z in config["zones"].values()):
+        from .room_indoor import fuse
+        spans, sources = fuse(config, spans, anchor)
+    from .room_indoor import current_temperature
+
+    def current_value(key, zone, reading):
+        # The independent outage replay did not confirm the internal gain.
+        # Keep the candidate in diagnostics only, including for starter models.
+        source = sources.get(key)
+        if source is not None:
+            candidate = current_temperature(zone, measured, anchor, reading, source)
+            response = source["response"]
+            if response["status"] == "applied":
+                response.update(status="comparison", candidate_c=candidate)
+        return reading.value if reading else None
+
     if config.get("starter"):
         from .starter_learning import forecasts
         readings = {k: _temperature_reading(spans, zone["indoor"], anchor) for k, zone in config["zones"].items()}
-        return forecasts(config, selected, anchor, {k: r.value if r else None for k, r in readings.items()},
-                         starter_models or {})
+        rows, current, joint = forecasts(config, selected, anchor, {k: current_value(k, config["zones"][k], r) for k, r in readings.items()},
+                                         starter_models or {})
+        for key, source in sources.items():
+            _indoor_status(current[key], source, selected)
+        return rows, current, joint
     frames_by_zone = _frames(config, spans, hour, evidence.means, mean_use)
     shadow_spans = spans
     rebuilt = False
@@ -1068,6 +1113,13 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
         if any(r.completed or (g in calibrated and r.landmark) for g, r in feedback.items()):
             rolling_frames = _frames(config, shadow_spans, shadow_hour, evidence.means, feedback=feedback,
                                      heat_history=heat_history)
+    observed_feedback = None
+    if observer and rolling_inputs is not None:
+        try:
+            observed_feedback = room_hydronics.feedback(config, spans, shadow_hour, utc(anchor),
+                                                         evidence.gap_bounds, observer=True)
+        except Exception:
+            logging.getLogger(__name__).exception("Experimental spread unavailable")
     # The revision identifies the issued temperature model and its inputs.
     forecast_config = {k: v for k, v in config.items() if k not in ("shadow_joint", "physics")} | {"zones": {
         key: {k: v for k, v in zone.items() if k != "shadow"} for key, zone in config["zones"].items()
@@ -1097,7 +1149,7 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
     rows, current = [], {}
     for key, zone in config["zones"].items():
         reading = _temperature_reading(spans, zone["indoor"], anchor)
-        indoor = reading.value if reading else None
+        indoor = current_value(key, zone, reading)
         signal = selected.get(zone["indoor"], {}).get("signal_id")
         last = {w: _window_at(spans, w, anchor) for w in zone["windows"]}
         opened = True if any(last.values()) else None if None in last.values() else False
@@ -1146,6 +1198,7 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
                             mode=mode, outside_source=source, quality=flags, ventilation=vent,
                             measurement_key=_identity(signal), revision=revision,
                             gaps=_gaps(config, zone, selected, spans, evidence, hour))
+        _indoor_status(current[key], sources.get(key), selected)
         if include_timeline:
             closed = _ventilation_recovery(spans, zone, anchor, indoor)[0] if indoor is not None else None
             current[key]["timeline"] = room_outlook.timeline(
@@ -1188,6 +1241,14 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
                 config, zone, selected, shadow_spans, rolling_frames[key], shadow_hour,
                 utc(anchor), indoor, vent["3"], spans, diagnostic,
             )
+            if observer and rolling_inputs[key] is not None:
+                from . import room_physics_observer
+                try:
+                    rolling_inputs[key]["observer"] = room_physics_observer.capture(
+                        _observer_profile(config, observer), zone, shadow_spans, shadow_hour, utc(anchor), observed_feedback or {},
+                        rolling_frames[key][0])
+                except Exception:
+                    logging.getLogger(__name__).exception("Experimental storage history unavailable")
             if key in activity and rolling_inputs[key] is not None:
                 rolling_inputs[key]["presence"] = activity[key]
             if feedback and rolling_inputs[key] is not None:
@@ -1197,7 +1258,7 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
                     spread_segments={g: feedback[g].elapsed for g in groups if feedback[g].elapsed},
                 )
                 refs = room_cold.references(
-                    config, zone, selected, feedback, spans, evidence.gap_bounds, utc(anchor), cold_samples,
+                    config, zone, selected, feedback, measured, evidence.gap_bounds, utc(anchor), cold_samples,
                     retention=cold_retention,
                 ) if room_cold.enabled(config) else None
                 room_slab.attach(rolling_inputs[key], config, zone, feedback, heat_history,
@@ -1240,6 +1301,12 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
                     row.update(ventilation=vent[h], window_ids=list(window_states), window_states=window_states,
                                windows_complete=len(window_states) == len(last))
                 rows.append(row)
+    if advice is not None and not issue:
+        from . import room_air_advice
+        try:
+            advice.update(room_air_advice.recommend(config, spans, utc(anchor), current, habits, advice["limit_ppm"]))
+        except Exception:
+            logging.getLogger(__name__).exception("Airing recommendations unavailable")
     if rolling_inputs is not None and config["shadow_joint"].get("shared_ventilation"):
         room_airing.observe(config, rolling_inputs, spans, shadow_hour, utc(anchor))
     joint_hour = None
@@ -1256,7 +1323,7 @@ def _evaluate(store, config, selected, anchor, *, issue, history=None, rolling_i
 
 def report(store, now, history=None, weather_archive=None, *, previous_stable=None, diagnostic_profile=None,
            cold_samples=None, comfort_state=None, pilot_limits=None, starter_models=None, include_timeline=False, habits=None,
-           mpc_context=None):
+           mpc_context=None, advice_limit=None, allow_indoor_backup=True):
     config = diagnostic_profile if diagnostic_profile is not None else store.room_forecast_profile()
     rows = [] if diagnostic_profile is not None else store.room_forecast_rows(utc_text(now - 48 * HOUR))
     public = ("zone", "name", "horizon", "issued_at", "target_start", "target_end", "predicted", "actual",
@@ -1294,12 +1361,17 @@ def report(store, now, history=None, weather_archive=None, *, previous_stable=No
         cold_retention = store.cold_retention() if room_cold.enabled(config) else room_cold.RETENTION
         if cold_samples is None:
             cold_samples = store.cold_samples() if room_cold.enabled(config) else ()
+        advice = (dict(limit_ppm=advice_limit) if advice_limit and pilot_limits is None else None)
         _, result["current"], joint_hour = _evaluate(
             store, config, selected, now, issue=False, history=history, rolling_inputs=snapshots,
             cold_samples=cold_samples, cold_retention=cold_retention,
             shadow_gaps=shadow_gaps, shadow_diagnostics=shadow_diagnostics,
-            scoped_diagnostics=diagnostic_profile is not None, starter_models=starter_models, include_timeline=include_timeline, habits=habits,
+            scoped_diagnostics=diagnostic_profile is not None, starter_models=starter_models, include_timeline=include_timeline, habits=habits, advice=advice,
+            allow_indoor_backup=allow_indoor_backup and pilot_limits is None,
+            observer=mpc_context.get("survey") if mpc_context and pilot_limits is None else None,
         )
+        if advice and "home" in advice:
+            result["air_advice"] = advice
         # Keep storage parameters isolated from the existing joint and pilot paths.
         mpc_profile = config
         if "physics" in config:
@@ -1317,7 +1389,8 @@ def report(store, now, history=None, weather_archive=None, *, previous_stable=No
 
                 result["shadow_stable"] = stable_plan(
                     config=config, snapshots=snapshots, hour=hour, now=utc(now),
-                    reference=result["shadow_rolling"], previous=previous_stable,
+                    reference=result["shadow_rolling"],
+                    previous=previous_stable if pilot_limits is None and allow_indoor_backup else None,
                 )
                 if mpc_context is not None and pilot_limits is None:
                     from . import room_adaptive

@@ -10,12 +10,12 @@ from dataclasses import dataclass
 from math import exp, expm1, log1p, sqrt, sumprod
 
 from . import installation_fit as history
-from . import room_thermal
+from . import room_thermal, room_physics_storage as storage
 from .installation_fit_solver import check
 from .observe_quality import utc
 from .room_shadow import HORIZONS
 
-_MEMORY = 12
+_MEMORY = storage.MEMORY
 _DELAYS = (0.5, 1., 2., 4., 6., 8.)
 _PRIOR_DELAY = 4.
 
@@ -59,7 +59,7 @@ def _kernel(delay):
     return tuple(value / total for value in weights)
 
 
-def predict(params, indoor_c, outdoor_c, loads_w_m2, *, past_w_m2=()):
+def predict(params, indoor_c, outdoor_c, loads_w_m2, *, past_w_m2=(), interior_c=None):
     """Return successive hourly room temperatures, oldest first, at held weather.
 
     Both power series run oldest to newest. The optional past ends at the
@@ -72,13 +72,25 @@ def predict(params, indoor_c, outdoor_c, loads_w_m2, *, past_w_m2=()):
             and -1 <= background <= 1 and -100 <= indoor_c <= 100 and -100 <= outdoor_c <= 100
             and all(type(q) in (float, int) and 0 <= q <= 1e7 for q in past + future)):
         raise ValueError("Invalid physical scenario")
-    kernel = _kernel(delay)
+    separate = "interior_fraction" in params
+    if separate:
+        stored = storage.stored_heat(past, delay)
+        fraction = params["interior_fraction"]
+        if not 0 <= fraction <= 1 or interior_c is not None and not -100 <= interior_c <= 100:
+            raise ValueError("Invalid thermal boundary")
+        # No inner observation means no inferred initial gradient to that boundary.
+        outdoor_c += fraction * ((indoor_c if interior_c is None else interior_c) - outdoor_c)
+    else:
+        kernel = _kernel(delay)
     cooling = -expm1(-1 / tau)
     inputs = [0.] * (_MEMORY - len(past)) + past + future
     air = indoor_c
     result = []
     for i in range(len(future)):
-        released = sumprod(kernel, inputs[i:i + _MEMORY + 1])
+        if separate:
+            stored, released = storage.floor_step(stored, future[i], delay)
+        else:
+            released = sumprod(kernel, inputs[i:i + _MEMORY + 1])
         air += cooling * (outdoor_c - air) + gain * released + background
         result.append(air)
     return result
@@ -203,11 +215,21 @@ def _origins(data, phase, cancelled):
 def _scenario(data, i, length, params):
     origin = data.frames[i]
     past = data.measured[i-_MEMORY+1:i+1]
-    return predict(params, origin["indoor"], origin["outdoor"], [sum(past) / _MEMORY] * length,
-                   past_w_m2=past)
+    if "recurrent_w_m2" in params:
+        # Alternative scenario for intermittent external operation. This is
+        # an independent training estimate, never added to pulse survival.
+        future = [params["recurrent_w_m2"]] * length
+    elif "continuation" in params:
+        # Residual floor heat is in the state already. Only an ongoing
+        # input can add a new dose, weighted by learned run survival.
+        future = [past[-1] * params["continuation"] ** h for h in range(1, length + 1)]
+    else:
+        future = [sum(past) / _MEMORY] * length  # frozen v1 comparison
+    return predict(params, origin["indoor"], origin["outdoor"], future, past_w_m2=past,
+                   interior_c=origin.get(params.get("interior_source")))
 
 
-def _select(data, indices, cancelled):
+def _select(data, indices, cancelled, loss=None):
     """Identify delay from observed excitation within the calibration block.
 
     Only this system identification step replays the known calibration
@@ -215,7 +237,11 @@ def _select(data, indices, cancelled):
     """
     scores, candidates, issues = {}, {}, set()
     for delay in _DELAYS:
-        candidate, issue = _estimate(data, indices, delay, cancelled)
+        if loss is None:
+            candidate, issue = _estimate(data, indices, delay, cancelled)
+        else:
+            candidate = storage.heat_response(data, indices, loss, delay, cancelled)
+            issue = None if candidate else "uncertain_heat_response"
         if issue:
             issues.add(issue)
             continue
@@ -223,7 +249,9 @@ def _select(data, indices, cancelled):
         for i, length in _origins(data, 1, cancelled):
             origin = data.frames[i]
             temperatures = predict(candidate[0], origin["indoor"], origin["outdoor"],
-                                   data.nominal[i+1:i+length+1], past_w_m2=data.measured[i-_MEMORY+1:i+1])
+                                   data.measured[i+1:i+length+1] if loss else data.nominal[i+1:i+length+1],
+                                   past_w_m2=data.measured[i-_MEMORY+1:i+1],
+                                   interior_c=origin.get(candidate[0].get("interior_source")))
             for h in HORIZONS:
                 if int(h) <= length:
                     errors[h].append(abs(temperatures[int(h)-1] - data.frames[i+int(h)]["indoor"]))
@@ -245,6 +273,43 @@ def _select(data, indices, cancelled):
     evidence.update(delay_identified=len(tied) == 1 and len(candidates) > 1,
                     selection_mae_k_per_h={str(d): score for d, score in scores.items()})
     return params, evidence, []
+
+
+def _identify(data, train, idle, cancelled):
+    """Select the entire causal forecast on calibration days only."""
+    base, evidence, reasons = _select(data, train, cancelled)
+    candidates = [(base, evidence)] if base else []
+    for loss in idle:
+        params, details, _ = _select(data, train, cancelled, loss)
+        if params:
+            candidates.append((params, details))
+    if not candidates:
+        return None, {}, reasons
+
+    survival = storage.continuation(data, train)
+    recurrent = storage.recurrent_load(data, train)
+    ranked = []
+    for params, details in candidates:
+        forecasts = [dict(params, continuation=p) for p in sorted({0., survival})]
+        # Keep the frozen v1 option in contention, especially for continuous
+        # operation with no observable start/stop statistics.
+        if params is base:
+            forecasts.append(dict(params, trailing_mean=True))
+        if recurrent:
+            forecasts.append(dict(params, recurrent_w_m2=recurrent))
+        for trial in forecasts:
+            errors = {h: [] for h in HORIZONS}
+            for i, length in _origins(data, 1, cancelled):
+                values = _scenario(data, i, length, trial)
+                for h in HORIZONS:
+                    if int(h) <= length:
+                        errors[h].append(abs(values[int(h)-1] - data.frames[i+int(h)]["indoor"]))
+            means = {h: sum(e) / len(e) for h, e in errors.items() if e}
+            ranked.append((sum(means.values()) / len(means), trial, details, means))
+    _, result, details, scores = min(ranked, key=lambda row: row[0])
+    return result, dict(details, selection_forecast_mae_k=scores,
+                        balance="separate" if "interior_fraction" in result else "joint",
+                        continuation_observed=survival), []
 
 
 def _score(rows):
@@ -307,8 +372,10 @@ def fit(profile, hours, *, cancelled=None, test_after=None, incumbent=None):
         if not any(abs(data.frames[i]["indoor"] - data.frames[i-1]["indoor"]) >= 0.01 for i in train):
             reasons.append("no_temperature_variation")
         params, evidence = None, {}
+        idle = storage.idle_models(data, train, cancelled)
         if not reasons:
-            params, evidence, reasons = _select(data, train, cancelled)
+            params, evidence, reasons = _identify(data, train, idle, cancelled)
+        evidence["idle_candidates"] = idle
         if params:
             params.update(full_load_w_m2=full, full_gain_k_per_h=full * params["heating_gain_k_per_wh_m2"],
                           supported_paths=supported,

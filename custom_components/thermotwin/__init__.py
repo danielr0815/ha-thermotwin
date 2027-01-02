@@ -184,3 +184,5 @@ async def async_remove_entry(hass: HomeAssistant, entry: SimulationConfigEntry) 
     project = ProjectData(Path(hass.config.path(".storage")), entry.entry_id)
     with await hass.async_add_executor_job(partial(project.acquire, active=True)):
         await SimulationCheckpoint(hass, entry.entry_id, project=project).async_remove()
+        from .room_calibration import storage
+        await storage(hass, entry.entry_id).async_remove()

@@ -61,6 +61,8 @@ class Installation:
     async def async_load(self):
         self.state = await project_job(self.hass, archive.load, self.store)
         await self.async_refresh_profile()
+        if self.physics:
+            await self.physics.load()
 
     async def async_refresh_profile(self):
         self._active = await project_job(self.hass, self.store.room_forecast_profile)
@@ -288,15 +290,18 @@ class Installation:
         if self.physics and result["can_scan"]:
             result["physics"] = self.physics.view()
         if result["can_scan"] and (reader := getattr(self.observer, "habits", None)):
-            result["air_learning"] = dict(busy=bool(reader.task and not reader.task.done()),
+            result["air_learning"] = dict(limit_ppm=self.observer.air_limit() if hasattr(self.observer, "air_limit") else 1500,
+                                          busy=bool(reader.task and not reader.task.done()),
                                           through=utc_text(reader.through) if reader.through else None,
                                           zones=len(reader.model), failed=reader.failed)
         if result["can_scan"] or "starter" in result:
             result["assignment"] = self.assignment()
             result["assignments"] = {k: active[k] for k in ("pump", "supply", "outdoor", "fallback_outdoor", "hall", "circuits")}
+            if "outdoor_humidity" in active:
+                result["assignments"]["outdoor_humidity"] = active["outdoor_humidity"]
             if "pressure_stage" in active:
                 result["assignments"]["pressure_stage"] = active["pressure_stage"]
-            result["assignments"]["zones"] = {key: {k: zone[k] for k in ("name", "indoor", "co2", "windows", "neighbor", "paths", "area_m2", "height_m")}
+            result["assignments"]["zones"] = {key: {k: zone[k] for k in ("name", "indoor", "indoor_backup", "co2", "windows", "neighbor", "paths", "area_m2", "height_m", "humidity") if k in zone}
                                                  for key, zone in active["zones"].items()}
         if run:
             result.update({k: run[k] for k in ("reason", "cursor", "cutoff", "coverage", "inventory")})
@@ -479,7 +484,20 @@ class Installation:
             async with self.observer.lock:
                 self._require_active()
                 self._active = await project_job(self.hass, self.store.room_forecast_profile)
-                if action == "relearn_physics" and not payload:
+                if action == "air_limit":
+                    from .room_air_advice import limit
+                    if (payload.keys() != {"previous", "ppm"} or self.observer.pilot_mode
+                            or self.observer.air_limit() != payload["previous"] or payload["ppm"] is None):
+                        raise ValueError("Refresh the passive airing settings")
+                    entry = self.hass.config_entries.async_get_entry(self.observer.entry_id)
+                    if entry is None:
+                        raise ValueError("Missing installation")
+                    self.hass.config_entries.async_update_entry(
+                        entry, data=dict(entry.data, air_limit_ppm=limit(payload["ppm"])))
+                    self.observer._schedule_shadow_diagnostics()
+                elif action == "calibration" and self.physics:
+                    await self.physics.configure(payload)
+                elif action == "relearn_physics" and not payload:
                     if not self.physics or not self.physics.schedule(force=True):
                         raise ValueError("Room comparison unavailable or busy")
                 elif action == "relearn_air" and not payload:

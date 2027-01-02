@@ -38,7 +38,7 @@ def proposal(raw, *, starter=False):
     """No hidden control addresses, model values or assumed comfort schedules."""
     if starter and isinstance(raw, dict):
         raw = {"outdoor": None, **raw}
-    _object(raw, ("pump", "outdoor", "zones", "circuits"), ("supply", "fallback_outdoor", "hall", "pressure_stage"))
+    _object(raw, ("pump", "outdoor", "zones", "circuits"), ("supply", "fallback_outdoor", "hall", "pressure_stage", "outdoor_humidity"))
     zones, circuits = raw["zones"], raw["circuits"]
     if not isinstance(zones, dict) or not isinstance(circuits, dict):
         raise ValueError("Expected zones and circuits")
@@ -55,7 +55,7 @@ def proposal(raw, *, starter=False):
     for key, zone in zones.items():
         if starter and isinstance(zone, dict):
             zone = {"area_m2": None, "height_m": None, "windows": [], **zone}
-        _object(zone, ("name", "indoor", "area_m2", "height_m", "windows", "paths"), ("co2", "neighbor"))
+        _object(zone, ("name", "indoor", "area_m2", "height_m", "windows", "paths"), ("co2", "neighbor", "humidity", "indoor_backup"))
         if not isinstance(zone["paths"], dict):
             raise ValueError("Expected zone paths")
         for path, part in zone["paths"].items():
@@ -114,6 +114,8 @@ def candidates(observer):
                 if any(m in text for m in markers):
                     roles.insert(0, roles.pop(roles.index(role)))
                     break
+        elif domain == "sensor" and unit == "%" and (category == "humidity" or "humidity" in text or "feuchte" in text):
+            roles = ["humidity"]
         elif unit == "ppm" and (category == "carbon_dioxide" or "co2" in text or "co₂" in text):
             roles = ["co2"]
         elif domain in ("binary_sensor", "input_boolean", "switch") or unit == "%":
@@ -141,6 +143,7 @@ def candidates(observer):
                 continue
             roles = [binding["kind"]]
         choices.append(dict(entity_id=row.entity_id, identity=row.id, name=label,
+                            device_id=row.device_id, platform=getattr(row, "platform", None),
                             area=area.name if area else None, role=roles[0], roles=list(filter(None, roles)),
                             bound=bool(binding), max_age_seconds=binding.get("max_age_seconds") if binding else None))
     return sorted(choices, key=lambda x: (x["area"] or "", x["name"], x["entity_id"]))

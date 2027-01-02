@@ -256,7 +256,14 @@ def test_real_ha_commissioning_requires_admin_and_confirms_registry_identity(tmp
             assert not entry.runtime_data.bindings
             await manager.async_request("apply", {"zones": [ZONE], "confirmed": True}, status["revision"])
             assert len(entry.runtime_data.bindings) == 5
+            rev = (await manager.async_request("get", {}))["revision"]
+            update = {"previous": 1500, "ppm": 1350}
+            changed = await manager.async_request("air_limit", update, rev)
+            assert changed["air_learning"]["limit_ppm"] == 1350
+            with pytest.raises(ValueError):
+                await manager.async_request("air_limit", update, rev)
             assert await hass.config_entries.async_reload(entry.entry_id)
+            assert entry.runtime_data.air_limit() == 1350
             view = await entry.runtime_data.installation.async_request("get", {})
             assert view["configured"] and view["status"] == "applied"
             assert not calls

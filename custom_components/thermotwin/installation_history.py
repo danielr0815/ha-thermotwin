@@ -11,6 +11,7 @@ from homeassistant.helpers.recorder import DATA_INSTANCE, session_scope
 
 from . import room_forecast, room_thermal
 from .observe_quality import _Span, _normalize, _seconds, measurement_warning_seconds, utc
+from .room_air_wind import WIND
 from .observe_store import signal_id_for_entity
 from .recorder_history import RecorderHistory
 from .recorder_merge import _raw_samples
@@ -89,7 +90,8 @@ class InstallationHistory:
     def _target(self, recorder, alias, kind, binding):
         if not binding or binding["kind"] != kind:
             return None
-        target = self._history._target(recorder, binding)
+        target = (self._history._target(recorder, binding, wind=True) if kind == "weather_forecast"
+                  else self._history._target(recorder, binding))
         if target is None or target.signal_id != signal_id_for_entity(
             "ha-local", target.entity_id, target.registry_id
         ):
@@ -120,9 +122,10 @@ class InstallationHistory:
         if profile.get("schema_version") != 2:
             raise ValueError("Installation history requires a V2 profile")
         expected = room_forecast.required_entities(dict(profile, legacy=None, shadow_joint={}))
+        expected = {e: k for e, k in expected.items() if k != "humidity"}
         if airing:
             expected = {e:k for e,k in room_forecast.required_entities(dict(profile, legacy=None)).items()
-                        if k in {"window_contact", "co2", "room_temperature", "outdoor_temperature",
+                        if k in {"window_contact", "co2", "humidity", "room_temperature", "outdoor_temperature",
                                  "presence_contact", "presence_state"}}
         pinned = profile["signal_ids"]
         identities = Counter(pinned.values())
@@ -138,6 +141,14 @@ class InstallationHistory:
                 selected.append(target)
             else:
                 excluded.append((alias, kind, signal))
+        if airing:
+            weather = [b for values in active.values() for b in values
+                       if b["kind"] == "weather_forecast" and b.get("enabled") and b.get("live")]
+            if len(weather) == 1:
+                b = weather[0]
+                if target := self._target(recorder, b["entity_id"], "weather_forecast", b):
+                    from dataclasses import replace
+                    selected.append(replace(target, alias=WIND, age=_seconds(b.get("max_age_seconds")) or 3600))
         return _Scope(id(recorder), tuple(selected), tuple(excluded))
 
     async def _query(self, profile, bindings, start, end):
@@ -180,27 +191,55 @@ def _read(recorder, scope, profile, start, end):
         raw, means = db.sources(session, scope.targets, end)
         runs = db.runs(session, start - FLOW_SETTLE, end) if raw else []
         commands = defaultdict(dict)
+        pipe_spans = {} if profile.get("_passive_path_power") else None
+        # A separate passive candidate can use Recorder's hourly means.
+        # It never fills gaps in the raw path or supplies a step transition.
+        statistical = ({t: dict(start=row["start"], values={}, sources={}) for t, row in hours.items()}
+                       if pipe_spans is not None else {})
         for target in scope.targets:
             entity = target.entity_id
-            rows = db.events(session, raw[entity], target.identity_start, start - FLOW_SETTLE, end) if entity in raw else ()
-            first = _integrate(target, rows, runs, hours, commands, start, end)
+            rows = (db.events(session, raw[entity], target.identity_start, start - FLOW_SETTLE, end,
+                              measured=pipe_spans is not None) if entity in raw else ())
+            series = None
+            if pipe_spans is not None and target.kind in (
+                    "supply_temperature", "return_temperature", "pump_command", "valve_command"):
+                series = pipe_spans.setdefault(target.alias, [])
+            first = _integrate(target, rows, runs, hours, commands, start, end, series)
             if entity in means:
                 # A mean is a coarser, separate source for hours before raw
                 # history. Never cover a known outage, stale carry or ambiguity.
                 lower = max(start, target.identity_start)
-                for at, value, unit in db.means(session, means[entity], lower, min(end, first)):
+                limit = end if statistical else min(end, first)
+                for at, value, unit in db.means(session, means[entity], lower, limit):
                     sample = _normalize(dict(event_at=at, value=value, unit=unit), target.mapping)
                     if (value := _value(sample, target)) is not None:
-                        hours[at]["values"][target.alias] = value
-                        hours[at]["sources"][target.alias] = "statistics"
+                        if statistical and not target.step:
+                            statistical[at]["values"][target.alias] = value
+                            statistical[at]["sources"][target.alias] = "statistics"
+                        if at + HOUR <= first:
+                            hours[at]["values"][target.alias] = value
+                            hours[at]["sources"][target.alias] = "statistics"
 
+    steps = {t.alias for t in scope.targets if t.step}
     for at, hour in hours.items():
         _project(profile, hour, commands[at], at)
+        if statistical:
+            separate = statistical[at]
+            for alias in steps.intersection(hour["values"]):
+                separate["values"][alias] = hour["values"][alias]
+                separate["sources"][alias] = hour["sources"][alias]
+            _project(profile, separate, commands[at], at)
     signals = {}
     for key in [*(target.alias for target in scope.targets), *(key for key, _, _ in scope.excluded)]:
         counts = Counter(hour["sources"].get(key) for hour in hours.values())
         signals[key] = dict(raw_hours=counts["raw"], statistics_hours=counts["statistics"], missing_hours=counts[None])
-    return dict(hours=list(hours.values()), signals=signals)
+    result = dict(hours=list(hours.values()), signals=signals)
+    if statistical:
+        result["hours_statistics"] = list(statistical.values())
+    if pipe_spans:
+        from .room_pipe_history import extract
+        result["pipe_events"] = extract(profile, pipe_spans)
+    return result
 
 
 def _value(sample, target):
@@ -221,7 +260,7 @@ def _value(sample, target):
     return value
 
 
-def _integrate(target, rows, runs, hours, commands, start, end):
+def _integrate(target, rows, runs, hours, commands, start, end, series=None):
     """Stream weighted values and retain steps only for joint duty and contacts."""
     totals = defaultdict(float)
     covered = defaultdict(timedelta)
@@ -238,6 +277,8 @@ def _integrate(target, rows, runs, hours, commands, start, end):
             right = min(runs[run][1], following.at if following else end)
             if target.age is not None and (right - sample.at).total_seconds() > target.age:
                 right = sample.at + timedelta(seconds=target.age)
+            if series is not None and sample.at < right:
+                series.append((sample.at, right, value))
             left = max(sample.at, start - FLOW_SETTLE if target.step else start)
             while left < right:
                 at = max(start, left.replace(minute=0, second=0, microsecond=0))
@@ -277,6 +318,8 @@ def _project(profile, hour, spans, at):
         return
     returns = {key: values.get(path["return_sensor"]) for key, path in circuits.items()}
     heat = room_thermal.heat_inputs(circuits, pairs, values.get(profile["supply"]), returns)
+    if profile.get("_passive_path_power"):
+        hour["path_w"] = {key: value[0] for key, value in heat.items()}
     hour["duties"] = {key: heat[key][2] if key in heat else None for key in circuits}
     outside = values.get(profile["outdoor"], values.get(profile["fallback_outdoor"]))
     power = {key: sum(values[k] for k in sources) for key, sources in profile["power"].items()

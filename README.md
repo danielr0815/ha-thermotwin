@@ -12,7 +12,7 @@
 
 ## Installieren und betreiben
 
-ThermoTwin ist eine Community-Integration. Die Mindestversion ist Home Assistant Core 2026.11.3. Die CI prüft jede Freigabe mit der zum Freigabezeitpunkt aktuellen stabilen Core-Version. Für v0.23.0 ist das 2026.12.4.
+ThermoTwin ist eine Community-Integration. Die Mindestversion ist Home Assistant Core 2026.11.3. Die CI prüft jede Freigabe mit der zum Freigabezeitpunkt aktuellen stabilen Core-Version. Für v0.24.0 ist das 2026.12.4.
 
 1. Vor dem Hinzufügen auf GitHub prüfen, ob `v0.8.0` oder ein späteres stabiles Release veröffentlicht ist. Den gewünschten Release-Tag für den Installationsdialog bereithalten. [Veröffentlichte Releases](https://github.com/danielr0815/ha-thermotwin/releases)
 2. In Home Assistant **Einstellungen → Marketplace → Über Link hinzufügen** öffnen. Bei Bedarf GitHub verbinden. Als **GitHub-Link** `https://github.com/danielr0815/ha-thermotwin` eintragen und hinzufügen. Falls Home Assistant nach dem Typ fragt, **Integration** wählen.
@@ -94,6 +94,14 @@ Der Server lauscht auf dem Loopback-Port 18123. `Strg+C` beendet ihn. Für den a
 [Virtuelle Aktorprüfung und lokaler Fallback](docs/entwicklung/m3.md) · [OBSERVE bedienen und Daten auswerten](docs/entwicklung/m2.md) · [Bedienbeispiel und M1-Prüfumfang](docs/entwicklung/m1.md) · [Erster Heizzyklus](docs/entwicklung/m0.md) · [Anforderungsmatrix](docs/entwicklung/traceability.csv)
 
 Der eigene Softwarecode steht unter Apache License 2.0. Projekttexte und Haushaltsunterlagen unterliegen dieser Softwarelizenz nicht. [Lizenztext](LICENSE)
+
+### Änderungen in 0.24.0
+
+- OBSERVE unterstützt je Zone einen Hauptfühler und einen optionalen Ersatzfühler. Bei eindeutiger Gerätezuordnung schlägt die Einrichtung die Temperatur des CO₂-Geräts als Hauptquelle und die KNX-Temperatur als Ersatz vor.
+- Ein passives Messmodell prüft automatisch die unterschiedliche Reaktion beider Fühler und der Montagefläche. Die Karte zeigt die aktuelle Quelle, Unsicherheit und Prüfergebnisse. Der dynamische Anteil dient nur dem Vergleich. Die Prognose nutzt weiter den statischen Ersatz. Für ältere Profile ist die Zuordnung freiwillig.
+- Die Lüftungsanalyse berücksichtigt gemeinsame Öffnungen, Wind bei vorhandenen Daten, CO₂ und die Rückwärmung. Ein Hinweis zur Lüftung bleibt eine Empfehlung.
+- Der Modellvergleich ergänzt passive Prüfungen für Bodenwärme, Hydraulik, Wärmeeintrag und historische Statistikstunden. Bestehende Anlagendaten und Programme bleiben beim Update erhalten.
+- Nach dem Marketplace-Update Home Assistant neu starten. Wer die Hauptquelle wechselt, sollte die Modelle mit dieser Messgröße erneut prüfen. Ersatzschätzungen zählen nicht als gemessene Zieltemperatur. Es gibt keine automatische Freigabe realer Ausgänge.
 
 ### Änderungen in 0.23.0
 

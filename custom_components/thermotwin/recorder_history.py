@@ -123,11 +123,11 @@ class RecorderHistory:
             self._proof.proven.discard(signal_id)
             self._proof_revision += 1
 
-    def _target(self, recorder, binding):
+    def _target(self, recorder, binding, *, wind=False):
         if not (
             binding.get("enabled") and binding.get("live")
             and binding["source"] == "ha-local" and binding["origin"] == "observed"
-            and binding["kind"] != "weather_forecast"
+            and (binding["kind"] == "weather_forecast") == wind
         ):
             return None
         entity_id = binding["entity_id"]

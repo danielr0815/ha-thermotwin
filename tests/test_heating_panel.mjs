@@ -917,7 +917,11 @@ test("OBSERVE v2 separates sensor identities and shows issued forecasts, measure
     storage: {recorder_signals: 8, journal_signals: 2},
     current: {
       study: {name: "Study", measurement_key: "study-new", mode: "heating", indoor: 20.8, ppm: 950,
-        outside_source: "primary", quality: ["recorder_raw"],
+        indoor_source: {source: "backup", entity_id: "sensor.reserve", offset_k: -0.25, pairs: 36,
+          disagreement_k: 0.41, uncertain: true, calibrated: true,
+          response: {status: "comparison", candidate_c: 20.73, correction_k: -0.07, static_mae_k: 0.18, validation_mae_k: 0.11,
+            params: {primary_tau_min: 2, backup_tau_min: 10, wall_tau_min: 45}}},
+        outside_source: "primary", quality: ["recorder_raw", "indoor_backup", "indoor_uncertain", "indoor_backup_history"],
         gaps: [{entity_id: "sensor.study", start: "2026-10-24T20:00:00Z", reason: "explicit_outage"}],
         ventilation: {1: ventilation, 3: {status: "below"}}},
       hall: {name: "Hall", measurement_key: null, provisional: true, mode: "unknown", indoor: null,
@@ -952,6 +956,15 @@ test("OBSERVE v2 separates sensor identities and shows issued forecasts, measure
     assert.equal(await card.getByText("Earlier forecasts", {exact: true}).count(), 0);
     await card.getByRole("combobox", {name: "Select zone"}).selectOption({label: "Study"});
     await studyZone.getByText("20.54 °C", {exact: true}).waitFor();
+    await studyZone.getByText("Backup sensor active · sensor.reserve · Room temperature uncertain").click();
+    await studyZone.getByText("Offset (primary minus backup)").waitFor();
+    await studyZone.getByText("Internal check passed · comparison only").waitFor();
+    await studyZone.getByText("20.73 °C", {exact: true}).waitFor();
+    await studyZone.getByText("2 / 10 / 45 min").waitFor();
+    await studyZone.getByText("-0.07 K", {exact: true}).waitFor();
+    await studyZone.getByText("-0.25 K", {exact: true}).waitFor();
+    await studyZone.getByText("0.41 K", {exact: true}).waitFor();
+    await studyZone.getByText("History includes backup sensor readings").waitFor();
     assert.equal(await studyZone.getByText("22.42 °C", {exact: true}).count(), 0);
     const one = studyZone.locator(".forecast").filter({has: page.getByRole("heading", {name: "1 h forecast", exact: true})});
     const three = studyZone.locator(".forecast").filter({has: page.getByRole("heading", {name: "3 h forecast", exact: true})});
@@ -1890,6 +1903,8 @@ function scheduleFixture() {
   const at = hours => new Date(Date.parse(as_of) + hours * 3600000).toISOString();
   const study = {blocked: false, earliest: at(0.25), latest: at(1), peak_c: 20.25, peak_at: at(3),
     min_gap_kh: 0.02, nominal_error_k2h: 1.3, max_excess_k: 0.04,
+    storage_trial: {floor_c: 23, floor_wh_m2: 140, measured_minutes: 42, applied: true},
+    network_trial: {experimental: true, validation: "outside", excess_k: .52, end: at(1.5), off_c: 19.9, rise_k: .4, peak_c: 20.4, through: at(7.5), limited: true},
     preheat_intervals: [[at(.75), at(3)]],
     ventilation_reserve: {ppm: 1430, threshold_at: at(1), expected_wh: 210, loss_wh: 350, no_opening: .4,
       alternatives: [{start: at(1), close: at(1.25), probability: .6}]},
@@ -1912,6 +1927,10 @@ async function checkSchedulePreview(page, card) {
   assert.match(await schedule.locator(".mpc-conflict").first().textContent(), /Maximum voraussichtlich zu niedrig.*21,20 °C/);
   assert.match(await schedule.locator(".mpc-conflict").last().textContent(), /Minimum.*18,90 °C/);
   assert.match(await schedule.locator(".mpc-preheat").textContent(), /Vorheizen.*01:00/);
+  assert.match(await schedule.textContent(), /Bodenwärme · Modellschätzung.*140 Wh.*42 min/);
+  const network = schedule.locator(".mpc-network");
+  await network.locator("summary").click();
+  assert.match(await network.textContent(), /vorläufig, kein Schaltauftrag.*19,90 °C.*20,40 °C.*Prüfziele verfehlt.*Überschreitung im Modell.*0,52 K.*Suche zeitlich begrenzt/);
   const reserve = schedule.locator(".mpc-air");
   await reserve.locator("summary").click();
   assert.match(await reserve.textContent(), /Lüftungsreserve.*210 Wh.*350 Wh.*40/);
@@ -2039,6 +2058,8 @@ test("OBSERVE compares the passive stabilised and rolling plans in German at 320
     shadow_rolling: shadowRollingFixture(), shadow_joint: null, mpc: scheduleFixture(),
     current: {study: {name: "Arbeitszimmer", timeline: {measured: [
       ["2026-10-24T21:00:00Z", 19.8], ["2026-10-24T22:00:00Z", 19.5]]}}, hall: {name: "Flur"}}};
+  report.air_advice = {home: {open: ["study"], close: ["hall"]},
+    zones: {study: {action: "open", limit_ppm: 1480, duration_min: 12, samples: 8}}};
   await withPanel({language: "de", admin: true, forecastResult: report}, async page => {
     await page.setViewportSize({width: 320, height: 900});
     const card = page.locator("thermotwin-room-forecast");
@@ -2046,6 +2067,8 @@ test("OBSERVE compares the passive stabilised and rolling plans in German at 320
     const rolling = card.locator("details[data-detail=shadow_rolling]");
     const summary = stable.getByText("Passive stabilisierte Neuplanung", {exact: true});
     await summary.waitFor();
+    await card.getByText("Lüftungstipp · Jetzt lüften").waitFor();
+    await card.getByText("Jetzt schließen · Flur").waitFor();
     assert.ok(await stable.evaluate(element => element.nextElementSibling.dataset.detail === "shadow_rolling"));
     assert.equal(await stable.getAttribute("open"), null);
     const before = await startInteractionTrace(page);
@@ -2603,6 +2626,7 @@ async function withInstallation(language, scenario) {
         "switch.pump": "pump_command", "switch.valve": "valve_command", "sensor.air": "room_temperature",
         "binary_sensor.window": "window_contact", "sensor.weather": "outdoor_temperature",
       }).map(([entity_id, role]) => ({entity_id, role, roles: [role], name: entity_id, area: "Studio", identity: "id_" + entity_id}));
+      window.installationCandidates = candidates;
       window.setup = {status: "idle", revision: 1, configured: false, busy: false};
       panel._hass.callWS = async msg => {
         if (msg.type !== "thermotwin/installation") return original(msg);
@@ -2629,9 +2653,23 @@ async function withInstallation(language, scenario) {
 test("OBSERVE installation confirms identities and ages before scanning and can pause", async () => {
   await withInstallation("de", async (page, open, dialog) => {
     await page.setViewportSize({width: 320, height: 640});
+    await page.evaluate(() => {
+      const candidates = window.installationCandidates;
+      candidates.find(c => c.entity_id === "sensor.air").device_id = "air";
+      for (const [entity_id, role, device_id, platform] of [
+        ["sensor.reserve", "room_temperature", "wall", "knx"], ["sensor.ppm", "co2", "air", "mqtt"],
+      ]) candidates.push({entity_id, role, roles: [role], device_id, platform, name: entity_id,
+        area: "Studio", identity: "id_" + entity_id});
+    });
     await open.click();
     await dialog.getByText("Zuordnung vorschlagen").click();
     await dialog.getByText("Weiter", {exact: true}).click();
+    assert.equal(await dialog.getByLabel("Raumtemperatur").inputValue(), "sensor.air");
+    const backup = dialog.getByLabel("Ersatzfühler (optional)");
+    assert.equal(await backup.inputValue(), "sensor.reserve");
+    await backup.selectOption("sensor.air");
+    assert.equal(await backup.evaluate(field => field.validity.customError), true);
+    await backup.selectOption("sensor.reserve");
     await dialog.getByLabel("Fläche (m²)").fill("12");
     await dialog.getByLabel("Höhe (m)").fill("2.7");
     await dialog.getByLabel("Rohrlänge (m)").fill("90");
@@ -2641,6 +2679,7 @@ test("OBSERVE installation confirms identities and ages before scanning and can 
     assert.equal(await dialog.locator(".comfort-body").evaluate(b => b.scrollWidth <= b.clientWidth), true);
     await dialog.getByText("Weiter", {exact: true}).click();
     await dialog.getByLabel(/sensor\.air/).fill("3600");
+    await dialog.getByLabel("sensor.reserve").fill("600");
     assert.equal(await dialog.getByText("Scan starten").isDisabled(), true);
     await dialog.getByRole("checkbox").check();
     await dialog.getByText("Scan starten").click();
@@ -2654,9 +2693,11 @@ test("OBSERVE installation confirms identities and ages before scanning and can 
     assert.equal(calls[2].payload.confirmed, true);
     assert.equal(calls[2].payload.proposal.zones.zone_1.paths.loop_1.meters, 90);
     assert.equal(calls[2].payload.proposal.zones.zone_1.indoor, "sensor.air");
-    assert.equal(Object.keys(calls[2].payload.identities).length, 5);
+    assert.equal(calls[2].payload.proposal.zones.zone_1.indoor_backup, "sensor.reserve");
+    assert.equal(calls[2].payload.identities["sensor.reserve"], "id_sensor.reserve");
+    assert.equal(Object.keys(calls[2].payload.identities).length, 7);
     assert.equal(calls[2].payload.identities["switch.valve"], "id_switch.valve");
-    assert.deepEqual(calls[2].payload.ages, {"sensor.air": 3600});
+    assert.deepEqual(calls[2].payload.ages, {"sensor.air": 3600, "sensor.reserve": 600});
   });
 });
 
@@ -2800,6 +2841,8 @@ test("OBSERVE installation quick start preserves unknown dimensions and reports 
   await withInstallation("de", async (page, open, dialog) => {
     await page.setViewportSize({width: 320, height: 640});
     await page.evaluate(() => {
+      window.installationCandidates.push({entity_id: "sensor.knx", name: "KNX", area: "Studio",
+        role: "room_temperature", roles: ["room_temperature"], identity: "id_sensor.knx"});
       window.enrolled = {status: "idle", revision: 2, configured: true, can_scan: false, starter: {
         status: "ready", cutoff: "2026-01-05T05:00:00Z", zones: {
           zone_1: {name: "Studio", indoor: 18.7, minutes: 30, reason: "demand", forecasts: {1: 18.6, 3: 18.5},
@@ -2820,6 +2863,9 @@ test("OBSERVE installation quick start preserves unknown dimensions and reports 
     await dialog.getByRole("button", {name: "Schnellstart"}).click();
     await dialog.getByLabel("Außentemperatur (optional)").selectOption("");
     await dialog.getByText("Weiter", {exact: true}).click();
+    assert.equal(await dialog.getByLabel("Raumtemperatur").inputValue(), "");
+    assert.equal(await dialog.getByLabel("Ersatzfühler").inputValue(), "");
+    await dialog.getByLabel("Raumtemperatur").selectOption("sensor.air");
     await dialog.getByLabel("Fenster 1 (optional)").selectOption("");
     await dialog.getByText("Weiter", {exact: true}).click();
     assert.doesNotMatch(await dialog.innerText(), /undefined|null m/);
@@ -3021,7 +3067,7 @@ test("OBSERVE installation upgrades quick start with fixed identities and applie
           pump: "switch.pump", outdoor: null, supply: null,
           circuits: {north: {valve: "switch.valve", length_m: null}, south: {valve: "switch.second", length_m: 50}},
           zones: {
-            custom: {name: "Studio", indoor: "sensor.air", windows: [], area_m2: null, height_m: 2.5,
+            custom: {name: "Studio", indoor: "sensor.air", indoor_backup: "sensor.reserve", windows: [], area_m2: null, height_m: 2.5,
               paths: {north: {own: true, meters: null}}},
             hall: {name: "Flur", indoor: "sensor.hall", windows: ["binary_sensor.window"], area_m2: 12, height_m: 2.4,
               paths: {south: {own: true, meters: 50}}},
@@ -3033,7 +3079,8 @@ test("OBSERVE installation upgrades quick start with fixed identities and applie
         if (msg.type !== "thermotwin/installation") return original(msg);
         if (msg.action === "suggest") {
           const menu = await original(msg);
-          for (const [entity_id, role] of [["switch.second", "valve_command"], ["sensor.hall", "room_temperature"]]) {
+          for (const [entity_id, role] of [["switch.second", "valve_command"], ["sensor.hall", "room_temperature"],
+            ["sensor.reserve", "room_temperature"]]) {
             menu.candidates.push({role, roles: [role], name: entity_id, entity_id, identity: "id_" + entity_id});
           }
           for (const c of menu.candidates) c.bound = c.entity_id !== "sensor.weather";
@@ -3059,6 +3106,7 @@ test("OBSERVE installation upgrades quick start with fixed identities and applie
     await dialog.getByText("Weiter", {exact: true}).click();
     assert.equal(await dialog.getByLabel("Zonenname").count(), 2);
     assert.equal(await dialog.getByLabel("Raumtemperatur").first().isDisabled(), true);
+    assert.equal(await dialog.getByLabel("Ersatzfühler").first().inputValue(), "sensor.reserve");
     assert.equal(await dialog.getByLabel("Ventilanforderung").last().isDisabled(), true);
     assert.equal(await dialog.getByText(/Zone hinzufügen|Heizkreis hinzufügen|Entfernen|\+ Heizkreis/).count(), 0);
     assert.equal(await dialog.getByLabel("Fläche (m²)").last().inputValue(), "12");
@@ -3081,6 +3129,7 @@ test("OBSERVE installation upgrades quick start with fixed identities and applie
     assert.deepEqual(start.payload.ages, {"sensor.weather": 3600});
     assert.deepEqual(Object.keys(start.payload.proposal.zones), ["custom", "hall"]);
     assert.equal(start.payload.proposal.zones.custom.paths.north.meters, 85);
+    assert.equal(start.payload.proposal.zones.custom.indoor_backup, "sensor.reserve");
     assert.equal(start.payload.proposal.pressure_stage, 1);
     assert.deepEqual(start.payload.proposal.circuits.north.flow_by_stage_lph, {"1": 81});
     assert.equal(Object.hasOwn(start.payload.proposal.circuits.north, "flow_lph"), false);
@@ -3154,5 +3203,48 @@ test("Forecast editor confirms program loss and keeps the original profile durin
     await card.getByText(/Freigegebene PILOT-Impulse schalten reale Ausgänge/).waitFor();
     assert.equal(await card.getByText("Lokales Modellprofil (JSON)").isVisible(), false);
     assert.equal((await writes()).length, 1);
+  });
+});
+
+test("Room identification separates idle exchange from unverified heat input", async () => {
+  await withInstallation("de", async (page, open, dialog) => {
+    await page.evaluate(() => {
+      const room = name => ({name, windows: [], paths: {}});
+      const evidence = {idle_candidates: [{}], delay_identified: false};
+      const params = {interior_source: "hall", loss_hours: 300, cooling_tau_h: 75,
+        heating_gain_k_per_wh_m2: .012, effective_capacity_wh_m2_k: 83, effective_conductance_w_m2_k: 1.1,
+        continuation: 0, delay_tau_h: 4};
+      window.setup.assignments = {zones: {a: room("Studio"), b: room("Galerie")}};
+      window.setup.physics = {result: {through: "2026-03-01T00:00:00Z", zones: {
+        a: {comparison: "regression", heating_days: 9, evidence, params, metrics: {}},
+        b: {comparison: "insufficient", heating_days: 0, evidence, params: null},
+      }}};
+    });
+    await open.click();
+    await dialog.getByText("Studio · Kein gesicherter Vorteil").click();
+    await dialog.getByText("Galerie · Zu wenig Nachweise").click();
+    await dialog.getByText(/300 Ruhestunden · Außenluft \+ Flur/).waitFor();
+    await dialog.getByText(/Nur Nachwärme/).waitFor();
+    await dialog.getByText(/Keine geprüfte Heizwirkung/).waitFor();
+    assert.equal(await dialog.getByText(/Gesamtleitwert/).count(), 1);
+    assert.deepEqual(await page.evaluate(() => window.installationCalls.map(m => m.action)), ["get"]);
+  });
+});
+
+test("Passive calibration separates configured readings and facade from actuator requests", async () => {
+  await withInstallation("de", async (page, open, dialog) => {
+    await page.evaluate(() => {
+      window.setup.assignments = {zones: {z: {name: "Studio"}}};
+      window.setup.physics = {calibration: {scope: "trial", version: 3, stage: 1, versions: [],
+        circuits: {loop: {locked: false, configured: 95, count: 0}}, facades: {z: 7.5}}};
+    });
+    await open.click();
+    await dialog.getByText("Durchfluss und Messunsicherheit").click();
+    await dialog.getByText(/loop · 95/).click();
+    await dialog.getByRole("button", {name: "Sperren", exact: true}).click();
+    await page.waitForFunction(() => window.installationCalls.length === 2);
+    const calls = await page.evaluate(() => window.installationCalls);
+    assert.deepEqual(calls.map(m => m.action), ["get", "calibration"]);
+    assert.deepEqual(calls[1].payload, {scope: "trial", version: 3, circuit: "loop", operation: "lock", value: true});
   });
 });

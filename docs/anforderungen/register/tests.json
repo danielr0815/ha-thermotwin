@@ -12802,5 +12802,1017 @@
     ],
     "kind": "direkt",
     "related": []
+  },
+  {
+    "id": "TEST-00950",
+    "path": "tests/test_room_physics_storage.py",
+    "symbol": "test_separate_exchange_and_gain_from_idle_and_reheating",
+    "expect": "Bei bekannter Referenz trennt die Ruheschätzung beide Austauschpfade. Der Gewinn folgt aus der Restbilanz und fehlt ohne Wärmeeintrag.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00951",
+    "path": "tests/test_room_physics_storage.py",
+    "symbol": "test_stored_energy_is_released_once_and_only_running_heat_continues",
+    "expect": "Die Energiebilanz des Speichers bleibt geschlossen. Bei abgeschaltetem Eingang wirkt nur gespeicherte Wärme, laufender Eintrag kann fortwirken.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00952",
+    "path": "tests/test_room_physics_storage.py",
+    "symbol": "test_unobservable_internal_boundary_and_recent_airing",
+    "expect": "Kollineare innere Referenzen werden verworfen. Lüftungsstunden und anschließende Erholung scheiden als Ruhebelege aus.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00953",
+    "path": "tests/test_room_physics_storage.py",
+    "symbol": "test_reference_must_have_five_observed_idle_days",
+    "expect": "Nach Ausschluss fehlender Referenzwerte sind je Austauschmodell fünf tatsächlich beobachtete Ruhetage nötig.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00954",
+    "path": "tests/test_room_physics_storage.py",
+    "symbol": "test_continuous_heat_preserves_trailing_mean_scenario",
+    "expect": "Bei Dauerbetrieb ohne ausreichend Schaltwechsel bleibt die bisherige Mittelwertprognose als Kandidat verfügbar und erreicht im Referenzfall unter 0,5 K mittleren 24-h-Fehler.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00955",
+    "path": "tests/test_heating_panel.mjs",
+    "symbol": "Room identification separates idle exchange from unverified heat input",
+    "expect": "Bei isoliert belegter Auskühlung bleibt die Heizwirkung ungeprüft. Nur vollständige Parameter werden mit Gesamtleitwert und Zukunftsszenario angezeigt.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00956",
+    "path": "tests/test_room_hydraulics.py",
+    "symbol": "test_indirect_balance_equal_trial_weight_and_scenarios",
+    "expect": "Getrennte Einzelversuche zählen gleich und liefern einen Sensitivitätsbereich statt einer direkten Durchflussmessung.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00957",
+    "path": "tests/test_room_hydraulics.py",
+    "symbol": "test_bad_points_are_not_flow_evidence",
+    "expect": "Unplausible, fehlende, veraltete oder nicht isolierte Ablesungen belegen keinen Durchfluss.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00958",
+    "path": "tests/test_room_hydraulics.py",
+    "symbol": "test_repeated_timestamp_stage_mismatch_and_unconfirmed_trial",
+    "expect": "Doppelte Messzeit, falsche Druckstufe und unbestätigter Versuch dürfen keine Kalibrierung begründen.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00959",
+    "path": "tests/test_room_hydraulics.py",
+    "symbol": "test_survey_preserves_original_and_never_uses_another_stage",
+    "expect": "Die ursprünglichen Werte und Stufen bleiben getrennt. Leere Stufen erhalten keinen Ersatzdurchfluss.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00960",
+    "path": "tests/test_room_hydraulics.py",
+    "symbol": "test_distributed_delay_and_heat_balance_at_variable_flow",
+    "expect": "Bei wechselnder Strömung stimmen eingetragene, gespeicherte und abgegebene Energie der Transportzellen überein.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00961",
+    "path": "tests/test_room_hydraulics.py",
+    "symbol": "test_clamp_offset_coupling_and_lag_are_not_water_temperatures",
+    "expect": "Kontaktfehler, Umgebung und Zeitverzug unterscheiden die Fühleranzeige vom Wasser.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00962",
+    "path": "tests/test_room_hydraulics.py",
+    "symbol": "test_transport_search_keeps_later_measurements_out_of_selection",
+    "expect": "Spätere Messungen ändern die Wahl des Transportszenarios aus den ersten 25 Minuten nicht.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00963",
+    "path": "tests/test_room_hydraulics.py",
+    "symbol": "test_transport_detailed_search_is_bounded_and_rejects_missing_evidence",
+    "expect": "Die ausführliche Suche bleibt begrenzt und kennzeichnet unzureichende Messreihen.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00964",
+    "path": "tests/test_room_physics_opt.py",
+    "symbol": "test_energy_matches_external_watt_hours_even_during_simultaneous_exchange",
+    "expect": "Auch bei gleichzeitigem Austausch und entfernten Speichern bleibt die externe Energiebilanz geschlossen.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00965",
+    "path": "tests/test_room_physics_opt.py",
+    "symbol": "test_observed_future_is_only_used_by_reconstruction_and_no_gap_is_filled",
+    "expect": "Spätere Eingänge ändern nur die Rekonstruktion. Die Prognose überbrückt keine Messlücken.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00966",
+    "path": "tests/test_room_physics_opt.py",
+    "symbol": "test_weighted_search_has_distinct_starts_complete_sweeps_and_held_out_test",
+    "expect": "Die Mehrstartsuche prüft fünf vollständige Runden ohne maßgeblichen Gewinn. Spätere Testdaten verändern die Wahl nicht.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00967",
+    "path": "tests/test_room_physics_opt.py",
+    "symbol": "test_missing_cells_are_explicit_and_never_redistribute_across_phases_or_horizons",
+    "expect": "Die Gewichtung erhält beide Phasen und alle Horizonte bei fehlenden Einzelzellen oder verweigert die Auswertung.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00968",
+    "path": "tests/test_room_physics_opt.py",
+    "symbol": "test_cancellation_and_insufficient_excitation_or_selection",
+    "expect": "Die Identifikation reagiert auf Abbruch und verweigert unbelegte Heizwirkung oder Auswahl.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00969",
+    "path": "tests/test_room_physics_opt.py",
+    "symbol": "test_observer_uses_only_recent_closed_balances_and_limits_initial_power",
+    "expect": "Der Beobachter verwendet geschlossene Verläufe und begrenzt die anfängliche Wärmeleistung.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00970",
+    "path": "tests/test_room_calibration.py",
+    "symbol": "test_locks_reset_and_cross_circuit_conflicts",
+    "expect": "Globale Solo-Konflikte, veraltete Revisionen, Wechsel der Stufe, Sperre und Rücksetzen schützen die gespeicherten Ablesungen.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00971",
+    "path": "tests/test_room_calibration.py",
+    "symbol": "test_future_meter_readings_and_locks_cannot_change_training_or_reference",
+    "expect": "Ablesungen ab der Auswahl und gesperrte Werte bleiben aus der Nachkalibrierung ausgeschlossen. Nur der Versuch wird skaliert.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00972",
+    "path": "tests/test_room_calibration.py",
+    "symbol": "test_separate_meter_store_failure_does_not_change_live_profile",
+    "expect": "Defekter Speicher und stiller Schreibverlust stoppen nur den Versuch. Das aktive Profil bleibt unverändert.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00973",
+    "path": "tests/test_room_calibration.py",
+    "symbol": "test_solo_pipe_evidence_requires_fresh_unique_sensors_and_separate_test",
+    "expect": "Nur eindeutige und frische Fühler im isolierten Betrieb begründen eine separate spätere Transportprüfung.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00974",
+    "path": "tests/test_room_calibration.py",
+    "symbol": "test_facade_scenarios_replace_loss_and_daily_modes_remain_causal",
+    "expect": "Fassadenleitwert wird aus Bruttofläche und Szenario gebildet. Tagesmuster bleiben kausal und fehlende Referenzen offen.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00975",
+    "path": "tests/test_room_calibration.py",
+    "symbol": "test_seasonal_fit_reserves_winter_excitation_without_touching_final_days",
+    "expect": "Bei Sommer ohne Last bleiben mindestens fünf kalte Trainingstage und der spätere Testblock unverändert getrennt.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00976",
+    "path": "tests/test_heating_panel.mjs",
+    "symbol": "Passive calibration separates configured readings and facade from actuator requests",
+    "expect": "Die Durchflusssperre sendet nur einen versionierten Kalibrierungsauftrag und keine Aktoranforderung.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "direkt",
+    "related": []
+  },
+  {
+    "id": "TEST-00977",
+    "path": "tests/test_room_mpc_network.py",
+    "symbol": "test_response_conserves_fractional_stroke_and_cancels_history",
+    "expect": "Die Differenz zweier Minutenbilanzen entspricht dem teilweisen Ventilhub ohne doppelten Eintrag bereits gespeicherter Wärme.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00978",
+    "path": "tests/test_room_mpc_network.py",
+    "symbol": "test_stop_search_changes_only_comparison_and_respects_block",
+    "expect": "Der alternative Stopp lässt die Planung unverändert und entfällt bei Sperre oder fehlender Rechenzeit.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00979",
+    "path": "tests/test_room_mpc_network.py",
+    "symbol": "test_calibrated_densities_keep_shared_valve_paths_and_missing_evidence",
+    "expect": "Geteilte Ventile berücksichtigen Pfadanteile und separat bestimmte Durchflüsse. Unbekannte Leistungen bleiben offen.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00980",
+    "path": "tests/test_room_mpc_network.py",
+    "symbol": "test_survey_never_reaches_pilot_or_different_profile",
+    "expect": "Ein Pilot oder ein anderes Profil erhält keinen experimentellen Parametersatz.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00981",
+    "path": "tests/test_room_mpc_network.py",
+    "symbol": "test_unmeasured_parallel_branch_is_never_counted_as_a_single_pipe",
+    "expect": "Ein unvollständig belegtes Parallelventil bleibt in der Vergleichsrechnung separat und erhält keine eigene physikalische Abschaltempfehlung.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00982",
+    "path": "tests/test_room_mpc_network.py",
+    "symbol": "test_primary_input_is_separate_from_hydraulic_fitting",
+    "expect": "Der Vergleich des primären Vorlaufs bleibt getrennt vom zeitlich begrenzten hydraulischen Fit.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00983",
+    "path": "tests/test_room_hydraulics_supply.py",
+    "symbol": "test_primary_supply_has_equal_trial_weights_and_strictly_later_test",
+    "expect": "Frühere Primärversuche zählen gleich. Geänderte spätere Werte verändern nur die Bewertung des festen Zuschlags.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00984",
+    "path": "tests/test_room_hydraulics_supply.py",
+    "symbol": "test_primary_supply_requires_fresh_and_valid_same_side_points",
+    "expect": "Unplausible, fehlende und zu alte Primärmessungen sowie unbelegte Betriebszustände entfallen.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00985",
+    "path": "tests/test_room_hydraulics_supply.py",
+    "symbol": "test_repeated_knx_state_or_interleaved_trials_are_not_independent_evidence",
+    "expect": "Wiederholte Fühlerzustände und überlappende Versuche liefern keine unabhängige Prüfung.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00986",
+    "path": "tests/test_room_physics_observer.py",
+    "symbol": "test_exact_duty_and_exclusive_spread_with_no_future_or_inferred_credit",
+    "expect": "Nur vor dem Stichtag tatsächlich belegte Heizanteile erhalten die exklusive gemessene Spreizung. Lücken beginnen eine neue Historie.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00987",
+    "path": "tests/test_room_physics_observer.py",
+    "symbol": "test_conditioning_conserves_single_deposit_and_responds_to_air_independently",
+    "expect": "Der einmalige Eintrag bleibt bei Aktualisierung der Raumluft erhalten. Unplausible Speicherparameter entfallen.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00988",
+    "path": "tests/test_room_physics_observer.py",
+    "symbol": "test_replacement_does_not_add_old_heat_again_or_alter_original_reference",
+    "expect": "Die alternative Basis enthält die historische Energie genau einmal und lässt die Wetterreferenz unverändert.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00989",
+    "path": "tests/test_room_physics_observer.py",
+    "symbol": "test_observation_survives_no_pulse_and_never_mutates_plan_or_forecast",
+    "expect": "Beobachtung ohne künftigen Heizimpuls ändert weder Messung noch Plan. Bei Lüftung entfällt die Anwendung.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00990",
+    "path": "tests/test_room_physics_observer.py",
+    "symbol": "test_trial_flows_apply_to_history_without_changing_configuration",
+    "expect": "Versuchsfluss und konfigurierter Durchfluss bleiben getrennt. Unveränderte Kreise behalten ihre Werte.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00991",
+    "path": "tests/test_room_habits_context.py",
+    "symbol": "test_recommendation_is_anchored_to_the_observed_opening_and_never_chases_ppm",
+    "expect": "Der beobachtete Beginn verankert die gelernte Dauer auch bei späterer Änderung des CO₂-Werts.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00992",
+    "path": "tests/test_room_habits_context.py",
+    "symbol": "test_humidity_context_selects_local_durations_and_genuine_combinations",
+    "expect": "Feuchte und gemeinsame Öffnungen unterscheiden vergleichbare lokale Ereignisse.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00993",
+    "path": "tests/test_room_habits_context.py",
+    "symbol": "test_unobserved_peers_and_stale_gas_do_not_become_negative_evidence",
+    "expect": "Unbekannte Kontakte und veraltete Messwerte zählen nicht als beobachtete Gegenbeispiele.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00994",
+    "path": "tests/test_room_habits_context.py",
+    "symbol": "test_context_uses_local_season_and_valid_preopening_readings_only",
+    "expect": "Jahreszeit und lokaler Kontext verwenden nur beobachtete Werte vor der Öffnung.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00995",
+    "path": "tests/test_room_habits_context.py",
+    "symbol": "test_median_start_is_separate_from_modal_thermal_scenario",
+    "expect": "Median der erwarteten Öffnungszeit und wahrscheinlichstes Zeitfenster der thermischen Kurve bleiben getrennt.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00996",
+    "path": "tests/test_room_habits_context.py",
+    "symbol": "test_tree_training_does_not_cross_missing_quarters_or_learn_future_events",
+    "expect": "Die Lernbeispiele überbrücken weder unbeobachtete Viertelstunden noch den zeitlichen Auswertungsstichtag.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00997",
+    "path": "tests/test_room_habits_context.py",
+    "symbol": "test_trees_learn_local_morning_activity_without_changing_the_thermal_scenario",
+    "expect": "Lokale Morgenmuster verändern Öffnungswahrscheinlichkeiten bei unverändertem thermischem Szenario.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00998",
+    "path": "tests/test_room_air_advice.py",
+    "symbol": "test_ceiling_inclusive_pinned_and_no_thermostat_effect",
+    "expect": "Der konfigurierbare Lüftungshinweis gilt bereits bei Gleichheit und ändert die Temperaturprognose nicht.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-00999",
+    "path": "tests/test_room_air_advice.py",
+    "symbol": "test_open_and_close_are_separate_and_group_needs_individual_support",
+    "expect": "Unterschiedliche lokale Öffnungs- und Schließtipps bleiben im Wohnungshinweis getrennt. Sensoren enthalten keine Rohmessungen.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01000",
+    "path": "tests/test_room_air_advice.py",
+    "symbol": "test_contact_loss_and_unknown_opening_never_invent_an_end",
+    "expect": "Ohne gesicherten Kontakt oder bekannte Öffnung entsteht kein erfundener Schließtermin.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01001",
+    "path": "tests/test_room_air_advice.py",
+    "symbol": "test_humidity_is_optional_and_cannot_replace_the_room_sensor",
+    "expect": "Optionale Innen- und Außenfeuchte sind getrennte Messrollen und ersetzen keine Raumtemperatur.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01002",
+    "path": "tests/test_room_air_advice.py",
+    "symbol": "test_snapshot_is_not_a_new_measurement_and_partial_group_stays_separate",
+    "expect": "Verbindungsschnappschüsse alter Messungen lösen keinen Schließhinweis aus. Unvollständige Gruppen entfallen.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01003",
+    "path": "tests/test_room_air_advice.py",
+    "symbol": "test_crossing_supersedes_inflight_diagnostics_without_resetting_pulses",
+    "expect": "Ein Grenzwechsel macht laufende Diagnosen ungültig und erhält die geplanten Impulse.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01004",
+    "path": "tests/test_room_physics_air_response.py",
+    "symbol": "test_fast_air_conserves_energy_and_recovers_after_closing",
+    "expect": "Der schnelle Luftzustand wahrt die Energiebilanz und erwärmt sich nach dem Schließen wieder.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01005",
+    "path": "tests/test_room_physics_air_response.py",
+    "symbol": "test_reference_matches_room_physics_and_rejects_bad_inputs",
+    "expect": "Die Referenz entspricht dem physikalischen Basismodell. Ungültige Eingaben werden verworfen.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01006",
+    "path": "tests/test_room_physics_air_response.py",
+    "symbol": "test_forecast_contact_scenarios_mix_once_and_keep_history_immutable",
+    "expect": "Die beiden Lüftungspfade werden einmal gewichtet. Die bereits beobachtete Historie bleibt unverändert.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01007",
+    "path": "tests/test_room_physics_air_response.py",
+    "symbol": "test_parallel_opening_and_flush_require_an_open_window",
+    "expect": "Zusätzlicher Luftaustausch setzt ein offenes Fenster voraus.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01008",
+    "path": "tests/test_room_air_learning.py",
+    "symbol": "test_observed_wind_is_optional_and_identity_bound",
+    "expect": "Nur ein eindeutig gebundener Wetterdienst liefert frische, umgerechnete Windmessungen. Fehlende Messungen gelten nicht als Windstille.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01009",
+    "path": "tests/test_room_air_learning.py",
+    "symbol": "test_cooling_requires_a_new_measurement_and_keeps_real_zero",
+    "expect": "Ein echter unveränderter Messwert bleibt vom alten, vor Öffnung abgelesenen Wert unterscheidbar.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01010",
+    "path": "tests/test_room_air_learning.py",
+    "symbol": "test_two_mode_recovery_is_conditional_and_rejects_marginal_evidence",
+    "expect": "Zwei Zeitkonstanten tragen eine begonnene Erholung kontinuierlich weiter und benötigen einen belegten Vorteil.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01011",
+    "path": "tests/test_room_air_learning.py",
+    "symbol": "test_open_window_replenishment_does_not_duplicate_the_observed_drop",
+    "expect": "Gleichzeitige Wiedererwärmung vermindert die zusätzliche Abkühlung bei offenem Fenster ohne doppelte Anrechnung.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01012",
+    "path": "tests/test_room_air_learning.py",
+    "symbol": "test_statistics_cannot_repair_raw_gaps_or_replace_commands",
+    "expect": "Stundenmittel bleiben getrennt von Rohdaten und ersetzen keine Schaltzustände.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01013",
+    "path": "tests/test_room_air_learning.py",
+    "symbol": "test_statistical_fit_stays_separate_from_primary_trial",
+    "expect": "Das Vergleichsmodell mit Statistikstunden bleibt vom primären Modell getrennt und prüft die Zeitachsen.",
+    "requirements": [
+      "REQ-PLN-0027"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01014",
+    "path": "tests/test_room_air_learning.py",
+    "symbol": "test_qualified_curve_uses_current_peers_and_never_tomorrows_wind",
+    "expect": "Eine qualifizierte Kurve verwendet bekannte offene Kontakte und nur zeitlich zulässigen Wind.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01015",
+    "path": "tests/test_room_air_learning.py",
+    "symbol": "test_long_scenario_does_not_change_models_or_cross_outdoor_boundary",
+    "expect": "Die gewählte Klasse bleibt über den ganzen Öffnungsverlauf konstant. Der Verlust endet an der Außentemperatur.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01016",
+    "path": "tests/test_room_air_exchange.py",
+    "symbol": "test_draft_fit_is_frozen_and_distinguishes_pair_and_joint_exposure",
+    "expect": "Die Auswahl unterscheidet getrennte und gemeinsame Öffnungen und friert die ermittelte Antwort ein.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01017",
+    "path": "tests/test_room_air_exchange.py",
+    "symbol": "test_elapsed_age_is_causal_and_does_not_restart_the_opening",
+    "expect": "Verstrichene Öffnungszeit beeinflusst die verbleibende Wirkung ohne Neustart.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01018",
+    "path": "tests/test_room_air_exchange.py",
+    "symbol": "test_stable_wind_and_extra_panes_must_win_on_later_days",
+    "expect": "Wind und mehrere Flügel werden nur bei belegtem Vorteil berücksichtigt.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01019",
+    "path": "tests/test_room_air_exchange.py",
+    "symbol": "test_sparse_or_unknown_observations_and_failed_confirmation_keep_the_reference",
+    "expect": "Fehlende oder unzureichende Belege erhalten den bisherigen Ansatz.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01020",
+    "path": "tests/test_room_air_exchange.py",
+    "symbol": "test_duration_curve_can_win_without_contacts_or_weather_effects",
+    "expect": "Eine Dauerabhängigkeit kann auch ohne Wind- oder Paarwirkung gewinnen.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01022",
+    "path": "tests/test_room_air_balance.py",
+    "symbol": "test_heat_balance_has_one_solution_and_recovers_the_exchange_parameter",
+    "expect": "Die Wärmebilanz schließt bei allen Öffnungsdauern und identifiziert den vorgegebenen Wärmeübergang je Kapazität.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01023",
+    "path": "tests/test_room_air_balance.py",
+    "symbol": "test_opening_is_a_latent_state_informed_by_fresh_co2_and_air",
+    "expect": "Der interne Öffnungsgrad berücksichtigt den beobachteten Abfall von Temperatur und CO₂ bei unveränderter Bilanz.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01024",
+    "path": "tests/test_room_air_balance.py",
+    "symbol": "test_wind_changes_integrated_heat_and_temperature_through_the_same_conductance",
+    "expect": "Der Wind beeinflusst Energie und Temperatur über denselben Leitwert. Keine Windfreigabe außerhalb der Temperaturstütze und keine Wh ohne Kapazität.",
+    "requirements": [
+      "REQ-PLN-0041"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01025",
+    "path": "tests/test_primary_forecast.py",
+    "symbol": "test_backup_can_seed_a_passive_forecast_but_never_settle_it",
+    "expect": "Ein frischer Ersatzwert darf die passive Prognose stützen, aber weder Messverlauf noch Abgleich ersetzen. Die Frist gilt unabhängig und der Hauptfühler hat Vorrang.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01026",
+    "path": "tests/test_room_indoor.py",
+    "symbol": "test_indoor_exact_gaps_recovery_and_immutable_single_zone",
+    "expect": "Ersatz füllt nur echte Lücken. Einzelkanäle und Eingaben bleiben unverändert.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01027",
+    "path": "tests/test_room_indoor.py",
+    "symbol": "test_indoor_offset_robust_causal_and_historical_only",
+    "expect": "Der robuste Abgleich verwendet ausschließlich vor dem Ausfall vorliegende Messpaare.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01028",
+    "path": "tests/test_room_indoor.py",
+    "symbol": "test_indoor_calibrated_disagreement_keeps_returning_primary",
+    "expect": "Nach Rückkehr hat der Hauptfühler auch bei auffälliger Differenz Vorrang.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01029",
+    "path": "tests/test_room_indoor.py",
+    "symbol": "test_indoor_no_offset_without_quiet_independent_pairs",
+    "expect": "Unruhige, unvollständige oder voneinander abhängige Paare bestätigen keinen Offset.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01030",
+    "path": "tests/test_room_indoor.py",
+    "symbol": "test_indoor_missing_rejects_stale_synthetic_and_future",
+    "expect": "Veraltete, synthetische oder zukünftige Werte sind kein Beleg für die aktuelle Temperatur.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01031",
+    "path": "tests/test_room_indoor.py",
+    "symbol": "test_indoor_history_is_bounded_and_never_uses_future_overlap",
+    "expect": "Die Abgleichhistorie endet am Ausgabetermin und reicht maximal dreizehn Stunden zurück.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01032",
+    "path": "tests/test_room_indoor.py",
+    "symbol": "test_indoor_startup_and_live_held_do_not_fake_measurements",
+    "expect": "Startwerte und fortgeschriebene Beobachtungen erzeugen keine zusätzlichen Messpaare.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01033",
+    "path": "tests/test_room_indoor.py",
+    "symbol": "test_indoor_zero_needs_simultaneous_contradiction",
+    "expect": "Ein Nullwert wird nur im tatsächlich überlappenden Zeitraum mit widersprechender plausibler zweiter Temperatur unterdrückt.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01034",
+    "path": "tests/test_room_indoor.py",
+    "symbol": "test_shadow_does_not_interpolate_over_backup",
+    "expect": "SHADOW interpoliert nicht über bereits vollständig oder teilweise vom Ersatzfühler abgedeckte Ausfälle.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01035",
+    "path": "tests/test_room_indoor.py",
+    "symbol": "test_dynamic_estimate_only_at_passive_origin",
+    "expect": "Nur der aktuelle passive Ersatzwert darf den dynamischen Anteil erhalten. Der Messverlauf bleibt unverändert.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01036",
+    "path": "tests/test_room_sensor_physics.py",
+    "symbol": "test_virtual_sensor_improves_on_holdout_and_corrects_only_missing_primary",
+    "expect": "Die getrennte Prüfung bestätigt im synthetischen Fall den dynamischen Ersatz und schützt vorhandene Hauptmessungen.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01037",
+    "path": "tests/test_room_sensor_physics.py",
+    "symbol": "test_holdout_cannot_tune_params_and_bad_gain_keeps_static",
+    "expect": "Die Prüfwerte ändern keine Modellparameter und bei fehlendem Gewinn bleibt der statische Wert erhalten.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01038",
+    "path": "tests/test_room_sensor_physics.py",
+    "symbol": "test_virtual_sensor_ignores_future_old_and_replayed_values",
+    "expect": "Spätere, veraltete oder wiederholte Werte dürfen die Parametersuche nicht verfälschen.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01039",
+    "path": "tests/test_room_sensor_physics.py",
+    "symbol": "test_virtual_sensor_requires_consistent_quiet_offset",
+    "expect": "Ein fehlender oder abweichender Ruheversatz verhindert eine Korrektur.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01040",
+    "path": "tests/test_room_sensor_physics.py",
+    "symbol": "test_virtual_sensor_does_not_extrapolate_or_learn_without_excitation",
+    "expect": "Die Suche verlangt ausreichend Anregung und begrenzt ihren Bereich.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01041",
+    "path": "tests/test_room_sensor_physics.py",
+    "symbol": "test_actual_static_offset_can_veto_but_not_rescue_independent_validation",
+    "expect": "Der aktuelle Ruheversatz darf eine bestätigte Schätzung sperren und eine abgelehnte nicht freigeben.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
+  },
+  {
+    "id": "TEST-01042",
+    "path": "tests/test_room_sensor_physics.py",
+    "symbol": "test_pairs_straddling_split_are_excluded_and_room_bounds_still_apply",
+    "expect": "Paare über der Zeitgrenze werden ausgeschlossen und die Temperaturschranken gelten weiterhin.",
+    "requirements": [
+      "REQ-DAT-0003"
+    ],
+    "kind": "thematisch",
+    "related": []
   }
 ]

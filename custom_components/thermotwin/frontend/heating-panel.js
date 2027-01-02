@@ -670,6 +670,7 @@ const words = {
   observeOccupancyVacation: ["Abwesend", "Vacation"], observeOccupancyUnclear: ["Unklar", "Unclear"],
   observePresenceState: ["Anwesenheitsstatus der Wohnung", "Household occupancy state"],
   observeValveFeedback: ["Ventilrückmeldung", "Valve feedback"], observeWindowContact: ["Fensterkontakt", "Window contact"],
+  observeHumidity: ["Relative Luftfeuchte (%)", "Relative humidity (%)"],
   observeCO2: ["CO₂-Konzentration (ppm)", "CO₂ concentration (ppm)"],
   observePower: ["Leistung (W)", "Power (W)"],
   observeSupply: ["Vorlauftemperatur", "Supply temperature"], observeReturn: ["Rücklauftemperatur", "Return temperature"],
@@ -778,7 +779,7 @@ const observationKinds = [
   ["room_temperature", "roomTemp"], ["supply_temperature", "observeSupply"],
   ["return_temperature", "observeReturn"], ["outdoor_temperature", "observeOutdoor"],
   ["presence_contact", "observePresenceContact"], ["presence_state", "observePresenceState"],
-  ["co2", "observeCO2"], ["power", "observePower"], ["window_contact", "observeWindowContact"],
+  ["co2", "observeCO2"], ["humidity", "observeHumidity"], ["power", "observePower"], ["window_contact", "observeWindowContact"],
   ["pump_command", "observePumpCommand"], ["pump_feedback", "observePumpFeedback"],
   ["valve_command", "command"], ["valve_feedback", "observeValveFeedback"], ["weather_forecast", "observeForecast"],
 ];

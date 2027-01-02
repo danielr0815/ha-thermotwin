@@ -101,7 +101,7 @@ def register(hass: HomeAssistant) -> None:
             vol.Optional("zone"): str, vol.Optional("confirmed"): bool, vol.Optional("duration_s"): int,
         },
         "installation": {
-            vol.Required("action"): vol.In(["get", "suggest", "enroll", "start", "pause", "resume", "discard", "apply", "revert", "stop_learning", "relearn_air", "relearn_physics", "rehearse"]),
+            vol.Required("action"): vol.In(["get", "suggest", "enroll", "start", "pause", "resume", "discard", "apply", "revert", "stop_learning", "relearn_air", "air_limit", "relearn_physics", "calibration", "rehearse"]),
             vol.Optional("revision"): int, vol.Optional("payload", default={}): dict,
         },
         "comfort": {vol.Required("action"): vol.In(["get", "save", "start", "stop", "override"]),

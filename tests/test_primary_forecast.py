@@ -132,3 +132,50 @@ def test_target_reads_historical_live_binding_after_deactivation(forecast, live_
     rf.tick(store, bindings.values(), end, lambda: end + timedelta(seconds=30), history=history)
     target = rf.report(store, end)["rows"][0]
     assert target["settled"] and target["actual"] == actual
+
+
+def test_backup_can_seed_a_passive_forecast_but_never_settle_it(forecast, monkeypatch):
+    from copy import deepcopy
+
+    store, bindings, history = forecast
+    profile = deepcopy(CONFIG)
+    zone = profile["zones"][ZONE]
+    zone["indoor_backup"] = ROOM
+    with pytest.raises(ValueError, match="backup temperature"):
+        rf.validate_profile(profile)
+    backup = zone["indoor_backup"] = "sensor.wall"
+    duplicate = deepcopy(profile)
+    duplicate["zones"]["other"] = dict(zone, indoor_backup="sensor.other_wall",
+                                       paths={"loop": dict(meters=1, own=True)})
+    with pytest.raises(ValueError, match="primary with backup"):
+        rf.validate_profile(duplicate)
+    binding = bindings[backup] = dict(bindings[ROOM], entity_id=backup, signal_id="bound-wall",
+                                      max_age_seconds=600)
+    store.put_mappings([binding])
+    config = rf.bind_profile(rf.validate_profile(profile), bindings.values())
+    store.put_room_forecast_profile(config)
+    primary = bindings[ROOM]["signal_id"]
+    history[primary]["events"] = [(ANCHOR - HOUR, "unavailable", None)]
+    history["bound-wall"] = {"events": [(ANCHOR - MINUTE, "21", "°C")], "means": {}}
+
+    def current(**options):
+        return rf.report(store, ANCHOR, history=history, **options)["current"][ZONE]
+
+    from custom_components.thermotwin import room_sensor_physics
+    monkeypatch.setattr(room_sensor_physics, "estimate", lambda *args: dict(status="applied", correction_k=-.25))
+    state = current(include_timeline=True)
+    assert state["indoor_source"]["response"] == dict(status="comparison", correction_k=-.25, candidate_c=20.75)
+    assert state["indoor"] == 21 and state["indoor_source"]["entity_id"] == backup
+    assert "indoor_backup" in state["quality"] and state["indoor_source"]["uncertain"]
+    assert not any(v is not None for _, v in state["timeline"]["measured"])
+    assert current(allow_indoor_backup=False)["indoor"] is None
+    rf.tick(store, bindings.values(), ANCHOR, lambda: ANCHOR, history=history)
+    rows = store.room_forecast_rows(rf.utc_text(START))
+    assert rows and all(row["persistence"] == 21 and row["signal_id"] == primary and "indoor_backup" in row["quality"] for row in rows)
+    history["bound-wall"]["events"] += [(ANCHOR + i * MINUTE, "22", "°C") for i in range(0, 60, 5)]
+    rf.tick(store, bindings.values(), ANCHOR + HOUR, lambda: ANCHOR + HOUR, history=history)
+    assert all(row["actual"] is None for row in store.room_forecast_rows(rf.utc_text(START)))
+    history["bound-wall"]["events"] = [(ANCHOR - 11 * MINUTE, "21", "°C")]
+    assert current()["indoor_source"]["source"] == "missing"
+    history[primary]["events"].append((ANCHOR - MINUTE, "20", "°C"))
+    assert current()["indoor"] == 20

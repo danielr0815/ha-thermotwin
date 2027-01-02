@@ -3953,6 +3953,288 @@
   "TEST-00949": {
     "initial": "tests/test_heating_panel.mjs::Forecast editor confirms program loss and keeps the original profile during refresh"
   },
+  "TEST-00950": {
+    "initial": "tests/test_room_physics_storage.py::test_separate_exchange_and_gain_from_idle_and_reheating"
+  },
+  "TEST-00951": {
+    "initial": "tests/test_room_physics_storage.py::test_stored_energy_is_released_once_and_only_running_heat_continues"
+  },
+  "TEST-00952": {
+    "initial": "tests/test_room_physics_storage.py::test_unobservable_internal_boundary_and_recent_airing"
+  },
+  "TEST-00953": {
+    "initial": "tests/test_room_physics_storage.py::test_reference_must_have_five_observed_idle_days"
+  },
+  "TEST-00954": {
+    "initial": "tests/test_room_physics_storage.py::test_continuous_heat_preserves_trailing_mean_scenario"
+  },
+  "TEST-00955": {
+    "initial": "tests/test_heating_panel.mjs::Room identification separates idle exchange from unverified heat input"
+  },
+  "TEST-00956": {
+    "initial": "tests/test_room_hydraulics.py::test_indirect_balance_equal_trial_weight_and_scenarios"
+  },
+  "TEST-00957": {
+    "initial": "tests/test_room_hydraulics.py::test_bad_points_are_not_flow_evidence"
+  },
+  "TEST-00958": {
+    "initial": "tests/test_room_hydraulics.py::test_repeated_timestamp_stage_mismatch_and_unconfirmed_trial"
+  },
+  "TEST-00959": {
+    "initial": "tests/test_room_hydraulics.py::test_survey_preserves_original_and_never_uses_another_stage"
+  },
+  "TEST-00960": {
+    "initial": "tests/test_room_hydraulics.py::test_distributed_delay_and_heat_balance_at_variable_flow"
+  },
+  "TEST-00961": {
+    "initial": "tests/test_room_hydraulics.py::test_clamp_offset_coupling_and_lag_are_not_water_temperatures"
+  },
+  "TEST-00962": {
+    "initial": "tests/test_room_hydraulics.py::test_transport_search_keeps_later_measurements_out_of_selection"
+  },
+  "TEST-00963": {
+    "initial": "tests/test_room_hydraulics.py::test_transport_detailed_search_is_bounded_and_rejects_missing_evidence"
+  },
+  "TEST-00964": {
+    "initial": "tests/test_room_physics_opt.py::test_energy_matches_external_watt_hours_even_during_simultaneous_exchange"
+  },
+  "TEST-00965": {
+    "initial": "tests/test_room_physics_opt.py::test_observed_future_is_only_used_by_reconstruction_and_no_gap_is_filled"
+  },
+  "TEST-00966": {
+    "initial": "tests/test_room_physics_opt.py::test_weighted_search_has_distinct_starts_complete_sweeps_and_held_out_test"
+  },
+  "TEST-00967": {
+    "initial": "tests/test_room_physics_opt.py::test_missing_cells_are_explicit_and_never_redistribute_across_phases_or_horizons"
+  },
+  "TEST-00968": {
+    "initial": "tests/test_room_physics_opt.py::test_cancellation_and_insufficient_excitation_or_selection"
+  },
+  "TEST-00969": {
+    "initial": "tests/test_room_physics_opt.py::test_observer_uses_only_recent_closed_balances_and_limits_initial_power"
+  },
+  "TEST-00970": {
+    "initial": "tests/test_room_calibration.py::test_locks_reset_and_cross_circuit_conflicts"
+  },
+  "TEST-00971": {
+    "initial": "tests/test_room_calibration.py::test_future_meter_readings_and_locks_cannot_change_training_or_reference"
+  },
+  "TEST-00972": {
+    "initial": "tests/test_room_calibration.py::test_separate_meter_store_failure_does_not_change_live_profile"
+  },
+  "TEST-00973": {
+    "initial": "tests/test_room_calibration.py::test_solo_pipe_evidence_requires_fresh_unique_sensors_and_separate_test"
+  },
+  "TEST-00974": {
+    "initial": "tests/test_room_calibration.py::test_facade_scenarios_replace_loss_and_daily_modes_remain_causal"
+  },
+  "TEST-00975": {
+    "initial": "tests/test_room_calibration.py::test_seasonal_fit_reserves_winter_excitation_without_touching_final_days"
+  },
+  "TEST-00976": {
+    "initial": "tests/test_heating_panel.mjs::Passive calibration separates configured readings and facade from actuator requests"
+  },
+  "TEST-00977": {
+    "initial": "tests/test_room_mpc_network.py::test_response_conserves_fractional_stroke_and_cancels_history"
+  },
+  "TEST-00978": {
+    "initial": "tests/test_room_mpc_network.py::test_stop_search_changes_only_comparison_and_respects_block"
+  },
+  "TEST-00979": {
+    "initial": "tests/test_room_mpc_network.py::test_calibrated_densities_keep_shared_valve_paths_and_missing_evidence"
+  },
+  "TEST-00980": {
+    "initial": "tests/test_room_mpc_network.py::test_survey_never_reaches_pilot_or_different_profile"
+  },
+  "TEST-00981": {
+    "initial": "tests/test_room_mpc_network.py::test_unmeasured_parallel_branch_is_never_counted_as_a_single_pipe"
+  },
+  "TEST-00982": {
+    "initial": "tests/test_room_mpc_network.py::test_primary_input_is_separate_from_hydraulic_fitting"
+  },
+  "TEST-00983": {
+    "initial": "tests/test_room_hydraulics_supply.py::test_primary_supply_has_equal_trial_weights_and_strictly_later_test"
+  },
+  "TEST-00984": {
+    "initial": "tests/test_room_hydraulics_supply.py::test_primary_supply_requires_fresh_and_valid_same_side_points"
+  },
+  "TEST-00985": {
+    "initial": "tests/test_room_hydraulics_supply.py::test_repeated_knx_state_or_interleaved_trials_are_not_independent_evidence"
+  },
+  "TEST-00986": {
+    "initial": "tests/test_room_physics_observer.py::test_exact_duty_and_exclusive_spread_with_no_future_or_inferred_credit"
+  },
+  "TEST-00987": {
+    "initial": "tests/test_room_physics_observer.py::test_conditioning_conserves_single_deposit_and_responds_to_air_independently"
+  },
+  "TEST-00988": {
+    "initial": "tests/test_room_physics_observer.py::test_replacement_does_not_add_old_heat_again_or_alter_original_reference"
+  },
+  "TEST-00989": {
+    "initial": "tests/test_room_physics_observer.py::test_observation_survives_no_pulse_and_never_mutates_plan_or_forecast"
+  },
+  "TEST-00990": {
+    "initial": "tests/test_room_physics_observer.py::test_trial_flows_apply_to_history_without_changing_configuration"
+  },
+  "TEST-00991": {
+    "initial": "tests/test_room_habits_context.py::test_recommendation_is_anchored_to_the_observed_opening_and_never_chases_ppm"
+  },
+  "TEST-00992": {
+    "initial": "tests/test_room_habits_context.py::test_humidity_context_selects_local_durations_and_genuine_combinations"
+  },
+  "TEST-00993": {
+    "initial": "tests/test_room_habits_context.py::test_unobserved_peers_and_stale_gas_do_not_become_negative_evidence"
+  },
+  "TEST-00994": {
+    "initial": "tests/test_room_habits_context.py::test_context_uses_local_season_and_valid_preopening_readings_only"
+  },
+  "TEST-00995": {
+    "initial": "tests/test_room_habits_context.py::test_median_start_is_separate_from_modal_thermal_scenario"
+  },
+  "TEST-00996": {
+    "initial": "tests/test_room_habits_context.py::test_tree_training_does_not_cross_missing_quarters_or_learn_future_events"
+  },
+  "TEST-00997": {
+    "initial": "tests/test_room_habits_context.py::test_trees_learn_local_morning_activity_without_changing_the_thermal_scenario"
+  },
+  "TEST-00998": {
+    "initial": "tests/test_room_air_advice.py::test_ceiling_inclusive_pinned_and_no_thermostat_effect"
+  },
+  "TEST-00999": {
+    "initial": "tests/test_room_air_advice.py::test_open_and_close_are_separate_and_group_needs_individual_support"
+  },
+  "TEST-01000": {
+    "initial": "tests/test_room_air_advice.py::test_contact_loss_and_unknown_opening_never_invent_an_end"
+  },
+  "TEST-01001": {
+    "initial": "tests/test_room_air_advice.py::test_humidity_is_optional_and_cannot_replace_the_room_sensor"
+  },
+  "TEST-01002": {
+    "initial": "tests/test_room_air_advice.py::test_snapshot_is_not_a_new_measurement_and_partial_group_stays_separate"
+  },
+  "TEST-01003": {
+    "initial": "tests/test_room_air_advice.py::test_crossing_supersedes_inflight_diagnostics_without_resetting_pulses"
+  },
+  "TEST-01004": {
+    "initial": "tests/test_room_physics_air_response.py::test_fast_air_conserves_energy_and_recovers_after_closing"
+  },
+  "TEST-01005": {
+    "initial": "tests/test_room_physics_air_response.py::test_reference_matches_room_physics_and_rejects_bad_inputs"
+  },
+  "TEST-01006": {
+    "initial": "tests/test_room_physics_air_response.py::test_forecast_contact_scenarios_mix_once_and_keep_history_immutable"
+  },
+  "TEST-01007": {
+    "initial": "tests/test_room_physics_air_response.py::test_parallel_opening_and_flush_require_an_open_window"
+  },
+  "TEST-01008": {
+    "initial": "tests/test_room_air_learning.py::test_observed_wind_is_optional_and_identity_bound"
+  },
+  "TEST-01009": {
+    "initial": "tests/test_room_air_learning.py::test_cooling_requires_a_new_measurement_and_keeps_real_zero"
+  },
+  "TEST-01010": {
+    "initial": "tests/test_room_air_learning.py::test_two_mode_recovery_is_conditional_and_rejects_marginal_evidence"
+  },
+  "TEST-01011": {
+    "initial": "tests/test_room_air_learning.py::test_open_window_replenishment_does_not_duplicate_the_observed_drop"
+  },
+  "TEST-01012": {
+    "initial": "tests/test_room_air_learning.py::test_statistics_cannot_repair_raw_gaps_or_replace_commands"
+  },
+  "TEST-01013": {
+    "initial": "tests/test_room_air_learning.py::test_statistical_fit_stays_separate_from_primary_trial"
+  },
+  "TEST-01014": {
+    "initial": "tests/test_room_air_learning.py::test_qualified_curve_uses_current_peers_and_never_tomorrows_wind"
+  },
+  "TEST-01015": {
+    "initial": "tests/test_room_air_learning.py::test_long_scenario_does_not_change_models_or_cross_outdoor_boundary"
+  },
+  "TEST-01016": {
+    "initial": "tests/test_room_air_exchange.py::test_draft_fit_is_frozen_and_distinguishes_pair_and_joint_exposure"
+  },
+  "TEST-01017": {
+    "initial": "tests/test_room_air_exchange.py::test_elapsed_age_is_causal_and_does_not_restart_the_opening"
+  },
+  "TEST-01018": {
+    "initial": "tests/test_room_air_exchange.py::test_stable_wind_and_extra_panes_must_win_on_later_days"
+  },
+  "TEST-01019": {
+    "initial": "tests/test_room_air_exchange.py::test_sparse_or_unknown_observations_and_failed_confirmation_keep_the_reference"
+  },
+  "TEST-01020": {
+    "initial": "tests/test_room_air_exchange.py::test_duration_curve_can_win_without_contacts_or_weather_effects"
+  },
+  "TEST-01021": {
+    "initial": "tests/test_room_air_learning.py::test_analog_path_never_uses_incomplete_future_targets_or_heating_authority",
+    "reason": "Versuchsweise direkte Übertragung historischer Temperaturverläufe verworfen.",
+    "retired": true,
+    "successors": []
+  },
+  "TEST-01022": {
+    "initial": "tests/test_room_air_balance.py::test_heat_balance_has_one_solution_and_recovers_the_exchange_parameter"
+  },
+  "TEST-01023": {
+    "initial": "tests/test_room_air_balance.py::test_opening_is_a_latent_state_informed_by_fresh_co2_and_air"
+  },
+  "TEST-01024": {
+    "initial": "tests/test_room_air_balance.py::test_wind_changes_integrated_heat_and_temperature_through_the_same_conductance"
+  },
+  "TEST-01025": {
+    "initial": "tests/test_primary_forecast.py::test_backup_can_seed_a_passive_forecast_but_never_settle_it"
+  },
+  "TEST-01026": {
+    "initial": "tests/test_room_indoor.py::test_indoor_exact_gaps_recovery_and_immutable_single_zone"
+  },
+  "TEST-01027": {
+    "initial": "tests/test_room_indoor.py::test_indoor_offset_robust_causal_and_historical_only"
+  },
+  "TEST-01028": {
+    "initial": "tests/test_room_indoor.py::test_indoor_calibrated_disagreement_keeps_returning_primary"
+  },
+  "TEST-01029": {
+    "initial": "tests/test_room_indoor.py::test_indoor_no_offset_without_quiet_independent_pairs"
+  },
+  "TEST-01030": {
+    "initial": "tests/test_room_indoor.py::test_indoor_missing_rejects_stale_synthetic_and_future"
+  },
+  "TEST-01031": {
+    "initial": "tests/test_room_indoor.py::test_indoor_history_is_bounded_and_never_uses_future_overlap"
+  },
+  "TEST-01032": {
+    "initial": "tests/test_room_indoor.py::test_indoor_startup_and_live_held_do_not_fake_measurements"
+  },
+  "TEST-01033": {
+    "initial": "tests/test_room_indoor.py::test_indoor_zero_needs_simultaneous_contradiction"
+  },
+  "TEST-01034": {
+    "initial": "tests/test_room_indoor.py::test_shadow_does_not_interpolate_over_backup"
+  },
+  "TEST-01035": {
+    "initial": "tests/test_room_indoor.py::test_dynamic_estimate_only_at_passive_origin"
+  },
+  "TEST-01036": {
+    "initial": "tests/test_room_sensor_physics.py::test_virtual_sensor_improves_on_holdout_and_corrects_only_missing_primary"
+  },
+  "TEST-01037": {
+    "initial": "tests/test_room_sensor_physics.py::test_holdout_cannot_tune_params_and_bad_gain_keeps_static"
+  },
+  "TEST-01038": {
+    "initial": "tests/test_room_sensor_physics.py::test_virtual_sensor_ignores_future_old_and_replayed_values"
+  },
+  "TEST-01039": {
+    "initial": "tests/test_room_sensor_physics.py::test_virtual_sensor_requires_consistent_quiet_offset"
+  },
+  "TEST-01040": {
+    "initial": "tests/test_room_sensor_physics.py::test_virtual_sensor_does_not_extrapolate_or_learn_without_excitation"
+  },
+  "TEST-01041": {
+    "initial": "tests/test_room_sensor_physics.py::test_actual_static_offset_can_veto_but_not_rescue_independent_validation"
+  },
+  "TEST-01042": {
+    "initial": "tests/test_room_sensor_physics.py::test_pairs_straddling_split_are_excluded_and_room_bounds_still_apply"
+  },
   "TIM-01": {
     "initial": "Zeitzone und UTC-Zeitpunkte"
   },

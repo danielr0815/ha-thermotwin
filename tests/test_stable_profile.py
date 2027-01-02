@@ -162,6 +162,8 @@ def test_stability_replans_from_observed_window_with_previous_report(journal):
     report = rf.report(store, now, previous_stable=first)
     replanned = report["shadow_stable"]
     assert replanned["stability"]["previous_used"]
+    rehearsal = rf.report(store, now, previous_stable=first, pilot_limits={})
+    assert not rehearsal["shadow_stable"]["stability"]["previous_used"]
     assert replanned["zones"][ZONE]["minutes"] == 0
     assert all("loop" not in interval["groups"] for interval in replanned["intervals"])
     assert report["shadow_rolling"]["zones"][ZONE]["window"] == "open"
@@ -275,7 +277,10 @@ def test_observer_passes_only_last_stable_report_in_ram(tmp_path, journal, monke
             nonlocal next_plan
             next_plan = plan
             result = await observer.async_room_forecast(**change)
-            assert calls.pop() == ({"previous_stable": expected} if expected is not None else {})
+            wanted = {"previous_stable": expected} if expected is not None else {}
+            if change.get("profile") is not None:
+                wanted["advice_limit"] = 1500
+            assert calls.pop() == wanted
             return result
 
         monkeypatch.setattr(type(hass.services), "async_call", unexpected_service)

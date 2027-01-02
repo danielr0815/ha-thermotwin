@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 from homeassistant.helpers.recorder import DATA_INSTANCE, session_scope
 
-from . import room_habits
+from . import room_air_wind, room_habits
 from .installation_history import InstallationHistory
 from .observe_quality import _Span
 from .project_data import project_job
@@ -36,7 +36,8 @@ def _block(recorder, scope, start, end):
         for target in scope.targets:
             if target.entity_id not in raw:
                 continue
-            events = db.events(session, raw[target.entity_id], target.identity_start, start, end, measured=True)
+            events = db.events(session, raw[target.entity_id], target.identity_start, start, end, measured=True,
+                               wind=target.alias == room_air_wind.WIND)
             samples = iter(_raw_samples(events, target.mapping))
             current = next(samples, None)
             values = spans[target.alias] = []
@@ -58,6 +59,7 @@ def _block(recorder, scope, start, end):
                                 current.unit,
                                 RECORDER_RAW,
                                 "observed",
+                                measurement_at=current.at if current.at < start else None,
                             )
                         )
                 current = following
@@ -117,7 +119,12 @@ class Habits:
             self.task = self.observer.hass.async_create_background_task(
                 self._refresh(profile, scope, zone, cutoff, rebuild), "ThermoTwin passive airing history"
             )
-        return (self.model, zone) if self.model else None
+        if not self.model:
+            return None
+        wind = room_air_wind.current(self.observer.hass, scope, now)
+        if wind:
+            return {k: dict(v, wind=wind) for k, v in self.model.items()}, zone
+        return self.model, zone
 
     async def close(self):
         self.stopped = True

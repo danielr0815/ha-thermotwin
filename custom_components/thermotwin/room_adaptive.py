@@ -516,7 +516,12 @@ def calculate(config, snapshots, hour, now, report, habits, context):
     if preview is not None:
         preview = validate_preview(preview, config, now)
     if not report.get("shadow_stable"):
-        return dict(status="blocked", as_of=utc_text(now), zones={}, complete=False)
+        zones = {}
+        if context.get("survey"):
+            from .room_mpc_network import _estimates
+            zones = {k: dict(blocked=True, storage_trial=v)
+                     for k, v in _estimates(context["survey"], snapshots).items()}
+        return dict(status="blocked", as_of=utc_text(now), zones=zones, complete=False)
     origin, args = prepare(config, snapshots, hour, now, report["shadow_rolling"], report["current"],
                            preview=preview, habits=habits, manual=context.get("manual", ()))
     old = context.get("previous") or {}
@@ -530,6 +535,21 @@ def calculate(config, snapshots, hour, now, report, habits, context):
 
     def stamp(t):
         return utc_text(origin + t*MIN) if t is not None else None
+
+    if context.get("survey"):
+        from . import room_mpc_network
+        import logging
+
+        try:
+            estimates = {}
+            comparison = room_mpc_network.compare(config, args, result, context["survey"], stamp,
+                                                   snapshots=snapshots, storage=estimates)
+            for key, estimate in estimates.items():
+                result["zones"][key]["storage_trial"] = estimate
+            for key, check in comparison.items():
+                result["zones"][key]["network_trial"] = check
+        except Exception:
+            logging.getLogger(__name__).exception("Experimental pulse comparison unavailable")
 
     result.update(revision=revision, as_of=utc_text(now), origin=stamp(0), preview=preview is not None)
     grid = sorted({round(t) for t in result.pop("grid") if 0 <= t <= END})

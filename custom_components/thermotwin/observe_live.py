@@ -45,7 +45,7 @@ from .room_habits_live import Habits
 _LOGGER = logging.getLogger(__name__)
 _UNSET = object()
 KINDS = {
-    "co2", "power",
+    "co2", "humidity", "power",
     "room_temperature",
     "supply_temperature",
     "return_temperature",
@@ -67,6 +67,12 @@ DEMO = (
     ("switch", "window_open", "window_contact", "main"),
     ("sensor", "valve_opening", "valve_feedback", "main"),
 )
+
+
+def _has_air_profile(profile):
+    return (isinstance(profile, dict) and profile.get("schema_version") == 2
+            and not profile.get("starter") and any(z.get("windows") or z.get("co2")
+                                                   for z in profile.get("zones", {}).values()))
 
 
 def _has_shadow_profile(profile):
@@ -214,6 +220,8 @@ class LiveObserver:
         if synthetic and self.observe_only:
             raise ValueError("Select an external Home Assistant entity")
         domain = entity_id.split(".", 1)[0]
+        if kind == "humidity" and domain != "sensor":
+            raise ValueError("Expected a relative humidity sensor")
         if ((kind == "presence_contact" and domain != "binary_sensor")
                 or (kind == "presence_state" and domain != "sensor")):
             raise ValueError("Invalid presence sensor domain")
@@ -387,7 +395,7 @@ class LiveObserver:
     def _shadow_tick(self, scheduled):
         self._shadow_ticks = (self._shadow_ticks + 1) % 5
         profile = self._diagnostic_profile or {}
-        if not self._shadow_ticks or not self.pilot_mode and "stability" in profile.get("shadow_joint", {}):
+        if not self._shadow_ticks or not self.pilot_mode and (_has_air_profile(profile) or "stability" in profile.get("shadow_joint", {})):
             self._schedule_shadow_diagnostics(scheduled)
 
     @callback
@@ -421,6 +429,11 @@ class LiveObserver:
         finally:
             self._shadow_diagnostic_running = False
 
+    def air_limit(self):
+        from .room_air_advice import limit
+        entry = self.hass.config_entries and self.hass.config_entries.async_get_entry(self.entry_id)
+        return limit(entry.data.get("air_limit_ppm") if entry else None)
+
     def _mpc_options(self, profile, preview=None):
         if self.pilot_mode or not _has_shadow_profile(profile) or "stability" not in profile.get("shadow_joint", {}):
             return {}
@@ -428,7 +441,14 @@ class LiveObserver:
         stored = entry.data.get("pilot_manual_zones", []) if entry else []
         manual = (tuple(stored) if isinstance(stored, list) and all(isinstance(k, str) for k in stored)
                   else tuple(profile["zones"]))
+        installation = getattr(self, "installation", None)
+        survey = None
+        if getattr(installation, "physics", None) and installation._active == profile:
+            view = installation.physics.view()
+            if view and not view.get("failed"):
+                survey = view.get("result")
         return {"include_timeline": True, "mpc_context": dict(previous=self._mpc, manual=manual, preview=preview,
+                                                               survey=survey,
                                                                night_caps=self._night_caps)}
 
     async def _calculate_shadow_diagnostics(self):
@@ -443,7 +463,7 @@ class LiveObserver:
         try:
             profile = await project_job(self.hass, self.store.room_forecast_profile)
             habits = self.habits.schedule(profile, now)
-            if not _has_shadow_profile(profile):
+            if not _has_shadow_profile(profile) and (self.pilot_mode or not _has_air_profile(profile)):
                 self._mpc = None
                 if not self._shadow_diagnostic_paused:
                     self.shadow_diagnostics.async_publish({})
@@ -454,6 +474,8 @@ class LiveObserver:
                 self._mpc = None
             self._diagnostic_profile = profile
             options = self._mpc_options(profile)
+            if not self.pilot_mode:
+                options.update(advice_limit=self.air_limit(), include_timeline=True)
             if options and habits:
                 options["habits"] = (profile, *habits)
             await self.async_flush(end=now)
@@ -462,6 +484,7 @@ class LiveObserver:
                 self.hass, partial(
                     room_forecast.report, history=history, weather_archive=self.forecasts,
                     previous_stable=self._diagnostic_previous_stable, diagnostic_profile=profile,
+                    allow_indoor_backup=not self.pilot_mode,
                     **self.comfort.options(), **options,
                 ), self.report_store, now,
             )
@@ -486,7 +509,18 @@ class LiveObserver:
             self._mpc = None
             failed = True
             _LOGGER.exception("Could not calculate passive SHADOW diagnostics")
-        if self._shadow_diagnostic_paused or not _has_shadow_profile(profile):
+        if self._shadow_diagnostic_paused:
+            return
+        from .room_air_advice import sensors
+        if not _has_shadow_profile(profile):
+            if not self.pilot_mode and _has_air_profile(profile):
+                # A restored profile alone is no evidence of an operational input.
+                # Existing rows become unavailable until a contact or gas value returns.
+                hints = report.get("air_advice")
+                available = any(states.get(binding["entity_id"]) is not None
+                                for binding in bindings if binding["kind"] in {"window_contact", "co2"}
+                                and binding["signal_id"] in profile.get("signal_ids", {}).values())
+                self.shadow_diagnostics.async_publish(sensors(hints, profile) if available else {})
             return
         contacts = set()
         entity_ids = {}
@@ -497,7 +531,7 @@ class LiveObserver:
                     if open_contact(binding, states.get(binding["entity_id"]), now):
                         contacts.add(configured)
         self.shadow_diagnostics.async_publish(
-            plan_rows(profile, report, now, contacts, entity_ids, error=failed) | signal_rows,
+            sensors(report.get("air_advice"), profile) | plan_rows(profile, report, now, contacts, entity_ids, error=failed) | signal_rows,
         )
 
     def _sync_recorder_routes(self, *, allow_enable=False):
@@ -619,12 +653,16 @@ class LiveObserver:
                     options.update(self._mpc_options(active, preview))
                     if "mpc_context" not in options:
                         raise ValueError("Missing stable SHADOW profile")
+                if not self.pilot_mode and rehearsal is None and _has_air_profile(active):
+                    options["advice_limit"] = self.air_limit()
                 if rehearsal is None and (habits := self.habits.schedule(active, now)):
                     options["habits"] = (active, *habits)
                 if self.installation.starter.models:
                     options["starter_models"] = self.installation.starter.snapshot()
                 if self._previous_stable is not None:
                     options["previous_stable"] = self._previous_stable
+                if self.pilot_mode:
+                    options["allow_indoor_backup"] = False
                 if rehearsal is not None:
                     options["pilot_limits"] = rehearsal["limits"]
                 report = await project_job(
@@ -813,6 +851,17 @@ class LiveObserver:
                 self._mpc = None
                 self._schedule_shadow_diagnostics()
             sample(event)
+            if self.observe_only and not self.pilot_mode and self._diagnostic_profile and binding["kind"] == "co2":
+                def reached(state):
+                    try:
+                        return float(state.state) >= self.air_limit()
+                    except (AttributeError, ValueError, TypeError):
+                        return False
+                if reached(old) != reached(new):
+                    # An in-flight report predates this threshold crossing.
+                    # Discard its publication and coalesce the follow-up.
+                    self._mpc_generation += 1
+                    self._schedule_shadow_diagnostics()
 
         unsub.extend(
             (

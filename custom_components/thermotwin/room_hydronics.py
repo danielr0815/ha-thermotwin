@@ -199,7 +199,7 @@ def _measure(result, spans, supply, path, indoor, start, end, hour, now, settle,
                 report.update(status="active", spread_k=spread, rise_k=ret.value - minimum)
 
 
-def feedback(config, spans, hour, now, bounds=None, *, learning=False):
+def feedback(config, spans, hour, now, bounds=None, *, learning=False, observer=False):
     """Analyse original spans once for all zones. Rebuilt gaps are not flow evidence."""
     circuits = config["circuits"]
     settings = config["shadow_joint"].get("stability", {})
@@ -231,7 +231,7 @@ def feedback(config, spans, hour, now, bounds=None, *, learning=False):
                                      for e in [pump, *valves, supply, back]))
                 if start < end and end > hour - 12 * _HOUR:
                     _measure(result, observed, supply, path, zone["indoor"], start, end, hour, now, settle,
-                             track_slab=key in config["shadow_joint"].get("slab_feedback", {}),
+                             track_slab=observer or key in config["shadow_joint"].get("slab_feedback", {}),
                              air_periods=bounds.get(zone["indoor"], ()) if bounds is not None else None)
     return results
 

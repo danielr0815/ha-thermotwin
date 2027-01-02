@@ -20,7 +20,7 @@ def _history(spans, start, now):
     points = []
     end = start
     for s in spans:
-        if s.unit != "°C" or s.quality == RECORDER_HELD or s.end <= start or s.start >= now:
+        if s.origin == "estimated" or s.unit != "°C" or s.quality == RECORDER_HELD or s.end <= start or s.start >= now:
             continue
         left, right = max(start, s.start), min(s.end, now)
         if left > end:

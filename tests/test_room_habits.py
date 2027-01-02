@@ -241,7 +241,8 @@ def test_rate_change_requires_two_independent_days_and_reverts():
     assert not habits._better_rate(0.003, 0.002, (((10, 0.003),), ((10, 0.003),)))
     after = view(model, data, NOW + 390 * MIN)
     assert 0 < after["drop_k"] < before["drop_k"]
-    for field in ("probability_3h", "baseline", "duration_min", "loss_wh", "recovery_min"):
+    assert 0 < after["loss_wh"] < before["loss_wh"]
+    for field in ("probability_3h", "baseline", "duration_min", "recovery_min"):
         assert after[field] == before[field]
     assert view(model, data, NOW + 425 * MIN, temp=18) == opened
 
